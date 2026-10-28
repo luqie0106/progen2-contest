@@ -9,6 +9,7 @@ __pycache__/
 *.py[cod]
 .cache/
 results/
+/data/
 .DS_Store
 
 # Python test files and test/coverage artifacts. Keep the official evaluator.

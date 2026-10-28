@@ -7,10 +7,12 @@ if [[ $# -gt 1 || "${1:-}" == "--help" || "${1:-}" == "-h" ]]; then
   exit $(( $# > 1 ? 2 : 0 ))
 fi
 target="${1:-submission}"
-mkdir -p "${ROOT}/results/runs"
-run_dir="$(mktemp -d "${ROOT}/results/runs/$(date -u +%Y%m%dT%H%M%SZ)-XXXXXXXX")"
+mkdir -p "${ROOT}/data/runs"
+branch="$(git -C "$ROOT" branch --show-current 2>/dev/null || true)"
+safe_branch="$(printf '%s' "${branch:-detached}" | LC_ALL=C tr -cs 'A-Za-z0-9._-' '-' | cut -c1-80)"
+run_dir="$(mktemp -d "${ROOT}/data/runs/$(date -u +%Y%m%dT%H%M%SZ)-${safe_branch}-XXXXXXXX")"
 {
-  printf 'target=%s\nstarted_utc=%s\n' "$target" "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  printf 'target=%s\nbranch=%s\nstarted_utc=%s\n' "$target" "$branch" "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
   git -C "$ROOT" rev-parse HEAD || true
   git -C "$ROOT" status --short --branch || true
 } > "${run_dir}/metadata.txt"

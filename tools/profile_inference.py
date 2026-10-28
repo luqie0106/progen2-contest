@@ -10,7 +10,7 @@ import subprocess
 import sys
 import time
 from datetime import datetime, timezone
-from tempfile import mkdtemp
+from run_storage import create_run_dir
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -86,7 +86,7 @@ def main():
     parser.add_argument("--submission", default="baseline", help="Directory containing solution.py")
     parser.add_argument("--device", default="cuda:0")
     parser.add_argument("--load", action="append", help="Load ID; repeat to select several (default: all)")
-    parser.add_argument("--output-root", default=str(ROOT / "results" / "profiles"))
+    parser.add_argument("--output-root", default=str(ROOT / "data" / "profiles"))
     parser.add_argument("--trace", action="store_true", help="Export full Chrome traces (may be very large)")
     parser.add_argument("--no-module-scopes", action="store_true", help="Disable module forward annotations")
     args = parser.parse_args()
@@ -109,13 +109,14 @@ def main():
     if unknown:
         parser.error(f"Unknown load IDs: {sorted(unknown)}")
     output_root = Path(args.output_root).expanduser().resolve()
-    output_root.mkdir(parents=True, exist_ok=True)
-    run = Path(mkdtemp(prefix=datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ-"), dir=output_root))
+    run = create_run_dir(output_root, ROOT)
     print(f"Profile output: {run}", flush=True)
     submission = Path(args.submission).expanduser().resolve()
     git = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True)
+    git_branch = subprocess.run(["git", "-C", str(ROOT), "branch", "--show-current"], capture_output=True, text=True)
     git_status = subprocess.run(["git", "-C", str(ROOT), "status", "--short", "--branch"], capture_output=True, text=True)
     metadata = {"submission": str(submission), "git_commit": git.stdout.strip() or None,
+                "git_branch": git_branch.stdout.strip() or None,
                 "git_status": git_status.stdout,
                 "device": torch.cuda.get_device_name(device), "torch": torch.__version__, "hip": torch.version.hip,
                 "started_utc": datetime.now(timezone.utc).isoformat(), "loads": []}
