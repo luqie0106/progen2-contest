@@ -86,3 +86,64 @@ python tools/profile_inference.py --help
 ```
 
 依赖无关的编排测试使用模拟 profiler，验证短窗口、完整参考、阶段持久化、异常传播、Hooks 清理、CPU-only 空设备列、旧属性兼容和 CPU 事件排除。它不能证明真实 DCU Kernel 采集成功；服务器应至少完成上面一组短窗口并检查 CSV 内容，再运行三组对照及原始 Benchmark 回归。
+
+### 模块 Total / Self 报表
+
+服务器小模型探针（Torch 2.4.1 / HIP 6.1.25065）的实测结果中，10 个带关联的设备活动均能通过唯一 CPU event ID 找到模块。16 个原始设备事件还包含 `module::…` 的设备侧标注范围，因此不能把全部 CUDA/HIP 事件视为 Kernel。本实现排除与已安装模块标注及 `contest_generate` 完全同名的设备范围；该名称核对仅用于排除已知标注，不用于推测 Kernel 归属。其他无法解释的关联仍按缺失处理。该探针验证了关联路径，尚不能证明 ProGen2 的所有事件都能关联。
+
+将更新的 `tools/profile_inference.py`、`tools/module_report.py`、`tools/probe_profiler_links.py` 同步到服务器后，先用同一个小模型验证报表：
+
+```bash
+python -u tools/probe_profiler_links.py --device cuda:0 --report-dir /tmp/progen2-module-probe
+```
+
+此目录输出 `probe.modules.csv` 和 `probe.module_ops.csv`。随后运行 ProGen2 的 8 Token 诊断窗口：
+
+```bash
+python -u tools/profile_inference.py \
+  --submission baseline \
+  --load load1_b1_l32_g256 \
+  --profile-tokens 8 \
+  --activities cpu+cuda \
+  --module-scopes --module-report --module-sort dcu_self --module-top 30
+
+# CPU-only 采集：模型仍在 DCU 执行，模块 DCU 字段为空
+python -u tools/profile_inference.py \
+  --submission baseline --load load1_b1_l32_g256 --profile-tokens 8 \
+  --activities cpu --module-scopes --module-report --module-sort cpu_self
+```
+
+`--module-report` 为可选功能，要求启用模块 Hooks；不会改变未指定它时的生成长度或旧命令默认值。`--module-sort` 支持 `dcu_self`（默认）、`dcu_total`、`cpu_self`、`cpu_total`、`calls`。设备指标不可用时默认排序回退为 CPU Self，并明确提示；`--module-top` 只限制终端表格行数，不截断 CSV。短窗口仍是含 prefill 的诊断调用，不能与完整 Benchmark 直接比较。
+
+新增产物：
+
+- `<load>.modules.csv`：实际执行的模块路径、类型、调用次数、CPU/DCU Total/Self 微秒及百分比、归属状态。
+- `<load>.module_ops.csv`：通过 CPU 事件父链找到最具体模块后，按该模块和 CPU Function 事件名称分组的统计。包括算子与 CPU runtime Function 事件，不包括模块范围或其他用户范围。父模块不会重复列出子模块内部的算子。
+- `metadata.json` 中每个 load 的 `module_report`：算法和分母定义、CPU 树及原始 Kineto 可用性、模块调用数量、设备归属状态与覆盖计数、实际排序字段。`phase_times_s.module_report` 单列新增报表开销。
+
+原始算子 CSV、`device.csv`、原有 JSON 字段和可选 Trace 均保留。`device.csv` 的字段不变，但修正了已知 GPU 标注范围被混入设备活动的问题，并新增元数据计数 `device_annotation_count_excluded`；不能将修正前后的设备活动数直接解释为 Kernel 数量变化。模块报表不使用原始算子聚合中的设备 Total/Self 字段。
+
+**CPU 定义**：每次同步模块调用的 CPU `record_function` 区间长度为 Total；Self 为该区间长度减去原生 `cpu_parent` 树中直接子模块区间的并集长度。中间可以有非模块 CPU 事件。对同一路径多次调用逐次累计，子区间重叠只减一次。这是累计的 **CPU 模块作用域墙钟时间**，包含 Python 和等待开销，不是 CPU 忙碌时间，也不是 `aten` 算子时间和。异步 CPU 范围不参与计算。若原生父链不可用，只保留模块 Total，Self 与百分比留空。
+
+`module_ops.csv` 的 CPU Total 是归属于该最具体模块的每个同步 Function 事件区间长度之和；CPU Self 扣除该 Function 的直接 CPU 子事件区间并集，口径与模块 Self 不同。Function Total 可能嵌套重叠，不能相加当作模块 Total，Function Self 的和也不包含模块范围内未标注的 Python 时间。
+
+**DCU 归属**：读取已采集的原始 `kineto_results.events()`，通过设备活动的 `linked_correlation_id()` 找到唯一的同步 CPU `FunctionEvent.id`，再沿原生 `cpu_parent` 找到最具体模块。此路径与 [PyTorch 2.4.1 原生关联实现](https://github.com/pytorch/pytorch/blob/v2.4.1/torch/autograd/profiler.py) 使用的 ID 关系一致，并已由上述服务器小模型探针验证。模块 DCU Self 只累加归属于该模块的设备活动；Total 包括后代模块的归属。一个设备活动仅计入一个模块 Self，每个祖先模块路径的 Total 计入一次。递归重复路径的设备 Total 按路径去重，CPU Total 仍逐调用累计。
+
+设备记录使用 correlation、linked correlation、设备、stream/resource、开始时间、持续时间及名称的完整身份去重，不以 correlation ID 单独去重。这里使用时间字段仅用于识别重复记录，**不以时间包含关系判断异步设备归属**。设备活动可能包括拷贝；设备时长是累计活动 Duration，存在并行重叠时不代表 DCU 墙钟时间。`module_ops.csv` 的 DCU Self 为直接关联到该 Function 的活动，Total 可包含同一最具体模块内部的子 Function 活动；同一分组的 Total 对活动去重，嵌套 Function 的 Total 仍不可跨行求和。仅关联到模块范围、没有 Function 关联的设备活动可以计入模块，但不会虚构一行内部算子。
+
+**完整性与留空**：`dcu_status=correlated` 表示已捕获、排除已知标注后的设备活动均有唯一 CPU 关联；并不证明采集器没有丢失活动。关联到模型范围外 CPU 事件的活动单独计数，不分配给模块。存在无法关联的活动时标为 `partial`，已有归属值仅表示可确认的部分，没有可确认活动的模块 DCU 字段留空；完全没有可确认模块归属时为 `unavailable`。CPU-only 为 `not_requested`，所有 DCU 字段留空。模块 CSV 的 `attribution_status` 同时注明 CPU 树和 DCU 状态；部分归属不是完整热点结论。
+
+**百分比分母**：两个 CPU 百分比均使用按线程/node 分组的最外层模块区间并集长度，再跨线程/node 求和；这不是全部模块 Total 的和。两个 DCU 百分比均使用去重后、排除已知标注的全部设备活动 Duration 之和（含模型范围外活动），不是所有模块 Total 的和。`partial` / `unavailable` / CPU-only 的 DCU 百分比全部留空。嵌套模块 Total 的百分比跨行求和可以超过 100%；并发/递归调用的 CPU Total 也可能相对区间并集超过 100%。实际分母数值保存在 `module_report` 元数据中。
+
+**实际 ProGen2 结构边界**：仓库模型的 Block 为 `transformer.h.<i>`（`ProGenBlock`），下有 `ln_1`、`attn`、`mlp`；Attention 内有 `qkv_proj`、`out_proj`，MLP 内有 `fc_in`、`fc_out`，最终 LayerNorm 是 `transformer.ln_f`。运行时以 `solution.model.named_modules()` 的真实名称和类型建立标注目录，不硬编码这些路径。RoPE 是 `apply_rotary_pos_emb` 函数，KV 拼接是 Attention forward 中的 `torch.cat`，没有各自独立的 `nn.Module`。它们的真实事件可归属 Attention Self，但当前范围不能可靠区分某次 `aten::cat` 属于 RoPE 还是 KV Cache，因此不生成猜测性的 RoPE/KV 子模块行。共享模块使用 `named_modules()` 给出的规范路径；没有执行 forward 的容器也不会凭结构补行。
+
+事件树复用 `prof.events()` 已缓存的解析结果，只执行一次原有 `key_averages()`。模块归属缓存最近模块，按已存在的父链处理，不重新构造整棵时间嵌套树，不自动导出 Trace。只有指定 `--module-report` 才读取原始 Kineto 事件并计算新增报表。
+
+本地检查：
+
+```bash
+python tools/check_profile_inference.py
+python tools/check_module_report.py
+```
+
+这些测试使用明确标识的模拟事件，验证嵌套与重复调用、区间并集、原生父链归属、设备唯一 Self、重复记录、GPU 标注排除、CPU-only 留空、缺失/歧义关联、分母、Hooks 清理及原有输出兼容。真实 ProGen2 的归属覆盖、8 Token 报表、报表额外开销以及原始 Benchmark 回归仍需服务器运行确认。

@@ -6,13 +6,16 @@ No ProGen2 weights or Chrome trace required. Prints JSON to stdout.
 import argparse
 from collections import Counter
 import json
+from pathlib import Path
 
 from profile_inference import ModuleScopes
+from module_report import write_module_report
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--device', default='cuda:0')
+    parser.add_argument('--report-dir', help='Also write module CSVs for this small-model probe')
     args = parser.parse_args()
     import torch
     from torch.profiler import profile, ProfilerActivity, record_function
@@ -74,6 +77,7 @@ def main():
                 attached_kernel_count=sum(len(getattr(e, 'kernels', [])) for e in cpu))
     result = getattr(getattr(prof, 'profiler', None), 'kineto_results', None)
     info['raw_kineto_available'] = result is not None
+    raw = None
     if result is not None:
         raw = result.events()
         device_events = [e for e in raw if str(e.device_type()).split('.')[-1] in ('CUDA', 'HIP')]
@@ -103,6 +107,12 @@ def main():
                 info['device_events_with_unique_cpu_link'] = linked
                 info['device_events_with_module_owner'] = owned
                 info['link_examples'] = examples
+    if args.report_dir:
+        directory = Path(args.report_dir).expanduser().resolve()
+        directory.mkdir(parents=True, exist_ok=True)
+        info['module_report'] = write_module_report(directory, 'probe', events, scopes.labels, raw,
+                                                    device.type == 'cuda', 'dcu_self', 30)
+        info['report_dir'] = str(directory)
     print(json.dumps(info, indent=2), flush=True)
 
 

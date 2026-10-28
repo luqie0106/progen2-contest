@@ -11,7 +11,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace as NS
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import profile_inference as subject
 
@@ -57,7 +57,8 @@ class ProfileChecks(unittest.TestCase):
         self.solution = NS(generate=self.generate, reset=lambda: self.calls.append('reset'))
         self.load = {'batch_size': 1, 'warmup_prefixes': ['warm'], 'prefixes': ['input'],
                      'reference_outputs': ['ACDE']}
-        self.args = NS(module_scopes=False, measure_unprofiled=True, activities='cpu+cuda', trace=False)
+        self.args = NS(module_scopes=False, measure_unprofiled=True, activities='cpu+cuda', trace=False,
+                       module_report=False, module_sort='dcu_self', module_top=30)
         self.prof = FakeProfiler()
         self.addCleanup(patch.stopall)
         patch.object(subject.contest, 'synchronize', lambda *_: self.calls.append('sync')).start()
@@ -129,7 +130,7 @@ class ProfileChecks(unittest.TestCase):
     def test_generate_failure_stops_profiler_and_closes_hooks(self):
         closed = []
         self.args.module_scopes = True
-        patch.object(subject, 'ModuleScopes', lambda *_: NS(handles=[1], close=lambda: closed.append(True))).start()
+        patch.object(subject, 'ModuleScopes', lambda *_: NS(handles=[1], labels={}, close=lambda: closed.append(True))).start()
         def fail(prefixes, tokens):
             if prefixes == ['input']:
                 raise RuntimeError('generate failed')
@@ -211,6 +212,42 @@ class ProfileChecks(unittest.TestCase):
         self.run_main(['--activities', 'cpu', '--no-module-scopes'], supported=('CPU',))
         saved = json.loads(next((self.run / 'profiles').glob('*/metadata.json')).read_text())
         self.assertEqual(saved['status'], 'completed')
+
+    def test_main_module_reports_keep_original_artifacts_and_reuse_events(self):
+        # Actual interval/correlation math is covered in check_module_report.py.
+        label = 'module::<root> [Model]'
+        root = NS(name=label, key=label, id=1, device_type='DeviceType.CPU', is_async=False,
+                  thread=1, cpu_parent=None, cpu_children=[], scope=7,
+                  time_range=NS(start=0, end=10, elapsed_us=lambda: 10))
+        op = NS(name='aten::mm', key='aten::mm', id=2, device_type='DeviceType.CPU', is_async=False,
+                thread=1, cpu_parent=root, cpu_children=[], scope=0,
+                time_range=NS(start=1, end=5, elapsed_us=lambda: 4))
+        root.cpu_children.append(op)
+        kernel = NS(name='kernel', key='kernel', device_type='DeviceType.CUDA',
+                    time_range=NS(elapsed_us=lambda: 3))
+        raw = NS(name=lambda: 'kernel', device_type=lambda: 'DeviceType.CUDA',
+                 linked_correlation_id=lambda: 2, correlation_id=lambda: 100,
+                 start_ns=lambda: 999000, duration_ns=lambda: 3000,
+                 device_index=lambda: 0, device_resource_id=lambda: 0)
+        self.prof.events = Mock(return_value=[root, op, kernel])
+        self.prof.profiler = NS(kineto_results=NS(events=lambda: [raw]))
+        patch.object(subject, 'ModuleScopes', lambda *_: NS(
+            handles=[1], labels={label: ('<root>', 'Model')}, close=lambda: None)).start()
+        self.run_main(['--profile-tokens', '2', '--module-report'])
+        path = next((self.run / 'profiles').glob('*/metadata.json'))
+        saved = json.loads(path.read_text())
+        self.assertEqual(saved['loads'][0]['module_report']['dcu_status'], 'correlated')
+        self.assertEqual(saved['loads'][0]['same'], 2)
+        for suffix in ('.csv', '.device.csv', '.modules.csv', '.module_ops.csv'):
+            self.assertTrue((path.parent / ('fixture' + suffix)).is_file())
+        self.assertFalse((path.parent / 'fixture.trace.json').exists())
+        self.prof.events.assert_called_once()
+
+    def test_module_report_requires_hooks(self):
+        with patch('sys.argv', ['profile_inference.py', '--module-report', '--no-module-scopes']):
+            with self.assertRaises(SystemExit) as error:
+                subject.main()
+        self.assertEqual(error.exception.code, 2)
 
 
 if __name__ == '__main__':

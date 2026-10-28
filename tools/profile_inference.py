@@ -13,6 +13,7 @@ import time
 import traceback
 from datetime import datetime, timezone
 from run_storage import create_run_dir
+from module_report import write_module_report
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -24,10 +25,12 @@ class ModuleScopes:
     def __init__(self, model, torch, record_function):
         self.handles = []
         self.active = []
+        self.labels = {}
         if not isinstance(model, torch.nn.Module):
             return
         for name, module in model.named_modules():
             label = f"module::{name or '<root>'} [{type(module).__name__}]"
+            self.labels[label] = (name or '<root>', type(module).__name__)
 
             def before(_module, _inputs, label=label):
                 scope = record_function(label)
@@ -38,11 +41,12 @@ class ModuleScopes:
                 self.active.pop().__exit__(None, None, None)
 
             self.handles.append(module.register_forward_pre_hook(before))
-            self.handles.append(module.register_forward_hook(after))
+            self.handles.append(module.register_forward_hook(after, always_call=True))
 
     def close(self):
         for handle in self.handles:
             handle.remove()
+        self.handles.clear()
         while self.active:
             self.active.pop().__exit__(None, None, None)
 
@@ -83,16 +87,20 @@ def write_events(path, events, device_requested=True):
     return {"self_cpu_sum_us": cpu_sum, "self_device_sum_us": device_sum, "event_count": len(rows)}
 
 
-def write_device_events(path, events):
+def write_device_events(path, events, annotation_names=()):
     """Export actual device activities separately from attributed operator time.
 
     Device activities may include copies as well as kernels. Never substitute
     a CPU event's duration when device activity capture is unavailable.
     """
     groups = {}
+    excluded = 0
     for event in events:
         kind = str(getattr(event, "device_type", "")).split(".")[-1].upper()
         if kind not in {"CUDA", "HIP"}:
+            continue
+        if event.key in annotation_names:
+            excluded += 1
             continue
         duration = event.time_range.elapsed_us()
         key = event.key
@@ -105,7 +113,8 @@ def write_device_events(path, events):
         writer.writeheader()
         writer.writerows(rows)
     return {"device_activity_count": sum(row["calls"] for row in rows),
-            "device_activity_sum_us": sum(row["total_device_us"] for row in rows)}
+            "device_activity_sum_us": sum(row["total_device_us"] for row in rows),
+            "device_annotation_count_excluded": excluded}
 
 
 class Progress:
@@ -223,9 +232,14 @@ def profile_load(solution, load, tokens, args, torch, device, progress, profile,
     with progress.phase("csv_write"):
         row.update(write_events(progress.run / f"{row['id']}.csv", events,
                                 device_requested=args.activities != "cpu"))
+    labels = scopes.labels if scopes is not None else {}
+    if args.activities != "cpu" or args.module_report:
+        with progress.phase("events_access"):
+            native_events = prof.events()  # Reuse the tree cached by key_averages().
     if args.activities != "cpu":
         with progress.phase("device_events_and_csv"):
-            row.update(write_device_events(progress.run / f"{row['id']}.device.csv", prof.events()))
+            row.update(write_device_events(progress.run / f"{row['id']}.device.csv", native_events,
+                                           set(labels) | {"contest_generate"}))
         row["device_activity_status"] = "recorded" if row["device_activity_count"] else "unavailable"
         if not row["device_activity_count"]:
             print("WARNING: no raw DCU device activities captured; attributed operator time alone "
@@ -240,6 +254,13 @@ def profile_load(solution, load, tokens, args, torch, device, progress, profile,
     if args.measure_unprofiled:
         normal_s = row["unprofiled_wall_time_s"]
         row["profiled_to_unprofiled_wall_ratio"] = row["profiled_wall_time_s"] / normal_s if normal_s else None
+    if args.module_report:
+        with progress.phase("module_report"):
+            kineto = getattr(getattr(prof, "profiler", None), "kineto_results", None)
+            raw_events = kineto.events() if args.activities != "cpu" and kineto is not None else None
+            row["module_report"] = write_module_report(
+                progress.run, row["id"], native_events, labels, raw_events,
+                args.activities != "cpu", args.module_sort, args.module_top)
     if args.trace:
         with progress.phase("chrome_trace_export"):
             prof.export_chrome_trace(str(progress.run / f"{row['id']}.trace.json"))
@@ -268,7 +289,14 @@ def main():
                         help="Diagnostic short generation including prefill; must not exceed load new_tokens")
     parser.add_argument("--measure-unprofiled", action="store_true",
                         help="Also time one synchronized call with identical inputs/tokens, without profiler/hooks")
+    parser.add_argument("--module-report", action="store_true",
+                        help="Write native event-based module reports (requires module scopes)")
+    parser.add_argument("--module-sort", choices=("dcu_self", "dcu_total", "cpu_self", "cpu_total", "calls"),
+                        default="dcu_self", help="Module hotspot sort (default: dcu_self)")
+    parser.add_argument("--module-top", type=positive, default=30, help="Number of module hotspots to print")
     args = parser.parse_args()
+    if args.module_report and not args.module_scopes:
+        parser.error("--module-report requires --module-scopes")
     contest.configure_runtime()
     import torch
     from tokenizers import Tokenizer
