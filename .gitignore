@@ -1,0 +1,35 @@
+# Model weights are distributed separately with the competition package.
+progen2/checkpoints/progen2-medium/pytorch_model.bin
+
+# Local environments, caches, and generated test results.
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.cache/
+results/
+.DS_Store
+
+# Python test files and test/coverage artifacts. Keep the official evaluator.
+test_*.py
+*_test.py
+!public_test.py
+tests/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Build and runtime artifacts.
+build/
+dist/
+*.egg-info/
+*.so
+*.log
+*.tmp
+*.swp
