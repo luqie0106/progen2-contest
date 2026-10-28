@@ -48,6 +48,37 @@ def write_csv(path, fields, rows):
         writer.writerows(rows)
 
 
+def cpu_link_index(cpu, raw_events):
+    """Keep Kineto frontend IDs separate from runtime IDs (PyTorch 2.4.1).
+
+    Exact CPU ID/thread/name joins raw and parsed CPU records; it never matches
+    kernel names or uses GPU timestamps to infer ownership.
+    """
+    all_cpu = defaultdict(list)
+    for event in cpu:
+        all_cpu[event.id].append(event)
+    frontend = set()
+    raw_cpu_count = 0
+    fields_available = True
+    for event in raw_events:
+        if str(event.device_type()).split('.')[-1].upper() != 'CPU':
+            continue
+        raw_cpu_count += 1
+        if not all(callable(getattr(event, field, None)) for field in
+                   ('correlation_id', 'linked_correlation_id', 'start_thread_id', 'name')):
+            fields_available = False
+            continue
+        if event.linked_correlation_id() == 0:
+            frontend.add((event.correlation_id(), event.start_thread_id(), event.name()))
+    if not raw_cpu_count or not fields_available:
+        return all_cpu, all_cpu, 'unique_cpu_id_without_frontend_metadata'
+    selected = defaultdict(list)
+    for event in cpu:
+        if (event.id, event.thread, event.name) in frontend:
+            selected[event.id].append(event)
+    return selected, all_cpu, 'kineto_frontend_linked_id_zero'
+
+
 def build_module_report(events, labels, raw_events=None, device_requested=True, hierarchy=None):
     """Return module rows, nearest-module operator rows and attribution diagnostics.
 
@@ -120,10 +151,9 @@ def build_module_report(events, labels, raw_events=None, device_requested=True, 
     device_denominator = 0.0
     module_device = defaultdict(lambda: [0.0, 0.0])  # total, self
     op_device = defaultdict(lambda: [0.0, 0.0])
+    link_policy = 'not_available'
     if device_requested and raw_events is not None and has_tree:
-        by_correlation = defaultdict(list)
-        for event in cpu:
-            by_correlation[event.id].append(event)
+        by_correlation, all_cpu, link_policy = cpu_link_index(cpu, raw_events)
         seen = set()
         name_ids = {}
         for raw in raw_events:
@@ -149,7 +179,12 @@ def build_module_report(events, labels, raw_events=None, device_requested=True, 
             counts['unique_device_events'] += 1
             duration = raw.duration_ns() / 1000.0
             device_denominator += duration
-            matches = by_correlation.get(raw.linked_correlation_id(), [])
+            link = raw.linked_correlation_id()
+            matches = by_correlation.get(link, [])
+            if len(all_cpu.get(link, [])) > 1:
+                counts['cpu_id_collision_events'] += 1
+                if len(matches) == 1:
+                    counts['namespace_resolved_device_events'] += 1
             if len(matches) != 1:
                 reason = 'ambiguous_cpu_links' if matches else 'missing_cpu_links'
                 counts[reason] += 1
@@ -217,6 +252,7 @@ def build_module_report(events, labels, raw_events=None, device_requested=True, 
         'dcu_pct_denominator_us': device_denominator if status == 'correlated' else None,
         'dcu_pct_denominator': 'sum of unique captured non-annotation device activity durations, including outside-module activities; blank for partial/unavailable',
         'dcu_status': status, 'cpu_tree_available': has_tree,
+        'cpu_link_policy': link_policy,
         'raw_kineto_available': raw_events is not None,
         'module_invocations': len(modules), 'module_paths': len(rows),
         'event_counts': dict(counts),

@@ -40,10 +40,10 @@ def format_row(row, partial):
     return f"calls={row['calls']:<6} {times} | avg/call {averages}"
 
 
-def category_table(rows, partial, averages=False):
-    title = 'Mean per call (us)' if averages else 'Module totals (us)'
+def category_table(rows, partial, averages=False, title=None, name_heading='Module type'):
+    title = title or ('Mean per call (us)' if averages else 'Module totals (us)')
     headings = ('CPU Total', 'CPU Self', 'DCU Total', 'DCU Self')
-    lines = [title, f"{'Module type':24} {'Calls':>7}" + ''.join(f' {name:>11}' for name in headings)]
+    lines = [title, f"{name_heading:24} {'Calls':>7}" + ''.join(f' {name:>11}' for name in headings)]
     for row in rows:
         name = row['name'] if len(row['name']) <= 24 else row['name'][:23] + '~'
         values = [number(row[key.replace('_us', '_avg_us') if averages else key],
@@ -67,6 +67,26 @@ def direct_ops_by_type(module_rows, op_rows):
     return {kind: list(rows.values()) for kind, rows in grouped.items()}
 
 
+def direct_ops_by_node(view):
+    """Aggregate only Self values under the nearest native module context."""
+    grouped = defaultdict(dict)
+    for row in view.rows.values():
+        if row['kind'] not in ('aten', 'other_function'):
+            continue
+        parent = row['parent_id']
+        while parent and view.rows[parent]['kind'] != 'module':
+            parent = view.rows[parent]['parent_id']
+        if not parent:
+            continue
+        name = row['name'] if row['kind'] == 'aten' else 'Other'
+        target = grouped[parent].setdefault(name, dict(name=name, calls=0, cpu_self_us=None, dcu_self_us=None))
+        target['calls'] += row['calls']
+        for key in ('cpu_self_us', 'dcu_self_us'):
+            if row[key] is not None:
+                target[key] = (target[key] or 0) + row[key]
+    return {node: list(rows.values()) for node, rows in grouped.items()}
+
+
 def direct_op_lines(title, module, rows, partial):
     lines = [f'{title} - Direct ATen operators (nearest module only)',
              '  CPU Total / Self (us): ' + number(module['cpu_total_us']) + ' / ' + number(module['cpu_self_us']),
@@ -78,10 +98,24 @@ def direct_op_lines(title, module, rows, partial):
         lines.append(f"  {name:30} {row['calls']:7d} {number(row['cpu_self_us']):>13} "
                      f"{number(row['dcu_self_us'], partial):>13}")
     if not rows:
-        lines.append('  No direct Function events recorded; child-module operators are excluded.')
+        lines.append('  No direct Function events recorded (empty leaf or child-only execution).')
     if any(row['name'] == 'Other' for row in rows):
         lines.append('  Other = non-ATen CPU Function events, not inferred RoPE/KV work.')
+    if module['dcu_self_us'] is not None:
+        without_function = module['dcu_self_us'] - sum(row['dcu_self_us'] or 0 for row in rows)
+        if without_function > 1e-5:
+            lines.append('  Module-owned DCU without Function link: ' + number(without_function, partial) + ' us')
     return lines
+
+
+def module_section(module, operators, components, partial):
+    lines = []
+    if components:
+        lines = [module['name'] + ' - actual child modules']
+        lines += category_table(components, partial,
+                                title='Child modules (inclusive; not added to Direct Self)', name_heading='Component')
+        lines.append('')
+    return lines + direct_op_lines(module['name'], module, operators, partial)
 
 
 class View:
@@ -368,18 +402,56 @@ class Hierarchy:
                   'Category/group CPU Total uses interval unions per thread/node; mean = displayed value / calls.',
                   '* = known partial device duration, NOT a complete total; n/a = unavailable. Device duration is not wall time.',
                   'RoPE/KV and QK vs AV are not inferred: unidentified work retains ATen names or Unattributed/Other.']
+        policy_lines = ['CPU link policy: ' + diagnostics['cpu_link_policy'],
+                        f"ID collision activities={counts.get('cpu_id_collision_events', 0)}, "
+                        f"namespace-resolved={counts.get('namespace_resolved_device_events', 0)}"]
+        header += policy_lines
         direct = direct_ops_by_type(module_rows, op_rows)
+        components = defaultdict(list)
+        children_by_node = defaultdict(list)
+        roles = defaultdict(list)
+        for row in grouped.rows.values():
+            if row['kind'] == 'module':
+                roles[row['module_type']].append(row)
+                if row['parent_id']:
+                    parent = grouped.rows[row['parent_id']]
+                    components[parent['module_type']].append(row)
+                    children_by_node[row['parent_id']].append(row)
+        node_operators = direct_ops_by_node(grouped)
+
+        def category_lines(category):
+            kind = category['module_type']
+            if len(roles[kind]) <= 1:
+                return module_section(category, direct.get(kind, []), components[kind], partial)
+            lines = [kind + ' - operators by actual module role']
+            lines += category_table(roles[kind], partial,
+                                    title='Role scopes (inclusive; do not sum parent/child totals)', name_heading='Role')
+            for role in roles[kind]:
+                parent = grouped.rows.get(role['parent_id'])
+                context = parent['module_type'] + ' / ' if parent is not None else ''
+                title = kind + ' / ' + context + role['name']
+                lines += [''] + module_section(dict(role, name=title),
+                                               node_operators.get(role['node_id'], []),
+                                               children_by_node[role['node_id']], partial)
+            return lines
+
         summary = header + ['\nModule categories (ranked by ' + field + '):']
         summary += category_table(categories, partial) + [''] + category_table(categories, partial, averages=True)
         for category in categories:
-            summary += [''] + direct_op_lines(category['name'], category,
-                                              direct.get(category['module_type'], []), partial)
+            summary += [''] + category_lines(category)
         focused = next((row for row in module_rows if row['module_path'] == self.expand), None)
         focus_lines = []
         if focused is not None:
             # The same grouping rule also combines runtime Function names for a selected path.
             focused_direct = direct_ops_by_type([focused], [row for row in op_rows if row['module_path'] == self.expand])
-            focus_lines = direct_op_lines(self.expand, focused, focused_direct.get(focused['module_type'], []), partial)
+            detail = self.views[1]
+            focus_children = []
+            for row in detail.rows.values():
+                if row['kind'] == 'module' and row['parent_id'] and not detail.rows[row['parent_id']]['parent_id']:
+                    role = row['module_paths'].rsplit('.', 1)[-1]
+                    focus_children.append(dict(row, name=f"{role} [{row['module_type']}]"))
+            focus_lines = module_section(dict(focused, name=self.expand),
+                                         focused_direct.get(focused['module_type'], []), focus_children, partial)
             summary += [''] + focus_lines
         (run / f'{load_id}.summary.txt').write_text('\n'.join(summary) + '\n', encoding='utf-8')
         tree = header + ['\nGrouped module -> Function -> device hierarchy:']
@@ -409,12 +481,11 @@ class Hierarchy:
             for view in self.views:
                 writer.writerows(view.rows.values())
         print('\n'.join(header[:6]), flush=True)
+        print('\n'.join(policy_lines), flush=True)
         print('\n'.join(category_table(categories[:top], partial)), flush=True)
         print('\n' + '\n'.join(category_table(categories[:top], partial, averages=True)), flush=True)
-        preferred = [row for row in categories if row['module_type'] in ('ProGenAttention', 'ProGenMLP')]
-        for category in preferred:
-            print('\n' + '\n'.join(direct_op_lines(category['name'], category,
-                                                  direct.get(category['module_type'], []), partial)), flush=True)
+        for category in categories[:top]:
+            print('\n' + '\n'.join(category_lines(category)), flush=True)
         if focus_lines:
             print('\n' + '\n'.join(focus_lines), flush=True)
         if partial:

@@ -10,7 +10,7 @@ from types import SimpleNamespace as NS
 
 from check_module_report import event, raw
 from module_report import build_module_report, write_module_report
-from hierarchy_report import category_table, direct_ops_by_type
+from hierarchy_report import Hierarchy, category_table, direct_ops_by_type, direct_ops_by_node
 
 
 def layers(count=27):
@@ -70,7 +70,7 @@ class HierarchyChecks(unittest.TestCase):
     def test_27_layers_group_into_categories_and_module_tree(self):
         result, rows, terminal = self.report()
         self.assertNotIn('transformer.h.26', terminal)
-        self.assertEqual(terminal.count('ProGenAttention'), 3)  # totals, means, direct operators
+        self.assertLess(terminal.count('ProGenAttention'), 10)  # grouped tables/components, never 27 layers
         attention = [row for row in rows if row['view'] == 'grouped' and
                      row['kind'] == 'module' and row['module_type'] == 'ProGenAttention']
         self.assertEqual(len(attention), 1)
@@ -230,6 +230,48 @@ class HierarchyChecks(unittest.TestCase):
         modules, ops, _ = build_module_report(self.events, self.labels, None, device_requested=False)
         grouped = direct_ops_by_type(modules, ops)
         self.assertTrue(all(row['dcu_self_us'] is None for rows in grouped.values() for row in rows))
+
+    def test_all_meaningful_types_and_actual_projection_roles_are_expanded(self):
+        _, _, terminal = self.report()
+        self.assertIn('Linear - operators by actual module role', terminal)
+        self.assertIn('aten::mm', terminal)
+        self.assertIn('aten::addmm', terminal)
+        self.assertIn('ProGenMLP - actual child modules', terminal)
+        self.assertIn('fc_in [Linear]', terminal)
+        self.assertIn('qkv_proj [Linear]', terminal)
+
+    def test_activation_type_has_its_own_operators(self):
+        mlp = next(e for e in self.events if e.name == 'module::transformer.h.0.mlp [ProGenMLP]')
+        name = 'module::transformer.h.0.mlp.act [NewGELUActivation]'
+        self.labels[name] = ('transformer.h.0.mlp.act', 'NewGELUActivation')
+        act = event(name, 90, 94, mlp, 50000)
+        act.scope = 7
+        tanh = event('aten::tanh', 91, 93, act, 50001)
+        self.events += [act, tanh]
+        self.devices += [raw(50001, 1, 50002)]
+        result, _, terminal = self.report()
+        self.assertIn('NewGELUActivation - Direct ATen operators', terminal)
+        self.assertIn('aten::tanh', terminal)
+        self.assertIn('act [NewGELUActivation]', terminal)
+        self.assertEqual(result['hierarchy']['accounting']['status'], 'pass')
+
+    def test_same_aten_name_stays_separate_for_qkv_and_mlp_linear_roles(self):
+        for e in self.events:
+            if e.name == 'aten::addmm':
+                e.name = e.key = 'aten::mm'
+        hierarchy = Hierarchy()
+        _, _, metadata = build_module_report(self.events, self.labels, self.devices, hierarchy=hierarchy)
+        grouped = hierarchy.views[0]
+        grouped.finish(metadata['dcu_status'], True)
+        operators = direct_ops_by_node(grouped)
+        roles = {row['name']: operators[row['node_id']] for row in grouped.rows.values()
+                 if row['kind'] == 'module' and row['module_type'] == 'Linear'}
+        qkv = next(row for row in roles['qkv_proj [Linear]'] if row['name'] == 'aten::mm')
+        fc = next(row for row in roles['fc_in [Linear]'] if row['name'] == 'aten::mm')
+        self.assertEqual(qkv['dcu_self_us'], 54)
+        self.assertEqual(fc['dcu_self_us'], 81)
+        self.assertEqual(qkv['calls'], 27)
+        self.assertEqual(fc['calls'], 27)
 
 
 if __name__ == '__main__':

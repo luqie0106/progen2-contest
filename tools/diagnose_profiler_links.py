@@ -106,10 +106,17 @@ def main():
         evidence = diagnose(run, load_id, events, labels, raw_events)
         result = original(run, load_id, events, labels, raw_events, *args, **kwargs)
         if evidence['status'] == 'collected':
+            counts = result['event_counts']
             evidence['matches_report_count'] = (
-                evidence['ambiguous_device_events'] == result['event_counts'].get('ambiguous_cpu_links', 0))
+                evidence['ambiguous_device_events'] == counts.get('cpu_id_collision_events', 0))
+            evidence['namespace_resolved_device_events'] = counts.get('namespace_resolved_device_events', 0)
+            evidence['remaining_ambiguous_device_events'] = counts.get('ambiguous_cpu_links', 0)
+            evidence['cpu_link_policy'] = result['cpu_link_policy']
         (run / f'{load_id}.link_diagnostic.json').write_text(json.dumps(evidence, indent=2), encoding='utf-8')
         result['link_diagnostic'] = evidence
+        print('Namespace resolution: ' + json.dumps({key: evidence.get(key) for key in (
+            'cpu_link_policy', 'namespace_resolved_device_events', 'remaining_ambiguous_device_events',
+            'matches_report_count')}), flush=True)
         return result
 
     profiler.write_module_report = with_evidence

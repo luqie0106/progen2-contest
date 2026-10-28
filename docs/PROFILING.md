@@ -210,7 +210,7 @@ python tools/check_hierarchy_report.py
 
 终端与 `summary.txt` 的模块汇总拆成两张 80 列窄表：Total/Self 总量表和每次调用均值表，各自重复明确的列标题，避免将八个数值挤到同一行自动折行。过长的类别/算子显示名称以 `~` 缩写，原始名称仍保留在 CSV。
 
-第二层默认在终端展开 `ProGenAttention` 和 `ProGenMLP` 的 Direct ATen operators；`summary.txt` 保留全部模块类别的直接算子表。指定 `--module-expand transformer.h.0.attn` 时，终端和摘要还会给出这个确切路径自身的算子 Self 表。算子列表优先按 DCU Self 排序，没有设备时长时按 CPU Self 排序。
+第二层在终端展开当前类别榜中实际有直接算子或子模块的类别（包括 Attention、Linear、GELU、LayerNorm、Embedding 等）；`summary.txt` 保留全部模块类别的直接算子表。指定 `--module-expand transformer.h.0.attn` 时，终端和摘要还会给出这个确切路径自身的算子 Self 表。算子列表优先按 DCU Self 排序，没有设备时长时按 CPU Self 排序。
 
 这层展示仅对已有 `module_ops` 按实际所属模块类型合并，并只累加 `cpu_self_us` / `dcu_self_us`。QKV、输出投影、GELU 等若作为独立子模块执行，其算子不会混入 Attention/MLP 自身的 Direct 列表。嵌套 `aten::linear -> aten::mm` 的 Total 也不会相加作为 Self。`Other` 只合并这些直接归属行里的非 ATen CPU Function；未能关联模块的设备活动继续留在全局 Unattributed/Other，不能猜测属于某类模块。
 
@@ -231,4 +231,23 @@ python -u tools/diagnose_profiler_links.py \
   --activities cpu+cuda --module-scopes --module-report --module-top 12
 ```
 
-本轮目录新增 `*.ambiguous_devices.csv`（歧义活动的完整名称、设备、时间和 correlation）、`*.ambiguous_cpu.csv`（同 ID 的各个 CPU 候选、scope、线程、父事件、模块及挂载 Kernel 数）、`*.ambiguous_raw_cpu.csv`（原始 CPU 记录的 linked ID 等字段）、`*.link_diagnostic.json`（数量、时长及候选组合汇总）。`matches_report_count` 用于核对诊断枚举数与原报表的歧义数量。CSV 仅用于解释碰撞；时间字段不用于猜测 Kernel 归属。检查候选的 ID 语义与原生关联方式后，再决定是否需要修改关联算法。
+本轮目录新增 `*.ambiguous_devices.csv`（歧义活动的完整名称、设备、时间和 correlation）、`*.ambiguous_cpu.csv`（同 ID 的各个 CPU 候选、scope、线程、父事件、模块及挂载 Kernel 数）、`*.ambiguous_raw_cpu.csv`（原始 CPU 记录的 linked ID 等字段）、`*.link_diagnostic.json`（数量、时长及候选组合汇总）。`matches_report_count` 用于核对诊断枚举数与报表筛选前的 `cpu_id_collision_events`；`namespace_resolved_device_events` 与 `remaining_ambiguous_device_events` 区分已消歧和仍未解决的活动。CSV 仅用于解释碰撞；时间字段不用于猜测 Kernel 归属。检查候选的 ID 语义与原生关联方式后，再决定是否需要修改关联算法。
+
+
+### 前端/runtime correlation ID 区分与实际子模块组成
+
+用户服务器回传的 CPU 候选样本表明，同一个 ID 可同时表示 ATen 前端事件（原始 `linked_correlation_id=0`）与 HIP runtime 事件（linked ID 指向另一前端事件）。例如 ID 397 的 `aten::mul` 属于 `mlp.act`，而同 ID 的 `hipLaunchKernel` 属于 Attention，不能混成一个查找域，也不能凭名称、时间或模块挑选候选。
+
+有完整原始 CPU 元数据时，报表先按 [PyTorch 2.4.1 原生关联规则](https://github.com/pytorch/pytorch/blob/v2.4.1/torch/autograd/profiler.py) 保留 linked ID 为零的前端记录，再通过 CPU ID、线程与 CPU 名称的精确组合找到解析后的 CPU 事件。这里的名称仅用于联接两个 CPU 记录，不用于推测 Kernel 的功能或模块。GPU 仍通过显式 linked ID 连接前端 CPU 事件。若筛选后仍有多个候选，则继续标为 ambiguous；没有匹配候选则为 missing，不强行恢复。没有完整原始 CPU 字段时维持原来的唯一 ID 保守查找，并在 `cpu_link_policy` 明示策略。
+
+`cpu_link_policy=kineto_frontend_linked_id_zero` 表示启用了原生前端 ID 域筛选。终端和元数据单列原始 ID 碰撞活动数、由域筛选解决的数量；是否能恢复该服务器全部 971 条活动必须由下一轮实测确认。诊断入口的 ambiguous CSV 仍保存筛选前碰撞证据，原文件名保持兼容。CPU 统计、采集配置、原始算子及设备 CSV 不变，模块/算子 DCU 归属可因正确消歧而增加。
+
+终端和摘要还会在每个类别下显示由原生模块父链确定的直接子模块表。Attention 下分别列实际 `qkv_proj`、`out_proj`；MLP 下分别列 `fc_in`、`act`、`fc_out` 等存在且执行过的模块。子模块表展示包含后代的 Total/Self，下面的 Direct 算子表仍仅显示父模块自身的事件，二者不相加。GELU、LayerNorm、Embedding 等的直接算子自动单独展开，不再只展开 Attention/MLP。指定层的详细部分同样显示该层自己的子模块，避免用跨层合计冒充单层统计。
+
+### 完整模块角色与内部 Self 展示
+
+终端在 `--module-top` 指定的类别范围内为每个类别生成详细说明，包括没有直接 Function 事件的叶模块。具有相同类型但不同实际上下文的模块（例如 Linear）会分别按原生模块树中的角色展开：QKV 投影、输出投影、MLP 的 FC In/Out、LM Head 等只在实际执行过对应模块时出现。每个角色分别展示 CPU/DCU Total/Self 和其直接算子的 CPU/DCU Self；MLP 同时展示真实子模块 `fc_in/act/fc_out` 等的 Self，父模块 Direct 不混入这些子模块的算子。
+
+角色级算子汇总直接使用当前分层事件树中最近的模块节点，不再通过模块路径字符串切分已有总量。因此即使不同角色都调用 `aten::mm`，也分别保留其真实归属。全模型类别表和角色表是同一批事件的不同视图，不能再次相加；类别/角色内部的 Direct 只使用算子 Self，不能累加嵌套算子的 Total。只有模块关联而没有 Function 关联的设备时长会单列说明，不伪造 ATen 行。
+
+验证时检查新的 `CPU link policy`、`ID collision activities` 与 `namespace-resolved` 行，然后运行原离线守恒检查。当前采集和前端 ID 关联改进不测量 TTFT/TPS；此类正常推理指标应由独立、无 Profiler 的可观测测试测量，保留比赛 Benchmark 的既有逻辑。
