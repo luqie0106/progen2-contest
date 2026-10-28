@@ -20,5 +20,6 @@
 - [`submission/solution.py`](submission/solution.py)：学生需要完成的接口骨架，尚未实现推理。
 - [`public_test.py`](public_test.py)：自动运行四项任务，检查输出、比较FP32参考结果并记录耗时；请勿修改。
 - [`public_test_data/public_cases.json`](public_test_data/public_cases.json)：固定测试输入、预热输入及已提供的FP32参考结果。
+- [`docs/PROFILING.md`](docs/PROFILING.md)：服务器测试记录的独立保存方式和算子级性能分析。
 
 全部命令在题目包根目录执行。首次使用前请先阅读上述说明，不要直接运行尚未完成的学生接口骨架。
