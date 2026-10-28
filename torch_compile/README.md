@@ -60,7 +60,7 @@ JSON 的 `backend_compiled_runtime_not_certified` 只表示后端返回了可调
 
 ## 工具与验收分工
 
-- `tools/probe_torch_compile.py`：实际执行 FP32 Inductor 运算；primitive 不需要权重或 Transformers。其他 scope 使用 AST 提取仓库原模型定义与已安装的真实 GELU，无权重加载；覆盖 B=1/2/1、Q=8/1/1/3、KV 增长、第二次请求缓存复用。`--real-width` 使用 E=1536/H=16/D=96/rotary=48，仍是短序列单 Block。
+- `tools/probe_torch_compile.py`：实际执行 FP32 Inductor 运算；primitive 不需要权重或 Transformers。其他 scope 使用 AST 提取仓库原模型定义与已安装的真实 GELU，无权重加载；覆盖 B=1/2/1、Q=8/1/1/3、KV 增长、第二次请求缓存复用。`--real-width` 使用 E=1536/H=16/D=96/rotary=48；`--instances 27` 比较 27 个独立 Block 实例，各自维护 KV，不构成串联的完整模型。
 - 探针以 FP32 `rtol=2e-5, atol=2e-6` 比较输出；非 Block 配置要求 KV 逐位一致。Block 会改变 QKV/LayerNorm 的归约顺序，KV 与输出使用上述容差，并检查参数不变。**这些不是完整生成验收。**
 - `tools/check_torch_compile.py`：配置、实例隔离、参数、无 Compile 对照、禁用环境、后端错误、Eager 陷阱、Graph Break 拒绝、SDPA 拒绝及官方加载接口测试；不把 mock 编译当成真实编译成功。
 - `tools/diagnose_torch_compile.py`：使用完整模型和原有四负载，首次请求及两次复用请求分别记录耗时、逐请求新增编译/重编译/Graph Break、原参考 same/total，并给出复用均值。独立诊断，不能替代正式 Benchmark。
@@ -101,6 +101,25 @@ MLP / dynamic=False 通过 12 次比较，后端调用 6 次，最大误差 0。
 
 初始 `fusion` / Torch 2.1.2 primitive 的实际编译失败：缺少 `pkg_resources`。该环境也没有 Transformers，因此不能执行需要真实 GELU 的夹具；没有安装修复或 Eager 降级。
 未运行本地全模型权重加载、完整生成一致率、DCU Benchmark 或真实设备 Profile。
+
+## 逐层绑定方法缓存修复（2026-10-28）
+
+用户回传的 `bc17a49` 服务器日志表明：primitive 与单 Block GELU 探针成功执行了 Inductor，
+但完整模型的 GELU 路径因 `___check_obj_id(L['fn'], ...)` 连续重编译，触及默认缓存上限 8。
+当时只有 original 完成正式 Benchmark 和 Profile，Compile 配置没有端到端成绩。
+
+原因是所有 `strict_entry` 共享 code object，却各自捕获不同层的绑定方法对象。
+现在按原始 unbound function 在 Session 内复用编译入口，再将 compiled callable 绑定到各模块，
+使模块成为显式参数，闭包不再捕获逐层绑定方法。不同 Session 不共享编译入口。
+不提高缓存上限，保留 fullgraph、异常传播及 Eager 陷阱。
+
+修复后，本地现有 Torch 2.13.0 CPU 环境控制测试 11 项通过；四个配置分别使用
+27 个独立实例，完成 324 次输出/KV 比较。后端调用总数为 GELU 5、MLP 5、Attention 6、Block 8，
+没有随 27 个实例逐层增加。最大误差分别为 0、0、2.38418579e-7、9.53674316e-7。
+另有结构回归检查保证编译入口只捕获未绑定函数，避免依赖新版 Dynamo 自动泛化绑定方法而漏检。
+
+服务器脚本已将模块探针升级为真实宽度的 27 实例检查（两套参数需要额外设备内存），
+通过后再加载完整模型。修复仍需用户在海光 Torch 2.4.1 上复测；CPU 测试不证明服务器已恢复或获得提速。
 
 ## 服务器命令
 

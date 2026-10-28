@@ -22,8 +22,13 @@ def main():
     parser.add_argument('--mode', choices=('default', 'reduce-overhead'), default='default')
     parser.add_argument('--dynamic', choices=('auto', 'true', 'false'), default='auto')
     parser.add_argument('--real-width', action='store_true', help='Use medium E=1536,H=16,D=96; short sequences')
+    parser.add_argument('--instances', type=int, default=1, help='Independent Block instances sharing compiled code')
     parser.add_argument('--report', type=Path, required=True)
     args = parser.parse_args()
+    if args.instances < 1:
+        parser.error('--instances must be positive')
+    if args.instances != 1 and args.scope in ('primitive', 'rope'):
+        parser.error('--instances only applies to module scopes')
     args.report.parent.mkdir(parents=True, exist_ok=True)
     data = dict(environment(), arguments={k: str(v) for k, v in vars(args).items()},
                 purpose='tensor_diagnostic_not_generation_acceptance', status='running', calls=[])
@@ -60,7 +65,8 @@ def main():
             else:
                 from torch_compile.fixtures import definitions
                 ns, config = definitions(args.real_width)
-                reference = ns['ProGenBlock'](config).eval().to(device)
+                reference = torch.nn.ModuleList([ns['ProGenBlock'](config)
+                                                 for _ in range(args.instances)]).eval().to(device)
                 candidate = copy.deepcopy(reference)
                 state_keys = list(candidate.state_dict())
                 install(candidate, session)
@@ -72,18 +78,21 @@ def main():
                     raise AssertionError('SDPA is forbidden')
                 with patch('torch.nn.functional.scaled_dot_product_attention', new=forbidden_sdpa):
                     for batch in (1, 2, 1):
-                        ref_kv = opt_kv = None
+                        ref_caches = [None] * args.instances
+                        opt_caches = [None] * args.instances
                         for length in (8, 1, 1, 3):
-                            x = torch.randn(batch, length, config.hidden_size, device=device)
-                            expected, actual = run(
-                                data, session, device,
-                                lambda: reference(x, layer_past=ref_kv, use_cache=True),
-                                lambda: candidate(x, layer_past=opt_kv, use_cache=True),
-                                f'B{batch}_Q{length}_K{(0 if ref_kv is None else ref_kv[0].size(-2)) + length}')
-                            ref_kv, opt_kv = expected[1], actual[1]
-                            if args.scope != 'compile-block':
-                                for a, b in zip(ref_kv, opt_kv):
-                                    torch.testing.assert_close(a, b, rtol=0, atol=0)
+                            for index, (ref_block, opt_block) in enumerate(zip(reference, candidate)):
+                                ref_kv, opt_kv = ref_caches[index], opt_caches[index]
+                                x = torch.randn(batch, length, config.hidden_size, device=device)
+                                expected, actual = run(
+                                    data, session, device,
+                                    lambda: ref_block(x, layer_past=ref_kv, use_cache=True),
+                                    lambda: opt_block(x, layer_past=opt_kv, use_cache=True),
+                                    f'instance{index}_B{batch}_Q{length}_K{(0 if ref_kv is None else ref_kv[0].size(-2)) + length}')
+                                ref_caches[index], opt_caches[index] = expected[1], actual[1]
+                                if args.scope != 'compile-block':
+                                    for a, b in zip(expected[1], actual[1]):
+                                        torch.testing.assert_close(a, b, rtol=0, atol=0)
                 for key, value in reference.state_dict().items():
                     torch.testing.assert_close(value, candidate.state_dict()[key], rtol=0, atol=0)
         if (not any(e['status'] == 'compiled' for e in session.events)

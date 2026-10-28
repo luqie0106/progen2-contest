@@ -52,6 +52,46 @@ class CompileChecks(unittest.TestCase):
                 torch.testing.assert_close(a, b, rtol=0, atol=0)
             self.assertNotIn('forward', ref.__dict__)
 
+    def test_27_instances_share_unbound_entry_without_capturing_owner(self):
+        # Structural regression for the exact Torch 2.4 fn-ID guard: newer
+        # Dynamo versions can hide it by generalizing bound methods themselves.
+        ns, config = definitions()
+        for scope in ('compile-gelu', 'compile-mlp', 'compile-attention', 'compile-block'):
+            model = torch.nn.ModuleList([ns['ProGenBlock'](config) for _ in range(27)]).eval()
+            entries = []
+            def fake_compile(fn, **kwargs):
+                entries.append(fn)
+                return fn
+            with patch('torch.compile', side_effect=fake_compile):
+                session = Session(Settings(scope))
+                install(model, session)
+            self.assertEqual(len(session.targets), 27)
+            self.assertEqual(len(entries), 1)
+            captured = dict(zip(entries[0].__code__.co_freevars,
+                                (c.cell_contents for c in entries[0].__closure__)))
+            self.assertEqual(set(captured), {'fn'})
+            self.assertIsInstance(captured['fn'], type(lambda: None))
+            self.assertFalse(hasattr(captured['fn'], '__self__'))
+            if scope == 'compile-gelu':
+                methods = [block.mlp.act.forward for block in model]
+                owners = [block.mlp.act for block in model]
+            elif scope == 'compile-mlp':
+                methods = [block.mlp.forward for block in model]
+                owners = [block.mlp for block in model]
+            elif scope == 'compile-attention':
+                methods = [block.attn._attn for block in model]
+                owners = [block.attn for block in model]
+            else:
+                methods = [block.forward for block in model]
+                owners = list(model)
+            for method, owner in zip(methods, owners):
+                self.assertIs(method.__func__, entries[0])
+                self.assertIs(method.__self__, owner)
+            independent = Session(Settings(scope))
+            with patch('torch.compile', side_effect=fake_compile):
+                install(ns['ProGenBlock'](config).eval(), independent)
+            self.assertEqual(len(entries), 2)
+
     def test_backend_error_propagates(self):
         session = Session(Settings())
         graph = torch.fx.symbolic_trace(lambda x: x.sin())

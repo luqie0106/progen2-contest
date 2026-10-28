@@ -2,11 +2,13 @@
 import atexit
 from dataclasses import asdict, dataclass
 import json
+from inspect import ismethod
 import os
 from pathlib import Path
 import subprocess
 import time
 import traceback
+from types import MethodType
 
 import torch
 
@@ -61,6 +63,7 @@ class Session:
         self.report = Path(report).resolve() if report else None
         self.events = []
         self.targets = []
+        self.compiled_functions = {}
         self.data = dict(environment(), settings=vars(settings), status='configured',
                          targets=self.targets, backend_events=self.events,
                          fullgraph=settings.scope != 'original', sdpa_pattern_matching=False)
@@ -153,13 +156,24 @@ class Session:
             self.save()
 
     def compile(self, fn, label):
+        # A captured bound method has a different identity for every layer.
+        # Torch 2.4 guards that identity and exhausts the shared code cache.
+        # Compile the common unbound function once; pass the module explicitly.
+        owner = fn.__self__ if ismethod(fn) else None
+        function = fn.__func__ if owner is not None else fn
+        self.targets.append(label)
+        if function not in self.compiled_functions:
+            self.compiled_functions[function] = self._compile_function(function)
+        compiled = self.compiled_functions[function]
+        return MethodType(compiled, owner) if owner is not None else compiled
+
+    def _compile_function(self, fn):
         # If Dynamo ever skips this frame (disabled/cache limit/unsupported
         # environment), eager execution of the wrapper must fail explicitly.
         def strict_entry(*args, **kwargs):
             if not torch._dynamo.is_compiling():
                 raise RuntimeError('Dynamo attempted eager fallback for a compiled target')
             return fn(*args, **kwargs)
-        self.targets.append(label)
         return torch.compile(strict_entry, backend=self.backend, fullgraph=True,
                              dynamic=self.settings.dynamic_value)
 

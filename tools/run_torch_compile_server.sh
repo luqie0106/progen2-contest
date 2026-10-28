@@ -22,7 +22,7 @@ printf 'scope=%s\nmode=%s\ndynamic=%s\n' "$scope" "$mode" "$dynamic" > "$run_roo
 if [[ "$scope" != original ]]; then
   python -u tools/probe_torch_compile.py --device cuda:0 --mode "$mode" --dynamic "$dynamic" \
     --report "$run_root/primitive.json" 2>&1 | tee "$run_root/primitive.log"
-  python -u tools/probe_torch_compile.py --device cuda:0 --scope "$scope" --real-width \
+  python -u tools/probe_torch_compile.py --device cuda:0 --scope "$scope" --real-width --instances 27 \
     --mode "$mode" --dynamic "$dynamic" --report "$run_root/scope.json" 2>&1 | tee "$run_root/scope.log"
 fi
 # Distinguish first full generation, backend compilation, and reuse calls.
