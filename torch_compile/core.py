@@ -1,0 +1,187 @@
+"""Compile existing callables only; never replace the model's computation."""
+import atexit
+from dataclasses import asdict, dataclass
+import json
+import os
+from pathlib import Path
+import subprocess
+import time
+import traceback
+
+import torch
+
+CONFIGS = ('original', 'compile-gelu', 'compile-mlp', 'compile-attention', 'compile-block')
+
+
+@dataclass(frozen=True)
+class Settings:
+    scope: str = 'compile-mlp'
+    mode: str = 'default'
+    dynamic: str = 'auto'
+
+    def __post_init__(self):
+        if self.scope not in CONFIGS:
+            raise ValueError(f'Unknown compile scope: {self.scope}')
+        if self.mode not in ('default', 'reduce-overhead'):
+            raise ValueError(f'Unknown compile mode: {self.mode}')
+        if self.dynamic not in ('auto', 'true', 'false'):
+            raise ValueError(f'Unknown dynamic policy: {self.dynamic}')
+
+    @property
+    def dynamic_value(self):
+        return {'auto': None, 'true': True, 'false': False}[self.dynamic]
+
+    @classmethod
+    def environment(cls):
+        return cls(os.getenv('PROGEN_COMPILE_SCOPE', 'compile-mlp'),
+                   os.getenv('PROGEN_COMPILE_MODE', 'default'),
+                   os.getenv('PROGEN_COMPILE_DYNAMIC', 'auto'))
+
+
+def synchronize(device):
+    if torch.device(device).type == 'cuda':
+        torch.cuda.synchronize(device)
+
+
+def environment():
+    root = Path(__file__).resolve().parents[1]
+    def git(*args):
+        p = subprocess.run(['git', '-C', str(root), *args], capture_output=True, text=True)
+        return p.stdout.strip() if p.returncode == 0 else None
+    return dict(torch=torch.__version__, hip=torch.version.hip,
+                git_commit=git('rev-parse', 'HEAD'), git_branch=git('branch', '--show-current'),
+                git_status=git('status', '--short'),
+                cache={k: os.getenv(k) for k in ('TORCHINDUCTOR_CACHE_DIR', 'TRITON_CACHE_DIR', 'TORCH_LOGS')})
+
+
+class Session:
+    """Count backend invocations, not kernels; only compile-time/exit I/O."""
+    def __init__(self, settings, report=None):
+        self.settings = settings
+        self.report = Path(report).resolve() if report else None
+        self.events = []
+        self.targets = []
+        self.data = dict(environment(), settings=vars(settings), status='configured',
+                         targets=self.targets, backend_events=self.events,
+                         fullgraph=settings.scope != 'original', sdpa_pattern_matching=False)
+        self.counter_start = {}
+        self.metric_ids_start = set()
+        self.delegate = None
+        if settings.scope != 'original':
+            if not callable(getattr(torch, 'compile', None)):
+                raise RuntimeError('torch.compile is unavailable')
+            import torch._dynamo.config as config
+            if config.suppress_errors or config.disable or os.getenv('TORCH_COMPILE_DISABLE') == '1':
+                raise RuntimeError('Compile disabled or suppress_errors enabled; eager fallback is forbidden')
+            # Use the exact mode adapter used by torch.compile(backend="inductor").
+            # This is a checked private Torch 2.1/2.4 dependency, not a substitute backend.
+            wrapper = getattr(torch, '_TorchCompileInductorWrapper', None)
+            if wrapper is None:
+                raise RuntimeError('This Torch lacks the required Inductor mode adapter')
+            self.delegate = wrapper(settings.mode, None, settings.dynamic_value)
+            # Inductor can itself recognize attention and insert SDPA. Disable
+            # FX pattern replacement for this isolated original-Attention experiment.
+            self.delegate.apply_options({'pattern_matcher': False})
+            self.data['inductor_options'] = self.delegate.config.copy()
+            from torch._dynamo.utils import counters
+            import torch._dynamo.utils as utils
+            metrics = getattr(utils, 'get_compilation_metrics', None)
+            if metrics is not None:
+                self.metric_ids_start = {id(m) for m in metrics()}
+            self.counter_start = {str(k): dict(v) for k, v in counters.items()}
+        if self.report:
+            self.report.parent.mkdir(parents=True, exist_ok=True)
+            atexit.register(self.save)
+
+    def snapshot(self):
+        data = dict(self.data)
+        data['backend_invocations'] = len(self.events)
+        data['backend_compile_s'] = sum(e['duration_s'] for e in self.events)
+        known = [e['is_recompile'] for e in self.events if e.get('is_recompile') is not None]
+        data['recompilation_backend_invocations'] = sum(known) if len(known) == len(self.events) else None
+        if self.delegate is not None:
+            from torch._dynamo.utils import counters
+            data['dynamo_counter_delta'] = {
+                str(k): {str(n): count - self.counter_start.get(str(k), {}).get(n, 0)
+                         for n, count in value.items()
+                         if count != self.counter_start.get(str(k), {}).get(n, 0)}
+                for k, value in counters.items()}
+            import torch._dynamo.utils as utils
+            metrics = getattr(utils, 'get_compilation_metrics', None)
+            data['frame_compilation_metrics'] = (
+                [asdict(m) for m in metrics() if id(m) not in self.metric_ids_start]
+                if metrics is not None else None)
+            data['frame_metrics_note'] = 'Version-dependent bounded Torch metrics; null means unavailable.'
+        return data
+
+    def save(self):
+        if self.report:
+            self.report.write_text(json.dumps(self.snapshot(), indent=2, default=str) + '\n')
+
+    def backend(self, graph, inputs):
+        if any('scaled_dot_product' in str(n.target) or 'flash_attention' in str(n.target)
+               for n in graph.graph.nodes):
+            raise RuntimeError('SDPA/Flash is forbidden in this experiment')
+        event = dict(index=len(self.events), start_unix_s=time.time(),
+                     inputs=[dict(shape=[str(d) for d in x.shape], dtype=str(x.dtype),
+                                  stride=[str(d) for d in x.stride()], device=str(x.device))
+                             if isinstance(x, torch.Tensor) else str(x) for x in inputs])
+        from torch import _guards
+        context = getattr(_guards, 'CompileContext', None)
+        compile_id = context.current_compile_id() if context is not None else None
+        event['compile_id'] = str(compile_id) if compile_id is not None else None
+        ordinal = getattr(compile_id, 'frame_compile_id', None)
+        event['is_recompile'] = ordinal > 0 if ordinal is not None else None
+        self.events.append(event)
+        start = time.perf_counter()
+        try:
+            compiled = self.delegate(graph, inputs)
+            event['status'] = 'compiled'
+            self.data['status'] = 'backend_compiled_runtime_not_certified'
+            return compiled
+        except BaseException as exc:
+            from torch._dynamo import exc as dynamo_exc
+            restart = getattr(dynamo_exc, 'RestartAnalysis', ())
+            event['status'] = 'framework_restart' if isinstance(exc, restart) else 'failed'
+            event['traceback'] = traceback.format_exc()
+            self.data['status'] = event['status']
+            # Propagate everything. Dynamo may handle its own analysis restart;
+            # this experiment never retries or substitutes an eager backend.
+            raise
+        finally:
+            event['duration_s'] = time.perf_counter() - start
+            self.save()
+
+    def compile(self, fn, label):
+        # If Dynamo ever skips this frame (disabled/cache limit/unsupported
+        # environment), eager execution of the wrapper must fail explicitly.
+        def strict_entry(*args, **kwargs):
+            if not torch._dynamo.is_compiling():
+                raise RuntimeError('Dynamo attempted eager fallback for a compiled target')
+            return fn(*args, **kwargs)
+        self.targets.append(label)
+        return torch.compile(strict_entry, backend=self.backend, fullgraph=True,
+                             dynamic=self.settings.dynamic_value)
+
+
+def install(model, session):
+    scope = session.settings.scope
+    if scope == 'original':
+        return []
+    if model.training or any(p.dtype != torch.float32 for p in model.parameters()):
+        raise ValueError('Compile experiment requires an eval FP32 model')
+    # Work on instances only: no global class/function replacement, no OptimizedModule.
+    choices = {'compile-gelu': ('ProGenMLP', 'act'),
+               'compile-mlp': ('ProGenMLP', 'forward'),
+               'compile-attention': ('ProGenAttention', '_attn'),
+               'compile-block': ('ProGenBlock', 'forward')}
+    kind, method = choices[scope]
+    for path, module in model.named_modules():
+        if type(module).__name__ != kind:
+            continue
+        target = module.act if method == 'act' else module
+        attr = 'forward' if method == 'act' else method
+        setattr(target, attr, session.compile(getattr(target, attr), f'{path}.{method}'))
+    if not session.targets:
+        raise RuntimeError(f'No actual {kind} modules found')
+    return session.targets
