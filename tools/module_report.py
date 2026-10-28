@@ -4,6 +4,7 @@ No model-specific guesses, timestamp-based device ownership, or trace export.
 """
 from collections import Counter, defaultdict
 import csv
+from hierarchy_report import Hierarchy
 
 
 MODULE_FIELDS = [
@@ -47,7 +48,7 @@ def write_csv(path, fields, rows):
         writer.writerows(rows)
 
 
-def build_module_report(events, labels, raw_events=None, device_requested=True):
+def build_module_report(events, labels, raw_events=None, device_requested=True, hierarchy=None):
     """Return module rows, nearest-module operator rows and attribution diagnostics.
 
     labels maps exact labels installed by ModuleScopes to (path, type).
@@ -113,6 +114,8 @@ def build_module_report(events, labels, raw_events=None, device_requested=True):
         else:
             row['cpu_self_us'] = None
 
+    if hierarchy is not None:
+        hierarchy.prepare(cpu, modules, parents, children, labels, owner, has_tree)
     counts = Counter()
     device_denominator = 0.0
     module_device = defaultdict(lambda: [0.0, 0.0])  # total, self
@@ -148,15 +151,22 @@ def build_module_report(events, labels, raw_events=None, device_requested=True):
             device_denominator += duration
             matches = by_correlation.get(raw.linked_correlation_id(), [])
             if len(matches) != 1:
-                counts['ambiguous_cpu_links' if matches else 'missing_cpu_links'] += 1
+                reason = 'ambiguous_cpu_links' if matches else 'missing_cpu_links'
+                counts[reason] += 1
+                if hierarchy is not None:
+                    hierarchy.device(None, None, name, duration, reason)
                 continue
             event = matches[0]
             counts['unique_cpu_links'] += 1
             module = owner(event)
             if module is None:
                 counts['outside_module_events'] += 1
+                if hierarchy is not None:
+                    hierarchy.device(event, None, name, duration, 'outside_module')
                 continue
             counts['owned_device_events'] += 1
+            if hierarchy is not None:
+                hierarchy.device(event, module, name, duration, 'owned')
             module_device[labels[module.name][0]][1] += duration
             # A repeated path in a recursive module still receives this event once.
             visited_paths = set()
@@ -214,8 +224,10 @@ def build_module_report(events, labels, raw_events=None, device_requested=True):
     return list(rows.values()), list(op_rows.values()), diagnostics
 
 
-def write_module_report(run, load_id, events, labels, raw_events, device_requested, sort, top):
-    modules, ops, diagnostics = build_module_report(events, labels, raw_events, device_requested)
+def write_module_report(run, load_id, events, labels, raw_events, device_requested, sort, top,
+                        expand=None, kernels=False):
+    hierarchy = Hierarchy(expand)
+    modules, ops, diagnostics = build_module_report(events, labels, raw_events, device_requested, hierarchy)
     field = sort + '_us' if sort != 'calls' else 'calls'
     if modules and not any(row[field] is not None for row in modules):
         field = 'cpu_self_us'
@@ -224,12 +236,7 @@ def write_module_report(run, load_id, events, labels, raw_events, device_request
     write_csv(run / f'{load_id}.modules.csv', MODULE_FIELDS, modules)
     write_csv(run / f'{load_id}.module_ops.csv', OP_FIELDS, ops)
     diagnostics['effective_sort'] = field
-    print(f"Module hotspots ({field}, microseconds), DCU attribution={diagnostics['dcu_status']}", flush=True)
-    print(f"{'module':48} {'calls':>7} {'CPU total':>12} {'CPU self':>12} {'DCU total':>12} {'DCU self':>12}", flush=True)
-    for row in modules[:top]:
-        times = ['n/a' if row[name] is None else f'{row[name]:.2f}' for name in
-                 ('cpu_total_us', 'cpu_self_us', 'dcu_total_us', 'dcu_self_us')]
-        print(f"{row['module_path']:48} {row['calls']:7d} " + ' '.join(f'{value:>12}' for value in times), flush=True)
+    diagnostics['hierarchy'] = hierarchy.write(run, load_id, diagnostics, modules, ops, field, top, kernels)
     if not modules or diagnostics['dcu_status'] in {'unavailable', 'partial'}:
         print(f"WARNING: module invocations={len(modules)}, DCU attribution={diagnostics['dcu_status']}; "
               'inspect module_report metadata before interpreting missing or partial values.', flush=True)

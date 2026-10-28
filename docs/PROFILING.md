@@ -113,7 +113,7 @@ python -u tools/profile_inference.py \
   --activities cpu --module-scopes --module-report --module-sort cpu_self
 ```
 
-`--module-report` 为可选功能，要求启用模块 Hooks；不会改变未指定它时的生成长度或旧命令默认值。`--module-sort` 支持 `dcu_self`（默认）、`dcu_total`、`cpu_self`、`cpu_total`、`calls`。设备指标不可用时默认排序回退为 CPU Self，并明确提示；`--module-top` 只限制终端表格行数，不截断 CSV。短窗口仍是含 prefill 的诊断调用，不能与完整 Benchmark 直接比较。
+`--module-report` 为可选功能，要求启用模块 Hooks；不会改变未指定它时的生成长度或旧命令默认值。`--module-sort` 支持 `dcu_self`（默认）、`dcu_total`、`cpu_self`、`cpu_total`、`calls`。设备指标不可用时默认排序回退为 CPU Self，并明确提示；`--module-top` 只限制终端类别表格行数，不截断 CSV 或树文件。终端默认按真实模块类型汇总，不逐层平铺。短窗口仍是含 prefill 的诊断调用，不能与完整 Benchmark 直接比较。
 
 新增产物：
 
@@ -147,3 +147,61 @@ python tools/check_module_report.py
 ```
 
 这些测试使用明确标识的模拟事件，验证嵌套与重复调用、区间并集、原生父链归属、设备唯一 Self、重复记录、GPU 标注排除、CPU-only 留空、缺失/歧义关联、分母、Hooks 清理及原有输出兼容。真实 ProGen2 的归属覆盖、8 Token 报表、报表额外开销以及原始 Benchmark 回归仍需服务器运行确认。
+
+
+### 分层热点总览和具体层展开
+
+启用 `--module-report` 后，终端首先显示全模型模块类别（真实 `module_type`，例如 `ProGenAttention`、`ProGenMLP`、`Linear`、`LayerNorm`）的 CPU/DCU Total、Self、调用次数与每次调用平均值。27 个 Attention 层合成一类，不再占据 27 行。类别 Total 仍是包含后代的统计，各类别之间不能相加作为全模型耗时；类别 Self 按最具体模块类型分区。
+
+每个负载额外保存：
+
+- `*.summary.txt`：所有模块类别的总览、调用均值、关联覆盖率和守恒检查。
+- `*.tree.txt`：跨层合并的模块 → 子模块 → 原生 CPU Function / ATen 事件树。数字模块位置按 `[*]` 合并，相同父分组下只合并相同模块类型和局部角色。例如所有 Block 的 `attn.qkv_proj [Linear]` 合并，`out_proj [Linear]` 保持另一分支。父子关系均来自实际事件父链，没有执行的模型容器不补行。
+- `*.hierarchy.csv`：`view`、`node_id`、`parent_id`、`kind`、名称、类型、包含的模块路径、调用数、四种时长和四种调用均值、归属状态。通过 `parent_id` 恢复结构；完整设备活动名默认只写在此 CSV 的 `kind=kernel` 行。设备活动可能包括拷贝，不能仅凭这个节点类型把所有活动解释成计算 Kernel。
+
+合并类别/树节点的 CPU Total 使用同一线程/node 内的区间并集，再跨线程/node 累加；每次调用均值是显示值除以调用数。类别 DCU Total 对一次活动经过的同一模块类型只记一次，避免递归同类型模块重复统计。模块树 Total 按原生祖先模块归属累计；Function Total 按同一模块内的原生祖先 Function 累计。Module Self 扣除子模块，Function Self 扣除直接 CPU 子事件，两种 Self 定义不同，不能把模块行和其算子行的 Self 一起求和。原有 `modules.csv` / `module_ops.csv` 的字段和逐调用统计口径保留。
+
+单次采集同时生成跨层合并树和某一具体层的详细子树：
+
+```bash
+python -u tools/profile_inference.py \
+  --submission baseline --load load1_b1_l32_g256 --profile-tokens 8 \
+  --activities cpu+cuda --module-scopes --module-report \
+  --module-expand transformer.h.0.attn --module-top 12
+```
+
+详细子树追加在 `tree.txt` 的 Detail 部分，CSV 中对应 `view=detail`。它按实际模块调用祖先筛选，不按字符串前缀猜测归属。若没有实际执行的对应模块，会明确显示未匹配。**`grouped` 和 `detail` 是同一批活动的两种视图，不能把两种视图相加。** 添加 `--module-kernels` 可在树文件中显示完整设备名称，仍不在终端类别榜中打印长名称。查看已经保存的 Kernel 对应关系无需再次采集，可在 `hierarchy.csv` 中沿其 `parent_id` 找到直接关联的 Function。
+
+Attention 下的 `aten::bmm`、`aten::softmax`、`aten::cat`、`aten::copy_`、`aten::mul` 等按真实 Function 事件显示。没有独立范围时不会把 `mul/add` 命名为 RoPE，也不会把 `cat/copy` 命名为 KV Cache；两次 `bmm` 无可验证的区别时保留同一算子名。非 ATen Function 显示为 `Other: <真实名称>`。无法关联 CPU 的设备活动放入顶层 `Unattributed/Other`，与已关联到模型外 CPU 操作的活动分别统计；仅关联到模块、没有 Function 关联的活动放在模块下的 `Unattributed/Other (no Function link)`。
+
+`DCU attribution=partial` 时，终端和文件显式显示唯一 CPU 关联覆盖率、模块归属覆盖率（事件数和时长）、missing / ambiguous / missing-fields / outside-module 数量。带 `*` 的设备值只代表已确认的部分时长；`n/a` 或 CSV 空字段表示不可用。缺少活动身份字段时无法可靠去重，覆盖率留空，单列未知原始记录数，不虚构 Kernel 行。覆盖率分母仅限已捕获的活动，不能证明采集器没有丢事件；模型外关联也不能冒充模型内部耗时。
+
+新增层级信息复用当前事件树、最近模块缓存和原始 correlation 扫描；不会增加一次模型调用，也不会再调用 `key_averages()` 或导出 Trace。模块类别和树节点只保存聚合结果及计算 CPU 区间并集所需的数据。所有报表开销仍计入 `phase_times_s.module_report`。
+
+### 服务器 8 Token 验收与离线检查
+
+将修改的 `profile_inference.py`、`module_report.py` 以及新增的 `hierarchy_report.py`、`check_profile_accounting.py` 同步到服务器 `tools/`，执行上面的 8 Token 命令。记下终端打印的本轮 **确切输出目录**，随后执行（替换下面的路径）：
+
+```bash
+python tools/check_profile_accounting.py /本轮实际输出目录
+```
+
+该检查只读取已保存的 JSON/CSV，不导入 Torch、不运行推理。它核对：
+
+- 唯一活动数 = 模块归属 + 模型外关联 + 缺失关联 + 歧义关联。
+- 合并视图中的 Kernel 活动次数、Duration 与已识别的去重设备活动一致。
+- 原始模块 Self、分层模块 Self、类别 Self 均对应已归属模块的唯一活动时长。
+- 原始算子 Self 与直接 Function 关联时长一致，且不超过模块 Self；差额是仅能归属模块的活动。
+- 保存的模块、算子、设备和层级 CSV 与元数据数值一致。原始 `device.csv` 保留记录数量，和分层去重后的数量比较时明确加回重复记录及身份字段缺失记录。
+
+`passed=true` 表示这些保存结果及计数关系通过检查，不表示 `partial` 已变成完整归属；同时检查 `dcu_attribution` 和 `coverage`。设备计数与原始设备 CSV 不一致时会显示失败，需要检查原始事件解析差异，不能用人为补数消除差异。CPU+DCU 没有有效设备统计或无法识别活动身份时不会通过设备验收。
+
+请保存并回传本轮终端输出、`metadata.json`、`summary.txt`、`tree.txt` 及离线检查输出。原始 Benchmark 逻辑未改；需要重新确认完整负载性能与一致率时仍单独运行原来的 `--warmup 3 --repeat 5` 命令。
+
+新增本地测试：
+
+```bash
+python tools/check_hierarchy_report.py
+```
+
+测试使用明确标识的模拟事件，覆盖 27 层合并、原生 ATen 嵌套、完整 Kernel 关联、指定层展开、递归类型去重、CPU-only、部分/缺失归属、模型外活动，以及保存结果被错误修改时的检测。模拟数据和本地处理耗时不能作为真实 DCU 验收结果。

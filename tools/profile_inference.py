@@ -260,7 +260,8 @@ def profile_load(solution, load, tokens, args, torch, device, progress, profile,
             raw_events = kineto.events() if args.activities != "cpu" and kineto is not None else None
             row["module_report"] = write_module_report(
                 progress.run, row["id"], native_events, labels, raw_events,
-                args.activities != "cpu", args.module_sort, args.module_top)
+                args.activities != "cpu", args.module_sort, args.module_top,
+                args.module_expand, args.module_kernels)
     if args.trace:
         with progress.phase("chrome_trace_export"):
             prof.export_chrome_trace(str(progress.run / f"{row['id']}.trace.json"))
@@ -293,10 +294,15 @@ def main():
                         help="Write native event-based module reports (requires module scopes)")
     parser.add_argument("--module-sort", choices=("dcu_self", "dcu_total", "cpu_self", "cpu_total", "calls"),
                         default="dcu_self", help="Module hotspot sort (default: dcu_self)")
-    parser.add_argument("--module-top", type=positive, default=30, help="Number of module hotspots to print")
+    parser.add_argument("--module-top", type=positive, default=30, help="Number of module categories to print")
+    parser.add_argument("--module-expand", help="Also write a detailed subtree for this exact module path")
+    parser.add_argument("--module-kernels", action="store_true",
+                        help="Show full device activity names in tree.txt (always saved in hierarchy.csv)")
     args = parser.parse_args()
     if args.module_report and not args.module_scopes:
         parser.error("--module-report requires --module-scopes")
+    if (args.module_expand or args.module_kernels) and not args.module_report:
+        parser.error("--module-expand/--module-kernels require --module-report")
     contest.configure_runtime()
     import torch
     from tokenizers import Tokenizer

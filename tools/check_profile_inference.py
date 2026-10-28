@@ -14,6 +14,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 import profile_inference as subject
+from check_profile_accounting import check_run
 
 
 class FakeProfiler:
@@ -58,7 +59,8 @@ class ProfileChecks(unittest.TestCase):
         self.load = {'batch_size': 1, 'warmup_prefixes': ['warm'], 'prefixes': ['input'],
                      'reference_outputs': ['ACDE']}
         self.args = NS(module_scopes=False, measure_unprofiled=True, activities='cpu+cuda', trace=False,
-                       module_report=False, module_sort='dcu_self', module_top=30)
+                       module_report=False, module_sort='dcu_self', module_top=30,
+                       module_expand=None, module_kernels=False)
         self.prof = FakeProfiler()
         self.addCleanup(patch.stopall)
         patch.object(subject.contest, 'synchronize', lambda *_: self.calls.append('sync')).start()
@@ -238,10 +240,16 @@ class ProfileChecks(unittest.TestCase):
         saved = json.loads(path.read_text())
         self.assertEqual(saved['loads'][0]['module_report']['dcu_status'], 'correlated')
         self.assertEqual(saved['loads'][0]['same'], 2)
-        for suffix in ('.csv', '.device.csv', '.modules.csv', '.module_ops.csv'):
+        for suffix in ('.csv', '.device.csv', '.modules.csv', '.module_ops.csv',
+                       '.summary.txt', '.tree.txt', '.hierarchy.csv'):
             self.assertTrue((path.parent / ('fixture' + suffix)).is_file())
         self.assertFalse((path.parent / 'fixture.trace.json').exists())
         self.prof.events.assert_called_once()
+        self.assertTrue(check_run(path.parent)['passed'])
+        # Detect an accidental duplicate/write error in a saved report.
+        op_path = path.parent / 'fixture.module_ops.csv'
+        op_path.write_text(op_path.read_text().replace('3.0,3.0', '3.0,6.0'))
+        self.assertFalse(check_run(path.parent)['passed'])
 
     def test_module_report_requires_hooks(self):
         with patch('sys.argv', ['profile_inference.py', '--module-report', '--no-module-scopes']):
