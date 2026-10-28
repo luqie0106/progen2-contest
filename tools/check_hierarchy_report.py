@@ -9,7 +9,8 @@ import unittest
 from types import SimpleNamespace as NS
 
 from check_module_report import event, raw
-from module_report import write_module_report
+from module_report import build_module_report, write_module_report
+from hierarchy_report import category_table, direct_ops_by_type
 
 
 def layers(count=27):
@@ -69,7 +70,7 @@ class HierarchyChecks(unittest.TestCase):
     def test_27_layers_group_into_categories_and_module_tree(self):
         result, rows, terminal = self.report()
         self.assertNotIn('transformer.h.26', terminal)
-        self.assertEqual(terminal.count('ProGenAttention'), 1)
+        self.assertEqual(terminal.count('ProGenAttention'), 3)  # totals, means, direct operators
         attention = [row for row in rows if row['view'] == 'grouped' and
                      row['kind'] == 'module' and row['module_type'] == 'ProGenAttention']
         self.assertEqual(len(attention), 1)
@@ -200,6 +201,35 @@ class HierarchyChecks(unittest.TestCase):
         self.assertEqual(accounting['module_duration_without_function_link_us'], 9)
         self.assertEqual(accounting['status'], 'pass')
         self.assertTrue(any(row['name'] == 'Unattributed/Other (no Function link)' for row in rows))
+
+    def test_direct_attention_operators_exclude_projection_and_mlp_children(self):
+        modules, ops, _ = build_module_report(self.events, self.labels, self.devices)
+        grouped = direct_ops_by_type(modules, ops)
+        attention = {row['name']: row for row in grouped['ProGenAttention']}
+        self.assertEqual(set(attention), {'aten::bmm'})
+        self.assertEqual(attention['aten::bmm']['calls'], 27)
+        self.assertEqual(attention['aten::bmm']['cpu_self_us'], 270)
+        self.assertEqual(attention['aten::bmm']['dcu_self_us'], 135)
+        self.assertEqual(sum(row['dcu_self_us'] for row in grouped['Linear']), 135)
+        self.assertNotIn('ProGenMLP', grouped)  # this fixture's work is in its child Linear
+
+    def test_compact_tables_fit_80_columns_and_keep_partial_marker(self):
+        row = dict(name='ProGenAttention', calls=216,
+                   cpu_total_us=422758.70, cpu_self_us=361460.99,
+                   dcu_total_us=43491.64, dcu_self_us=31016.77,
+                   cpu_total_avg_us=1957.22, cpu_self_avg_us=1673.43,
+                   dcu_total_avg_us=201.35, dcu_self_avg_us=143.60)
+        for averages in (False, True):
+            lines = category_table([row], True, averages=averages)
+            self.assertTrue(all(len(line) <= 80 for line in lines))
+            self.assertIn('CPU Total', lines[1])
+            self.assertIn('DCU Self', lines[1])
+            self.assertIn('*', lines[2])
+
+    def test_direct_operator_cpu_only_keeps_dcu_unknown(self):
+        modules, ops, _ = build_module_report(self.events, self.labels, None, device_requested=False)
+        grouped = direct_ops_by_type(modules, ops)
+        self.assertTrue(all(row['dcu_self_us'] is None for rows in grouped.values() for row in rows))
 
 
 if __name__ == '__main__':

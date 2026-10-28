@@ -238,6 +238,7 @@ def write_module_report(run, load_id, events, labels, raw_events, device_request
     diagnostics['effective_sort'] = field
     diagnostics['hierarchy'] = hierarchy.write(run, load_id, diagnostics, modules, ops, field, top, kernels)
     if not modules or diagnostics['dcu_status'] in {'unavailable', 'partial'}:
-        print(f"WARNING: module invocations={len(modules)}, DCU attribution={diagnostics['dcu_status']}; "
+        print(f"WARNING: module invocations={diagnostics['module_invocations']}, paths={len(modules)}, "
+              f"DCU attribution={diagnostics['dcu_status']}; "
               'inspect module_report metadata before interpreting missing or partial values.', flush=True)
     return diagnostics

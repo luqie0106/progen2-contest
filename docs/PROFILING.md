@@ -205,3 +205,30 @@ python tools/check_hierarchy_report.py
 ```
 
 测试使用明确标识的模拟事件，覆盖 27 层合并、原生 ATen 嵌套、完整 Kernel 关联、指定层展开、递归类型去重、CPU-only、部分/缺失归属、模型外活动，以及保存结果被错误修改时的检测。模拟数据和本地处理耗时不能作为真实 DCU 验收结果。
+
+### 终端两层视图与 Direct ATen Self
+
+终端与 `summary.txt` 的模块汇总拆成两张 80 列窄表：Total/Self 总量表和每次调用均值表，各自重复明确的列标题，避免将八个数值挤到同一行自动折行。过长的类别/算子显示名称以 `~` 缩写，原始名称仍保留在 CSV。
+
+第二层默认在终端展开 `ProGenAttention` 和 `ProGenMLP` 的 Direct ATen operators；`summary.txt` 保留全部模块类别的直接算子表。指定 `--module-expand transformer.h.0.attn` 时，终端和摘要还会给出这个确切路径自身的算子 Self 表。算子列表优先按 DCU Self 排序，没有设备时长时按 CPU Self 排序。
+
+这层展示仅对已有 `module_ops` 按实际所属模块类型合并，并只累加 `cpu_self_us` / `dcu_self_us`。QKV、输出投影、GELU 等若作为独立子模块执行，其算子不会混入 Attention/MLP 自身的 Direct 列表。嵌套 `aten::linear -> aten::mm` 的 Total 也不会相加作为 Self。`Other` 只合并这些直接归属行里的非 ATen CPU Function；未能关联模块的设备活动继续留在全局 Unattributed/Other，不能猜测属于某类模块。
+
+模块 CPU Self 包含作用域中的 Python/等待等未标注时间，Direct Function 的 CPU Self 和不必等于模块 CPU Self；仅关联到模块而没有 Function 关联的设备时间也不会伪装为 ATen 时间。RoPE/KV 语义仍需独立证据，当前直接保留真实的 `aten::cat/bmm/mul/copy_` 等名称。此次修改不改变事件采集、correlation、原有 CSV 或调用次数。
+
+### 排查 ambiguous CPU correlation
+
+当 `ambiguous_cpu_links` 非零时，使用独立的 `tools/diagnose_profiler_links.py` 入口，参数沿用现有 Profiler，显式启用 `--module-report`。它复用本次采集的事件，额外保存每条歧义设备活动及对应 CPU 候选；不修改正常入口、不更改归属规则，也不额外执行一次采集或导出 Trace。诊断自身的处理时间会计入本轮 `module_report` 阶段。
+
+```bash
+cd /root/progen2-contest
+git status
+git branch --show-current
+git pull --ff-only origin main
+ls -lh tools/diagnose_profiler_links.py
+python -u tools/diagnose_profiler_links.py \
+  --submission baseline --load load1_b1_l32_g256 --profile-tokens 8 \
+  --activities cpu+cuda --module-scopes --module-report --module-top 12
+```
+
+本轮目录新增 `*.ambiguous_devices.csv`（歧义活动的完整名称、设备、时间和 correlation）、`*.ambiguous_cpu.csv`（同 ID 的各个 CPU 候选、scope、线程、父事件、模块及挂载 Kernel 数）、`*.ambiguous_raw_cpu.csv`（原始 CPU 记录的 linked ID 等字段）、`*.link_diagnostic.json`（数量、时长及候选组合汇总）。`matches_report_count` 用于核对诊断枚举数与原报表的歧义数量。CSV 仅用于解释碰撞；时间字段不用于猜测 Kernel 归属。检查候选的 ID 语义与原生关联方式后，再决定是否需要修改关联算法。

@@ -36,3 +36,6 @@ dist/
 *.swp
 
 *.vscode
+
+# Local agent guidance.
+/AGENTS.md

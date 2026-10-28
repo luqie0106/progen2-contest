@@ -40,6 +40,50 @@ def format_row(row, partial):
     return f"calls={row['calls']:<6} {times} | avg/call {averages}"
 
 
+def category_table(rows, partial, averages=False):
+    title = 'Mean per call (us)' if averages else 'Module totals (us)'
+    headings = ('CPU Total', 'CPU Self', 'DCU Total', 'DCU Self')
+    lines = [title, f"{'Module type':24} {'Calls':>7}" + ''.join(f' {name:>11}' for name in headings)]
+    for row in rows:
+        name = row['name'] if len(row['name']) <= 24 else row['name'][:23] + '~'
+        values = [number(row[key.replace('_us', '_avg_us') if averages else key],
+                         partial and key.startswith('dcu')) for key in TIMES]
+        lines.append(f"{name:24} {row['calls']:7d}" + ''.join(f' {value:>11}' for value in values))
+    return lines
+
+
+def direct_ops_by_type(module_rows, op_rows):
+    """Presentation only: module_ops already excludes every child module's ops."""
+    types = {row['module_path']: row['module_type'] for row in module_rows}
+    grouped = defaultdict(dict)
+    for row in op_rows:
+        kind = types[row['module_path']]
+        name = row['operator_name'] if row['operator_name'].startswith('aten::') else 'Other'
+        target = grouped[kind].setdefault(name, dict(name=name, calls=0, cpu_self_us=None, dcu_self_us=None))
+        target['calls'] += row['calls']
+        for key in ('cpu_self_us', 'dcu_self_us'):
+            if row[key] is not None:
+                target[key] = (target[key] or 0) + row[key]
+    return {kind: list(rows.values()) for kind, rows in grouped.items()}
+
+
+def direct_op_lines(title, module, rows, partial):
+    lines = [f'{title} - Direct ATen operators (nearest module only)',
+             '  CPU Total / Self (us): ' + number(module['cpu_total_us']) + ' / ' + number(module['cpu_self_us']),
+             '  DCU Total / Self (us): ' + number(module['dcu_total_us'], partial) + ' / ' + number(module['dcu_self_us'], partial),
+             f"  {'Operator':30} {'Calls':>7} {'CPU Self us':>13} {'DCU Self us':>13}"]
+    field = 'dcu_self_us' if any(row['dcu_self_us'] is not None for row in rows) else 'cpu_self_us'
+    for row in sorted(rows, key=lambda row: row[field] if row[field] is not None else -1, reverse=True):
+        name = row['name'] if len(row['name']) <= 30 else row['name'][:29] + '~'
+        lines.append(f"  {name:30} {row['calls']:7d} {number(row['cpu_self_us']):>13} "
+                     f"{number(row['dcu_self_us'], partial):>13}")
+    if not rows:
+        lines.append('  No direct Function events recorded; child-module operators are excluded.')
+    if any(row['name'] == 'Other' for row in rows):
+        lines.append('  Other = non-ATen CPU Function events, not inferred RoPE/KV work.')
+    return lines
+
+
 class View:
     def __init__(self, name):
         self.name = name
@@ -324,8 +368,19 @@ class Hierarchy:
                   'Category/group CPU Total uses interval unions per thread/node; mean = displayed value / calls.',
                   '* = known partial device duration, NOT a complete total; n/a = unavailable. Device duration is not wall time.',
                   'RoPE/KV and QK vs AV are not inferred: unidentified work retains ATen names or Unattributed/Other.']
+        direct = direct_ops_by_type(module_rows, op_rows)
         summary = header + ['\nModule categories (ranked by ' + field + '):']
-        summary += [f'{row["name"]:32} {format_row(row, partial)}' for row in categories]
+        summary += category_table(categories, partial) + [''] + category_table(categories, partial, averages=True)
+        for category in categories:
+            summary += [''] + direct_op_lines(category['name'], category,
+                                              direct.get(category['module_type'], []), partial)
+        focused = next((row for row in module_rows if row['module_path'] == self.expand), None)
+        focus_lines = []
+        if focused is not None:
+            # The same grouping rule also combines runtime Function names for a selected path.
+            focused_direct = direct_ops_by_type([focused], [row for row in op_rows if row['module_path'] == self.expand])
+            focus_lines = direct_op_lines(self.expand, focused, focused_direct.get(focused['module_type'], []), partial)
+            summary += [''] + focus_lines
         (run / f'{load_id}.summary.txt').write_text('\n'.join(summary) + '\n', encoding='utf-8')
         tree = header + ['\nGrouped module -> Function -> device hierarchy:']
         for view in self.views:
@@ -354,8 +409,14 @@ class Hierarchy:
             for view in self.views:
                 writer.writerows(view.rows.values())
         print('\n'.join(header[:6]), flush=True)
-        for row in categories[:top]:
-            print(f'{row["name"]:32} {format_row(row, partial)}', flush=True)
+        print('\n'.join(category_table(categories[:top], partial)), flush=True)
+        print('\n' + '\n'.join(category_table(categories[:top], partial, averages=True)), flush=True)
+        preferred = [row for row in categories if row['module_type'] in ('ProGenAttention', 'ProGenMLP')]
+        for category in preferred:
+            print('\n' + '\n'.join(direct_op_lines(category['name'], category,
+                                                  direct.get(category['module_type'], []), partial)), flush=True)
+        if focus_lines:
+            print('\n' + '\n'.join(focus_lines), flush=True)
         if partial:
             print('* Known partial durations only; see summary/tree for missing attribution.', flush=True)
         if self.expand:
