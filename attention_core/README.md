@@ -1,5 +1,7 @@
 # Attention Core experiment
 
+服务器实测结论及后续精度实验、算子重写计划见 [ROADMAP.md](ROADMAP.md)。
+
 This repository-local submission reuses `baseline.solution.Solution` for FP32
 loading, tokenization, greedy generation and dynamic KV handling. Run it with
 `--submission attention_core`; `--submission baseline` never loads this patch.
