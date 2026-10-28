@@ -1,0 +1,217 @@
+#!/usr/bin/env python3
+"""Dependency-free orchestration tests; does not validate DCU/Kineto capture.
+
+Run: python tools/check_profile_inference.py
+"""
+import csv
+from contextlib import nullcontext
+import io
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace as NS
+import unittest
+from unittest.mock import patch
+
+import profile_inference as subject
+
+
+class FakeProfiler:
+    def __init__(self, fail=None):
+        self.fail = fail
+        self.stopped = False
+
+    def start(self):
+        pass
+
+    def stop(self):
+        self.stopped = True
+        if self.fail == 'stop':
+            raise RuntimeError('collect failed')
+
+    def key_averages(self):
+        if self.fail == 'averages':
+            raise RuntimeError('averages failed')
+        return [NS(key='aten::mm', count=2, self_cpu_time_total=10, cpu_time_total=20,
+                   self_device_time_total=30, device_time_total=30)]
+
+    def events(self):
+        return [NS(key='real_kernel', device_type='DeviceType.CUDA',
+                   time_range=NS(elapsed_us=lambda: 30))]
+
+    def export_chrome_trace(self, path):
+        Path(path).write_text('{"traceEvents": []}')
+
+
+class ProfileChecks(unittest.TestCase):
+    def setUp(self):
+        self.temp = TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.run = Path(self.temp.name)
+        self.metadata = {'loads': []}
+        self.progress = subject.Progress(self.run, self.metadata)
+        self.row = {'id': 'fixture', 'scope': 'short_window_diagnostic'}
+        self.metadata['loads'].append(self.row)
+        self.progress.row = self.row
+        self.calls = []
+        self.solution = NS(generate=self.generate, reset=lambda: self.calls.append('reset'))
+        self.load = {'batch_size': 1, 'warmup_prefixes': ['warm'], 'prefixes': ['input'],
+                     'reference_outputs': ['ACDE']}
+        self.args = NS(module_scopes=False, measure_unprofiled=True, activities='cpu+cuda', trace=False)
+        self.prof = FakeProfiler()
+        self.addCleanup(patch.stopall)
+        patch.object(subject.contest, 'synchronize', lambda *_: self.calls.append('sync')).start()
+        patch('sys.stdout', new=io.StringIO()).start()
+        patch('sys.stderr', new=io.StringIO()).start()
+
+    def generate(self, prefixes, tokens):
+        self.calls.append((prefixes, tokens))
+        return ['ACDE'[:tokens]]
+
+    def run_profile(self, tokens=2):
+        subject.profile_load(self.solution, self.load, tokens, self.args, NS(), NS(), self.progress,
+                             lambda **_: self.prof, lambda _: nullcontext(), ['CPU', 'CUDA'])
+
+    def test_short_window_and_unprofiled_use_same_tokens(self):
+        self.run_profile()
+        self.assertEqual([c for c in self.calls if isinstance(c, tuple)],
+                         [(['warm'], 2), (['input'], 2), (['input'], 2)])
+        self.assertEqual(self.row['total'], 2)
+        self.assertEqual(self.row['same'], 2)
+        self.assertEqual(self.row['unprofiled_consistency']['same'], 2)
+        self.assertEqual(self.row['device_activity_count'], 1)
+        self.assertTrue(self.prof.stopped)
+        self.assertTrue((self.run / 'fixture.csv').is_file())
+        self.assertFalse((self.run / 'fixture.trace.json').exists())
+        for phase in ('warmup', 'profiler_initialization', 'profiler_start', 'generate',
+                      'dcu_synchronize', 'profiler_stop_and_collect', 'key_averages', 'csv_write'):
+            self.assertIn(phase, self.row['phase_times_s'])
+
+    def test_full_reference_and_trace(self):
+        self.args.trace = True
+        self.run_profile(tokens=4)
+        self.assertEqual(self.row['same'], 4)
+        self.assertIn('chrome_trace_export', self.row['phase_times_s'])
+        self.assertTrue((self.run / 'fixture.trace.json').is_file())
+
+    def test_cpu_only_has_blank_device_columns(self):
+        self.args.activities = 'cpu'
+        self.args.measure_unprofiled = False
+        self.run_profile()
+        with (self.run / 'fixture.csv').open() as handle:
+            row = next(csv.DictReader(handle))
+        self.assertEqual(row['self_device_us'], '')
+        self.assertEqual(self.row['device_timing_status'], 'not_requested')
+        self.assertNotIn('unprofiled_wall_time_s', self.row)
+
+    def test_zero_device_time_is_explicit(self):
+        self.prof.key_averages = lambda: [NS(key='op', count=1, self_cpu_time_total=50)]
+        self.prof.events = lambda: []
+        self.run_profile()
+        self.assertEqual(self.row['device_timing_status'], 'missing_or_zero')
+        self.assertEqual(self.row['device_activity_status'], 'unavailable')
+        self.assertIn('WARNING', subject.sys.stderr.getvalue())
+
+    def test_native_stop_failure_persists_phase(self):
+        self.prof.fail = 'stop'
+        with self.assertRaisesRegex(RuntimeError, 'collect failed'):
+            self.run_profile()
+        saved = json.loads((self.run / 'metadata.json').read_text())['loads'][0]
+        self.assertEqual(saved['failed_phase'], 'profiler_stop_and_collect')
+        self.assertFalse((self.run / 'fixture.csv').exists())
+
+    def test_key_averages_failure_persists_phase(self):
+        self.prof.fail = 'averages'
+        with self.assertRaisesRegex(RuntimeError, 'averages failed'):
+            self.run_profile()
+        self.assertEqual(self.row['failed_phase'], 'key_averages')
+
+    def test_generate_failure_stops_profiler_and_closes_hooks(self):
+        closed = []
+        self.args.module_scopes = True
+        patch.object(subject, 'ModuleScopes', lambda *_: NS(handles=[1], close=lambda: closed.append(True))).start()
+        def fail(prefixes, tokens):
+            if prefixes == ['input']:
+                raise RuntimeError('generate failed')
+            return ['AC']
+        self.solution.generate = fail
+        self.args.measure_unprofiled = False
+        with self.assertRaisesRegex(RuntimeError, 'generate failed'):
+            self.run_profile()
+        self.assertTrue(self.prof.stopped)
+        self.assertEqual(closed, [True])
+        self.assertEqual(self.row['failed_phase'], 'generate')
+
+    def test_cpu_duration_never_becomes_kernel_duration(self):
+        stats = subject.write_device_events(self.run / 'devices.csv',
+                    [NS(key='cpu_op', device_type='DeviceType.CPU',
+                        time_range=NS(elapsed_us=lambda: 9999))])
+        self.assertEqual(stats['device_activity_count'], 0)
+        self.assertEqual(stats['device_activity_sum_us'], 0)
+
+    def test_legacy_device_metric_names(self):
+        subject.write_events(self.run / 'legacy.csv', [NS(key='old', count=1,
+            self_cpu_time_total=5, cpu_time_total=5, self_cuda_time_total=7, cuda_time_total=8)])
+        with (self.run / 'legacy.csv').open() as handle:
+            row = next(csv.DictReader(handle))
+        self.assertEqual(float(row['self_device_us']), 7)
+
+    def test_phase_is_saved_before_work(self):
+        with self.progress.phase('blocking_stage'):
+            saved = json.loads((self.run / 'metadata.json').read_text())['loads'][0]
+            self.assertEqual(saved['current_phase'], 'blocking_stage')
+            self.assertIn('phase_started_utc', saved)
+
+    def run_main(self, extra=(), supported=('CPU', 'CUDA')):
+        cases = self.run / 'public_test_data'
+        cases.mkdir()
+        (cases / 'public_cases.json').write_text(json.dumps({'loads': [dict(self.load,
+            id='fixture', prefix_tokens=1, new_tokens=4)]}))
+        fake_profiler = NS(ProfilerActivity=NS(CPU='CPU', CUDA='CUDA'),
+                           profile=lambda **_: self.prof, record_function=lambda _: nullcontext(),
+                           supported_activities=lambda: set(supported), kineto_available=lambda: True)
+        fake_torch = NS(device=lambda _: NS(type='cuda'),
+                        cuda=NS(is_available=lambda: True, get_device_name=lambda _: 'mock DCU'),
+                        version=NS(hip='mock'), __version__='mock', profiler=fake_profiler,
+                        __config__=NS(show=lambda: 'mock build'), nn=NS(Module=type('Module', (), {})))
+        fake_tokenizer = NS(Tokenizer=NS(from_file=lambda _: NS(encode=lambda _: NS(ids=[1]))))
+        with patch.object(subject, 'ROOT', self.run), \
+             patch.object(subject.contest, 'configure_runtime'), \
+             patch.object(subject.contest, 'load_solution', return_value=self.solution), \
+             patch.dict('sys.modules', {'torch': fake_torch, 'torch.profiler': fake_profiler,
+                                        'tokenizers': fake_tokenizer}), \
+             patch('sys.argv', ['profile_inference.py', '--output-root', str(self.run / 'profiles'), *extra]):
+            subject.main()
+
+    def test_main_short_window_persists_completed_csv(self):
+        self.run_main(['--profile-tokens', '2', '--activities', 'cpu', '--no-module-scopes'])
+        path = next((self.run / 'profiles').glob('*/metadata.json'))
+        saved = json.loads(path.read_text())
+        self.assertEqual(saved['status'], 'completed')
+        self.assertEqual(saved['loads'][0]['reference_comparison'], 'prefix_only')
+        self.assertTrue((path.parent / 'fixture.csv').exists())
+
+    def test_main_legacy_defaults(self):
+        self.run_main()
+        saved = json.loads(next((self.run / 'profiles').glob('*/metadata.json')).read_text())
+        self.assertEqual(saved['options']['activities'], 'cpu+cuda')
+        self.assertTrue(saved['options']['module_scopes'])
+        self.assertEqual(saved['loads'][0]['scope'], 'full_generate')
+        self.assertEqual(saved['loads'][0]['same'], 4)
+
+    def test_unsupported_device_does_not_silently_fallback(self):
+        with self.assertRaisesRegex(RuntimeError, 'No automatic fallback'):
+            self.run_main(supported=('CPU',))
+        saved = json.loads(next((self.run / 'profiles').glob('*/metadata.json')).read_text())
+        self.assertEqual(saved['status'], 'failed')
+        self.assertEqual(saved['failed_phase'], 'profiler_capabilities')
+        self.assertFalse(saved['loads'])
+
+    def test_cpu_only_runs_without_device_profiler_support(self):
+        self.run_main(['--activities', 'cpu', '--no-module-scopes'], supported=('CPU',))
+        saved = json.loads(next((self.run / 'profiles').glob('*/metadata.json')).read_text())
+        self.assertEqual(saved['status'], 'completed')
+
+
+if __name__ == '__main__':
+    unittest.main()

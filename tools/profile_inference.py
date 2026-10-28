@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import argparse
 import csv
+from contextlib import contextmanager
 import json
 from pathlib import Path
 import subprocess
 import sys
 import time
+import traceback
 from datetime import datetime, timezone
 from run_storage import create_run_dir
 
@@ -53,7 +55,7 @@ def metric(event, *names):
     return None
 
 
-def write_events(path, events):
+def write_events(path, events, device_requested=True):
     """Times are microseconds; percentages use sums of exclusive times."""
     rows = []
     for event in events:
@@ -61,8 +63,8 @@ def write_events(path, events):
             "name": event.key, "calls": event.count,
             "self_cpu_us": metric(event, "self_cpu_time_total"),
             "total_cpu_us": metric(event, "cpu_time_total"),
-            "self_device_us": metric(event, "self_device_time_total", "self_cuda_time_total"),
-            "total_device_us": metric(event, "device_time_total", "cuda_time_total"),
+            "self_device_us": metric(event, "self_device_time_total", "self_cuda_time_total") if device_requested else None,
+            "total_device_us": metric(event, "device_time_total", "cuda_time_total") if device_requested else None,
         })
     cpu_sum = sum(row["self_cpu_us"] or 0 for row in rows)
     device_sum = sum(row["self_device_us"] or 0 for row in rows)
@@ -81,6 +83,172 @@ def write_events(path, events):
     return {"self_cpu_sum_us": cpu_sum, "self_device_sum_us": device_sum, "event_count": len(rows)}
 
 
+def write_device_events(path, events):
+    """Export actual device activities separately from attributed operator time.
+
+    Device activities may include copies as well as kernels. Never substitute
+    a CPU event's duration when device activity capture is unavailable.
+    """
+    groups = {}
+    for event in events:
+        kind = str(getattr(event, "device_type", "")).split(".")[-1].upper()
+        if kind not in {"CUDA", "HIP"}:
+            continue
+        duration = event.time_range.elapsed_us()
+        key = event.key
+        row = groups.setdefault(key, {"name": key, "calls": 0, "total_device_us": 0.0})
+        row["calls"] += 1
+        row["total_device_us"] += duration
+    rows = sorted(groups.values(), key=lambda row: row["total_device_us"], reverse=True)
+    with path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=["name", "calls", "total_device_us"])
+        writer.writeheader()
+        writer.writerows(rows)
+    return {"device_activity_count": sum(row["calls"] for row in rows),
+            "device_activity_sum_us": sum(row["total_device_us"] for row in rows)}
+
+
+class Progress:
+    """Persist the active phase before entering potentially blocking native code."""
+    def __init__(self, run, metadata):
+        self.run, self.metadata = run, metadata
+        self.row = None
+
+    def save(self):
+        (self.run / "metadata.json").write_text(
+            json.dumps(self.metadata, indent=2), encoding="utf-8")
+
+    @contextmanager
+    def phase(self, name):
+        target = self.row if self.row is not None else self.metadata
+        target["current_phase"] = name
+        target["phase_started_utc"] = datetime.now(timezone.utc).isoformat()
+        self.save()
+        label = target.get("id", "setup")
+        print(f"[{label}] BEGIN {name}", flush=True)
+        started = time.perf_counter()
+        try:
+            yield
+        except BaseException:
+            target.setdefault("failed_phase", name)
+            raise
+        finally:
+            elapsed = time.perf_counter() - started
+            target.setdefault("phase_times_s", {})[name] = elapsed
+            self.save()
+            print(f"[{label}] END {name}: {elapsed:.6f}s", flush=True)
+
+
+def positive(value):
+    number = int(value)
+    if number < 1:
+        raise argparse.ArgumentTypeError("must be at least 1")
+    return number
+
+
+def compare_outputs(outputs, reference, batch, tokens):
+    outputs = contest.validate_outputs(outputs, batch, tokens)
+    # Short windows compare only the corresponding reference suffix prefix.
+    same = sum(a == b for actual, expected in zip(outputs, reference)
+               for a, b in zip(actual, expected[:tokens]))
+    return {"same": same, "total": batch * tokens,
+            "consistency_rate": same / (batch * tokens)}
+
+
+def profile_load(solution, load, tokens, args, torch, device, progress, profile, record_function, activities):
+    row = progress.row
+    batch = int(load["batch_size"])
+
+    def reset():
+        if hasattr(solution, "reset"):
+            solution.reset()
+
+    with progress.phase("warmup"):
+        reset()
+        warmup = solution.generate(load["warmup_prefixes"], tokens)
+        contest.synchronize(device, torch)
+        contest.validate_outputs(warmup, batch, tokens)
+
+    if args.measure_unprofiled:
+        with progress.phase("unprofiled_prepare"):
+            reset()
+            contest.synchronize(device, torch)
+        with progress.phase("unprofiled_generate_and_sync"):
+            started = time.perf_counter()
+            normal = solution.generate(load["prefixes"], tokens)
+            contest.synchronize(device, torch)
+            row["unprofiled_wall_time_s"] = time.perf_counter() - started
+        row["unprofiled_consistency"] = compare_outputs(normal, load["reference_outputs"], batch, tokens)
+
+    scopes = None
+    try:
+        with progress.phase("profile_prepare"):
+            reset()
+            contest.synchronize(device, torch)
+            if args.module_scopes:
+                scopes = ModuleScopes(getattr(solution, "model", None), torch, record_function)
+                if not scopes.handles:
+                    print("WARNING: solution.model is not a torch.nn.Module; module scopes unavailable.",
+                          file=sys.stderr, flush=True)
+            row["module_scopes"] = bool(scopes and scopes.handles)
+        with progress.phase("profiler_initialization"):
+            prof = profile(activities=activities)
+        with progress.phase("profiler_start"):
+            prof.start()
+        try:
+            with progress.phase("profile_initial_synchronize"):
+                contest.synchronize(device, torch)
+            with record_function("contest_generate"):
+                with progress.phase("generate"):
+                    started = time.perf_counter()
+                    outputs = solution.generate(load["prefixes"], tokens)
+                    generate_s = time.perf_counter() - started
+                with progress.phase("dcu_synchronize"):
+                    started = time.perf_counter()
+                    contest.synchronize(device, torch)
+                    sync_s = time.perf_counter() - started
+            # Phase logging/persistence is excluded, unlike phase_times_s.
+            row["profiled_wall_time_s"] = generate_s + sync_s
+        finally:
+            with progress.phase("profiler_stop_and_collect"):
+                prof.stop()
+    finally:
+        if scopes is not None:
+            scopes.close()
+
+    with progress.phase("validate_outputs"):
+        row.update(compare_outputs(outputs, load["reference_outputs"], batch, tokens))
+    with progress.phase("key_averages"):
+        events = prof.key_averages()
+    with progress.phase("csv_write"):
+        row.update(write_events(progress.run / f"{row['id']}.csv", events,
+                                device_requested=args.activities != "cpu"))
+    if args.activities != "cpu":
+        with progress.phase("device_events_and_csv"):
+            row.update(write_device_events(progress.run / f"{row['id']}.device.csv", prof.events()))
+        row["device_activity_status"] = "recorded" if row["device_activity_count"] else "unavailable"
+        if not row["device_activity_count"]:
+            print("WARNING: no raw DCU device activities captured; attributed operator time alone "
+                  "does not prove kernel tracing is available.", file=sys.stderr, flush=True)
+    row["device_timing_status"] = (
+        "not_requested" if args.activities == "cpu" else
+        "recorded" if row["self_device_sum_us"] > 0 else "missing_or_zero")
+    if args.activities != "cpu" and row["device_timing_status"] != "recorded":
+        print("WARNING: device profiling requested but no positive device time recorded; "
+              "DCU kernel timings unavailable. Inspect this build's Kineto/ROCTracer support.",
+              file=sys.stderr, flush=True)
+    if args.measure_unprofiled:
+        normal_s = row["unprofiled_wall_time_s"]
+        row["profiled_to_unprofiled_wall_ratio"] = row["profiled_wall_time_s"] / normal_s if normal_s else None
+    if args.trace:
+        with progress.phase("chrome_trace_export"):
+            prof.export_chrome_trace(str(progress.run / f"{row['id']}.trace.json"))
+    row["status"] = "completed"
+    progress.save()
+    print(f"{row['id']}: {row['scope']}, profiled wall={row['profiled_wall_time_s']:.3f}s, "
+          f"match={row['same']}/{row['total']}, device timing={row['device_timing_status']}", flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--submission", default="baseline", help="Directory containing solution.py")
@@ -88,7 +256,18 @@ def main():
     parser.add_argument("--load", action="append", help="Load ID; repeat to select several (default: all)")
     parser.add_argument("--output-root", default=str(ROOT / "data" / "profiles"))
     parser.add_argument("--trace", action="store_true", help="Export full Chrome traces (may be very large)")
-    parser.add_argument("--no-module-scopes", action="store_true", help="Disable module forward annotations")
+    modules = parser.add_mutually_exclusive_group()
+    modules.add_argument("--module-scopes", dest="module_scopes", action="store_true",
+                         help="Enable module forward annotations (legacy default)")
+    modules.add_argument("--no-module-scopes", dest="module_scopes", action="store_false",
+                         help="Disable module forward annotations")
+    parser.set_defaults(module_scopes=True)
+    parser.add_argument("--activities", choices=("cpu", "cpu+cuda"), default="cpu+cuda",
+                        help="Profiler collection only; inference still runs on DCU")
+    parser.add_argument("--profile-tokens", type=positive,
+                        help="Diagnostic short generation including prefill; must not exceed load new_tokens")
+    parser.add_argument("--measure-unprofiled", action="store_true",
+                        help="Also time one synchronized call with identical inputs/tokens, without profiler/hooks")
     args = parser.parse_args()
     contest.configure_runtime()
     import torch
@@ -98,76 +277,73 @@ def main():
     device = torch.device(args.device)
     if device.type != "cuda" or not torch.cuda.is_available() or torch.version.hip is None:
         raise RuntimeError("Profiling requires a DCU PyTorch HIP environment and a cuda device")
-    if ProfilerActivity.CUDA not in torch.profiler.supported_activities():
-        raise RuntimeError("This PyTorch build does not support device profiling; use a Kineto-enabled DCU build")
     assets = ROOT / "progen2"
     tokenizer_path = assets / "tokenizer.json"
-    tokenizer = Tokenizer.from_file(str(tokenizer_path))
     loads = json.loads((ROOT / "public_test_data/public_cases.json").read_text(encoding="utf-8"))["loads"]
     selected = set(args.load or [])
     unknown = selected - {str(load["id"]) for load in loads}
     if unknown:
         parser.error(f"Unknown load IDs: {sorted(unknown)}")
-    output_root = Path(args.output_root).expanduser().resolve()
-    run = create_run_dir(output_root, ROOT)
+    loads = [load for load in loads if not selected or str(load["id"]) in selected]
+    if args.profile_tokens and any(args.profile_tokens > int(load["new_tokens"]) for load in loads):
+        parser.error("--profile-tokens must not exceed new_tokens of any selected load")
+    run = create_run_dir(Path(args.output_root).expanduser().resolve(), ROOT)
     print(f"Profile output: {run}", flush=True)
     submission = Path(args.submission).expanduser().resolve()
     git = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True)
     git_branch = subprocess.run(["git", "-C", str(ROOT), "branch", "--show-current"], capture_output=True, text=True)
     git_status = subprocess.run(["git", "-C", str(ROOT), "status", "--short", "--branch"], capture_output=True, text=True)
-    metadata = {"submission": str(submission), "git_commit": git.stdout.strip() or None,
-                "git_branch": git_branch.stdout.strip() or None,
-                "git_status": git_status.stdout,
+    metadata = {"purpose": "diagnostic_profile_not_benchmark", "submission": str(submission),
+                "git_commit": git.stdout.strip() or None, "git_branch": git_branch.stdout.strip() or None,
+                "git_status": git_status.stdout, "options": vars(args),
                 "device": torch.cuda.get_device_name(device), "torch": torch.__version__, "hip": torch.version.hip,
-                "started_utc": datetime.now(timezone.utc).isoformat(), "loads": []}
-    (run / "metadata.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
-    solution = contest.load_solution(submission, assets / "checkpoints/progen2-medium", tokenizer_path, args.device)
-    contest.synchronize(device, torch)
-    for load in loads:
-        load_id = str(load["id"])
-        if selected and load_id not in selected:
-            continue
-        batch, length, tokens = (int(load[k]) for k in ("batch_size", "prefix_tokens", "new_tokens"))
-        for prefixes in (load["warmup_prefixes"], load["prefixes"]):
-            contest.validate_prefixes(tokenizer, prefixes, batch, length)
-        contest.validate_outputs(load["reference_outputs"], batch, tokens)
-        print(f"Profiling {load_id}: warmup then full generate", flush=True)
-        if hasattr(solution, "reset"):
-            solution.reset()
-        warmup = solution.generate(load["warmup_prefixes"], tokens)
-        contest.validate_outputs(warmup, batch, tokens)
-        contest.synchronize(device, torch)
-        if hasattr(solution, "reset"):
-            solution.reset()
-        contest.synchronize(device, torch)
-        scopes = ModuleScopes(getattr(solution, "model", None), torch, record_function) if not args.no_module_scopes else None
-        if scopes is not None and not scopes.handles:
-            print("WARNING: solution.model is not a torch.nn.Module; module scopes unavailable.", file=sys.stderr, flush=True)
-        try:
-            with profile(activities=[ProfilerActivity.CPU, ProfilerActivity.CUDA]) as prof:
-                contest.synchronize(device, torch)
-                start = time.perf_counter()
-                with record_function("contest_generate"):
-                    outputs = solution.generate(load["prefixes"], tokens)
-                    contest.synchronize(device, torch)
-                elapsed = time.perf_counter() - start
-        finally:
-            if scopes is not None:
-                scopes.close()
-        outputs = contest.validate_outputs(outputs, batch, tokens)
-        same = sum(a == b for actual, expected in zip(outputs, load["reference_outputs"]) for a, b in zip(actual, expected))
-        stats = write_events(run / f"{load_id}.csv", prof.key_averages())
-        if args.trace:
-            prof.export_chrome_trace(str(run / f"{load_id}.trace.json"))
-        stats.update({"id": load_id, "profiled_wall_time_s": elapsed,
-                      "module_scopes": bool(scopes and scopes.handles), "same": same,
-                      "total": batch * tokens, "consistency_rate": same / (batch * tokens)})
-        metadata["loads"].append(stats)
-        (run / "metadata.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
-        if not stats["self_device_sum_us"]:
-            print("WARNING: no device time was recorded; inspect DCU/Kineto profiling support.", file=sys.stderr, flush=True)
-        print(f"{load_id}: profiled wall={elapsed:.3f}s, match={same}/{batch * tokens}", flush=True)
-    print(f"Saved profile: {run}")
+                "started_utc": datetime.now(timezone.utc).isoformat(), "status": "running", "loads": []}
+    progress = Progress(run, metadata)
+    progress.save()
+    try:
+        with progress.phase("profiler_capabilities"):
+            supported = torch.profiler.supported_activities()
+            metadata["supported_activities"] = sorted(str(activity) for activity in supported)
+            metadata["kineto_available"] = torch.profiler.kineto_available()
+            metadata["torch_build_config"] = torch.__config__.show()
+            activities = [ProfilerActivity.CPU]
+            if args.activities == "cpu+cuda":
+                activities.append(ProfilerActivity.CUDA)
+            if not set(activities).issubset(supported):
+                raise RuntimeError("Requested profiler activities unavailable. See metadata.json; "
+                                   "use --activities cpu for a CPU collection diagnostic on DCU. "
+                                   "No automatic fallback was performed.")
+        with progress.phase("model_load_and_sync"):
+            tokenizer = Tokenizer.from_file(str(tokenizer_path))
+            solution = contest.load_solution(submission, assets / "checkpoints/progen2-medium", tokenizer_path, args.device)
+            contest.synchronize(device, torch)
+        for load in loads:
+            batch, length, full_tokens = (int(load[k]) for k in ("batch_size", "prefix_tokens", "new_tokens"))
+            tokens = args.profile_tokens or full_tokens
+            row = {"id": str(load["id"]), "status": "running", "benchmark_new_tokens": full_tokens,
+                   "profile_new_tokens": tokens, "scope": "short_window_diagnostic" if tokens < full_tokens else "full_generate",
+                   "reference_comparison": "prefix_only" if tokens < full_tokens else "full"}
+            metadata["loads"].append(row)
+            progress.row = row
+            print(f"[{row['id']}] {row['scope']}: B={batch}, L={length}, G={tokens}; "
+                  "profiling times are not benchmark scores", flush=True)
+            with progress.phase("validate_inputs"):
+                for prefixes in (load["warmup_prefixes"], load["prefixes"]):
+                    contest.validate_prefixes(tokenizer, prefixes, batch, length)
+                contest.validate_outputs(load["reference_outputs"], batch, full_tokens)
+            profile_load(solution, load, tokens, args, torch, device, progress, profile, record_function, activities)
+        metadata["status"] = "completed"
+    except BaseException as exc:
+        metadata["status"] = "failed"
+        metadata["error"] = f"{type(exc).__name__}: {exc}"
+        metadata["traceback"] = traceback.format_exc()
+        if progress.row is not None:
+            progress.row["status"] = "failed"
+        raise
+    finally:
+        metadata["finished_utc"] = datetime.now(timezone.utc).isoformat()
+        progress.save()
+        print(f"Saved profile: {run}", flush=True)
 
 
 if __name__ == "__main__":
