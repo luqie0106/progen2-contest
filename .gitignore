@@ -34,3 +34,5 @@ dist/
 *.log
 *.tmp
 *.swp
+
+*.vscode
