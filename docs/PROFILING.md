@@ -28,6 +28,10 @@ python tools/profile_inference.py --submission baseline --load load1_b1_l32_g256
 
 输出位于 `results/profiles/` 下的独立目录。每个负载的 CSV 包含全部 PyTorch profiler 聚合事件，列出调用次数、CPU 和设备侧的 self/total 时间（微秒）及百分比；`metadata.json` 包含环境、代码版本、同步墙钟时间和参考结果一致率。可用 Chrome 的 `chrome://tracing` 或兼容的 trace 查看器打开可选 trace。分析整个生成过程可能占用大量内存和时间，必要时按负载分开执行。
 
+默认给 `solution.model` 中的 PyTorch 模块 forward 添加 `module::<完整路径> [类名]` 范围。例如 `module::transformer.h.0.attn [ProGenAttention]` 是第 0 层 attention；其下的线性层也有自己的完整路径和 self/total 数据，普通 PyTorch 算子行继续保留。名称以实际模型为准，可在 CSV 中搜索 `attn`。`--trace` 可以查看运行时嵌套关系；CSV 按名称汇总全部 prefill 和 decode 调用。模块标记只作用于通过 `nn.Module.__call__` 执行、并暴露为 `solution.model` 的模块；自定义实现没有这个属性或绕过模块调用时不会自动标注，程序会在模型不可识别时警告。需要时可在自定义代码里用 `torch.profiler.record_function` 显式标记范围。`--no-module-scopes` 可关闭模块标记以减少开销。
+
+模块 self CPU 时间扣除 profiler 捕获的子事件，total CPU 时间包含子事件。设备侧的父子归属依赖该 DCU PyTorch/Kineto 版本支持，异步 kernel 的关联不一定完整；若模块设备 self 时间为零，并不证明模块没有执行设备计算。请结合子算子和 trace 检查，不要把模块 self 直接解释成硬件独占耗时。模块 hook 会增加开销，此分析用于定位问题，正式成绩仍以未启用 profiler 的测试为准。
+
 时间口径：self 是事件自身的时间，total 包含其子事件；百分比分别以所有事件的 CPU self 时间之和、设备 self 时间之和为分母。total 有嵌套，跨行相加可能超过 100%；CPU 与设备时间各自统计，不能相加当成墙钟时间。异步执行、并行及 profiler 开销也意味着事件时间和不等于同步墙钟时间。`contest_generate` 是包住生成和结束同步的标记；CSV 主要按算子聚合，不自动拆出 prefill 和 decode。若设备时间为零或缺失，程序会警告，需检查服务器 PyTorch/Kineto 的 DCU 支持，不能将零当作性能结论。
 
 Profiler 不修改比赛测试器，也不会取代最终提交要求的原始 JSON 和完整测试日志。

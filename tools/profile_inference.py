@@ -17,6 +17,34 @@ sys.path.insert(0, str(ROOT))
 import public_test as contest
 
 
+class ModuleScopes:
+    """Annotate module forwards without synchronizing or changing their outputs."""
+    def __init__(self, model, torch, record_function):
+        self.handles = []
+        self.active = []
+        if not isinstance(model, torch.nn.Module):
+            return
+        for name, module in model.named_modules():
+            label = f"module::{name or '<root>'} [{type(module).__name__}]"
+
+            def before(_module, _inputs, label=label):
+                scope = record_function(label)
+                scope.__enter__()
+                self.active.append(scope)
+
+            def after(_module, _inputs, _output):
+                self.active.pop().__exit__(None, None, None)
+
+            self.handles.append(module.register_forward_pre_hook(before))
+            self.handles.append(module.register_forward_hook(after))
+
+    def close(self):
+        for handle in self.handles:
+            handle.remove()
+        while self.active:
+            self.active.pop().__exit__(None, None, None)
+
+
 def metric(event, *names):
     for name in names:
         value = getattr(event, name, None)
@@ -60,6 +88,7 @@ def main():
     parser.add_argument("--load", action="append", help="Load ID; repeat to select several (default: all)")
     parser.add_argument("--output-root", default=str(ROOT / "results" / "profiles"))
     parser.add_argument("--trace", action="store_true", help="Export full Chrome traces (may be very large)")
+    parser.add_argument("--no-module-scopes", action="store_true", help="Disable module forward annotations")
     args = parser.parse_args()
     contest.configure_runtime()
     import torch
@@ -110,19 +139,27 @@ def main():
         if hasattr(solution, "reset"):
             solution.reset()
         contest.synchronize(device, torch)
-        with profile(activities=[ProfilerActivity.CPU, ProfilerActivity.CUDA]) as prof:
-            contest.synchronize(device, torch)
-            start = time.perf_counter()
-            with record_function("contest_generate"):
-                outputs = solution.generate(load["prefixes"], tokens)
+        scopes = ModuleScopes(getattr(solution, "model", None), torch, record_function) if not args.no_module_scopes else None
+        if scopes is not None and not scopes.handles:
+            print("WARNING: solution.model is not a torch.nn.Module; module scopes unavailable.", file=sys.stderr, flush=True)
+        try:
+            with profile(activities=[ProfilerActivity.CPU, ProfilerActivity.CUDA]) as prof:
                 contest.synchronize(device, torch)
-            elapsed = time.perf_counter() - start
+                start = time.perf_counter()
+                with record_function("contest_generate"):
+                    outputs = solution.generate(load["prefixes"], tokens)
+                    contest.synchronize(device, torch)
+                elapsed = time.perf_counter() - start
+        finally:
+            if scopes is not None:
+                scopes.close()
         outputs = contest.validate_outputs(outputs, batch, tokens)
         same = sum(a == b for actual, expected in zip(outputs, load["reference_outputs"]) for a, b in zip(actual, expected))
         stats = write_events(run / f"{load_id}.csv", prof.key_averages())
         if args.trace:
             prof.export_chrome_trace(str(run / f"{load_id}.trace.json"))
-        stats.update({"id": load_id, "profiled_wall_time_s": elapsed, "same": same,
+        stats.update({"id": load_id, "profiled_wall_time_s": elapsed,
+                      "module_scopes": bool(scopes and scopes.handles), "same": same,
                       "total": batch * tokens, "consistency_rate": same / (batch * tokens)})
         metadata["loads"].append(stats)
         (run / "metadata.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
