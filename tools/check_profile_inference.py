@@ -159,6 +159,53 @@ class ProfileChecks(unittest.TestCase):
             row = next(csv.DictReader(handle))
         self.assertEqual(float(row['self_device_us']), 7)
 
+    def test_launch_api_counts_exclude_graph_copy_annotations_and_device_events(self):
+        events = [NS(key=name, count=count, device_type=kind) for name, count, kind in (
+            ('hipLaunchKernel', 8, 'DeviceType.CPU'),
+            ('hipExtModuleLaunchKernel', 3, 'DeviceType.CPU'),
+            ('hipLaunchKernel', 2, 'DeviceType.CPU'),
+            ('cudaLaunchKernel', 4, 'DeviceType.CPU'),
+            ('hipGraphLaunch', 2, 'DeviceType.CPU'),
+            ('cudaGraphLaunch', 1, 'DeviceType.CPU'),
+            ('hipMemcpyWithStream', 20, 'DeviceType.CPU'),
+            ('module::hipLaunchKernel', 30, 'DeviceType.CPU'),
+            ('unrecognizedLaunchKernel', 40, 'DeviceType.CPU'),
+            ('hipLaunchKernel', 100, 'DeviceType.CUDA'),
+        )]
+        counts = subject.count_launch_apis(events)
+        self.assertEqual(counts['kernel_launch_api_count'], 17)
+        self.assertEqual(counts['kernel_launch_api_counts'], {
+            'cudaLaunchKernel': 4, 'hipExtModuleLaunchKernel': 3, 'hipLaunchKernel': 10})
+        self.assertEqual(counts['graph_launch_api_count'], 3)
+        self.assertEqual(counts['launch_api_status'], 'observed')
+
+    def test_absent_launch_events_do_not_claim_zero_executed_kernels(self):
+        counts = subject.count_launch_apis([])
+        self.assertEqual(counts['kernel_launch_api_count'], 0)
+        self.assertEqual(counts['launch_api_status'], 'not_observed')
+
+    def test_launch_counts_saved_printed_and_reuse_key_averages_without_trace(self):
+        launch = NS(key='hipLaunchKernel', count=9, device_type='DeviceType.CPU',
+                    self_cpu_time_total=5, cpu_time_total=5)
+        self.prof.key_averages = Mock(return_value=[launch])
+        self.prof.events = Mock(return_value=[])
+        self.run_profile()
+        self.prof.key_averages.assert_called_once()
+        self.prof.events.assert_called_once()
+        saved = json.loads((self.run / 'metadata.json').read_text())['loads'][0]
+        self.assertEqual(saved['kernel_launch_api_count'], 9)
+        self.assertIn('Kernel launch API calls: 9', subject.sys.stdout.getvalue())
+        self.assertFalse((self.run / 'fixture.trace.json').exists())
+
+    def test_cpu_only_can_report_host_launch_calls_without_device_capture(self):
+        self.args.activities = 'cpu'
+        self.prof.key_averages = lambda: [NS(key='hipLaunchKernel', count=7,
+            device_type='DeviceType.CPU', self_cpu_time_total=5, cpu_time_total=5)]
+        self.prof.events = Mock(side_effect=AssertionError('device event access not required'))
+        self.run_profile()
+        self.assertEqual(self.row['kernel_launch_api_count'], 7)
+        self.prof.events.assert_not_called()
+
     def test_phase_is_saved_before_work(self):
         with self.progress.phase('blocking_stage'):
             saved = json.loads((self.run / 'metadata.json').read_text())['loads'][0]

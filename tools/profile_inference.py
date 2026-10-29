@@ -117,6 +117,38 @@ def write_device_events(path, events, annotation_names=()):
             "device_annotation_count_excluded": excluded}
 
 
+# Exact runtime API names, not a substring heuristic on arbitrary CPU/GPU names.
+# Graph launches are separate: one graph call can enqueue multiple kernels.
+KERNEL_LAUNCH_APIS = frozenset({
+    "hipLaunchKernel", "hipExtModuleLaunchKernel", "hipModuleLaunchKernel",
+    "hipLaunchCooperativeKernel", "hipModuleLaunchCooperativeKernel",
+    "cudaLaunchKernel", "cudaLaunchKernelExC", "cudaLaunchCooperativeKernel",
+})
+GRAPH_LAUNCH_APIS = frozenset({"hipGraphLaunch", "cudaGraphLaunch"})
+
+
+def count_launch_apis(events):
+    """Count observed host runtime calls from the existing key_averages result."""
+    kernel, graph = {}, {}
+    for event in events:
+        if str(getattr(event, "device_type", "")).split(".")[-1].upper() != "CPU":
+            continue
+        name = event.key
+        target = kernel if name in KERNEL_LAUNCH_APIS else graph if name in GRAPH_LAUNCH_APIS else None
+        if target is not None:
+            target[name] = target.get(name, 0) + event.count
+    return {
+        "kernel_launch_api_count": sum(kernel.values()),
+        "kernel_launch_api_counts": dict(sorted(kernel.items())),
+        "graph_launch_api_count": sum(graph.values()),
+        "graph_launch_api_counts": dict(sorted(graph.items())),
+        "launch_api_status": "observed" if kernel or graph else "not_observed",
+        "launch_api_count_basis": "Observed CPU runtime API calls from key_averages; "
+                                  "not device kernel activities or successful launches. "
+                                  "Unlisted APIs are not counted; no calls observed does not prove zero launches.",
+    }
+
+
 class Progress:
     """Persist the active phase before entering potentially blocking native code."""
     def __init__(self, run, metadata):
@@ -232,6 +264,7 @@ def profile_load(solution, load, tokens, args, torch, device, progress, profile,
     with progress.phase("csv_write"):
         row.update(write_events(progress.run / f"{row['id']}.csv", events,
                                 device_requested=args.activities != "cpu"))
+        row.update(count_launch_apis(events))
     labels = scopes.labels if scopes is not None else {}
     if args.activities != "cpu" or args.module_report:
         with progress.phase("events_access"):
@@ -269,6 +302,13 @@ def profile_load(solution, load, tokens, args, torch, device, progress, profile,
     progress.save()
     print(f"{row['id']}: {row['scope']}, profiled wall={row['profiled_wall_time_s']:.3f}s, "
           f"match={row['same']}/{row['total']}, device timing={row['device_timing_status']}", flush=True)
+    print(f"  Kernel launch API calls: {row['kernel_launch_api_count']} "
+          f"({row['launch_api_status']}); graph launch API calls: {row['graph_launch_api_count']}; "
+          "host calls, not device kernel activities", flush=True)
+    for name, count in row['kernel_launch_api_counts'].items():
+        print(f"    {name}: {count}", flush=True)
+    for name, count in row['graph_launch_api_counts'].items():
+        print(f"    {name}: {count} (graph)", flush=True)
 
 
 def main():
