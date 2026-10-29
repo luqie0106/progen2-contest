@@ -66,6 +66,25 @@ python -u tools/validate_kv_cache.py --include-rope
 
 ### 原两版 KV 对照
 
+#### 实际 KV 布局探针（`exp/kv-rope`）
+
+`tools/probe_kv_layout.py --submission rope_cache|kv_rope --load <load-id> --trace`
+在同一 RoPE 设置下比较动态与静态 KV。每个进程执行一次完整负载预热，再执行一次完整
+正式输入生成，严格核对完整字符参考，在第一层 Attention 捕获 Decode 初期、中期、末期
+的实际 Q/K/V 和 Attention weights。保留原对象/stride；之后不再生成新请求，避免覆盖样本。
+使用完整 G 确保静态缓存容量与 Benchmark 一致，不用 8 Token 生成的小容量代替。
+
+对每个样本分别测原布局与紧凑布局的 QK/AV、打包 K/V，以及包含打包的两次 MatMul，
+记录完整 shape/stride/连续性、缓冲区容量、原/紧凑输出最大差值、逐次同步墙钟及设备
+Event 跨度。两次 MatMul 使用捕获的权重，不包含重新计算 Softmax，不是完整 Attention。
+紧凑布局可能改变浮点执行顺序；差值原样报告，不作为整个模型的精度验收。
+Event 跨度包含主机提交间隙，不能解释为纯 Kernel 时长；同步墙钟也包含计时/同步成本。
+应结合每个样本的 `*.ops.csv`、排除已知范围标注的 `*.device.csv` 和短 Trace 看实际设备活动。
+Trace 只采集独立算子探针，不采集整段完整生成，因此不会导出完整负载的大 Trace。
+
+该探针不更改生产算子，也不输出比赛成绩。`check_probe_kv_layout.py` 只做本地 CPU
+值/stride/打包行为检查；实际 HIP 路径和计时必须在服务器运行。
+
 `python -u tools/validate_kv_cache.py` 在 `data/kv-validation/` 下创建一个独立目录，
 默认运行两轮全部 Benchmark 负载：第一轮 baseline → `submission/kv_static`，
 第二轮 `submission/kv_static` → baseline（ABBA）。每个作品均使用独立进程，
