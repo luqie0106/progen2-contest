@@ -24,13 +24,18 @@ def positive(value):
 
 
 def commands(args, run):
-    for label, submission in VARIANTS.items():
-        yield f"bench-{label}", [
-            sys.executable, "-u", str(ROOT / "tools/benchmark_inference.py"),
-            "--submission", submission, "--device", args.device,
-            "--warmup", str(args.warmup), "--repeat", str(args.repeat),
-            "--output-root", str(run / "bench" / label),
-        ], run / "bench" / label, "result.json"
+    for index in range(args.rounds):
+        variants = list(VARIANTS.items())
+        if index % 2:
+            variants.reverse()
+        for label, submission in variants:
+            name = f"round{index + 1}-{label}"
+            yield f"bench-{name}", [
+                sys.executable, "-u", str(ROOT / "tools/benchmark_inference.py"),
+                "--submission", submission, "--device", args.device,
+                "--warmup", str(args.warmup), "--repeat", str(args.repeat),
+                "--output-root", str(run / "bench" / name),
+            ], run / "bench" / name, "result.json"
     for label, submission in VARIANTS.items():
         command = [
             sys.executable, "-u", str(ROOT / "tools/profile_inference.py"),
@@ -79,9 +84,24 @@ def benchmark_summary(baseline, candidate):
 
 
 def write_comparison(run, steps):
-    records = [json.loads(Path(step["result"]).read_text(encoding="utf-8"))
-               for step in steps if step["name"].startswith("bench-")]
-    rows = benchmark_summary(*records)
+    records = {label: [] for label in VARIANTS}
+    for step in steps:
+        if step["name"].startswith("bench-"):
+            label = step["name"].rsplit("-", 1)[1]
+            records[label].append(json.loads(Path(step["result"]).read_text(encoding="utf-8")))
+    rounds = [benchmark_summary(baseline, candidate)
+              for baseline, candidate in zip(records["baseline"], records["kv_static"])]
+    combined = []
+    for label in VARIANTS:
+        combined.append({"status": "completed", "loads": [
+            {"load_id": load["load_id"], "runs": [
+                row for record in records[label] for item in record["loads"]
+                if item["load_id"] == load["load_id"] for row in item["runs"]]}
+            for load in records[label][0]["loads"]]})
+    rows = benchmark_summary(*combined)
+    for row in rows:
+        row["rounds"] = [dict(round=index + 1, **item) for index, result in enumerate(rounds)
+                         for item in result if item["load_id"] == row["load_id"]]
     (run / "comparison.json").write_text(json.dumps(rows, indent=2), encoding="utf-8")
     lines = ["Median full-workload timings; profiler timings are not benchmark scores.",
              "load | baseline(s) | kv_static(s) | speedup | time change | exact"]
@@ -89,6 +109,9 @@ def write_comparison(run, steps):
         lines.append(f"{row['load_id']} | {row['baseline_median_s']:.6f} | "
                      f"{row['kv_static_median_s']:.6f} | {row['speedup']:.4f}x | "
                      f"{row['time_change_percent']:+.2f}% | {row['all_runs_exact']}")
+        for item in row["rounds"]:
+            lines.append(f"  round {item['round']}: {item['speedup']:.4f}x, "
+                         f"time change {item['time_change_percent']:+.2f}%")
     (run / "comparison.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines), flush=True)
     if not all(row["all_runs_exact"] for row in rows):
@@ -123,7 +146,8 @@ def execute(args, run):
                 run_command(check, run / f"{name}-accounting.log")
             step["status"] = "completed"
             save()
-            if name == "bench-kv_static":
+            benchmarks = [step for step in manifest["steps"] if step["name"].startswith("bench-")]
+            if name.startswith("bench-") and len(benchmarks) == 2 * args.rounds:
                 # Persist timings before profiling, even if collection later fails.
                 write_comparison(run, manifest["steps"])
         manifest["status"] = "completed"
@@ -144,6 +168,8 @@ def main():
     parser.add_argument("--device", default="cuda:0")
     parser.add_argument("--warmup", type=positive, default=3)
     parser.add_argument("--repeat", type=positive, default=5)
+    parser.add_argument("--rounds", type=positive, default=2,
+                        help="Benchmark rounds, alternating baseline/KV order (default: 2, ABBA)")
     parser.add_argument("--profile-load", default="load1_b1_l32_g256")
     parser.add_argument("--profile-tokens", type=positive, default=8)
     parser.add_argument("--trace", action="store_true", help="Also export full Chrome traces")

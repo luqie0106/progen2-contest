@@ -93,6 +93,22 @@ class ProGenAttention(nn.Module):
         if config.rotary_dim is not None:
             self.rotary_dim = config.rotary_dim
 
+    def _prepare_kv_buffers(self, key):
+        """Prepare storage once at prefill; valid history belongs to this call."""
+        buffer = self.kv_key_buffer
+        if (
+            buffer is None
+            or buffer.shape[0] != key.shape[0]
+            or buffer.shape[-2] < self.kv_capacity
+            or buffer.dtype != key.dtype
+            or buffer.device != key.device
+        ):
+            shape = (key.shape[0], self.num_attention_heads,
+                     self.kv_capacity, self.head_dim)
+            self.kv_key_buffer = key.new_empty(shape)
+            self.kv_value_buffer = key.new_empty(shape)
+            self.kv_buffer_stride = self.kv_key_buffer.stride()
+
     def _split_heads(self, x, n_head, dim_head, mp_num):
         reshaped = x.reshape(x.shape[:-1] + (n_head//mp_num, dim_head))
         reshaped = reshaped.reshape(x.shape[:-2] + (-1, ) + reshaped.shape[-1:])
@@ -202,53 +218,25 @@ class ProGenAttention(nn.Module):
         query = query.permute(0, 2, 1, 3)
 
         if use_cache and self.kv_capacity > 0:
-            past_length = (
-                0 if layer_past is None else layer_past[0].shape[-2]
-            )
-            end = past_length + key.shape[-2]
+            if layer_past is None:
+                self._prepare_kv_buffers(key)
+            # offset is derived from this request's explicit past, never from
+            # the reused buffer's previous contents or allocated capacity.
+            length = key.shape[-2]
+            end = offset + length
+            if end > self.kv_capacity:
+                raise ValueError(f"KV length {end} exceeds request capacity {self.kv_capacity}")
 
-            # 正常生成已提前设置容量；这里同时支持必要的扩容。
-            old_capacity = (
-                0
-                if self.kv_key_buffer is None
-                else self.kv_key_buffer.shape[-2]
-            )
+            # Storage is [B,H,capacity,D]. Reuse its strides and describe each
+            # view in one operation, without slicing the other three axes.
+            stride = self.kv_buffer_stride
+            write_offset = offset * self.head_dim
+            self.kv_key_buffer.as_strided(key.shape, stride, write_offset).copy_(key)
+            self.kv_value_buffer.as_strided(value.shape, stride, write_offset).copy_(value)
 
-            if self.kv_key_buffer is None or end > old_capacity:
-                max_positions = self.bias.shape[-1]
-                if end > max_positions:
-                    raise ValueError(
-                        f"KV length {end} exceeds model limit {max_positions}"
-                    )
-
-                capacity = min(
-                    max_positions,
-                    max(self.kv_capacity, end, old_capacity * 2),
-                )
-                shape = (
-                    key.shape[0],
-                    key.shape[1],
-                    capacity,
-                    key.shape[-1],
-                )
-                key_buffer = key.new_empty(shape)
-                value_buffer = value.new_empty(shape)
-
-                # 仅在首次接收已有历史或扩容时复制历史。
-                if layer_past is not None:
-                    key_buffer[:, :, :past_length, :].copy_(layer_past[0])
-                    value_buffer[:, :, :past_length, :].copy_(layer_past[1])
-
-                self.kv_key_buffer = key_buffer
-                self.kv_value_buffer = value_buffer
-                self.kv_capacity = capacity
-
-            # 每步只写入这次输入对应的 K/V。
-            self.kv_key_buffer[:, :, past_length:end, :].copy_(key)
-            self.kv_value_buffer[:, :, past_length:end, :].copy_(value)
-
-            cached_key = self.kv_key_buffer[:, :, :end, :]
-            cached_value = self.kv_value_buffer[:, :, :end, :]
+            shape = (key.shape[0], self.num_attention_heads, end, self.head_dim)
+            cached_key = self.kv_key_buffer.as_strided(shape, stride)
+            cached_value = self.kv_value_buffer.as_strided(shape, stride)
             present = (cached_key, cached_value)
 
             if layer_past is not None:

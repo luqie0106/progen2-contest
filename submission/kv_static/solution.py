@@ -1,9 +1,4 @@
-"""Unified ProGen2-medium FP32 baseline for comparison.
-
-Keep this reference file unchanged. Implement the student solution, including
-any additional Python/C++/HIP source files, inside the ``submission/`` directory
-and follow the public ``Solution`` interface defined in the documentation.
-"""
+"""ProGen2-medium FP32 generation with reusable, request-local KV views."""
 
 from __future__ import annotations
 
@@ -16,7 +11,7 @@ AMINO_ACIDS = "ACDEFGHIKLMNPQRSTVWY"
 
 
 class Solution:
-    """Reference FP32 dynamic-KV implementation of the competition API."""
+    """FP32 static-KV implementation of the competition API."""
 
     team_name = "kv_static_fp32"
 
@@ -63,12 +58,13 @@ class Solution:
         self.model.eval().to(self.device)
 
     def reset(self) -> None:
-        """Clear input-dependent state before one independent request.
+        """Invalidate cache use while retaining storage for later requests.
 
-        This baseline keeps no state between calls.  Optimized submissions may
-        keep input-independent resources (compiled kernels, RoPE tables, reusable
-        buffers), but must discard previous inputs, generated outputs and KV data.
+        Each generate starts with past_key_values=None and overwrites its valid
+        prefix. Old buffer contents are never used as a new request's history.
         """
+        for block in self.model.transformer.h:
+            block.attn.kv_capacity = 0
 
     @staticmethod
     def _check_prefixes(prefixes: Sequence[str]) -> list[str]:
@@ -84,7 +80,7 @@ class Solution:
         return {
             "team_name": self.team_name,
             "precision": "fp32",
-            "description": "FP32 preallocated KV cache experiment",
+            "description": "FP32 reusable KV buffers with direct strided views",
         }
 
     def generate(self, prefixes: list[str], max_new_tokens: int) -> list[str]:
@@ -119,15 +115,13 @@ class Solution:
                 f"model context limit {max_positions}"
             )
 
-        # 每次请求重新开始，不使用上一个请求的 K/V。
+        # Retain storage across warmup/requests. Every request supplies its own
+        # past=None at prefill, so no prior request's valid history survives.
+        # A one-token request never reads KV again and needs no cache writes.
+        use_cache = max_new_tokens > 1
         for block in self.model.transformer.h:
-            attn = block.attn
-            attn.kv_capacity = capacity
-            attn.kv_key_buffer = None
-            attn.kv_value_buffer = None
-        # Deterministic greedy generation restricted to the 20 canonical amino
-        # acids.  This is the FP32 correctness baseline, not a speed-optimized
-        # implementation.
+            block.attn.kv_capacity = capacity if use_cache else 0
+        # Keep the reference FP32 greedy selection over canonical amino acids.
         generated_steps: list[object] = []
         past_key_values = None
         next_input = input_ids
@@ -137,7 +131,7 @@ class Solution:
                 outputs = self.model(
                     input_ids=next_input,
                     past_key_values=past_key_values,
-                    use_cache=True,
+                    use_cache=use_cache,
                     output_attentions=False,
                     output_hidden_states=False,
                     return_dict=True,

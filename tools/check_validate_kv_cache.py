@@ -27,7 +27,7 @@ class ValidationChecks(unittest.TestCase):
         self.assertFalse(row["all_runs_exact"])
 
     def test_both_benchmarks_profiles_and_exact_accounting_paths(self):
-        args = argparse.Namespace(device="cuda:0", warmup=3, repeat=5,
+        args = argparse.Namespace(device="cuda:0", warmup=3, repeat=5, rounds=2,
                                   profile_load="load1_b1_l32_g256", profile_tokens=8,
                                   trace=False, output_root="unused")
         calls = []
@@ -45,7 +45,9 @@ class ValidationChecks(unittest.TestCase):
                 output = root / "this-run"
                 output.mkdir(parents=True)
                 is_bench = "benchmark_inference.py" in command[2]
-                data = benchmark([2, 3, 4]) if is_bench else {"status": "completed"}
+                times = {"round1-baseline": [10, 20, 90], "round1-kv_static": [5, 10, 15],
+                         "round2-baseline": [12, 24, 36], "round2-kv_static": [8, 16, 24]}
+                data = benchmark(times[root.name]) if is_bench else {"status": "completed"}
                 filename = "result.json" if is_bench else "metadata.json"
                 (output / filename).write_text(json.dumps(data))
 
@@ -54,16 +56,23 @@ class ValidationChecks(unittest.TestCase):
             manifest = json.loads((run / "manifest.json").read_text())
             self.assertEqual(manifest["status"], "completed")
             self.assertEqual([step["name"] for step in manifest["steps"]],
-                             ["bench-baseline", "bench-kv_static", "profile-baseline", "profile-kv_static"])
-            self.assertEqual(len(calls), 6)
+                             ["bench-round1-baseline", "bench-round1-kv_static",
+                              "bench-round2-kv_static", "bench-round2-baseline",
+                              "profile-baseline", "profile-kv_static"])
+            self.assertEqual(len(calls), 8)
             profiles = [call for call in calls if "--profile-tokens" in call]
             self.assertEqual(len(profiles), 2)
             self.assertTrue(all(call[call.index("--profile-tokens") + 1] == "8" for call in profiles))
             self.assertTrue(all("--trace" not in call for call in profiles))
             self.assertTrue((run / "comparison.json").is_file())
+            rows = json.loads((run / "comparison.json").read_text())
+            self.assertEqual(len(rows[0]["rounds"]), 2)
+            self.assertEqual(rows[0]["baseline_median_s"], 22)
+            self.assertEqual(rows[0]["kv_static_median_s"], 12.5)
+            self.assertEqual(rows[0]["rounds"][1]["speedup"], 1.5)
 
     def test_failure_is_saved_and_stops_later_stages(self):
-        args = argparse.Namespace(device="cuda:0", warmup=3, repeat=5,
+        args = argparse.Namespace(device="cuda:0", warmup=3, repeat=5, rounds=2,
                                   profile_load="load1_b1_l32_g256", profile_tokens=8, trace=False)
         with tempfile.TemporaryDirectory() as directory:
             run = Path(directory)

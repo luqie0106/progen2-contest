@@ -31,8 +31,9 @@ python tools/benchmark_inference.py --submission baseline --warmup 2 --repeat 3 
 ## Baseline 与静态 KV 的成组对照
 
 `python -u tools/validate_kv_cache.py` 在 `data/kv-validation/` 下创建一个独立目录，
-按顺序在独立进程运行 baseline 和 `submission/kv_static` 的全部 Benchmark 负载
-（各负载预热 3 次、测量 5 次），随后分别采集两版的相同 Profiler 窗口。
+默认运行两轮全部 Benchmark 负载：第一轮 baseline → `submission/kv_static`，
+第二轮 `submission/kv_static` → baseline（ABBA）。每个作品均使用独立进程，
+每轮每个负载预热 3 次、测量 5 次，随后分别采集两版的相同 Profiler 窗口。
 默认采集 `load1_b1_l32_g256` 的前 8 Token、CPU+DCU、模块及层级报表，展开第一层
 Attention；不默认导出 Trace，也不额外运行未采集对照。两版均使用原始
 `profile_inference.py`，保持相同 Hooks 和采集配置。
@@ -40,7 +41,8 @@ Attention；不默认导出 Trace，也不额外运行未采集对照。两版�
 每版 Profile 完成后，自动对**本轮确切目录**运行 `check_profile_accounting.py`。
 阶段失败立即停止，保留 `manifest.json`、逐阶段日志及原始结果，不自动重试或寻找旧数据。
 两版 Benchmark 完成后即生成 `comparison.json` / `comparison.txt`，列出各完整负载中位耗时、
-baseline/kv_static 加速比、耗时变化和全部测量的一致性；这不是正式比赛成绩。
+baseline/kv_static 加速比、耗时变化和全部测量的一致性。摘要同时列出逐轮结果和
+全部原始测量合并后的中位数，不将两轮中位数再取平均，也不挑选最优值；这不是正式比赛成绩。
 Accounting 通过只代表已捕获数据守恒，仍须查看归属覆盖率和 partial 状态。
 静态 KV 没有独立 append 标注，此入口保留真实 ATen 名称，不将全部 cat/copy_ 解释为 KV。
 
@@ -52,7 +54,8 @@ git status
 git branch --show-current
 # 预期 feat/kv-cache-opt；若不是，先确认工作区干净，再切换该分支
 git pull --ff-only origin feat/kv-cache-opt
-ls -lh tools/validate_kv_cache.py tools/benchmark_inference.py tools/profile_inference.py tools/check_profile_accounting.py
+ls -lh tools/validate_kv_cache.py tools/check_kv_static.py submission/kv_static/solution.py tools/profile_inference.py tools/check_profile_accounting.py
+python tools/check_kv_static.py --device cuda:0
 python -u tools/validate_kv_cache.py
 # 上述入口已自动执行两版的离线守恒检查，分别保存在 profile-*-accounting.log
 # 如需复查，用本轮 manifest.json 中 profile 步骤的 result 所在目录：
@@ -60,11 +63,23 @@ python -u tools/validate_kv_cache.py
 ```
 
 通过 `--profile-load`、`--profile-tokens` 可对两版同时更改窗口；完整 Trace 需显式加
-`--trace`。Benchmark 始终使用完整四个负载。回传终端打印的整个本轮目录，
+`--trace`。`--rounds 1` 可显式只跑一轮；默认两轮用于检查运行顺序影响。
+Benchmark 始终使用完整四个负载。回传终端打印的整个本轮目录，
 其中包含两版 Benchmark、两版 Profile、离线检查日志和对照摘要。
 
 本地编排检查：`python tools/check_validate_kv_cache.py`。它使用模拟输出验证双方均运行、
 目录绑定、中位数和失败传播，不是实际硬件测试。
+
+静态 KV 使用可复用的 `[B,H,capacity,D]` 存储，通过缓存的 stride 和序列偏移创建
+写入/有效历史视图，避免对所有维度逐一切片。只在 Prefill 检查 batch、容量、dtype
+和设备是否要求新分配；请求内不自动扩容。新请求从 `past_key_values=None` 开始，
+只读取本请求已覆盖的有效前缀，`reset()` 使缓存失效但保留存储。单 Token 请求关闭
+无后续用途的缓存写入。多 Token 的 Prefill 仍写入缓存供 Decode 使用，不能声称已消除这次写入。
+
+`python tools/check_kv_static.py` 直接加载仓库 Attention 和 Solution 类定义，
+使用 Torch 小规模张量检查 FP32 输出/KV 与原动态实现逐位一致、连续请求、旧数据污染、
+重置、batch/容量变化、dtype 变化、上下文边界和预热后的分配/算子计数。
+它不加载完整模型和权重，不替代服务器完整 Benchmark 一致率或真实 DCU 性能验收。
 
 ## 算子级 profiler
 
