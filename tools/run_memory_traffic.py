@@ -62,14 +62,18 @@ def summarize_run(root):
                     raise ValueError(f'Missing compile evidence or compilation inside window: {folder}')
                 report = summarize_csv(folder / 'counters.csv', kind)
                 report.update(group=group, load_id=load, same=result['same'], total=result['total'])
+                write_json(folder / 'invalid-counters.json', report['invalid_dispatches'])
                 # Full Kernel names stay in files; do not join rows from independent passes.
                 with (folder / 'kernels.csv').open('w', newline='') as stream:
-                    writer = csv.DictWriter(stream, fieldnames=('kernel', 'calls', 'bytes', 'counter_duration_ns'))
+                    writer = csv.DictWriter(stream, fieldnames=('kernel', 'calls', 'bytes', 'known_bytes',
+                                                               'valid_calls', 'invalid_calls', 'counter_duration_ns'))
                     writer.writeheader()
                     writer.writerows(report.pop('kernels'))
                 records.append(report)
-                print(f"{group} {load} {kind}: {report['bytes']/1024**2:.3f} MiB; "
-                      f"{report['kernel_dispatches']} kernels; same={result['same']}/{result['total']}")
+                amount = (f"{report['bytes']/1024**2:.3f} MiB" if report['bytes'] is not None
+                          else f"n/a (partial; known subtotal={report['known_bytes']/1024**2:.3f} MiB*)")
+                print(f"{group} {load} {kind}: {amount}; {report['kernel_dispatches']} kernels; "
+                      f"invalid={report['invalid_kernel_dispatches']}; same={result['same']}/{result['total']}")
     if len({row['gpu_id'] for row in records}) != 1:
         raise ValueError('Different GPU IDs across counter passes')
     for load in config['loads']:
@@ -79,14 +83,20 @@ def summarize_run(root):
             for target, reference in (('sdpa', 'baseline'), ('compile', 'baseline'),
                                       ('combined', 'sdpa'), ('combined', 'compile')):
                 if target in amounts and reference in amounts:
+                    if amounts[target] is None or amounts[reference] is None:
+                        print(f'{load} {kind}: {target}/{reference} traffic change=n/a (partial counters)')
+                        continue
                     print(f'{load} {kind}: {target}/{reference} traffic change='
                           f'{100*(amounts[target]/amounts[reference]-1):+.2f}%')
     write_json(root / 'traffic-summary.json', dict(
         purpose='short_window_counter_diagnostic_not_benchmark', records=records,
+        status='partial' if any(row['status'] == 'partial' for row in records) else 'complete',
         limits=['Prefill plus early decode; not isolated decode or full generation.',
                 'Read/write passes are separate executions; never join by dispatch index.',
                 'Counter instrumentation perturbs scheduling; no throughput/bandwidth claim.',
-                'Counts cover captured kernels, not DMA/memcpy or all process traffic.']))
+                'Counts cover captured kernels, not DMA/memcpy or all process traffic.',
+                'Partial totals are unknown. Known subtotals are not substituted for total bytes; '
+                'dispatch/duration coverage is not byte coverage.']))
     return records
 
 
@@ -148,8 +158,12 @@ def collect(args):
                                '--warmup', str(args.warmup), '--output', str(folder / 'result.json')]
                     if run_stage(root, label, command) != 0:
                         raise RuntimeError(f'Counter stage failed: {label}; see preserved logs')
-                    # Fail on empty/partial counters before launching more model processes.
-                    summarize_csv(folder / 'counters.csv', kind)
+                    # Structural failures remain fatal; preserve relation anomalies as explicit partial data.
+                    report = summarize_csv(folder / 'counters.csv', kind)
+                    write_json(folder / 'invalid-counters.json', report['invalid_dispatches'])
+                    if report['status'] == 'partial':
+                        print(f"WARNING {label}: {report['invalid_kernel_dispatches']} invalid dispatches; "
+                              'traffic total unavailable; continuing independent stages.', flush=True)
         summarize_run(root)
         status = 'completed'
     finally:

@@ -71,6 +71,27 @@ class TrafficChecks(unittest.TestCase):
         with self.assertRaises(ValueError):
             traffic_bytes(sample, 'read')
 
+    def test_relation_anomaly_is_explicit_partial_not_a_clamped_total(self):
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / 'raw.csv'
+            valid = row('write')
+            valid['TCC_EA_WRREQ[0]'] = '2'
+            invalid = dict(valid, Index='1')
+            invalid['TCC_EA_WRREQ_64B[0]'] = '6'
+            with path.open('w', newline='') as stream:
+                writer = csv.DictWriter(stream, fieldnames=list(valid))
+                writer.writeheader()
+                writer.writerows([valid, invalid])
+            report = summarize_csv(path, 'write')
+            self.assertEqual(report['status'], 'partial')
+            self.assertIsNone(report['bytes'])
+            self.assertEqual(report['known_bytes'], 64)
+            self.assertEqual(report['valid_dispatch_fraction'], .5)
+            self.assertEqual(report['invalid_kernel_dispatches'], 1)
+            self.assertEqual(report['invalid_dispatches'][0]['raw_counters']['TCC_EA_WRREQ_64B[0]'], '6')
+            self.assertIsNone(report['kernels'][0]['bytes'])
+            self.assertEqual(report['kernels'][0]['calls'], 2)
+
     def test_csv_grouping_rejects_empty_partial_and_duplicate_capture(self):
         with TemporaryDirectory() as folder:
             path = Path(folder) / 'raw.csv'

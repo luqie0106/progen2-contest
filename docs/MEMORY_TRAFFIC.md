@@ -45,7 +45,13 @@ SDPA Auto 不代表 Flash。未启用 Attention/Block 编译。
 
 保留 raw CSV、rocprof 原始目录、完整 Kernel 名称、编译事件、配置、commit、验证证据副本、
 采集时 metrics.xml 和 SHA-256 清单。缺失实例列、负数/非整数计数、重复 dispatch、
-全零流量、混合 GPU 或不完整结果均报错，不补零。
+全零流量、混合 GPU 或不完整生成结果仍报错，不补零。
+指定大小请求数大于总请求数时，该 dispatch 不计算字节数，保留其完整原始计数到
+invalid-counters.json。该方向和受影响 Kernel 的总 bytes 为 null，状态 partial；
+known_bytes 仅为其他有效行的小计，不能替代总量。记录有效事件数比例、采集时长比例，
+它们都不是字节覆盖率。不钳制差值、不增加容差、不自动重采；继续后续独立进程。
+涉及 partial 的流量百分比比较输出 n/a。workflow completed 只表示所有进程完成，
+应另外检查 traffic-summary.json 的 status 与每个方向的计数状态。
 CSV gpu-id 是工具的原始 ID，本环境探针为 8；不将其误当 PyTorch cuda:0 的数字 0 过滤。
 
 结果为**已捕获 Kernel 的 TCC/EA 事务流量**，不包括独立 DMA/memcpy，也不是全进程 HBM 流量。

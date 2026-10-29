@@ -67,12 +67,21 @@ def count(value):
     return int(number)
 
 
+class CounterRelationError(ValueError):
+    def __init__(self, pairs):
+        super().__init__('Sized requests exceed total requests')
+        self.pairs = pairs
+
+
 def traffic_bytes(row, kind):
     totals = [sum(count(row[f'{event}[{i}]']) for i in range(32)) for event in EVENTS[kind]]
+    invalid = [dict(total_event=EVENTS[kind][index], sized_event=EVENTS[kind][index + 1],
+                    requests=totals[index], sized_requests=totals[index + 1])
+               for index in (0, 2) if totals[index + 1] > totals[index]]
+    if invalid:
+        raise CounterRelationError(invalid)
     total = 0
     for requests, sized_requests in zip(totals[::2], totals[1::2]):
-        if sized_requests > requests:
-            raise ValueError('Sized requests exceed total requests')
         if kind == 'read':
             total += sized_requests * 32 + (requests - sized_requests) * 64
         else:
@@ -85,6 +94,9 @@ def summarize_csv(path, kind):
     grouped = {}
     devices = set()
     dispatches = set()
+    invalid = []
+    duration_ns = 0
+    invalid_duration_ns = 0
     with Path(path).open(newline='') as stream:
         reader = csv.DictReader(stream)
         required = {'Index', 'KernelName', 'gpu-id', 'BeginNs', 'EndNs', *counter_names(kind)}
@@ -102,20 +114,39 @@ def summarize_csv(path, kind):
             begin, end = count(row['BeginNs']), count(row['EndNs'])
             if end < begin:
                 raise ValueError('Kernel end precedes begin')
-            traffic = traffic_bytes(row, kind)
             item = grouped.setdefault(row['KernelName'], dict(kernel=row['KernelName'], calls=0,
-                                                             bytes=0, counter_duration_ns=0))
+                                                             bytes=0, known_bytes=0, valid_calls=0,
+                                                             invalid_calls=0, counter_duration_ns=0))
             item['calls'] += 1
-            item['bytes'] += traffic
             item['counter_duration_ns'] += end - begin
+            duration_ns += end - begin
+            try:
+                traffic = traffic_bytes(row, kind)
+            except CounterRelationError as exc:
+                # Preserve all counters. Do not clamp, estimate, or silently drop this dispatch.
+                invalid.append(dict(index=row['Index'], gpu_id=row['gpu-id'], kernel=row['KernelName'],
+                                    pairs=exc.pairs, raw_counters={name: row[name] for name in counter_names(kind)}))
+                item['invalid_calls'] += 1
+                invalid_duration_ns += end - begin
+            else:
+                item['known_bytes'] += traffic
+                item['valid_calls'] += 1
     if not dispatches or len(devices) != 1:
         raise ValueError(f'Expected kernels on exactly one GPU, got {len(dispatches)} rows / {devices}')
-    kernels = sorted(grouped.values(), key=lambda item: item['bytes'], reverse=True)
-    total = sum(item['bytes'] for item in kernels)
-    if total == 0:
+    kernels = sorted(grouped.values(), key=lambda item: item['known_bytes'], reverse=True)
+    for item in kernels:
+        item['bytes'] = None if item['invalid_calls'] else item['known_bytes']
+    known = sum(item['known_bytes'] for item in kernels)
+    if known == 0 and not invalid:
         raise ValueError('All traffic counters are zero')
     return dict(direction=kind, gpu_id=next(iter(devices)), kernel_dispatches=len(dispatches),
-                bytes=total, kernels=kernels,
+                status='partial' if invalid else 'complete',
+                bytes=None if invalid else known, known_bytes=known, invalid_dispatches=invalid,
+                valid_kernel_dispatches=len(dispatches) - len(invalid),
+                invalid_kernel_dispatches=len(invalid),
+                valid_dispatch_fraction=(len(dispatches) - len(invalid)) / len(dispatches),
+                valid_counter_duration_fraction=(1 - invalid_duration_ns / duration_ns) if duration_ns else None,
+                kernels=kernels,
                 semantics='EA0+EA1 requests, all 32 TCC instances; per-kernel counter traffic. '
                           'Excludes separately executed DMA/memcpy traffic; not complete process HBM bytes. '
                           'Counter-instrumented durations are not Benchmark timing or a bandwidth estimate.')
