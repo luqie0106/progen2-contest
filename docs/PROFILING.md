@@ -40,6 +40,10 @@ Attention；不默认导出 Trace，也不额外运行未采集对照。两版�
 
 每版 Profile 完成后，自动对**本轮确切目录**运行 `check_profile_accounting.py`。
 阶段失败立即停止，保留 `manifest.json`、逐阶段日志及原始结果，不自动重试或寻找旧数据。
+入口记录起始提交、分支及受跟踪改动的指纹，在每个阶段前后核对，并验证子进程记录的
+提交/分支一致。检测到切分支、更新提交或修改受跟踪代码时立即失败，不将异版结果合并。
+这项检查不会锁住 Git，也不能检测两次检查之间发生后又恢复的修改。运行期间应保持此
+checkout 不变，并避免其他实验同时占用同一 DCU。
 两版 Benchmark 完成后即生成 `comparison.json` / `comparison.txt`，列出各完整负载中位耗时、
 baseline/kv_static 加速比、耗时变化和全部测量的一致性。摘要同时列出逐轮结果和
 全部原始测量合并后的中位数，不将两轮中位数再取平均，也不挑选最优值；这不是正式比赛成绩。
@@ -66,6 +70,15 @@ python -u tools/validate_kv_cache.py
 `--trace`。`--rounds 1` 可显式只跑一轮；默认两轮用于检查运行顺序影响。
 Benchmark 始终使用完整四个负载。回传终端打印的整个本轮目录，
 其中包含两版 Benchmark、两版 Profile、离线检查日志和对照摘要。
+
+若 Benchmark 已完成而 Profiler 中途失败，可在确认当前分支和代码后运行：
+
+```bash
+python -u tools/validate_kv_cache.py --profile-only
+```
+
+该选项在一个新的独立目录中只运行两版匹配的 Profiler 和离线守恒检查，不查找旧结果、
+不重跑 Benchmark，也不生成新的性能对照摘要。回传该次打印的完整目录。
 
 本地编排检查：`python tools/check_validate_kv_cache.py`。它使用模拟输出验证双方均运行、
 目录绑定、中位数和失败传播，不是实际硬件测试。

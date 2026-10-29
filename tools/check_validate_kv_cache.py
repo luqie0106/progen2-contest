@@ -29,7 +29,7 @@ class ValidationChecks(unittest.TestCase):
     def test_both_benchmarks_profiles_and_exact_accounting_paths(self):
         args = argparse.Namespace(device="cuda:0", warmup=3, repeat=5, rounds=2,
                                   profile_load="load1_b1_l32_g256", profile_tokens=8,
-                                  trace=False, output_root="unused")
+                                  trace=False, output_root="unused", profile_only=False)
         calls = []
         with tempfile.TemporaryDirectory() as directory:
             run = Path(directory)
@@ -48,6 +48,8 @@ class ValidationChecks(unittest.TestCase):
                 times = {"round1-baseline": [10, 20, 90], "round1-kv_static": [5, 10, 15],
                          "round2-baseline": [12, 24, 36], "round2-kv_static": [8, 16, 24]}
                 data = benchmark(times[root.name]) if is_bench else {"status": "completed"}
+                source = validation.source_state()
+                data.update(git_commit=source["commit"], git_branch=source["branch"])
                 filename = "result.json" if is_bench else "metadata.json"
                 (output / filename).write_text(json.dumps(data))
 
@@ -73,7 +75,8 @@ class ValidationChecks(unittest.TestCase):
 
     def test_failure_is_saved_and_stops_later_stages(self):
         args = argparse.Namespace(device="cuda:0", warmup=3, repeat=5, rounds=2,
-                                  profile_load="load1_b1_l32_g256", profile_tokens=8, trace=False)
+                                  profile_load="load1_b1_l32_g256", profile_tokens=8, trace=False,
+                                  profile_only=False)
         with tempfile.TemporaryDirectory() as directory:
             run = Path(directory)
             with patch.object(validation, "run_command", side_effect=subprocess.CalledProcessError(3, ["fake"])) as command:
@@ -83,6 +86,45 @@ class ValidationChecks(unittest.TestCase):
             manifest = json.loads((run / "manifest.json").read_text())
             self.assertEqual(manifest["status"], "failed")
             self.assertEqual(manifest["steps"][0]["status"], "failed")
+            self.assertFalse((run / "comparison.json").exists())
+
+    def test_branch_switch_stops_before_reading_or_combining_results(self):
+        args = argparse.Namespace(device="cuda:0", warmup=3, repeat=5, rounds=2,
+                                  profile_load="load1_b1_l32_g256", profile_tokens=8,
+                                  trace=False, profile_only=False)
+        original = {"commit": "one", "branch": "feat/kv-cache-opt", "tracked_diff_sha256": "same"}
+        switched = {**original, "commit": "two", "branch": "feature/fp16-ablation"}
+        with tempfile.TemporaryDirectory() as directory:
+            run = Path(directory)
+            with patch.object(validation, "source_state", side_effect=[original, original, switched]), \
+                    patch.object(validation, "run_command") as command, \
+                    contextlib.redirect_stdout(io.StringIO()):
+                with self.assertRaisesRegex(RuntimeError, "Source changed"):
+                    validation.execute(args, run)
+            self.assertEqual(command.call_count, 1)
+            manifest = json.loads((run / "manifest.json").read_text())
+            self.assertEqual(manifest["status"], "failed")
+            self.assertEqual(manifest["steps"][0]["source_after"], switched)
+            self.assertFalse((run / "comparison.json").exists())
+
+    def test_profile_only_has_two_profiles_without_benchmark_stages(self):
+        args = argparse.Namespace(device="cuda:0", rounds=2, profile_only=True,
+                                  profile_load="load1_b1_l32_g256", profile_tokens=8, trace=False)
+        stages = list(validation.commands(args, Path("/tmp/kv-check")))
+        self.assertEqual([step[0] for step in stages], ["profile-baseline", "profile-kv_static"])
+
+    def test_mixed_revision_records_cannot_produce_comparison(self):
+        with tempfile.TemporaryDirectory() as directory:
+            run = Path(directory)
+            steps = []
+            for label, commit in (("baseline", "one"), ("kv_static", "two")):
+                data = benchmark([1, 2, 3])
+                data.update(git_commit=commit, git_branch="feat/kv-cache-opt")
+                path = run / f"{label}.json"
+                path.write_text(json.dumps(data))
+                steps.append({"name": f"bench-round1-{label}", "result": str(path)})
+            with self.assertRaisesRegex(RuntimeError, "different or unknown"):
+                validation.write_comparison(run, steps)
             self.assertFalse((run / "comparison.json").exists())
 
 
