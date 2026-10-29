@@ -57,14 +57,15 @@ def environment():
 
 
 class Session:
-    """Count backend invocations, not kernels; only compile-time/exit I/O."""
+    """Append compiler events; save full snapshots between calls and at exit."""
     def __init__(self, settings, report=None):
         self.settings = settings
         self.report = Path(report).resolve() if report else None
         self.events = []
         self.targets = []
         self.compiled_functions = {}
-        self.data = dict(environment(), settings=vars(settings), status='configured',
+        self.call_context = None
+        self.data = dict(environment(), recording_schema_version=2, settings=vars(settings), status='configured',
                          targets=self.targets, backend_events=self.events,
                          module_cache_policy='per_instance' if settings.scope in (
                              'compile-mlp', 'compile-attention', 'compile-block') else 'shared_function',
@@ -96,7 +97,21 @@ class Session:
             self.counter_start = {str(k): dict(v) for k, v in counters.items()}
         if self.report:
             self.report.parent.mkdir(parents=True, exist_ok=True)
+            self.event_log = self.report.with_suffix('.events.jsonl')
+            self.event_log.write_text('')
+            self.data['event_log'] = str(self.event_log)
             atexit.register(self.save)
+            self.save()
+
+    def observation(self):
+        """Lightweight counters read outside generation's timing interval."""
+        breaks = 0
+        if self.delegate is not None:
+            from torch._dynamo.utils import counters
+            breaks = (sum(counters['graph_break'].values())
+                      - sum(self.counter_start.get('graph_break', {}).values()))
+        return dict(backend_invocations=len(self.events), graph_breaks=breaks,
+                    compiler_entrypoints=len(self.compiled_functions))
 
     def snapshot(self):
         data = dict(self.data)
@@ -129,6 +144,7 @@ class Session:
                for n in graph.graph.nodes):
             raise RuntimeError('SDPA/Flash is forbidden in this experiment')
         event = dict(index=len(self.events), start_unix_s=time.time(),
+                     call_context=dict(self.call_context) if self.call_context is not None else None,
                      inputs=[dict(shape=[str(d) for d in x.shape], dtype=str(x.dtype),
                                   stride=[str(d) for d in x.stride()], device=str(x.device))
                              if isinstance(x, torch.Tensor) else str(x) for x in inputs])
@@ -156,7 +172,12 @@ class Session:
             raise
         finally:
             event['duration_s'] = time.perf_counter() - start
-            self.save()
+            # Append one durable event, rather than rewriting the growing report
+            # and bounded frame metrics after every compiler callback. Full
+            # snapshots are saved outside call timers and at normal process exit.
+            if self.report:
+                with self.event_log.open('a') as stream:
+                    stream.write(json.dumps(event, default=str) + '\n')
 
     def compile(self, fn, label):
         # A captured bound method has a different identity for every layer.

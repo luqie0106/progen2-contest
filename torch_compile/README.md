@@ -69,11 +69,11 @@ JSON 的 `backend_compiled_runtime_not_certified` 只表示后端返回了可调
 - `tools/summarize_torch_compile.py <本轮目录>`：离线汇总原始正式计时、每轮 same/total、均值及编译信息；不自动寻找其他旧轮次。
 
 正式 Benchmark 每个负载仍 warmup 3、repeat 5，覆盖 B1/L32/G256、B8/L32/G256、B4/L32/G512、B4/L512/G64。
-其计时与一致率代码完全不变。正式计时不加逐请求诊断包装，编译信息另存 sidecar 和 stderr；逐请求新增编译统计在独立 diagnostic 中。
+其计时与一致率代码完全不变。正式计时不包装 generate。当前在原计时起点之前读取轻量计数器、在原 elapsed 计算完成后写记录：`warmups` 与 `runs[].compile` 明确区分预热/测量、记录后端事件区间、编译耗时和图中断。生成调用、同步顺序、四负载、warmup/repeat、一致率公式保持不变。
 若正式测量阶段仍有 recompiles，其计时仍包含编译，不能宣称已经稳定；保留原始结果并分析日志，不删去异常轮次或从耗时里扣编译。
 诊断无新增后端调用也只说明这组输入复用了图，不证明所有输入均不重新编译。
 
-Profile 单独进程，只采集包含 prefill 的 8 Token CPU+DCU 窗口；不启用模块 Hooks，避免 Hooks 改变编译行为或把融合 Kernel 强行拆到原模块。
+Profile 单独进程，只采集包含 prefill 的 8 Token CPU+DCU 窗口。历史 `8900jE` 使用了默认 module scopes；当前服务器脚本对 original 和实验配置各运行一个 B1→B8 进程，显式 `--no-module-scopes`。原始 Profiler 的默认值不改，实际选项以 metadata 为准。每个负载的 `compile_calls` 分别记录 warmup、可选 unprofiled、profiled 的编译事件；profiled 的完整 sidecar 在停止采集之后保存。
 没有模块报表时不运行要求模块归属 CSV 的 accounting checker；保留原 Profiler 的 CSV/JSON，离线摘要只核对本次结果。
 需进一步分析归属时先阅读 `docs/PROFILING.md`，单独研究 Hooks 兼容性，不修改原归属算法。
 
@@ -175,9 +175,35 @@ for scope in original compile-gelu compile-mlp compile-attention compile-block; 
 done
 ```
 
-脚本保存 `commit.txt`、dirty 状态、配置、probe JSON/log、diagnostic、正式 Benchmark result.json、各阶段 backend sidecar、stderr、Profile 和 summary。
-每次从 `data/torch-compile.<scope>.<mode>.<dynamic>.XXXXXX` 新建根目录；根目录路径打印在终端，必须保存。
-同轮进程共用该根目录内的磁盘缓存，但每个 Python 进程的 Dynamo 内存图缓存重新开始；正式 Benchmark 是预先经过探针/诊断的磁盘缓存条件，不宣称全冷启动。
+脚本为每轮创建新根目录，保留 `commit.txt`、Git 状态、配置、probe/diagnostic、正式 Benchmark、配对 Profile 和编译 sidecar。
+`stages.jsonl` 记录实际执行顺序、命令、退出码及阶段墙钟。
+终端显示阶段和测量摘要；全部 warning/guard/重编译详情写入 `<stage>.stderr.log`，普通输出写入 `<stage>.log`。
+失败时终端显示 stderr 最后 40 行并停止，不屏蔽失败、不重试。
+
+每次后端回调追加一条 `<stage>-backend.events.jsonl`，含 `call_context` 和事件索引；完整 `<stage>-backend.json`
+在调用结束的计时区间之外及正常进程退出时保存，不再逐回调重写整个增长中的报告。异常终止时 JSON 快照可能落后于事件日志，需结合阶段退出状态判断。
+
+汇总输出为 `summary.log`、`summary.json`、`compile-calls.csv`，包含逐次耗时、均值、min/max/CV、同轮 Baseline 对比、实际测量中的新增编译次数及 Hooks 状态。
+旧结果没有逐调用计数时明确显示 unavailable，不把缺失当成零。
+
+全流程完成或失败都会尝试生成 `evidence-manifest.json`，保存本轮文件和缓存 `.py`/`.json` 的相对路径、大小、SHA-256，
+排除清单自身及二进制缓存。status 是流程退出状态，不代表生成一致率或 accounting 验收通过。
+沿用仓库现有 777 输出权限处理；不改用户提供的权限策略。
+
+每次从 `data/torch-compile.<scope>.<mode>.<dynamic>.XXXXXX` 新建根目录；必须保留终端打印的确切路径。
+同轮进程共用该根目录内的磁盘缓存，每个 Python 进程的 Dynamo 内存图缓存重新开始；正式 Benchmark 是经过探针/诊断的磁盘缓存条件，不宣称全冷启动。
+
+可选环境变量（默认均为 0）：
+
+```bash
+# 显式开启 original / Compile、B1→B8 的短 Trace，用于查看 CPU 提交间隔。
+PROGEN_PROFILE_TRACE=1 bash tools/run_torch_compile_server.sh compile-mlp default auto
+# 正式四负载按 Baseline→Compile→Compile→Baseline 四个进程运行，额外增加测试时间。
+PROGEN_BENCH_ABBA=1 bash tools/run_torch_compile_server.sh compile-mlp default auto
+```
+
+这些命令在上方已检查、拉取分支并确认提交的同一服务器 shell 中执行，不安装或修改依赖。
+ABBA 每个进程仍 warmup 3、repeat 5；所有测量保留，不扣编译耗时或删除慢轮次。
 
 基础配置通过后，再逐个改因素，以下命令同样先创建新目录、运行模式/设备探针，失败即停止：
 
@@ -209,3 +235,15 @@ python tools/summarize_torch_compile.py /root/progen2-contest/data/本轮实际�
 
 先获得本分支独立收益、稳定性和完整生成一致率，再另建组合实验分支比较 original、Compile、SDPA、Compile+SDPA。
 本分支不合并 SDPA，不以此前 SDPA 的 100% 一致率或性能收益替代 Compile 验收。
+
+当前 MLP batch 扩展与访存调查、证据索引及 SHA-256 清单见 [INVESTIGATION_MLP_SCALING.md](INVESTIGATION_MLP_SCALING.md)。
+
+## 记录工具本地检查
+
+`tools/check_compile_recording.py` 验证逐调用记录；`tools/check_compile_benchmark.py` 通过真实 Benchmark main 的模拟设备集成测试验证记录在原计时区间外；
+`tools/check_compile_stage.py` 验证 stderr 分流和失败退出码；`tools/check_compile_manifest.py` 验证证据哈希与缓存排除规则。
+这些是控制流程验证，不代表 DCU 实测。此次没有改变模型、编译范围、精度、归属算法或官方计分规则。
+
+本次记录升级的本地验证（2026-10-29）：控制与集成检查共 85 项通过；其中 Benchmark 集成测试使用模拟设备，确认计数器读取和 sidecar 保存位于原计时区间外。
+另在已安装的 Torch 2.13.0 CPU 环境实际执行 Inductor，验证 warmup 编译归属、measured 复用、JSONL 与完整快照一致；MLP 两实例 24 次数值比较通过。
+Python/Shell 语法与 diff 检查通过。未运行正式 DCU Benchmark 或硬件计数器，本次不宣称推理提速。

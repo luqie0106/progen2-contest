@@ -11,6 +11,7 @@ import traceback
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import public_test as contest
+from compile_recording import CompileRecorder
 
 
 def main():
@@ -28,6 +29,7 @@ def main():
     from torch_compile.core import environment, synchronize
     data = dict(environment(), purpose='compile_diagnostic_not_official_benchmark', status='running', loads=[])
     solution = None
+    recorder = None
     try:
         solution = contest.load_solution(ROOT / 'torch_compile', ROOT / 'progen2/checkpoints/progen2-medium',
                                          ROOT / 'progen2/tokenizer.json', args.device)
@@ -35,6 +37,7 @@ def main():
         tok = Tokenizer.from_file(str(ROOT / 'progen2/tokenizer.json'))
         cases = json.loads((ROOT / 'public_test_data/public_cases.json').read_text())['loads']
         session = solution.compile_session
+        recorder = CompileRecorder(solution)
         for load in cases:
             batch, length, tokens = (int(load[k]) for k in ('batch_size', 'prefix_tokens', 'new_tokens'))
             prefixes = load['prefixes']
@@ -45,23 +48,16 @@ def main():
             for index in range(args.repeat + 1):
                 solution.reset()
                 synchronize(args.device)
-                before = len(session.events)
-                old_breaks = sum(session.snapshot().get('dynamo_counter_delta', {}).get('graph_break', {}).values())
+                ticket = recorder.begin(load['id'], 'first_request' if index == 0 else 'reuse_request', index)
                 start = time.perf_counter()
                 outputs = solution.generate(prefixes, tokens)
                 synchronize(args.device)
                 elapsed = time.perf_counter() - start
                 outputs = contest.validate_outputs(outputs, batch, tokens)
                 same = sum(a == b for actual, expected in zip(outputs, reference) for a, b in zip(actual, expected))
-                new_events = session.events[before:]
-                recompiles = [e['is_recompile'] for e in new_events if e.get('is_recompile') is not None]
-                new_breaks = sum(session.snapshot().get('dynamo_counter_delta', {}).get('graph_break', {}).values())
-                call = dict(new_graph_breaks=new_breaks - old_breaks,
-                            new_recompilation_events=sum(recompiles) if len(recompiles) == len(new_events) else None,
-                            iteration=index, phase='first_request' if index == 0 else 'reuse_request',
-                            elapsed_s=elapsed, new_backend_invocations=len(session.events) - before,
-                            backend_compile_s=sum(e['duration_s'] for e in session.events[before:]),
-                            same=same, total=batch * tokens, consistency_rate=same / (batch * tokens))
+                call = recorder.finish(ticket, elapsed_s=elapsed)
+                call.update(same=same, total=batch * tokens, consistency_rate=same / (batch * tokens))
+                data['compile_recording'] = recorder.summary()
                 row['calls'].append(call)
                 print(json.dumps(dict(load_id=load['id'], **call)), flush=True)
                 data['compile'] = session.snapshot()
@@ -70,7 +66,10 @@ def main():
             row['reuse_mean_s'] = statistics.mean(c['elapsed_s'] for c in reuse)
             row['reuse_had_no_new_compilation'] = all(c['new_backend_invocations'] == 0 for c in reuse)
         data['status'] = 'completed'
-    except BaseException:
+    except BaseException as exc:
+        if recorder is not None:
+            recorder.finish_pending(error=exc)
+            data['compile_recording'] = recorder.summary()
         data['status'] = 'failed'
         data['traceback'] = traceback.format_exc()
         raise

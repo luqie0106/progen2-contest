@@ -23,6 +23,7 @@ def main():
     parser.add_argument('--dynamic', choices=('auto', 'true', 'false'), default='auto')
     parser.add_argument('--real-width', action='store_true', help='Use medium E=1536,H=16,D=96; short sequences')
     parser.add_argument('--instances', type=int, default=1, help='Independent Block instances sharing compiled code')
+    parser.add_argument('--quiet', action='store_true', help='Print stage progress instead of each tensor comparison')
     parser.add_argument('--report', type=Path, required=True)
     args = parser.parse_args()
     if args.instances < 1:
@@ -78,6 +79,8 @@ def main():
                     raise AssertionError('SDPA is forbidden')
                 with patch('torch.nn.functional.scaled_dot_product_attention', new=forbidden_sdpa):
                     for batch in (1, 2, 1):
+                        if args.quiet:
+                            print(f'[scope] batch={batch}, instances={args.instances}', flush=True)
                         ref_caches = [None] * args.instances
                         opt_caches = [None] * args.instances
                         for length in (8, 1, 1, 3):
@@ -114,10 +117,14 @@ def run(data, session, device, eager, compiled, label):
     expected = eager()
     synchronize(device)
     before = len(session.events)
+    session.call_context = dict(phase='tensor_probe', case=label)
     start = time.perf_counter()
-    actual = compiled()
-    synchronize(device)
-    elapsed = time.perf_counter() - start
+    try:
+        actual = compiled()
+        synchronize(device)
+        elapsed = time.perf_counter() - start
+    finally:
+        session.call_context = None
     from torch.utils._pytree import tree_flatten
     lefts, left_spec = tree_flatten(expected)
     rights, right_spec = tree_flatten(actual)
@@ -130,11 +137,13 @@ def run(data, session, device, eager, compiled, label):
         assert left.dtype == right.dtype == torch.float32
         errors.append((left - right).abs().max().item())
         torch.testing.assert_close(left, right, rtol=2e-5, atol=2e-6)
-    row = dict(label=label, elapsed_s=elapsed, new_backend_invocations=len(session.events) - before,
+    row = dict(label=label, elapsed_s=elapsed, backend_event_range=[before, len(session.events)],
+               new_backend_invocations=len(session.events) - before,
                backend_compile_s=sum(e['duration_s'] for e in session.events[before:]),
                max_abs_error=max(errors), status='passed')
     data['calls'].append(row)
-    print(json.dumps(row), flush=True)
+    if data['arguments']['quiet'] != 'True':
+        print(json.dumps(row), flush=True)
     return expected, actual
 
 

@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Control-flow tests only; real compiler execution is probe_torch_compile.py."""
+import atexit
 import copy
+import json
+from tempfile import TemporaryDirectory
 from pathlib import Path
 import sys
 import unittest
@@ -132,6 +135,29 @@ class CompileChecks(unittest.TestCase):
             for fn in compiled:
                 torch.testing.assert_close(fn(x), torch.tensor([0., 2.]))
             self.assertEqual(len(session.events), 27)
+
+    def test_event_journal_and_call_context_do_not_rewrite_each_callback(self):
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / 'backend.json'
+            session = Session(Settings(), path)
+            self.addCleanup(atexit.unregister, session.save)
+            try:
+                graph = torch.fx.symbolic_trace(lambda x: x.sin())
+                session.delegate = lambda gm, inputs: gm.forward
+                context = dict(load_id='fixture', phase='measured', iteration=1)
+                session.call_context = context
+                session.backend(graph, [torch.ones(2)])
+                context['phase'] = 'changed_after_compile'
+                journal = [json.loads(line) for line in path.with_suffix('.events.jsonl').read_text().splitlines()]
+                self.assertEqual(journal[0]['call_context']['phase'], 'measured')
+                self.assertEqual(journal[0]['index'], 0)
+                self.assertEqual(journal[0]['status'], 'compiled')
+                self.assertEqual(json.loads(path.read_text())['backend_invocations'], 0)
+                self.assertEqual(session.observation()['backend_invocations'], 1)
+                session.save()
+                self.assertEqual(json.loads(path.read_text())['backend_invocations'], 1)
+            finally:
+                atexit.unregister(session.save)
 
     def test_eager_fallback_is_rejected(self):
         session = Session(Settings())

@@ -13,6 +13,7 @@ import time
 import traceback
 from datetime import datetime, timezone
 from run_storage import create_run_dir, set_run_permissions
+from compile_recording import CompileRecorder
 from module_report import write_module_report
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -164,8 +165,11 @@ def compare_outputs(outputs, reference, batch, tokens):
             "consistency_rate": same / (batch * tokens)}
 
 
-def profile_load(solution, load, tokens, args, torch, device, progress, profile, record_function, activities):
+def profile_load(solution, load, tokens, args, torch, device, progress, profile, record_function, activities,
+                 recorder=None):
     row = progress.row
+    recorder = recorder if recorder is not None else CompileRecorder(solution)
+    row['compile_calls'] = []
     batch = int(load["batch_size"])
 
     def reset():
@@ -174,19 +178,25 @@ def profile_load(solution, load, tokens, args, torch, device, progress, profile,
 
     with progress.phase("warmup"):
         reset()
+        ticket = recorder.begin(row['id'], 'warmup', 1)
+        warmup_start = time.perf_counter()
         warmup = solution.generate(load["warmup_prefixes"], tokens)
         contest.synchronize(device, torch)
+        warmup_elapsed = time.perf_counter() - warmup_start
         contest.validate_outputs(warmup, batch, tokens)
+        row['compile_calls'].append(recorder.finish(ticket, elapsed_s=warmup_elapsed))
 
     if args.measure_unprofiled:
         with progress.phase("unprofiled_prepare"):
             reset()
             contest.synchronize(device, torch)
+        ticket = recorder.begin(row['id'], 'unprofiled', 1)
         with progress.phase("unprofiled_generate_and_sync"):
             started = time.perf_counter()
             normal = solution.generate(load["prefixes"], tokens)
             contest.synchronize(device, torch)
             row["unprofiled_wall_time_s"] = time.perf_counter() - started
+        row['compile_calls'].append(recorder.finish(ticket, elapsed_s=row['unprofiled_wall_time_s']))
         row["unprofiled_consistency"] = compare_outputs(normal, load["reference_outputs"], batch, tokens)
 
     scopes = None
@@ -207,6 +217,7 @@ def profile_load(solution, load, tokens, args, torch, device, progress, profile,
         try:
             with progress.phase("profile_initial_synchronize"):
                 contest.synchronize(device, torch)
+            ticket = recorder.begin(row['id'], 'profiled', 1)
             with record_function("contest_generate"):
                 with progress.phase("generate"):
                     started = time.perf_counter()
@@ -221,6 +232,12 @@ def profile_load(solution, load, tokens, args, torch, device, progress, profile,
         finally:
             with progress.phase("profiler_stop_and_collect"):
                 prof.stop()
+        row['compile_calls'].append(recorder.finish(ticket, elapsed_s=row['profiled_wall_time_s']))
+    except BaseException as exc:
+        record = recorder.finish_pending(error=exc)
+        if record is not None:
+            row['compile_calls'].append(record)
+        raise
     finally:
         if scopes is not None:
             scopes.close()
@@ -333,6 +350,7 @@ def main():
                 "device": torch.cuda.get_device_name(device), "torch": torch.__version__, "hip": torch.version.hip,
                 "started_utc": datetime.now(timezone.utc).isoformat(), "status": "running", "loads": []}
     progress = Progress(run, metadata)
+    recorder = None
     progress.save()
     try:
         with progress.phase("profiler_capabilities"):
@@ -351,6 +369,8 @@ def main():
             tokenizer = Tokenizer.from_file(str(tokenizer_path))
             solution = contest.load_solution(submission, assets / "checkpoints/progen2-medium", tokenizer_path, args.device)
             contest.synchronize(device, torch)
+        recorder = CompileRecorder(solution)
+        metadata['solution_metadata'] = getattr(solution, 'metadata', None)
         for load in loads:
             batch, length, full_tokens = (int(load[k]) for k in ("batch_size", "prefix_tokens", "new_tokens"))
             tokens = args.profile_tokens or full_tokens
@@ -365,9 +385,14 @@ def main():
                 for prefixes in (load["warmup_prefixes"], load["prefixes"]):
                     contest.validate_prefixes(tokenizer, prefixes, batch, length)
                 contest.validate_outputs(load["reference_outputs"], batch, full_tokens)
-            profile_load(solution, load, tokens, args, torch, device, progress, profile, record_function, activities)
+            profile_load(solution, load, tokens, args, torch, device, progress, profile, record_function, activities,
+                         recorder=recorder)
+            metadata['compile_recording'] = recorder.summary()
         metadata["status"] = "completed"
     except BaseException as exc:
+        if recorder is not None:
+            recorder.finish_pending(error=exc)
+            metadata['compile_recording'] = recorder.summary()
         metadata["status"] = "failed"
         metadata["error"] = f"{type(exc).__name__}: {exc}"
         metadata["traceback"] = traceback.format_exc()
