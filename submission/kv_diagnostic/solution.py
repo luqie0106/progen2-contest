@@ -67,6 +67,10 @@ class Solution:
             os.environ.get("KV_PRINT_SHAPES", "0") == "1"
         )
 
+        self.model.eval().to(self.device)
+        for block in self.model.transformer.h:
+            block.attn.prepare_rope()
+
     def reset(self) -> None:
         """Clear input-dependent state before one independent request.
 

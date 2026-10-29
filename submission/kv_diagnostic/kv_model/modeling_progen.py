@@ -190,22 +190,14 @@ class ProGenAttention(nn.Module):
             seq_len += offset
 
         if self.rotary_dim is not None:
-            k_rot = key[:, :, :, : self.rotary_dim]
-            k_pass = key[:, :, :, self.rotary_dim :]
-
-            q_rot = query[:, :, :, : self.rotary_dim]
-            q_pass = query[:, :, :, self.rotary_dim :]
-
-            sincos = fixed_pos_embedding(k_rot, 1, seq_len=seq_len)
-            k_rot = apply_rotary_pos_emb(k_rot, sincos, offset=offset)
-            q_rot = apply_rotary_pos_emb(q_rot, sincos, offset=offset)
-
-            key = torch.cat([k_rot, k_pass], dim=-1)
-            query = torch.cat([q_rot, q_pass], dim=-1)
+            dim = self.rotary_dim
+            k_rot = self.apply_cached_rope(key[..., :dim], offset)
+            q_rot = self.apply_cached_rope(query[..., :dim], offset)
+            key = torch.cat((k_rot, key[..., dim:]), dim=-1)
+            query = torch.cat((q_rot, query[..., dim:]), dim=-1)
         else:
-            sincos = fixed_pos_embedding(key, 1, seq_len=seq_len)
-            key = apply_rotary_pos_emb(key, sincos, offset=offset)
-            query = apply_rotary_pos_emb(query, sincos, offset=offset)
+            key = self.apply_cached_rope(key, offset)
+            query = self.apply_cached_rope(query, offset)
 
         key = key.permute(0, 2, 1, 3)
         query = query.permute(0, 2, 1, 3)
@@ -259,7 +251,35 @@ class ProGenAttention(nn.Module):
             outputs += (attn_weights,)
 
         return outputs  # a, present, (attentions)
+    @torch.no_grad()
+    def prepare_rope(self):
+        dim = self.rotary_dim if self.rotary_dim is not None else self.head_dim
+        capacity = self.bias.shape[-1]
 
+        # 保留原实现的 CPU 频率计算、GPU sin/cos 顺序。
+        inv_freq = 1.0 / (10000 ** (torch.arange(0, dim, 2) / dim))
+        angles = torch.einsum(
+            "i,j->ij", torch.arange(capacity), inv_freq
+        ).to(self.qkv_proj.weight.device).float()
+
+        self.register_buffer(
+            "_rope_sin",
+            angles.sin().repeat_interleave(2, dim=-1)[None, :, None, :],
+            persistent=False,
+        )
+        self.register_buffer(
+            "_rope_cos",
+            angles.cos().repeat_interleave(2, dim=-1)[None, :, None, :],
+            persistent=False,
+        )
+
+    def apply_cached_rope(self, x, offset):
+        end = offset + x.shape[1]
+        if end > self._rope_sin.shape[1]:
+            raise ValueError("sequence exceeds RoPE capacity")
+        sin = self._rope_sin[:, offset:end]
+        cos = self._rope_cos[:, offset:end]
+        return (x * cos) + (rotate_every_two(x) * sin)
 
 class ProGenMLP(nn.Module):
     def __init__(self, intermediate_size, config):  # in MLP: intermediate_size= 4 * embed_dim
