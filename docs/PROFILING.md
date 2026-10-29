@@ -28,6 +28,44 @@ python tools/benchmark_inference.py --submission baseline --warmup 2 --repeat 3 
 
 这是开发期间的多轮诊断工具，不是比赛规定的一次预热、一次计时的正式记录。正式提交仍用上面的 `run_recorded_test.sh`；不能从多轮中挑选各负载最优值拼成正式成绩。
 
+## Baseline 与静态 KV 的成组对照
+
+`python -u tools/validate_kv_cache.py` 在 `data/kv-validation/` 下创建一个独立目录，
+按顺序在独立进程运行 baseline 和 `submission/kv_static` 的全部 Benchmark 负载
+（各负载预热 3 次、测量 5 次），随后分别采集两版的相同 Profiler 窗口。
+默认采集 `load1_b1_l32_g256` 的前 8 Token、CPU+DCU、模块及层级报表，展开第一层
+Attention；不默认导出 Trace，也不额外运行未采集对照。两版均使用原始
+`profile_inference.py`，保持相同 Hooks 和采集配置。
+
+每版 Profile 完成后，自动对**本轮确切目录**运行 `check_profile_accounting.py`。
+阶段失败立即停止，保留 `manifest.json`、逐阶段日志及原始结果，不自动重试或寻找旧数据。
+两版 Benchmark 完成后即生成 `comparison.json` / `comparison.txt`，列出各完整负载中位耗时、
+baseline/kv_static 加速比、耗时变化和全部测量的一致性；这不是正式比赛成绩。
+Accounting 通过只代表已捕获数据守恒，仍须查看归属覆盖率和 partial 状态。
+静态 KV 没有独立 append 标注，此入口保留真实 ATen 名称，不将全部 cat/copy_ 解释为 KV。
+
+服务器执行：
+
+```bash
+cd /root/progen2-contest
+git status
+git branch --show-current
+# 预期 feat/kv-cache-opt；若不是，先确认工作区干净，再切换该分支
+git pull --ff-only origin feat/kv-cache-opt
+ls -lh tools/validate_kv_cache.py tools/benchmark_inference.py tools/profile_inference.py tools/check_profile_accounting.py
+python -u tools/validate_kv_cache.py
+# 上述入口已自动执行两版的离线守恒检查，分别保存在 profile-*-accounting.log
+# 如需复查，用本轮 manifest.json 中 profile 步骤的 result 所在目录：
+# python tools/check_profile_accounting.py /本轮实际Profile目录
+```
+
+通过 `--profile-load`、`--profile-tokens` 可对两版同时更改窗口；完整 Trace 需显式加
+`--trace`。Benchmark 始终使用完整四个负载。回传终端打印的整个本轮目录，
+其中包含两版 Benchmark、两版 Profile、离线检查日志和对照摘要。
+
+本地编排检查：`python tools/check_validate_kv_cache.py`。它使用模拟输出验证双方均运行、
+目录绑定、中位数和失败传播，不是实际硬件测试。
+
 ## 算子级 profiler
 
 在与测试相同的 DCU/PyTorch HIP 环境运行。若作品需要 `build.sh`，先在计时外构建。Profiler 不改动比赛测试器、Benchmark、FP32 基线和 `generate(prefixes, max_new_tokens)` 接口。原命令保持默认的完整生成、CPU+DCU 采集、模块 forward 标注；`--load` 可重复指定。`--trace` 仅控制额外文件导出，去掉它仍会采集底层 CPU/DCU 事件。
