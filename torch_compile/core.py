@@ -66,6 +66,8 @@ class Session:
         self.compiled_functions = {}
         self.data = dict(environment(), settings=vars(settings), status='configured',
                          targets=self.targets, backend_events=self.events,
+                         module_cache_policy='per_instance' if settings.scope in (
+                             'compile-mlp', 'compile-attention', 'compile-block') else 'shared_function',
                          fullgraph=settings.scope != 'original', sdpa_pattern_matching=False)
         self.counter_start = {}
         self.metric_ids_start = set()
@@ -99,6 +101,7 @@ class Session:
     def snapshot(self):
         data = dict(self.data)
         data['backend_invocations'] = len(self.events)
+        data['compiler_entrypoints'] = len(self.compiled_functions)
         data['backend_compile_s'] = sum(e['duration_s'] for e in self.events)
         known = [e['is_recompile'] for e in self.events if e.get('is_recompile') is not None]
         data['recompilation_backend_invocations'] = sum(known) if len(known) == len(self.events) else None
@@ -158,22 +161,32 @@ class Session:
     def compile(self, fn, label):
         # A captured bound method has a different identity for every layer.
         # Torch 2.4 guards that identity and exhausts the shared code cache.
-        # Compile the common unbound function once; pass the module explicitly.
+        # Pass the module explicitly. Stateful scopes also need separate code
+        # caches: Torch 2.4 guards nested modules such as MLP.act by identity.
         owner = fn.__self__ if ismethod(fn) else None
         function = fn.__func__ if owner is not None else fn
         self.targets.append(label)
-        if function not in self.compiled_functions:
-            self.compiled_functions[function] = self._compile_function(function)
-        compiled = self.compiled_functions[function]
+        isolated = owner is not None and self.settings.scope in (
+            'compile-mlp', 'compile-attention', 'compile-block')
+        key = (function, owner) if isolated else function
+        if key not in self.compiled_functions:
+            cache_name = f'strict_entry_{id(self):x}_{label}' if isolated else None
+            self.compiled_functions[key] = self._compile_function(function, cache_name)
+        compiled = self.compiled_functions[key]
         return MethodType(compiled, owner) if owner is not None else compiled
 
-    def _compile_function(self, fn):
+    def _compile_function(self, fn, cache_name=None):
         # If Dynamo ever skips this frame (disabled/cache limit/unsupported
         # environment), eager execution of the wrapper must fail explicitly.
         def strict_entry(*args, **kwargs):
             if not torch._dynamo.is_compiling():
                 raise RuntimeError('Dynamo attempted eager fallback for a compiled target')
             return fn(*args, **kwargs)
+        if cache_name is not None:
+            # A new function/closure alone still shares Dynamo's code cache.
+            # Clone only the entry code object with a unique name; bytecode and
+            # the original model function stay unchanged. Keep all guards.
+            strict_entry.__code__ = strict_entry.__code__.replace(co_name=cache_name)
         return torch.compile(strict_entry, backend=self.backend, fullgraph=True,
                              dynamic=self.settings.dynamic_value)
 

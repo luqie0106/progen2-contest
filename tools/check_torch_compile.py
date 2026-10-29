@@ -52,7 +52,7 @@ class CompileChecks(unittest.TestCase):
                 torch.testing.assert_close(a, b, rtol=0, atol=0)
             self.assertNotIn('forward', ref.__dict__)
 
-    def test_27_instances_share_unbound_entry_without_capturing_owner(self):
+    def test_27_instances_have_scope_appropriate_code_caches(self):
         # Structural regression for the exact Torch 2.4 fn-ID guard: newer
         # Dynamo versions can hide it by generalizing bound methods themselves.
         ns, config = definitions()
@@ -66,12 +66,16 @@ class CompileChecks(unittest.TestCase):
                 session = Session(Settings(scope))
                 install(model, session)
             self.assertEqual(len(session.targets), 27)
-            self.assertEqual(len(entries), 1)
-            captured = dict(zip(entries[0].__code__.co_freevars,
-                                (c.cell_contents for c in entries[0].__closure__)))
-            self.assertEqual(set(captured), {'fn'})
-            self.assertIsInstance(captured['fn'], type(lambda: None))
-            self.assertFalse(hasattr(captured['fn'], '__self__'))
+            count = 1 if scope == 'compile-gelu' else 27
+            self.assertEqual(len(entries), count)
+            self.assertEqual(len({entry.__code__ for entry in entries}), count)
+            self.assertEqual(session.snapshot()['compiler_entrypoints'], count)
+            for entry in entries:
+                captured = dict(zip(entry.__code__.co_freevars,
+                                    (c.cell_contents for c in entry.__closure__)))
+                self.assertEqual(set(captured), {'fn'})
+                self.assertIsInstance(captured['fn'], type(lambda: None))
+                self.assertFalse(hasattr(captured['fn'], '__self__'))
             if scope == 'compile-gelu':
                 methods = [block.mlp.act.forward for block in model]
                 owners = [block.mlp.act for block in model]
@@ -84,13 +88,15 @@ class CompileChecks(unittest.TestCase):
             else:
                 methods = [block.forward for block in model]
                 owners = list(model)
-            for method, owner in zip(methods, owners):
-                self.assertIs(method.__func__, entries[0])
+            for index, (method, owner) in enumerate(zip(methods, owners)):
+                self.assertIs(method.__func__, entries[0 if count == 1 else index])
                 self.assertIs(method.__self__, owner)
             independent = Session(Settings(scope))
             with patch('torch.compile', side_effect=fake_compile):
                 install(ns['ProGenBlock'](config).eval(), independent)
-            self.assertEqual(len(entries), 2)
+            self.assertEqual(len(entries), count + 1)
+            if count > 1:
+                self.assertNotIn(entries[-1].__code__, {e.__code__ for e in entries[:-1]})
 
     def test_backend_error_propagates(self):
         session = Session(Settings())
@@ -99,6 +105,33 @@ class CompileChecks(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'compiler failed'):
                 session.backend(graph, [torch.ones(2)])
         self.assertEqual(session.events[-1]['status'], 'failed')
+
+    def test_nested_activation_identity_guards_keep_per_instance_cache(self):
+        # Deliberately require object identity even on newer Dynamo versions.
+        # This is frontend/guard validation, not an Inductor capability test.
+        class Guarded(torch.nn.Module):
+            def __init__(self):
+                super().__init__()
+                self.act = torch.nn.ReLU()
+                self.expected_identity = id(self.act)
+
+            def forward(self, x):
+                if id(self.act) != self.expected_identity:
+                    raise RuntimeError('activation changed')
+                return self.act(x)
+
+        session = Session(Settings('compile-mlp'))
+        session.delegate = lambda graph, inputs: graph.forward
+        models = [Guarded().eval() for _ in range(27)]
+        compiled = [session.compile(m.forward, str(i)) for i, m in enumerate(models)]
+        x = torch.tensor([-1., 2.])
+        with torch.inference_mode():
+            for fn in compiled:
+                torch.testing.assert_close(fn(x), torch.tensor([0., 2.]))
+            self.assertEqual(len(session.events), 27)
+            for fn in compiled:
+                torch.testing.assert_close(fn(x), torch.tensor([0., 2.]))
+            self.assertEqual(len(session.events), 27)
 
     def test_eager_fallback_is_rejected(self):
         session = Session(Settings())

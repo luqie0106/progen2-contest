@@ -8,7 +8,7 @@
 `baseline/solution.py`、模型源码、`public_test.py`、Benchmark 和 Profiler 均不修改。
 
 本地只做开发和 CPU 探针；没有登录服务器或执行 DCU Benchmark，也没有修改依赖。
-**当前没有 DCU 性能收益或完整生成一致率结论。**
+初版交付时没有 DCU 性能或完整生成结论；用户后续回传结果见下方缓存修复记录。
 
 ## 配置与实际编译范围
 
@@ -49,6 +49,7 @@ Compiled graph 内继续调用外部 ATen GEMM 等属于正常 Inductor lowering
 通过 `PROGEN_COMPILE_REPORT=/绝对路径/report.json` 保存：
 
 - Git Commit、分支、dirty 状态、Torch/HIP、配置、目标路径和磁盘缓存路径。
+- `module_cache_policy` 与 `compiler_entrypoints`：区分共享函数入口和逐实例入口；入口数量不等于后端编译或 Kernel 数量。
 - 每次后端调用的输入 shape/stride/dtype/device、compile ID、状态、耗时、失败 traceback。
 - `backend_invocations` 是后端调用次数，包含初始图、重复编译和框架分析重启，**不是 Kernel 数**；依据 frame compile ordinal 单列 `recompilation_backend_invocations`，无法取得时留 null。
 - Dynamo counter delta、版本相关的帧编译指标（可用时含 tracing / backend 时间和失败原因）。原生指标可能有有界历史，不能当无限日志。
@@ -109,7 +110,7 @@ MLP / dynamic=False 通过 12 次比较，后端调用 6 次，最大误差 0。
 当时只有 original 完成正式 Benchmark 和 Profile，Compile 配置没有端到端成绩。
 
 原因是所有 `strict_entry` 共享 code object，却各自捕获不同层的绑定方法对象。
-现在按原始 unbound function 在 Session 内复用编译入口，再将 compiled callable 绑定到各模块，
+初次修复按原始 unbound function 在 Session 内复用编译入口，再将 compiled callable 绑定到各模块，
 使模块成为显式参数，闭包不再捕获逐层绑定方法。不同 Session 不共享编译入口。
 不提高缓存上限，保留 fullgraph、异常传播及 Eager 陷阱。
 
@@ -120,6 +121,35 @@ MLP / dynamic=False 通过 12 次比较，后端调用 6 次，最大误差 0。
 
 服务器脚本已将模块探针升级为真实宽度的 27 实例检查（两套参数需要额外设备内存），
 通过后再加载完整模型。修复仍需用户在海光 Torch 2.4.1 上复测；CPU 测试不证明服务器已恢复或获得提速。
+
+## MLP 子模块身份 guard 修复（2026-10-29）
+
+用户回传的 `3db0f99` 结果中，`compile-gelu` 已完成四负载 Benchmark，生成一致率均为 100%。
+同轮耗时相对 Baseline 分别增加 2.46%、4.47%、2.06%，第四负载降低 2.05%，没有全面提速。
+`compile-mlp` 的 27 实例探针则在 instance8 失败：guard 为
+`___check_obj_id(L['args'][0].act, ...)`。前八个实例均为同一 B1/Q8/K8，
+说明此次缓存耗尽来自子模块身份，尚未涉及 KV 增长。
+
+当前策略：GELU 保留已验证的共享 unbound function 入口；MLP、Attention、Block 按模块实例
+分别创建入口 code object，使 Torch 2.4 对子模块设置的身份 guard 在各自缓存内工作。
+只克隆严格入口的 code object 并赋予唯一名字，入口 bytecode 与原模型方法均不修改。
+不关闭 guard、不修改缓存上限、不改计算或模块结构，不静默重试或降级。
+不同实例不能再靠共享此入口的 Dynamo 图降低启动成本；Inductor 自身的磁盘缓存仍按原配置处理。
+单实例因过多形状变体触及自身缓存上限时仍明确报错。
+
+本地现有 Torch 2.13.0 CPU：控制测试 12 项通过，其中新增显式要求激活对象身份的
+Dynamo 前端测试（不是 Inductor 性能测试），确认 27 实例均可执行，重复调用不增加后端次数。
+实际 Inductor 数值探针每配置均完成 27 实例、324 次输出/KV 比较：
+
+| scope | 编译入口数 | 后端调用数 | 最大绝对误差 |
+| --- | ---: | ---: | ---: |
+| compile-gelu | 1 | 5 | 0 |
+| compile-mlp | 27 | 135 | 0 |
+| compile-attention | 27 | 162 | 2.38418579e-7 |
+| compile-block | 27 | 216 | 9.53674316e-7 |
+
+四配置最后一组 B1 重复输入（108 次调用）均无新增编译。后端次数增加是显式记录的启动成本，
+不能据此承诺性能收益；海光 Torch 2.4.1 的 27 实例探针、完整生成和正式 Benchmark 仍需重跑。
 
 ## 服务器命令
 
