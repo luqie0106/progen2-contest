@@ -14,11 +14,16 @@
 python tools/check_rope_cache.py
 # 在服务器另跑，验证 HIP 的三角函数数值，不用 CPU 结果代替
 python tools/check_rope_cache.py --device cuda:0
+# 若逐位检查失败，仅诊断首个失败步骤，仍保留非零退出码；先不要跑性能
+python tools/check_rope_cache.py --device cuda:0 --diagnose
 ```
 
 本地测试从实际上游源码提取 Attention 定义，无需完整权重或 Transformers。
 检查表、输出与 KV 的逐位一致，以及未安装实例不受影响。CPU 通过只证明本地实现；
 长表与短表在 HIP 上是否逐位相同、完整模型序列一致率及速度仍须服务器验证。
+`--diagnose` 在失败时额外执行 baseline 两次、cache 一次，使用相同输入和过去 KV，
+比较表值、QKV、旋转后的 Q/K/V、Attention 输出、输出投影输入、最终输出及 KV。
+这些有额外拷贝的调用只用于定位数值差异，不能当作性能数据；不放宽逐位断言。
 
 ## DCU 验收步骤
 
