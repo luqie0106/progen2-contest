@@ -80,7 +80,7 @@ class Solution:
         return {
             "team_name": self.team_name,
             "precision": "fp32",
-            "description": "FP32 reusable KV buffers with direct strided views",
+            "description": "FP32 reusable KV storage and cached strided views",
         }
 
     def generate(self, prefixes: list[str], max_new_tokens: int) -> list[str]:

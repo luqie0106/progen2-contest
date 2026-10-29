@@ -84,7 +84,11 @@ python -u tools/validate_kv_cache.py --profile-only
 目录绑定、中位数和失败传播，不是实际硬件测试。
 
 静态 KV 使用可复用的 `[B,H,capacity,D]` 存储，通过缓存的 stride 和序列偏移创建
-写入/有效历史视图，避免对所有维度逐一切片。只在 Prefill 检查 batch、容量、dtype
+写入/有效历史视图，避免对所有维度逐一切片。视图对象按 `(offset, length)` 缓存，
+同一缓冲区上的重复请求复用这些对象，避免每步再次调用 `as_strided`；每次写入仍使用
+本请求新计算的 K/V。重新分配存储时清除旧视图，不能沿用旧存储的别名。
+缓存视图不代表已有有效历史，不能代替本请求显式传入的 past。
+只在 Prefill 检查 batch、容量、dtype
 和设备是否要求新分配；请求内不自动扩容。新请求从 `past_key_values=None` 开始，
 只读取本请求已覆盖的有效前缀，`reset()` 使缓存失效但保留存储。单 Token 请求关闭
 无后续用途的缓存写入。多 Token 的 Prefill 仍写入缓存供 Decode 使用，不能声称已消除这次写入。

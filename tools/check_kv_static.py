@@ -139,6 +139,8 @@ class KVChecks(unittest.TestCase):
         output, past = static(x, use_cache=True)
         self.assertEqual(past[0].dtype, torch.float64)
         self.assertEqual(past[1].dtype, torch.float64)
+        self.assertTrue(all(view.dtype == torch.float64
+                            for views in static.kv_views.values() for view in views))
         self.assertTrue(torch.isfinite(output).all())
 
     @torch.inference_mode()
@@ -150,6 +152,8 @@ class KVChecks(unittest.TestCase):
         for x in inputs:
             _, past = static(x, layer_past=past, use_cache=True)
         pointer = static.kv_key_buffer.data_ptr()
+        views_before = {position: tuple(id(view) for view in views)
+                        for position, views in static.kv_views.items()}
         with torch.profiler.profile(activities=[torch.profiler.ProfilerActivity.CPU]) as profile:
             past = None
             for x in inputs:
@@ -166,7 +170,10 @@ class KVChecks(unittest.TestCase):
                 _, past = dynamic(x, layer_past=past, use_cache=True)
         baseline_counts = {event.key: event.count for event in baseline_profile.key_averages()}
         self.assertLessEqual(counts["aten::slice"], baseline_counts["aten::slice"])
+        self.assertLessEqual(counts["aten::as_strided"], baseline_counts["aten::as_strided"])
         self.assertEqual(static.kv_key_buffer.data_ptr(), pointer)
+        self.assertEqual(views_before, {position: tuple(id(view) for view in views)
+                                       for position, views in static.kv_views.items()})
         print("Isolated warm Attention ATen counts:", {key: counts.get(key, 0) for key in
               ("aten::slice", "aten::as_strided", "aten::narrow", "aten::copy_", "aten::cat", "aten::new_empty")})
 

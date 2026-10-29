@@ -65,6 +65,7 @@ class ProGenAttention(nn.Module):
         self.kv_capacity = 0
         self.kv_key_buffer = None
         self.kv_value_buffer = None
+        self.kv_views = {}
 
         max_positions = config.max_position_embeddings
         self.register_buffer(
@@ -108,6 +109,8 @@ class ProGenAttention(nn.Module):
             self.kv_key_buffer = key.new_empty(shape)
             self.kv_value_buffer = key.new_empty(shape)
             self.kv_buffer_stride = self.kv_key_buffer.stride()
+            # Views encode storage geometry, not a request's valid history.
+            self.kv_views.clear()
 
     def _split_heads(self, x, n_head, dim_head, mp_num):
         reshaped = x.reshape(x.shape[:-1] + (n_head//mp_num, dim_head))
@@ -227,16 +230,24 @@ class ProGenAttention(nn.Module):
             if end > self.kv_capacity:
                 raise ValueError(f"KV length {end} exceeds request capacity {self.kv_capacity}")
 
-            # Storage is [B,H,capacity,D]. Reuse its strides and describe each
-            # view in one operation, without slicing the other three axes.
-            stride = self.kv_buffer_stride
-            write_offset = offset * self.head_dim
-            self.kv_key_buffer.as_strided(key.shape, stride, write_offset).copy_(key)
-            self.kv_value_buffer.as_strided(value.shape, stride, write_offset).copy_(value)
-
-            shape = (key.shape[0], self.num_attention_heads, end, self.head_dim)
-            cached_key = self.kv_key_buffer.as_strided(shape, stride)
-            cached_value = self.kv_value_buffer.as_strided(shape, stride)
+            # Warmup populates input-independent view objects. Later requests
+            # reuse them but always write freshly computed K/V before reading.
+            position = (offset, length)
+            views = self.kv_views.get(position)
+            if views is None:
+                stride = self.kv_buffer_stride
+                write_offset = offset * self.head_dim
+                shape = (key.shape[0], self.num_attention_heads, end, self.head_dim)
+                views = (
+                    self.kv_key_buffer.as_strided(key.shape, stride, write_offset),
+                    self.kv_value_buffer.as_strided(value.shape, stride, write_offset),
+                    self.kv_key_buffer.as_strided(shape, stride),
+                    self.kv_value_buffer.as_strided(shape, stride),
+                )
+                self.kv_views[position] = views
+            write_key, write_value, cached_key, cached_value = views
+            write_key.copy_(key)
+            write_value.copy_(value)
             present = (cached_key, cached_value)
 
             if layer_past is not None:
