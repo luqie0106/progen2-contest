@@ -12,7 +12,7 @@ import sys
 import time
 import traceback
 from datetime import datetime, timezone
-from run_storage import create_run_dir
+from run_storage import create_run_dir, set_run_permissions
 from module_report import write_module_report
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -377,6 +377,7 @@ def main():
     finally:
         metadata["finished_utc"] = datetime.now(timezone.utc).isoformat()
         progress.save()
+        set_run_permissions(run)
         print(f"Saved profile: {run}", flush=True)
 
 
