@@ -35,13 +35,23 @@ from .configuration_progen import ProGenConfig
 logger = logging.get_logger(__name__)
 
 
+_ROPE_CACHE = {}#算一次，之后查表
+_ROPE_MAX_LEN = 1024  
+
 def fixed_pos_embedding(x, seq_dim=1, seq_len=None):
     dim = x.shape[-1]
     if seq_len is None:
         seq_len = x.shape[seq_dim]
-    inv_freq = 1.0 / (10000 ** (torch.arange(0, dim, 2) / dim))
-    sinusoid_inp = torch.einsum("i , j -> i j", torch.arange(seq_len), inv_freq).to(x.device).float()
-    return torch.sin(sinusoid_inp), torch.cos(sinusoid_inp)
+    key = (dim, x.device)
+    sin, cos = _ROPE_CACHE.get(key, (None, None))
+    if sin is None or sin.shape[0] < seq_len:
+        # 缓存表只与 (dim, 长度) 有关，与输入内容无关，可跨请求复用
+        length = max(_ROPE_MAX_LEN, seq_len)
+        inv_freq = 1.0 / (10000 ** (torch.arange(0, dim, 2) / dim))
+        sinusoid_inp = torch.einsum("i , j -> i j", torch.arange(length), inv_freq).to(x.device).float()
+        sin, cos = torch.sin(sinusoid_inp), torch.cos(sinusoid_inp)
+        _ROPE_CACHE[key] = (sin, cos)
+    return sin, cos
 
 
 def rotate_every_two(x):
