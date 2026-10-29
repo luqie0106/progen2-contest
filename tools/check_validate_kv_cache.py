@@ -113,6 +113,32 @@ class ValidationChecks(unittest.TestCase):
         stages = list(validation.commands(args, Path("/tmp/kv-check")))
         self.assertEqual([step[0] for step in stages], ["profile-baseline", "profile-kv_static"])
 
+    def test_four_variant_order_and_marginal_summary(self):
+        args = argparse.Namespace(device="cuda:0", rounds=2, profile_only=False, warmup=3,
+                                  repeat=5, profile_load="load1_b1_l32_g256", profile_tokens=8, trace=False)
+        with tempfile.TemporaryDirectory() as directory:
+            run = Path(directory)
+            stages = list(validation.commands(args, run, validation.KV_ROPE_VARIANTS))
+            self.assertEqual([item[0] for item in stages[:8]], [
+                "bench-round1-baseline", "bench-round1-kv_static", "bench-round1-rope_cache", "bench-round1-kv_rope",
+                "bench-round2-kv_rope", "bench-round2-rope_cache", "bench-round2-kv_static", "bench-round2-baseline"])
+            self.assertEqual(len(stages[8:]), 4)
+            steps = []
+            for name, command, root, filename in stages[:8]:
+                label = name.rsplit("-", 1)[1]
+                value = {"baseline": 10, "kv_static": 10, "rope_cache": 8, "kv_rope": 7}[label]
+                data = benchmark([value] * 3)
+                data.update(git_commit="same", git_branch="exp/kv-rope")
+                path = run / f"{name}.json"
+                path.write_text(json.dumps(data))
+                steps.append({"name": name, "result": str(path)})
+            with contextlib.redirect_stdout(io.StringIO()):
+                validation.write_comparison(run, steps, validation.KV_ROPE_VARIANTS)
+            rows = json.loads((run / "comparison.json").read_text())
+            self.assertEqual(len(rows), 3)
+            combined = next(row for row in rows if row["variant"] == "kv_rope")
+            self.assertAlmostEqual(combined["speedup_vs_rope"], 8 / 7)
+
     def test_mixed_revision_records_cannot_produce_comparison(self):
         with tempfile.TemporaryDirectory() as directory:
             run = Path(directory)

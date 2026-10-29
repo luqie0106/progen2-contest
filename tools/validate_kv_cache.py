@@ -15,6 +15,7 @@ from run_storage import create_run_dir, set_run_permissions
 
 ROOT = Path(__file__).resolve().parents[1]
 VARIANTS = {"baseline": "baseline", "kv_static": "submission/kv_static"}
+KV_ROPE_VARIANTS = {**VARIANTS, "rope_cache": "rope_cache", "kv_rope": "kv_rope"}
 
 
 def positive(value):
@@ -24,9 +25,9 @@ def positive(value):
     return number
 
 
-def commands(args, run):
+def commands(args, run, variant_paths=VARIANTS):
     for index in range(0 if args.profile_only else args.rounds):
-        variants = list(VARIANTS.items())
+        variants = list(variant_paths.items())
         if index % 2:
             variants.reverse()
         for label, submission in variants:
@@ -37,7 +38,7 @@ def commands(args, run):
                 "--warmup", str(args.warmup), "--repeat", str(args.repeat),
                 "--output-root", str(run / "bench" / name),
             ], run / "bench" / name, "result.json"
-    for label, submission in VARIANTS.items():
+    for label, submission in variant_paths.items():
         command = [
             sys.executable, "-u", str(ROOT / "tools/profile_inference.py"),
             "--submission", submission, "--device", args.device,
@@ -74,7 +75,7 @@ def run_command(command, log_path):
         raise subprocess.CalledProcessError(code, command)
 
 
-def benchmark_summary(baseline, candidate):
+def benchmark_summary(baseline, candidate, variant="kv_static"):
     if baseline["status"] != "completed" or candidate["status"] != "completed":
         raise ValueError("Both benchmarks must be completed")
     references = {load["load_id"]: load for load in baseline["loads"]}
@@ -87,14 +88,17 @@ def benchmark_summary(baseline, candidate):
         candidate_s = statistics.median(row["time_s"] for row in load["runs"])
         exact = all(row["same"] == row["total"] for group in (reference, load) for row in group["runs"])
         rows.append({"load_id": load["load_id"], "baseline_median_s": baseline_s,
-                     "kv_static_median_s": candidate_s, "all_runs_exact": exact,
+                     "all_runs_exact": exact,
+                     "candidate_median_s": candidate_s, "variant": variant,
                      "speedup": baseline_s / candidate_s,
                      "time_change_percent": 100 * (candidate_s / baseline_s - 1)})
+        if variant == "kv_static":
+            rows[-1]["kv_static_median_s"] = candidate_s
     return rows
 
 
-def write_comparison(run, steps):
-    records = {label: [] for label in VARIANTS}
+def write_comparison(run, steps, variant_paths=VARIANTS):
+    records = {label: [] for label in variant_paths}
     for step in steps:
         if step["name"].startswith("bench-"):
             label = step["name"].rsplit("-", 1)[1]
@@ -103,29 +107,44 @@ def write_comparison(run, steps):
                   for group in records.values() for record in group}
     if len(identities) != 1 or any(commit is None for commit, branch in identities):
         raise RuntimeError("Cannot combine benchmark results from different or unknown revisions/branches")
-    rounds = [benchmark_summary(baseline, candidate)
-              for baseline, candidate in zip(records["baseline"], records["kv_static"])]
-    combined = []
-    for label in VARIANTS:
-        combined.append({"status": "completed", "loads": [
+    combined = {}
+    for label in variant_paths:
+        combined[label] = {"status": "completed", "loads": [
             {"load_id": load["load_id"], "runs": [
                 row for record in records[label] for item in record["loads"]
                 if item["load_id"] == load["load_id"] for row in item["runs"]]}
-            for load in records[label][0]["loads"]]})
-    rows = benchmark_summary(*combined)
+            for load in records[label][0]["loads"]]}
+    rows = []
+    for label in variant_paths:
+        if label == "baseline":
+            continue
+        rounds = [benchmark_summary(baseline, candidate, label)
+                  for baseline, candidate in zip(records["baseline"], records[label])]
+        result = benchmark_summary(combined["baseline"], combined[label], label)
+        for row in result:
+            row["rounds"] = [dict(round=index + 1, **item) for index, items in enumerate(rounds)
+                             for item in items if item["load_id"] == row["load_id"]]
+        rows.extend(result)
+    by_variant = {(row["load_id"], row["variant"]): row for row in rows}
     for row in rows:
-        row["rounds"] = [dict(round=index + 1, **item) for index, result in enumerate(rounds)
-                         for item in result if item["load_id"] == row["load_id"]]
+        if row["variant"] == "kv_rope":
+            row["speedup_vs_rope"] = (by_variant[row["load_id"], "rope_cache"]["candidate_median_s"]
+                                      / row["candidate_median_s"])
+            row["speedup_vs_kv"] = (by_variant[row["load_id"], "kv_static"]["candidate_median_s"]
+                                    / row["candidate_median_s"])
     (run / "comparison.json").write_text(json.dumps(rows, indent=2), encoding="utf-8")
     lines = ["Median full-workload timings; profiler timings are not benchmark scores.",
-             "load | baseline(s) | kv_static(s) | speedup | time change | exact"]
+             "load | variant | baseline(s) | candidate(s) | speedup | time change | exact"]
     for row in rows:
-        lines.append(f"{row['load_id']} | {row['baseline_median_s']:.6f} | "
-                     f"{row['kv_static_median_s']:.6f} | {row['speedup']:.4f}x | "
+        lines.append(f"{row['load_id']} | {row['variant']} | {row['baseline_median_s']:.6f} | "
+                     f"{row['candidate_median_s']:.6f} | {row['speedup']:.4f}x | "
                      f"{row['time_change_percent']:+.2f}% | {row['all_runs_exact']}")
         for item in row["rounds"]:
             lines.append(f"  round {item['round']}: {item['speedup']:.4f}x, "
                          f"time change {item['time_change_percent']:+.2f}%")
+        if row["variant"] == "kv_rope":
+            lines.append(f"  combined vs RoPE: {row['speedup_vs_rope']:.4f}x; "
+                         f"combined vs KV: {row['speedup_vs_kv']:.4f}x")
     (run / "comparison.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines), flush=True)
     if not all(row["all_runs_exact"] for row in rows):
@@ -133,6 +152,7 @@ def write_comparison(run, steps):
 
 
 def execute(args, run):
+    variant_paths = KV_ROPE_VARIANTS if getattr(args, "include_rope", False) else VARIANTS
     manifest = {"purpose": "diagnostic_kv_comparison_not_contest_record",
                 "status": "running", "options": vars(args), "source": source_state(), "steps": []}
     if args.profile_only:
@@ -151,7 +171,7 @@ def execute(args, run):
 
     save()
     try:
-        for name, command, output_root, filename in commands(args, run):
+        for name, command, output_root, filename in commands(args, run, variant_paths):
             step = {"name": name, "command": command, "status": "running"}
             manifest["steps"].append(step)
             verify_source(step, "before")
@@ -178,9 +198,9 @@ def execute(args, run):
             step["status"] = "completed"
             save()
             benchmarks = [step for step in manifest["steps"] if step["name"].startswith("bench-")]
-            if name.startswith("bench-") and len(benchmarks) == 2 * args.rounds:
+            if name.startswith("bench-") and len(benchmarks) == len(variant_paths) * args.rounds:
                 # Persist timings before profiling, even if collection later fails.
-                write_comparison(run, manifest["steps"])
+                write_comparison(run, manifest["steps"], variant_paths)
         manifest["status"] = "completed"
     except BaseException as exc:
         manifest["status"] = "failed"
@@ -203,6 +223,8 @@ def main():
                         help="Benchmark rounds, alternating baseline/KV order (default: 2, ABBA)")
     parser.add_argument("--profile-only", action="store_true",
                         help="Run both profiles/accounting in a new directory, without repeating benchmarks")
+    parser.add_argument("--include-rope", action="store_true",
+                        help="Compare baseline, KV, RoPE, KV+RoPE; reverse order on alternate rounds")
     parser.add_argument("--profile-load", default="load1_b1_l32_g256")
     parser.add_argument("--profile-tokens", type=positive, default=8)
     parser.add_argument("--trace", action="store_true", help="Also export full Chrome traces")

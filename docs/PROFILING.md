@@ -30,6 +30,42 @@ python tools/benchmark_inference.py --submission baseline --warmup 2 --repeat 3 
 
 ## Baseline 与静态 KV 的成组对照
 
+### KV 与 RoPE 组合实验（`exp/kv-rope`，不含 SDPA）
+
+本分支从 `feat/kv-cache-opt` 创建，真实 merge `feat/rope-cache-opt`，不包含
+`feat/attention-core` / `exp/rope-sdpa`。`kv_rope/solution.py` 继承静态 KV 入口，
+在初始化后通过原 RoPE 分支的 `install_rope_cache` 绑定表查询。复用输入无关 sin/cos 表，
+仍保持 FP32、原旋转公式、QKV 布局及 KV 写入；不能宣称消除了 repeat_interleave、
+stack 或 QKV reshape 的拷贝。
+
+`--include-rope` 将对照扩为 baseline、kv_static、rope_cache、kv_rope 四版，
+第二轮反转顺序，并分别采集四版 Profiler 和离线守恒检查。摘要同时报告组合版相对
+RoPE 单版和 KV 单版的增量加速比，防止把 RoPE 本身的收益误计为 KV 收益。
+所有原始结果、版本变化检测和一致率规则保留；SDPA 应作为后续独立组合实验。
+
+```bash
+cd /root/progen2-contest
+git status
+git branch --show-current
+git fetch origin
+git switch exp/kv-rope
+git pull --ff-only origin exp/kv-rope
+ls -lh kv_rope/solution.py rope_cache/core.py tools/check_kv_rope.py tools/validate_kv_cache.py tools/check_profile_accounting.py
+python tools/check_rope_cache.py --device cuda:0
+python tools/check_kv_static.py --device cuda:0
+python tools/check_kv_rope.py --device cuda:0
+python -u tools/validate_kv_cache.py --include-rope
+# 上述入口自动对本轮四个 Profile 目录分别执行离线守恒检查
+```
+
+默认四版各两轮、各负载预热 3 次测量 5 次，比原两版测试大约多一倍 Benchmark 时间。
+`--include-rope --profile-only` 只采集四版的新短窗口，不重跑 Benchmark。
+本地 `check_kv_rope.py` 使用实际组合入口和小规模 Attention 适配器验证组合绑定、
+连续请求及 reset、KV 逐位一致和预热后没有频率表生成/新缓存分配。
+它不加载完整模型权重，不代替真实 HIP 的完整生成一致率和性能回归。
+
+### 原两版 KV 对照
+
 `python -u tools/validate_kv_cache.py` 在 `data/kv-validation/` 下创建一个独立目录，
 默认运行两轮全部 Benchmark 负载：第一轮 baseline → `submission/kv_static`，
 第二轮 `submission/kv_static` → baseline（ABBA）。每个作品均使用独立进程，
