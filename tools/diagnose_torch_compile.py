@@ -59,7 +59,7 @@ def main():
                 call.update(same=same, total=batch * tokens, consistency_rate=same / (batch * tokens))
                 data['compile_recording'] = recorder.summary()
                 row['calls'].append(call)
-                print(json.dumps(dict(load_id=load['id'], **call)), flush=True)
+                print(json.dumps(call), flush=True)
                 data['compile'] = session.snapshot()
                 args.report.write_text(json.dumps(data, indent=2, default=str) + '\n')
             reuse = row['calls'][1:]
