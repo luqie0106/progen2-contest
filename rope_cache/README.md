@@ -16,19 +16,30 @@ python tools/check_rope_cache.py
 python tools/check_rope_cache.py --device cuda:0
 # 若逐位检查失败，仅诊断首个失败步骤，仍保留非零退出码；先不要跑性能
 python tools/check_rope_cache.py --device cuda:0 --diagnose
+# 可选：保留旧版最终输出逐位检查，用于投影可重复性调查
+python tools/check_rope_cache.py --device cuda:0 --strict-output --diagnose
 ```
 
 本地测试从实际上游源码提取 Attention 定义，无需完整权重或 Transformers。
-检查表、输出与 KV 的逐位一致，以及未安装实例不受影响。CPU 通过只证明本地实现；
+严格检查表、QKV、旋转后的 Q/K/V、Attention 输出、输出投影输入和 KV 的逐位一致，
+以及未安装实例不受影响。输出投影的最终浮点结果单独报告差异次数及最大绝对差值，
+不以本检查默认通过宣称最终输出逐位一致。CPU 通过只证明本地实现；
 长表与短表在 HIP 上是否逐位相同、完整模型序列一致率及速度仍须服务器验证。
 `--diagnose` 在失败时额外执行 baseline 两次、cache 一次，使用相同输入和过去 KV，
 比较表值、QKV、旋转后的 Q/K/V、Attention 输出、输出投影输入、最终输出及 KV。
-这些有额外拷贝的调用只用于定位数值差异，不能当作性能数据；不放宽逐位断言。
+这些有额外拷贝的调用只用于定位数值差异，不能当作性能数据；所有边界均不设误差容限。
+
+2026-10-29 用户的 Torch 2.4.1 / HIP 6.1 诊断在 8 Token prefill 后的单 Token decode 显示：
+表值至输出投影输入、KV 全部逐位一致；baseline 重复运行的最终输出差值为
+`2.98023224e-08`，baseline/cache 差值为 `5.96046448e-08`。
+因此原本将最终输出逐位相同作为缓存验收条件，混入了未改变的输出投影本身的重复性问题。
+默认检查改为严格验证上述边界；`--strict-output` 保留旧条件，供显式调查。
+此记录不证明所有形状均相同，不确定具体底层 Kernel 原因，也不替代完整生成的字符一致率。
 
 ## DCU 验收步骤
 
-本次只授权本地提交，未推送时远端没有这些文件。以下同步步骤须在该分支发布后使用；
-若 pull 失败，保留现场处理，不能 reset 或自动 stash。
+实现及后续检查修订发布在 `feat/rope-cache-opt`。若 pull 失败，保留现场处理，
+不能 reset 或自动 stash。
 
 ```bash
 cd /root/progen2-contest

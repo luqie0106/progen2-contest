@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check RoPE table parity and ProGen Attention output/KV parity without weights."""
+"""Strict RoPE/Attention boundary parity; report downstream projection differences separately."""
 import argparse
 import ast
 import copy
@@ -34,6 +34,39 @@ def assert_pair_equal(left, right, label="tensor"):
                                    f"max_abs={(a - b).abs().max().item()}")
 
 
+def capture_forward(module, hidden, past):
+    values = {}
+    handles = []
+    def qkv_hook(_module, _args, result):
+        values['qkv'] = (result.detach().clone(),)
+    def output_pre_hook(_module, args):
+        values['out_proj_input'] = (args[0].detach().clone(),)
+    handles.append(module.qkv_proj.register_forward_hook(qkv_hook))
+    handles.append(module.out_proj.register_forward_pre_hook(output_pre_hook))
+    original_attn = module._attn
+    had_instance_attn = '_attn' in module.__dict__
+    saved_instance_attn = module.__dict__.get('_attn')
+    def attn(self, query, key, value, *args, **kwargs):
+        values['rotated_query_key_value'] = tuple(t.detach().clone() for t in (query, key, value))
+        result = original_attn(query, key, value, *args, **kwargs)
+        values['attention_output'] = (result[0].detach().clone(),)
+        return result
+    module._attn = MethodType(attn, module)
+    try:
+        with torch.inference_mode():
+            output, present = module(hidden, layer_past=past, use_cache=True)
+        values['final_output'] = (output,)
+        values['present'] = present
+    finally:
+        for handle in handles:
+            handle.remove()
+        if had_instance_attn:
+            module._attn = saved_instance_attn
+        else:
+            del module._attn
+    return values
+
+
 def diagnose_forward(reference, optimized, hidden, past, tables, original_fixed):
     """Explicit failure diagnostic; preserve the strict assertion and model math."""
     length = hidden.shape[1] + (past[0].shape[-2] if past is not None else 0)
@@ -51,41 +84,11 @@ def diagnose_forward(reference, optimized, hidden, past, tables, original_fixed)
 
     compare("cached/fresh sincos", cached, fresh)
 
-    def capture(module):
-        values = {}
-        handles = []
-        def qkv_hook(_module, _args, result):
-            values['qkv'] = (result.detach().clone(),)
-        def output_pre_hook(_module, args):
-            values['out_proj_input'] = (args[0].detach().clone(),)
-        handles.append(module.qkv_proj.register_forward_hook(qkv_hook))
-        handles.append(module.out_proj.register_forward_pre_hook(output_pre_hook))
-        original_attn = module._attn
-        had_instance_attn = '_attn' in module.__dict__
-        saved_instance_attn = module.__dict__.get('_attn')
-        def attn(self, query, key, value, *args, **kwargs):
-            values['rotated_query_key_value'] = tuple(t.detach().clone() for t in (query, key, value))
-            result = original_attn(query, key, value, *args, **kwargs)
-            values['attention_output'] = (result[0].detach().clone(),)
-            return result
-        module._attn = MethodType(attn, module)
-        try:
-            with torch.inference_mode():
-                output, present = module(hidden, layer_past=past, use_cache=True)
-            values['final_output'] = (output,)
-            values['present'] = present
-        finally:
-            for handle in handles:
-                handle.remove()
-            if had_instance_attn:
-                module._attn = saved_instance_attn
-            else:
-                del module._attn
-        return values
-
     # Three explicitly requested diagnostic executions, with identical inputs/KV.
     # Compare baseline to itself before attributing a difference to the cache.
-    first, repeat, cached_run = capture(reference), capture(reference), capture(optimized)
+    first = capture_forward(reference, hidden, past)
+    repeat = capture_forward(reference, hidden, past)
+    cached_run = capture_forward(optimized, hidden, past)
     for name in first:
         compare(f"baseline repeat {name}", first[name], repeat[name])
         compare(f"baseline/cache {name}", first[name], cached_run[name])
@@ -122,7 +125,7 @@ def check_table_parity(fixed, device):
 
 
 def check_attention(attention_type, original_fixed, device, width, heads, rotary_dim, batch,
-                    diagnose=False):
+                    diagnose=False, strict_output=False):
     max_positions = 1024
     config = SimpleNamespace(max_position_embeddings=max_positions, attn_pdrop=0.0,
                              resid_pdrop=0.0, hidden_size=width,
@@ -168,40 +171,49 @@ def check_attention(attention_type, original_fixed, device, width, heads, rotary
     else:
         raise AssertionError("installing after an Attention wrapper must fail explicitly")
 
-    # Prove no table construction is attempted in any prefill/decode/chunk call.
+    output_differences = []
+
+    def compare_call(hidden, reference_past, optimized_past, label):
+        previous_reference_past = reference_past
+        expected = capture_forward(reference, hidden, reference_past)
+        actual = capture_forward(optimized, hidden, optimized_past)
+        # The server showed a non-bitwise-repeatable output projection even for
+        # baseline vs itself. Gate the unchanged inputs to that operation, not
+        # its independently executed final result. No tolerance is introduced.
+        try:
+            for name in ('qkv', 'rotated_query_key_value', 'attention_output',
+                         'out_proj_input', 'present'):
+                assert_pair_equal(expected[name], actual[name], label + ' ' + name)
+            for tensor in expected['final_output'] + actual['final_output']:
+                assert tensor.dtype == hidden.dtype and torch.isfinite(tensor).all(), label
+            error = (expected['final_output'][0] - actual['final_output'][0]).abs().max().item()
+            output_differences.append(error)
+            if strict_output:
+                assert_pair_equal(expected['final_output'], actual['final_output'], label + ' final_output')
+        except AssertionError:
+            print(f"FAIL: {label}", flush=True)
+            if diagnose:
+                diagnose_forward(reference, optimized, hidden, previous_reference_past,
+                                 tables, original_fixed)
+            raise
+        return expected['present'], actual['present']
+
+    # These instrumented calls are numerical checks, never timing evidence.
     with patch("rope_cache.core._build_table", side_effect=AssertionError("unexpected rebuild")):
         for lengths in ((8, 1, 3), (5, 2)):
             reference_past = optimized_past = None
             for length in lengths:
                 hidden = torch.randn(batch, length, width, device=device)
-                previous_reference_past = reference_past
-                with torch.inference_mode():
-                    expected, reference_past = reference(hidden, layer_past=reference_past,
-                                                         use_cache=True)
-                    actual, optimized_past = optimized(hidden, layer_past=optimized_past,
-                                                       use_cache=True)
                 label = f"width={width} batch={batch} steps={lengths} current={length}"
-                try:
-                    assert_pair_equal((expected,), (actual,), label + " output")
-                    assert_pair_equal(reference_past, optimized_past, label + " KV")
-                except AssertionError:
-                    print(f"FAIL: {label}", flush=True)
-                    if diagnose:
-                        diagnose_forward(reference, optimized, hidden, previous_reference_past,
-                                         tables, original_fixed)
-                    raise
-            # A fresh request starts from no previous KV state; cached tables remain safe to reuse.
+                reference_past, optimized_past = compare_call(
+                    hidden, reference_past, optimized_past, label)
             fresh = torch.randn(batch, 4, width, device=device)
-            with torch.inference_mode():
-                expected, expected_past = reference(fresh, use_cache=True)
-                actual, actual_past = optimized(fresh, use_cache=True)
-            try:
-                assert_pair_equal((expected,), (actual,), "fresh request output")
-                assert_pair_equal(expected_past, actual_past, "fresh request KV")
-            except AssertionError:
-                if diagnose:
-                    diagnose_forward(reference, optimized, fresh, None, tables, original_fixed)
-                raise
+            compare_call(fresh, None, None, f"width={width} fresh request")
+
+    print(f"Projection report width={width}: differing_calls="
+          f"{sum(error != 0 for error in output_differences)}/{len(output_differences)}, "
+          f"max_abs={max(output_differences):.9g}; final-output bitwise parity "
+          f"{'required' if strict_output else 'reported, not certified'}", flush=True)
 
     # An unrelated upstream Attention remains bound to the original global function.
     probe = torch.empty(1, 2, 1, rotary_dim or (width // heads), device=device)
@@ -216,6 +228,8 @@ def main():
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--diagnose", action="store_true",
                         help="On failure, compare intermediate tensors and baseline repeatability; still fail")
+    parser.add_argument("--strict-output", action="store_true",
+                        help="Also require final projection output bitwise equality (may fail baseline repeatability on HIP)")
     args = parser.parse_args()
     device = torch.device(args.device)
     if device.type == "cuda" and not torch.cuda.is_available():
@@ -232,14 +246,16 @@ def main():
     print("PASS: standalone table/offset checks (including all Attention test lengths).", flush=True)
     medium_bytes = check_attention(attention_type, original_fixed, device,
                                    width=1536, heads=16, rotary_dim=48, batch=1,
-                                   diagnose=args.diagnose)
+                                   diagnose=args.diagnose, strict_output=args.strict_output)
     full_head_bytes = check_attention(attention_type, original_fixed, device,
                                       width=64, heads=8, rotary_dim=None, batch=2,
-                                      diagnose=args.diagnose)
+                                      diagnose=args.diagnose, strict_output=args.strict_output)
     print("PASS: RoPE sin/cos tables match upstream bitwise through position 1023.")
-    print("PASS: prefill, token decode, cached chunks, fresh requests, and KV tensors match bitwise.")
+    print("PASS: QKV, rotated Q/K/V, Attention output, projection input and KV match bitwise "
+          "for prefill, decode, cached chunks and fresh requests.")
     print(f"device={device}; medium-table-bytes={medium_bytes}; full-head-table-bytes={full_head_bytes}")
-    print("Numerical check only; no full model, DCU acceptance, or performance claim.")
+    print("Boundary check only; final projected output parity is reported separately. "
+          "Full-model generation consistency and performance still require Benchmark.")
 
 
 if __name__ == "__main__":
