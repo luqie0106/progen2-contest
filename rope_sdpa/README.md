@@ -29,15 +29,16 @@ QKV、旋转后的 Q/K/V、Attention 输出、投影输入、KV 逐位一致；�
 
 ## 服务器四组对照
 
-分支：`codex/rope-sdpa`。先同步并检查工作区，切换/拉取失败时停止处理，不 reset/stash。
+分支：`exp/rope-sdpa`，从 `feat/rope-cache-opt` merge `feat/attention-core` 后接入组合入口。
+先同步并检查工作区，切换/拉取失败时停止处理，不 reset/stash。
 
 ```bash
 cd /root/progen2-contest
 git status
 git branch --show-current
 git fetch origin
-git switch codex/rope-sdpa
-git pull --ff-only origin codex/rope-sdpa
+git switch exp/rope-sdpa
+git pull --ff-only origin exp/rope-sdpa
 git log -1 --oneline
 ls -lh rope_sdpa/solution.py tools/check_rope_sdpa.py tools/run_rope_sdpa.py \
   tools/profile_inference.py tools/benchmark_inference.py
