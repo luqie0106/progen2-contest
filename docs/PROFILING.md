@@ -30,6 +30,21 @@ python tools/benchmark_inference.py --submission baseline --warmup 2 --repeat 3 
 
 ## 算子级 profiler
 
+终端和每个负载的 `metadata.json` 现在单列 `kernel_launch_api_count` 与
+`kernel_launch_api_counts`，统计已有 `key_averages()` 中 CPU 侧已识别的 Kernel launch
+API 调用次数，例如 `hipLaunchKernel`、`hipExtModuleLaunchKernel`。原始算子 CSV
+原本已保留各 API 的 `calls`，新增的是总数、分 API 明细及终端展示。
+不增加推理、原始事件扫描、`key_averages()` 调用或强制 Trace 导出。
+
+这是捕获到的主机 API 调用数，不保证 launch 成功，也不等于设备 Kernel 活动数。
+Graph launch 单独记录为 `graph_launch_api_count(s)`，不能按一次 graph launch 算一个
+Kernel。只按代码中的确切 API 白名单统计，其他 API 不猜测；未观察到任何受支持调用时
+标记 `launch_api_status=not_observed`，不解释为实际执行了零个 Kernel。
+CPU-only 可统计捕获到的主机调用，但不能据此声称设备 Kernel 已采集。
+原有 `device_activity_count` 包含拷贝等设备活动，也不能当成 Kernel 数。
+实际设备 Kernel 数需从显式导出的 Trace `cat=kernel` 等可靠活动类别核对，
+不能按 CUDA/HIP 设备类型或名称猜测。新增统计不改变设备归属或原有 CSV 字段。
+
 在与测试相同的 DCU/PyTorch HIP 环境运行。若作品需要 `build.sh`，先在计时外构建。Profiler 不改动比赛测试器、Benchmark、FP32 基线和 `generate(prefixes, max_new_tokens)` 接口。原命令保持默认的完整生成、CPU+DCU 采集、模块 forward 标注；`--load` 可重复指定。`--trace` 仅控制额外文件导出，去掉它仍会采集底层 CPU/DCU 事件。
 
 ```bash
