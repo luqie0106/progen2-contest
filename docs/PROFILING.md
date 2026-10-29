@@ -15,6 +15,8 @@ bash run_recorded_test.sh submission
 
 ## 多轮预热及时间、一致率测试
 
+Profiler 和 Benchmark 的输出根目录及每次运行目录默认设为 `777`；正常结束或捕获异常退出时，本轮目录内保存的文件和子目录也统一设为 `777`，方便通过服务器其他账号下载。此设置不受 umask 影响，不修改旧运行目录；进程被强制终止时可能来不及调整文件权限。
+
 ```bash
 python tools/benchmark_inference.py --submission baseline --warmup 3 --repeat 5
 python tools/benchmark_inference.py --submission submission --warmup 3 --repeat 5

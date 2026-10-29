@@ -10,7 +10,7 @@ import subprocess
 import sys
 import time
 import traceback
-from run_storage import create_run_dir
+from run_storage import create_run_dir, set_run_permissions
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -121,6 +121,7 @@ def main():
     finally:
         result["finished_utc"] = datetime.now(timezone.utc).isoformat()
         save()
+        set_run_permissions(run)
         print(f"Saved benchmark: {run}", flush=True)
 
 
