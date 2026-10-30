@@ -1,11 +1,11 @@
-# 独立 RoPE FP32 旋转融合：可行性及环境检查交接
+# 独立 RoPE FP32 旋转融合实验
 
 2026-10-30。分支 `feat/rope-fp32-fused` 从 `exp/fp32-combined`
 的 `f881ea36bb6c9b1d68bfc25b0f15d6d970c89113` 创建。
 已收到服务器环境盘点，并新增独立候选入口 `rope_fp32_fused`，不替换原入口。
 新增 `FusedRopeTables`、单launch Triton Kernel、CPU语义模拟/服务器张量及编译产物检查。
-未运行服务器；main、其他分支、已有 baseline 文档和已有运行时代码均未修改。
-服务器分阶段操作见 [SERVER_VALIDATION.md](SERVER_VALIDATION.md)，先张量/编译门槛，再完整生成和性能。
+服务器测试由用户执行并回传，本地离线复核；main、其他分支、已有 baseline 文档和已有运行时代码均未修改。
+本轮结果见 [RESULTS.md](RESULTS.md) 与 [results.json](results.json)；复现步骤见 [SERVER_VALIDATION.md](SERVER_VALIDATION.md)。
 
 ## 当前候选与验证状态
 
@@ -24,9 +24,10 @@
   以及产物门槛对FMA/relaxed flags/缺失机器码的拒绝。
 - 服务器环境JSON已保存在 `environment-evidence.json`：Torch2.4.1/HIP6.1.25065、
   BW gfx936、厂商Triton3.0.0，hipcc=/opt/dtk/bin/hipcc；后端源码明确接受上述选项。
-  环境JSON仍为 kernel_compiled=false / inference_executed=false。
-- 真实DCU编译、生成机器码、局部Tensor误差、完整Token一致率、两轮性能和热点变化均待验。
-  编译/数值失败先保存产物和报错，不自动改flag、精度或断言以绕过失败。
+  这是实现前的环境盘点快照，后续真实测试见RESULTS.md。
+- 用户完成DCU张量/产物、完整生成、两轮Benchmark和六组Trace：41组局部位模式一致，
+  完整Token一致率100%，计时总和下降2.1529%，每apply实际Kernel6→1。
+  完整logits不逐位相等；模块归属仍partial，不宣称完整关键路径归因。
 
 ## 负号路径修复：bitcast + XOR
 
@@ -114,7 +115,7 @@ Kernel；host launch 是否同步减少必须重新独立统计。上述设备�
 ## 环境证据与硬件验收边界
 
 本机 macOS ARM64，Torch2.1.2，HIP=None，cuda_available=False，无 Triton、hipcc。
-本机不能编译或执行目标 Kernel，也不能验证生成机器码的 FMA/重排。
+本机不能编译或执行目标 Kernel，也不能自行生成目标机器码；后续只离线审查用户回传的产物。
 
 但不是“服务器不支持 Triton”：历史本地记录
 `data/data/torch-compile.compile-mlp.default.auto.q0LY3I/primitive.json`
@@ -195,14 +196,13 @@ printf '%s\n' "$ROPE_ENV_DIR/environment.json"
 - 每次采用本轮确切输出目录；原始 CSV/JSON/Trace/源码及环境哈希保留，离线检查。
   不修改已有采集框架、归属算法、计时或一致率规则。
 
-## 本轮本地验证与未完成项目
+## 本地检查记录与后续服务器结果
 
 `/Users/hualaiwu/.conda/envs/fusion/bin/python tools/check_rope_expanded.py` 通过：
 360组 table/RoPE、42次 FP32 Math forward、2282次严格比较，max_abs=0、max_rel=0。
 这些是未改原实现的 CPU 回归，不是融合 Kernel 验收。
 环境收集脚本在本机输出有效 JSON，明确记录缺少 Triton/HIP/DCU。
 
-融合CPU源码体模拟 tensor 误差为0；设备tensor误差：未测；FMA/重排：未验；完整生成 token 一致率：未测；
-两轮四负载 Benchmark、Kernel/Launch 和 host/device 瓶颈变化：均待实现及服务器测试。
-当前没有发现不一致，也没有证据证明融合可以保持一致。
-按用户要求将候选与原对照入口分开，待手动服务器验收；不把候选实现或CPU模拟描述为DCU一致性/性能通过。
+融合CPU源码体模拟tensor误差为0。后续用户完成真实DCU测试，设备局部tensor误差也为0，
+完整Token一致率100%，两轮性能和Trace结果已汇总到RESULTS.md。
+完整logits逐位等价、完整设备模块归属和精确关键路径仍未证明；保留partial证据边界。

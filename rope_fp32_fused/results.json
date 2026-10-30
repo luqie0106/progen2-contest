@@ -1,0 +1,1491 @@
+{
+  "measured_runtime_commit": "c88d1da0da40ad5938f37017ebef8615d4c8a002",
+  "comparison_base": "f881ea36bb6c9b1d68bfc25b0f15d6d970c89113",
+  "reference_submission": "rope_expanded",
+  "candidate_submission": "rope_fp32_fused",
+  "precision": {
+    "self": [
+      {
+        "load_id": "load1_b1_l32_g256",
+        "same": 256,
+        "total": 256,
+        "consistency_rate": 1.0,
+        "exact_match": true,
+        "public_reference_total": 256,
+        "public_reference_same": 256,
+        "first_divergence_by_sample": [
+          null
+        ],
+        "shared_history_logits_equal_vectors": 0,
+        "shared_history_logits_vectors": 256,
+        "max_absolute_error": 7.62939453125e-05,
+        "max_relative_error": 5.897700144646993e-07
+      },
+      {
+        "load_id": "load2_b8_l32_g256",
+        "same": 2048,
+        "total": 2048,
+        "consistency_rate": 1.0,
+        "exact_match": true,
+        "public_reference_total": 2048,
+        "public_reference_same": 2048,
+        "first_divergence_by_sample": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "shared_history_logits_equal_vectors": 0,
+        "shared_history_logits_vectors": 2048,
+        "max_absolute_error": 0.00032806396484375,
+        "max_relative_error": 1.7365977062371322e-05
+      },
+      {
+        "load_id": "load3_b4_l32_g512",
+        "same": 2048,
+        "total": 2048,
+        "consistency_rate": 1.0,
+        "exact_match": true,
+        "public_reference_total": 2048,
+        "public_reference_same": 2048,
+        "first_divergence_by_sample": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "shared_history_logits_equal_vectors": 0,
+        "shared_history_logits_vectors": 2048,
+        "max_absolute_error": 0.00035858154296875,
+        "max_relative_error": 1.679244746100708e-05
+      },
+      {
+        "load_id": "load4_b4_l512_g64",
+        "same": 256,
+        "total": 256,
+        "consistency_rate": 1.0,
+        "exact_match": true,
+        "public_reference_total": 256,
+        "public_reference_same": 256,
+        "first_divergence_by_sample": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "shared_history_logits_equal_vectors": 0,
+        "shared_history_logits_vectors": 256,
+        "max_absolute_error": 8.392333984375e-05,
+        "max_relative_error": 2.1800574161061055e-06
+      }
+    ],
+    "fused": [
+      {
+        "load_id": "load1_b1_l32_g256",
+        "same": 256,
+        "total": 256,
+        "consistency_rate": 1.0,
+        "exact_match": true,
+        "public_reference_total": 256,
+        "public_reference_same": 256,
+        "first_divergence_by_sample": [
+          null
+        ],
+        "shared_history_logits_equal_vectors": 0,
+        "shared_history_logits_vectors": 256,
+        "max_absolute_error": 6.103515625e-05,
+        "max_relative_error": 4.900753012952322e-07
+      },
+      {
+        "load_id": "load2_b8_l32_g256",
+        "same": 2048,
+        "total": 2048,
+        "consistency_rate": 1.0,
+        "exact_match": true,
+        "public_reference_total": 2048,
+        "public_reference_same": 2048,
+        "first_divergence_by_sample": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "shared_history_logits_equal_vectors": 0,
+        "shared_history_logits_vectors": 2048,
+        "max_absolute_error": 0.0002288818359375,
+        "max_relative_error": 3.983360365649719e-06
+      },
+      {
+        "load_id": "load3_b4_l32_g512",
+        "same": 2048,
+        "total": 2048,
+        "consistency_rate": 1.0,
+        "exact_match": true,
+        "public_reference_total": 2048,
+        "public_reference_same": 2048,
+        "first_divergence_by_sample": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "shared_history_logits_equal_vectors": 0,
+        "shared_history_logits_vectors": 2048,
+        "max_absolute_error": 0.0002899169921875,
+        "max_relative_error": 1.0928020111892088e-05
+      },
+      {
+        "load_id": "load4_b4_l512_g64",
+        "same": 256,
+        "total": 256,
+        "consistency_rate": 1.0,
+        "exact_match": true,
+        "public_reference_total": 256,
+        "public_reference_same": 256,
+        "first_divergence_by_sample": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "shared_history_logits_equal_vectors": 0,
+        "shared_history_logits_vectors": 256,
+        "max_absolute_error": 7.62939453125e-05,
+        "max_relative_error": 3.568425268202843e-06
+      }
+    ]
+  },
+  "attention_backend": "sdpa-math",
+  "qkv_layout": "native",
+  "device": "BW gfx936",
+  "torch": "2.4.1",
+  "hip": "6.1.25065",
+  "triton": "3.0.0",
+  "evidence_boundary": "User-run DCU measurements, locally rechecked saved results; diagnostic benchmark, not contest scoring. Module attribution remains partial.",
+  "local_kernel_dcu_validation": {
+    "case_count": 41,
+    "compiled_artifacts": 37,
+    "bitwise_equal": true,
+    "max_absolute_error": 0.0,
+    "max_relative_error": 0.0,
+    "signed_zero_mismatches": 0,
+    "raw_sign_path": {
+      "purpose": "CPU_raw_sign_selection_not_HIP",
+      "finite_values": 16,
+      "lane_checks": 32,
+      "bitwise_equal": true,
+      "nan_payload_tested": false
+    },
+    "nan_payload_tested": false
+  },
+  "benchmark": {
+    "round1-rope_expanded": {
+      "loads": {
+        "load1_b1_l32_g256": {
+          "runs_s": [
+            6.906877331901342,
+            6.912503747968003,
+            6.888263918925077,
+            6.889486054889858,
+            6.88635683991015
+          ],
+          "mean_s": 6.896697578718886,
+          "stdev_s": 0.012078140727698096,
+          "min_s": 6.88635683991015,
+          "max_s": 6.912503747968003,
+          "sum_s": 34.48348789359443,
+          "token_same": 256,
+          "token_total": 256,
+          "all_runs_exact": true
+        },
+        "load2_b8_l32_g256": {
+          "runs_s": [
+            6.9149567489512265,
+            6.903362740995362,
+            6.90640730294399,
+            6.889101871987805,
+            6.885219392832369
+          ],
+          "mean_s": 6.8998096115421506,
+          "stdev_s": 0.01238063205976963,
+          "min_s": 6.885219392832369,
+          "max_s": 6.9149567489512265,
+          "sum_s": 34.49904805771075,
+          "token_same": 2048,
+          "token_total": 2048,
+          "all_runs_exact": true
+        },
+        "load3_b4_l32_g512": {
+          "runs_s": [
+            13.957948470953852,
+            13.898599359905347,
+            13.88754502311349,
+            13.906678677070886,
+            13.923086791066453
+          ],
+          "mean_s": 13.914771664422005,
+          "stdev_s": 0.027393921898795415,
+          "min_s": 13.88754502311349,
+          "max_s": 13.957948470953852,
+          "sum_s": 69.57385832211003,
+          "token_same": 2048,
+          "token_total": 2048,
+          "all_runs_exact": true
+        },
+        "load4_b4_l512_g64": {
+          "runs_s": [
+            1.8370179049670696,
+            1.8396537790540606,
+            1.8368428719695657,
+            1.8406634901184589,
+            1.8383103820960969
+          ],
+          "mean_s": 1.8384976856410504,
+          "stdev_s": 0.0016575963593664584,
+          "min_s": 1.8368428719695657,
+          "max_s": 1.8406634901184589,
+          "sum_s": 9.192488428205252,
+          "token_same": 256,
+          "token_total": 256,
+          "all_runs_exact": true
+        }
+      },
+      "total_measured_s": 147.74888270162046
+    },
+    "round1-rope_fp32_fused": {
+      "loads": {
+        "load1_b1_l32_g256": {
+          "runs_s": [
+            6.6992883291095495,
+            6.695056071970612,
+            6.719780660932884,
+            6.700183697976172,
+            6.752732377965003
+          ],
+          "mean_s": 6.713408227590844,
+          "stdev_s": 0.02396903232250338,
+          "min_s": 6.695056071970612,
+          "max_s": 6.752732377965003,
+          "sum_s": 33.56704113795422,
+          "token_same": 256,
+          "token_total": 256,
+          "all_runs_exact": true
+        },
+        "load2_b8_l32_g256": {
+          "runs_s": [
+            6.785829589003697,
+            6.781453098868951,
+            6.799025709973648,
+            6.7601485210470855,
+            6.7552223689854145
+          ],
+          "mean_s": 6.776335857575759,
+          "stdev_s": 0.018295872219326558,
+          "min_s": 6.7552223689854145,
+          "max_s": 6.799025709973648,
+          "sum_s": 33.8816792878788,
+          "token_same": 2048,
+          "token_total": 2048,
+          "all_runs_exact": true
+        },
+        "load3_b4_l32_g512": {
+          "runs_s": [
+            13.608785870950669,
+            13.63963061501272,
+            13.591889332979918,
+            13.6034813108854,
+            13.607653387123719
+          ],
+          "mean_s": 13.610288103390484,
+          "stdev_s": 0.01771319139256579,
+          "min_s": 13.591889332979918,
+          "max_s": 13.63963061501272,
+          "sum_s": 68.05144051695243,
+          "token_same": 2048,
+          "token_total": 2048,
+          "all_runs_exact": true
+        },
+        "load4_b4_l512_g64": {
+          "runs_s": [
+            1.7693826640024781,
+            1.7687348811887205,
+            1.7730151189025491,
+            1.7717250818386674,
+            1.7723705959506333
+          ],
+          "mean_s": 1.7710456683766096,
+          "stdev_s": 0.0018842168186709706,
+          "min_s": 1.7687348811887205,
+          "max_s": 1.7730151189025491,
+          "sum_s": 8.855228341883048,
+          "token_same": 256,
+          "token_total": 256,
+          "all_runs_exact": true
+        }
+      },
+      "total_measured_s": 144.3553892846685
+    },
+    "round2-rope_expanded": {
+      "loads": {
+        "load1_b1_l32_g256": {
+          "runs_s": [
+            6.882129969075322,
+            6.870629611890763,
+            6.855200884863734,
+            6.8545224610716105,
+            6.861351852072403
+          ],
+          "mean_s": 6.864766955794766,
+          "stdev_s": 0.011661553126679696,
+          "min_s": 6.8545224610716105,
+          "max_s": 6.882129969075322,
+          "sum_s": 34.32383477897383,
+          "token_same": 256,
+          "token_total": 256,
+          "all_runs_exact": true
+        },
+        "load2_b8_l32_g256": {
+          "runs_s": [
+            6.888689164072275,
+            6.875555203994736,
+            6.874166924972087,
+            6.87234167708084,
+            6.851000438909978
+          ],
+          "mean_s": 6.872350681805983,
+          "stdev_s": 0.013567854079275719,
+          "min_s": 6.851000438909978,
+          "max_s": 6.888689164072275,
+          "sum_s": 34.361753409029916,
+          "token_same": 2048,
+          "token_total": 2048,
+          "all_runs_exact": true
+        },
+        "load3_b4_l32_g512": {
+          "runs_s": [
+            13.864291364792734,
+            13.850520141189918,
+            13.861080439062789,
+            13.879649110836908,
+            13.903530972078443
+          ],
+          "mean_s": 13.871814405592158,
+          "stdev_s": 0.02057050724160041,
+          "min_s": 13.850520141189918,
+          "max_s": 13.903530972078443,
+          "sum_s": 69.35907202796079,
+          "token_same": 2048,
+          "token_total": 2048,
+          "all_runs_exact": true
+        },
+        "load4_b4_l512_g64": {
+          "runs_s": [
+            1.8078832160681486,
+            1.8038205232005566,
+            1.8047134110238403,
+            1.8005417548120022,
+            1.8036607189569622
+          ],
+          "mean_s": 1.804123924812302,
+          "stdev_s": 0.0026276566962484525,
+          "min_s": 1.8005417548120022,
+          "max_s": 1.8078832160681486,
+          "sum_s": 9.02061962406151,
+          "token_same": 256,
+          "token_total": 256,
+          "all_runs_exact": true
+        }
+      },
+      "total_measured_s": 147.06527984002605
+    },
+    "round2-rope_fp32_fused": {
+      "loads": {
+        "load1_b1_l32_g256": {
+          "runs_s": [
+            6.769106874940917,
+            6.755815060809255,
+            6.745929108001292,
+            6.7439031270332634,
+            6.7705894550308585
+          ],
+          "mean_s": 6.757068725163117,
+          "stdev_s": 0.012517217194430252,
+          "min_s": 6.7439031270332634,
+          "max_s": 6.7705894550308585,
+          "sum_s": 33.785343625815585,
+          "token_same": 256,
+          "token_total": 256,
+          "all_runs_exact": true
+        },
+        "load2_b8_l32_g256": {
+          "runs_s": [
+            6.7357842698693275,
+            6.759254121920094,
+            6.754263888811693,
+            6.747306906152517,
+            6.736607375787571
+          ],
+          "mean_s": 6.74664331250824,
+          "stdev_s": 0.010442519890315747,
+          "min_s": 6.7357842698693275,
+          "max_s": 6.759254121920094,
+          "sum_s": 33.7332165625412,
+          "token_same": 2048,
+          "token_total": 2048,
+          "all_runs_exact": true
+        },
+        "load3_b4_l32_g512": {
+          "runs_s": [
+            13.583934960188344,
+            13.558326123049483,
+            13.565151422983035,
+            13.54894914990291,
+            13.539532276103273
+          ],
+          "mean_s": 13.55917878644541,
+          "stdev_s": 0.016881190663598198,
+          "min_s": 13.539532276103273,
+          "max_s": 13.583934960188344,
+          "sum_s": 67.79589393222705,
+          "token_same": 2048,
+          "token_total": 2048,
+          "all_runs_exact": true
+        },
+        "load4_b4_l512_g64": {
+          "runs_s": [
+            1.7645141540560871,
+            1.7634653830900788,
+            1.7604395099915564,
+            1.7658732919953763,
+            1.742890409193933
+          ],
+          "mean_s": 1.7594365496654063,
+          "stdev_s": 0.009463428433342823,
+          "min_s": 1.742890409193933,
+          "max_s": 1.7658732919953763,
+          "sum_s": 8.797182748327032,
+          "token_same": 256,
+          "token_total": 256,
+          "all_runs_exact": true
+        }
+      },
+      "total_measured_s": 144.11163686891086
+    }
+  },
+  "benchmark_pooled": {
+    "load1_b1_l32_g256": {
+      "reference": {
+        "runs_s": [
+          6.906877331901342,
+          6.912503747968003,
+          6.888263918925077,
+          6.889486054889858,
+          6.88635683991015,
+          6.882129969075322,
+          6.870629611890763,
+          6.855200884863734,
+          6.8545224610716105,
+          6.861351852072403
+        ],
+        "mean_s": 6.8807322672568265,
+        "stdev_s": 0.020211121580466344,
+        "min_s": 6.8545224610716105,
+        "max_s": 6.912503747968003,
+        "sum_s": 68.80732267256826
+      },
+      "fused": {
+        "runs_s": [
+          6.6992883291095495,
+          6.695056071970612,
+          6.719780660932884,
+          6.700183697976172,
+          6.752732377965003,
+          6.769106874940917,
+          6.755815060809255,
+          6.745929108001292,
+          6.7439031270332634,
+          6.7705894550308585
+        ],
+        "mean_s": 6.73523847637698,
+        "stdev_s": 0.029231601179631216,
+        "min_s": 6.695056071970612,
+        "max_s": 6.7705894550308585,
+        "sum_s": 67.3523847637698
+      },
+      "latency_reduction_pct": 2.1145102763582835,
+      "per_round_latency_reduction_pct": [
+        2.6576393851691638,
+        1.568854869002323
+      ]
+    },
+    "load2_b8_l32_g256": {
+      "reference": {
+        "runs_s": [
+          6.9149567489512265,
+          6.903362740995362,
+          6.90640730294399,
+          6.889101871987805,
+          6.885219392832369,
+          6.888689164072275,
+          6.875555203994736,
+          6.874166924972087,
+          6.87234167708084,
+          6.851000438909978
+        ],
+        "mean_s": 6.886080146674066,
+        "stdev_s": 0.018957405218902584,
+        "min_s": 6.851000438909978,
+        "max_s": 6.9149567489512265,
+        "sum_s": 68.86080146674067
+      },
+      "fused": {
+        "runs_s": [
+          6.785829589003697,
+          6.781453098868951,
+          6.799025709973648,
+          6.7601485210470855,
+          6.7552223689854145,
+          6.7357842698693275,
+          6.759254121920094,
+          6.754263888811693,
+          6.747306906152517,
+          6.736607375787571
+        ],
+        "mean_s": 6.761489585042,
+        "stdev_s": 0.021027121980826128,
+        "min_s": 6.7357842698693275,
+        "max_s": 6.799025709973648,
+        "sum_s": 67.61489585042
+      },
+      "latency_reduction_pct": 1.8093103620387407,
+      "per_round_latency_reduction_pct": [
+        1.7895240726619743,
+        1.8291757088377825
+      ]
+    },
+    "load3_b4_l32_g512": {
+      "reference": {
+        "runs_s": [
+          13.957948470953852,
+          13.898599359905347,
+          13.88754502311349,
+          13.906678677070886,
+          13.923086791066453,
+          13.864291364792734,
+          13.850520141189918,
+          13.861080439062789,
+          13.879649110836908,
+          13.903530972078443
+        ],
+        "mean_s": 13.893293035007082,
+        "stdev_s": 0.0321586451416728,
+        "min_s": 13.850520141189918,
+        "max_s": 13.957948470953852,
+        "sum_s": 138.93293035007082
+      },
+      "fused": {
+        "runs_s": [
+          13.608785870950669,
+          13.63963061501272,
+          13.591889332979918,
+          13.6034813108854,
+          13.607653387123719,
+          13.583934960188344,
+          13.558326123049483,
+          13.565151422983035,
+          13.54894914990291,
+          13.539532276103273
+        ],
+        "mean_s": 13.584733444917948,
+        "stdev_s": 0.031491326295421354,
+        "min_s": 13.539532276103273,
+        "max_s": 13.63963061501272,
+        "sum_s": 135.84733444917947
+      },
+      "latency_reduction_pct": 2.2209247966745727,
+      "per_round_latency_reduction_pct": [
+        2.1882037907243523,
+        2.253747130733774
+      ]
+    },
+    "load4_b4_l512_g64": {
+      "reference": {
+        "runs_s": [
+          1.8370179049670696,
+          1.8396537790540606,
+          1.8368428719695657,
+          1.8406634901184589,
+          1.8383103820960969,
+          1.8078832160681486,
+          1.8038205232005566,
+          1.8047134110238403,
+          1.8005417548120022,
+          1.8036607189569622
+        ],
+        "mean_s": 1.8213108052266762,
+        "stdev_s": 0.018234574623791786,
+        "min_s": 1.8005417548120022,
+        "max_s": 1.8406634901184589,
+        "sum_s": 18.21310805226676
+      },
+      "fused": {
+        "runs_s": [
+          1.7693826640024781,
+          1.7687348811887205,
+          1.7730151189025491,
+          1.7717250818386674,
+          1.7723705959506333,
+          1.7645141540560871,
+          1.7634653830900788,
+          1.7604395099915564,
+          1.7658732919953763,
+          1.742890409193933
+        ],
+        "mean_s": 1.765241109021008,
+        "stdev_s": 0.008877913268694047,
+        "min_s": 1.742890409193933,
+        "max_s": 1.7730151189025491,
+        "sum_s": 17.65241109021008
+      },
+      "latency_reduction_pct": 3.0785353079091804,
+      "per_round_latency_reduction_pct": [
+        3.6688660416192787,
+        2.476957072200281
+      ]
+    }
+  },
+  "benchmark_total": {
+    "reference_s": 294.8141625416465,
+    "fused_s": 288.46702615357935,
+    "latency_reduction_pct": 2.152927910025537,
+    "timed_runs": 80,
+    "all_runs_exact": true
+  },
+  "trace": {
+    "main-rope_expanded": {
+      "trace_sha256": "2d85a5899ee744a8e040ac4791bdf6ab382bd4f880843dec162297cf6264c48b",
+      "git_commit": "c88d1da0da40ad5938f37017ebef8615d4c8a002",
+      "kernel_count": 9361,
+      "kernel_duration_sum_us": 94709.863,
+      "launch_count": 9361,
+      "launch_wall_sum_us": 43111.145,
+      "kernel_launch_links": {
+        "unique_launch": 9361
+      },
+      "copies": [
+        {
+          "name": "Memcpy HtoD (Host -> Device)",
+          "dur": 2.24,
+          "args": {
+            "External id": 6,
+            "device": 0,
+            "stream": 0,
+            "correlation": 11,
+            "kind": "HtoD"
+          }
+        },
+        {
+          "name": "Memcpy DtoH (Device -> Host)",
+          "dur": 22.56,
+          "args": {
+            "External id": 60634,
+            "device": 0,
+            "stream": 0,
+            "correlation": 101693,
+            "kind": "DtoH"
+          }
+        }
+      ],
+      "stream_counts": {
+        "(0, 0)": 9361
+      },
+      "scope_count": 0,
+      "rope_kernel_count": 0,
+      "rope_kernels_per_scope": {},
+      "rope_kernel_duration_us": null,
+      "rope_launch_wall_us": null,
+      "rope_cpu_scope_us": null,
+      "rope_api_counts": {},
+      "rope_operator_counts": {},
+      "unprofiled_wall_s": 0.21784254512749612,
+      "profiled_wall_s": 0.3464526671450585,
+      "runtime_by_api": {
+        "hipMemcpyWithStream": {
+          "n": 2,
+          "sum": 11341.283,
+          "mean": 5670.6415,
+          "median": 5670.6415,
+          "min": 58.241,
+          "max": 11283.042
+        },
+        "hipLaunchKernel": {
+          "n": 7833,
+          "sum": 34656.774,
+          "mean": 4.424457296055151,
+          "median": 4.15,
+          "min": 2.86,
+          "max": 20.631
+        },
+        "hipExtModuleLaunchKernel": {
+          "n": 1528,
+          "sum": 8454.371,
+          "mean": 5.532965314136126,
+          "median": 5.21,
+          "min": 3.76,
+          "max": 16.45
+        },
+        "hipDeviceSynchronize": {
+          "n": 1,
+          "sum": 7.57,
+          "mean": 7.57,
+          "median": 7.57,
+          "min": 7.57,
+          "max": 7.57
+        }
+      },
+      "launch_analysis": {
+        "window_us": 365311.7138671875,
+        "device_busy_union_us": 94734.90283203125,
+        "no_device_activity_us": 270576.81103515625,
+        "operator_link_counts": {
+          "resolved": 9361,
+          "unresolved": 0
+        }
+      }
+    },
+    "main-rope_fp32_fused": {
+      "trace_sha256": "5414c45da4f86859a28331c7c647ebdba668b187ee6acf3aa603dad816f84ea3",
+      "git_commit": "c88d1da0da40ad5938f37017ebef8615d4c8a002",
+      "kernel_count": 7201,
+      "kernel_duration_sum_us": 86867.791,
+      "launch_count": 7201,
+      "launch_wall_sum_us": 35949.422,
+      "kernel_launch_links": {
+        "unique_launch": 7201
+      },
+      "copies": [
+        {
+          "name": "Memcpy HtoD (Host -> Device)",
+          "dur": 2.24,
+          "args": {
+            "External id": 6,
+            "device": 0,
+            "stream": 0,
+            "correlation": 11,
+            "kind": "HtoD"
+          }
+        },
+        {
+          "name": "Memcpy DtoH (Device -> Host)",
+          "dur": 23.04,
+          "args": {
+            "External id": 39682,
+            "device": 0,
+            "stream": 0,
+            "correlation": 77501,
+            "kind": "DtoH"
+          }
+        }
+      ],
+      "stream_counts": {
+        "(0, 0)": 7201
+      },
+      "scope_count": 0,
+      "rope_kernel_count": 0,
+      "rope_kernels_per_scope": {},
+      "rope_kernel_duration_us": null,
+      "rope_launch_wall_us": null,
+      "rope_cpu_scope_us": null,
+      "rope_api_counts": {},
+      "rope_operator_counts": {},
+      "unprofiled_wall_s": 0.21293857390992343,
+      "profiled_wall_s": 0.31189198698848486,
+      "runtime_by_api": {
+        "hipMemcpyWithStream": {
+          "n": 2,
+          "sum": 8062.635,
+          "mean": 4031.3175,
+          "median": 4031.3175,
+          "min": 66.491,
+          "max": 7996.144
+        },
+        "hipLaunchKernel": {
+          "n": 5241,
+          "sum": 24322.057,
+          "mean": 4.640728296126693,
+          "median": 4.4,
+          "min": 2.92,
+          "max": 17.72
+        },
+        "hipExtModuleLaunchKernel": {
+          "n": 1528,
+          "sum": 8548.297,
+          "mean": 5.594435209424084,
+          "median": 5.32,
+          "min": 3.881,
+          "max": 16.95
+        },
+        "hipPointerGetAttribute": {
+          "n": 1728,
+          "sum": 1086.967,
+          "mean": 0.6290318287037037,
+          "median": 0.48,
+          "min": 0.36,
+          "max": 7.35
+        },
+        "hipModuleLaunchKernel": {
+          "n": 432,
+          "sum": 3079.068,
+          "mean": 7.127472222222222,
+          "median": 7.43,
+          "min": 5.82,
+          "max": 17.311
+        },
+        "hipDeviceSynchronize": {
+          "n": 1,
+          "sum": 7.11,
+          "mean": 7.11,
+          "median": 7.11,
+          "min": 7.11,
+          "max": 7.11
+        }
+      },
+      "launch_analysis": {
+        "window_us": 331225.86376953125,
+        "device_busy_union_us": 86893.28662109375,
+        "no_device_activity_us": 244332.5771484375,
+        "operator_link_counts": {
+          "resolved": 6769,
+          "unresolved": 432
+        }
+      }
+    },
+    "marked-rope_expanded": {
+      "trace_sha256": "6bc5833ede225ecf3c9d1fd15c835428dcb0bea34498d3c78b942eb204aa8716",
+      "git_commit": "c88d1da0da40ad5938f37017ebef8615d4c8a002",
+      "kernel_count": 9361,
+      "kernel_duration_sum_us": 95163.311,
+      "launch_count": 9361,
+      "launch_wall_sum_us": 43895.476,
+      "kernel_launch_links": {
+        "unique_launch": 9361
+      },
+      "copies": [
+        {
+          "name": "Memcpy HtoD (Host -> Device)",
+          "dur": 2.24,
+          "args": {
+            "External id": 6,
+            "device": 0,
+            "stream": 0,
+            "correlation": 11,
+            "kind": "HtoD"
+          }
+        },
+        {
+          "name": "Memcpy DtoH (Device -> Host)",
+          "dur": 23.04,
+          "args": {
+            "External id": 61066,
+            "device": 0,
+            "stream": 0,
+            "correlation": 101693,
+            "kind": "DtoH"
+          }
+        }
+      ],
+      "stream_counts": {
+        "(0, 0)": 9361
+      },
+      "scope_count": 432,
+      "rope_kernel_count": 2592,
+      "rope_kernels_per_scope": {
+        "6": 432
+      },
+      "rope_kernel_duration_us": {
+        "n": 2592,
+        "sum": 9669.274,
+        "mean": 3.7304297839506173,
+        "median": 3.84,
+        "min": 1.92,
+        "max": 6.88
+      },
+      "rope_launch_wall_us": {
+        "n": 2592,
+        "sum": 11412.457,
+        "mean": 4.4029540895061725,
+        "median": 3.725,
+        "min": 2.96,
+        "max": 19.73
+      },
+      "rope_cpu_scope_us": {
+        "n": 432,
+        "sum": 103940.762,
+        "mean": 240.60361574074074,
+        "median": 238.7645,
+        "min": 228.905,
+        "max": 301.276
+      },
+      "rope_api_counts": {
+        "hipLaunchKernel": 2592
+      },
+      "rope_operator_counts": {
+        "aten::neg": 432,
+        "aten::cat": 864,
+        "aten::mul": 864,
+        "aten::add": 432
+      },
+      "unprofiled_wall_s": 0.24043915001675487,
+      "profiled_wall_s": 0.37144910101778805,
+      "runtime_by_api": {
+        "hipMemcpyWithStream": {
+          "n": 2,
+          "sum": 11502.376,
+          "mean": 5751.188,
+          "median": 5751.188,
+          "min": 64.981,
+          "max": 11437.395
+        },
+        "hipLaunchKernel": {
+          "n": 7833,
+          "sum": 35473.317,
+          "mean": 4.528701263883569,
+          "median": 4.19,
+          "min": 2.96,
+          "max": 19.91
+        },
+        "hipExtModuleLaunchKernel": {
+          "n": 1528,
+          "sum": 8422.159,
+          "mean": 5.511884162303665,
+          "median": 5.25,
+          "min": 3.77,
+          "max": 17.68
+        },
+        "hipDeviceSynchronize": {
+          "n": 1,
+          "sum": 7.61,
+          "mean": 7.61,
+          "median": 7.61,
+          "min": 7.61,
+          "max": 7.61
+        }
+      },
+      "launch_analysis": {
+        "window_us": 390499.31201171875,
+        "device_busy_union_us": 95188.802734375,
+        "no_device_activity_us": 295310.50927734375,
+        "operator_link_counts": {
+          "resolved": 9361,
+          "unresolved": 0
+        }
+      }
+    },
+    "marked-rope_fp32_fused": {
+      "trace_sha256": "5aa9d23d42a1181a0d075dfc1b8e8e77035c4725950b868683559540f2df2928",
+      "git_commit": "c88d1da0da40ad5938f37017ebef8615d4c8a002",
+      "kernel_count": 7201,
+      "kernel_duration_sum_us": 86751.797,
+      "launch_count": 7201,
+      "launch_wall_sum_us": 36510.218,
+      "kernel_launch_links": {
+        "unique_launch": 7201
+      },
+      "copies": [
+        {
+          "name": "Memcpy HtoD (Host -> Device)",
+          "dur": 2.24,
+          "args": {
+            "External id": 6,
+            "device": 0,
+            "stream": 0,
+            "correlation": 11,
+            "kind": "HtoD"
+          }
+        },
+        {
+          "name": "Memcpy DtoH (Device -> Host)",
+          "dur": 23.04,
+          "args": {
+            "External id": 40114,
+            "device": 0,
+            "stream": 0,
+            "correlation": 77501,
+            "kind": "DtoH"
+          }
+        }
+      ],
+      "stream_counts": {
+        "(0, 0)": 7201
+      },
+      "scope_count": 432,
+      "rope_kernel_count": 432,
+      "rope_kernels_per_scope": {
+        "1": 432
+      },
+      "rope_kernel_duration_us": {
+        "n": 432,
+        "sum": 1102.236,
+        "mean": 2.5514722222222224,
+        "median": 2.24,
+        "min": 2.08,
+        "max": 5.12
+      },
+      "rope_launch_wall_us": {
+        "n": 432,
+        "sum": 3515.132,
+        "mean": 8.136879629629629,
+        "median": 8.1055,
+        "min": 7.13,
+        "max": 21.45
+      },
+      "rope_cpu_scope_us": {
+        "n": 432,
+        "sum": 65971.179,
+        "mean": 152.7110625,
+        "median": 158.9685,
+        "min": 136.232,
+        "max": 211.384
+      },
+      "rope_api_counts": {
+        "hipModuleLaunchKernel": 432
+      },
+      "rope_operator_counts": {
+        "no_unique_ATen_link": 432
+      },
+      "unprofiled_wall_s": 0.23369766119867563,
+      "profiled_wall_s": 0.33320615510456264,
+      "runtime_by_api": {
+        "hipMemcpyWithStream": {
+          "n": 2,
+          "sum": 8262.630000000001,
+          "mean": 4131.3150000000005,
+          "median": 4131.3150000000005,
+          "min": 62.521,
+          "max": 8200.109
+        },
+        "hipLaunchKernel": {
+          "n": 5241,
+          "sum": 24438.622,
+          "mean": 4.662969280671628,
+          "median": 4.37,
+          "min": 2.94,
+          "max": 21.511
+        },
+        "hipExtModuleLaunchKernel": {
+          "n": 1528,
+          "sum": 8556.464,
+          "mean": 5.599780104712042,
+          "median": 5.25,
+          "min": 3.87,
+          "max": 19.96
+        },
+        "hipPointerGetAttribute": {
+          "n": 1728,
+          "sum": 1149.18,
+          "mean": 0.6650347222222223,
+          "median": 0.49,
+          "min": 0.34,
+          "max": 11.61
+        },
+        "hipModuleLaunchKernel": {
+          "n": 432,
+          "sum": 3515.132,
+          "mean": 8.136879629629629,
+          "median": 8.1055,
+          "min": 7.13,
+          "max": 21.45
+        },
+        "hipDeviceSynchronize": {
+          "n": 1,
+          "sum": 7.02,
+          "mean": 7.02,
+          "median": 7.02,
+          "min": 7.02,
+          "max": 7.02
+        }
+      },
+      "launch_analysis": {
+        "window_us": 354617.26513671875,
+        "device_busy_union_us": 86777.25439453125,
+        "no_device_activity_us": 267840.0107421875,
+        "operator_link_counts": {
+          "resolved": 6769,
+          "unresolved": 432
+        }
+      }
+    },
+    "modules-rope_expanded": {
+      "trace_sha256": "9f7fb12047306aaf519d2ccf61374e6763cd0ae2cbe8e62677470db443b5c9bb",
+      "git_commit": "c88d1da0da40ad5938f37017ebef8615d4c8a002",
+      "kernel_count": 9361,
+      "kernel_duration_sum_us": 93493.864,
+      "launch_count": 9361,
+      "launch_wall_sum_us": 47224.482,
+      "kernel_launch_links": {
+        "unique_launch": 9361
+      },
+      "copies": [
+        {
+          "name": "Memcpy HtoD (Host -> Device)",
+          "dur": 2.24,
+          "args": {
+            "External id": 6,
+            "device": 0,
+            "stream": 0,
+            "correlation": 11,
+            "kind": "HtoD"
+          }
+        },
+        {
+          "name": "Memcpy DtoH (Device -> Host)",
+          "dur": 23.04,
+          "args": {
+            "External id": 63058,
+            "device": 0,
+            "stream": 0,
+            "correlation": 101693,
+            "kind": "DtoH"
+          }
+        }
+      ],
+      "stream_counts": {
+        "(0, 0)": 9361
+      },
+      "scope_count": 0,
+      "rope_kernel_count": 0,
+      "rope_kernels_per_scope": {},
+      "rope_kernel_duration_us": null,
+      "rope_launch_wall_us": null,
+      "rope_cpu_scope_us": null,
+      "rope_api_counts": {},
+      "rope_operator_counts": {},
+      "unprofiled_wall_s": 0.21874499320983887,
+      "profiled_wall_s": 0.47042994294315577,
+      "runtime_by_api": {
+        "hipMemcpyWithStream": {
+          "n": 2,
+          "sum": 11585.886999999999,
+          "mean": 5792.943499999999,
+          "median": 5792.943499999999,
+          "min": 67.621,
+          "max": 11518.266
+        },
+        "hipLaunchKernel": {
+          "n": 7833,
+          "sum": 37776.385,
+          "mean": 4.822722456274735,
+          "median": 4.26,
+          "min": 2.9,
+          "max": 24.131
+        },
+        "hipExtModuleLaunchKernel": {
+          "n": 1528,
+          "sum": 9448.097,
+          "mean": 6.183309554973822,
+          "median": 5.59,
+          "min": 3.9,
+          "max": 20.99
+        },
+        "hipDeviceSynchronize": {
+          "n": 1,
+          "sum": 8.14,
+          "mean": 8.14,
+          "median": 8.14,
+          "min": 8.14,
+          "max": 8.14
+        }
+      },
+      "launch_analysis": {
+        "window_us": 490319.22314453125,
+        "device_busy_union_us": 93519.51416015625,
+        "no_device_activity_us": 396799.708984375,
+        "operator_link_counts": {
+          "resolved": 9361,
+          "unresolved": 0
+        }
+      },
+      "module_attribution": {
+        "status": "partial",
+        "counts": {
+          "unique_device_events": 9363,
+          "unique_cpu_links": 8931,
+          "outside_module_events": 27,
+          "excluded_device_annotations": 1761,
+          "owned_device_events": 8904,
+          "operator_linked_device_events": 8904,
+          "missing_cpu_links": 432,
+          "cpu_id_collision_events": 826,
+          "namespace_resolved_device_events": 826
+        },
+        "coverage": {
+          "cpu_link_event_rate": 0.9538609420057674,
+          "module_event_rate": 0.9509772508811278,
+          "cpu_link_duration_rate": 0.9870469301985912,
+          "module_duration_rate": 0.984172652392969,
+          "durations_us": {
+            "captured_us": 93519.14399999728,
+            "outside_module_us": 268.79999999999995,
+            "cpu_linked_us": 92307.78399999732,
+            "owned_us": 92038.98399999733,
+            "function_linked_us": 92038.98399999733,
+            "missing_cpu_links_us": 1211.3600000000008
+          }
+        },
+        "accounting": {
+          "status": "pass",
+          "checks": {
+            "device_count_balanced": true,
+            "kernel_count_balanced": true,
+            "kernel_duration_balanced": true,
+            "module_self_balanced": true,
+            "hierarchy_module_self_balanced": true,
+            "category_self_balanced": true,
+            "operator_self_balanced": true,
+            "hierarchy_operator_self_balanced": true,
+            "operator_self_not_exceeding_module": true
+          },
+          "module_self_us": 92038.98400000003,
+          "operator_self_us": 92038.98400000011,
+          "kernel_duration_us": 93519.14399999996,
+          "kernel_events": 9363,
+          "module_duration_without_function_link_us": -2.7794158086180687e-09
+        }
+      }
+    },
+    "modules-rope_fp32_fused": {
+      "trace_sha256": "8179ad4df3e14cbd142c46e320c676e097655f8a1d8effb35fe60eeaa325c9f4",
+      "git_commit": "c88d1da0da40ad5938f37017ebef8615d4c8a002",
+      "kernel_count": 7201,
+      "kernel_duration_sum_us": 85085.067,
+      "launch_count": 7201,
+      "launch_wall_sum_us": 39032.418,
+      "kernel_launch_links": {
+        "unique_launch": 7201
+      },
+      "copies": [
+        {
+          "name": "Memcpy HtoD (Host -> Device)",
+          "dur": 2.08,
+          "args": {
+            "External id": 6,
+            "device": 0,
+            "stream": 0,
+            "correlation": 11,
+            "kind": "HtoD"
+          }
+        },
+        {
+          "name": "Memcpy DtoH (Device -> Host)",
+          "dur": 23.84,
+          "args": {
+            "External id": 42106,
+            "device": 0,
+            "stream": 0,
+            "correlation": 77501,
+            "kind": "DtoH"
+          }
+        }
+      ],
+      "stream_counts": {
+        "(0, 0)": 7201
+      },
+      "scope_count": 0,
+      "rope_kernel_count": 0,
+      "rope_kernels_per_scope": {},
+      "rope_kernel_duration_us": null,
+      "rope_launch_wall_us": null,
+      "rope_cpu_scope_us": null,
+      "rope_api_counts": {},
+      "rope_operator_counts": {},
+      "unprofiled_wall_s": 0.211644328199327,
+      "profiled_wall_s": 0.43450286728329957,
+      "runtime_by_api": {
+        "hipMemcpyWithStream": {
+          "n": 2,
+          "sum": 8279.630000000001,
+          "mean": 4139.8150000000005,
+          "median": 4139.8150000000005,
+          "min": 63.101,
+          "max": 8216.529
+        },
+        "hipLaunchKernel": {
+          "n": 5241,
+          "sum": 26543.143,
+          "mean": 5.064518794123259,
+          "median": 4.42,
+          "min": 3.09,
+          "max": 22.57
+        },
+        "hipExtModuleLaunchKernel": {
+          "n": 1528,
+          "sum": 9402.279,
+          "mean": 6.153323952879581,
+          "median": 5.5305,
+          "min": 3.97,
+          "max": 26.531
+        },
+        "hipPointerGetAttribute": {
+          "n": 1728,
+          "sum": 1091.881,
+          "mean": 0.6318755787037037,
+          "median": 0.48,
+          "min": 0.36,
+          "max": 15.271
+        },
+        "hipModuleLaunchKernel": {
+          "n": 432,
+          "sum": 3086.996,
+          "mean": 7.145824074074074,
+          "median": 7.4350000000000005,
+          "min": 5.79,
+          "max": 20.23
+        },
+        "hipDeviceSynchronize": {
+          "n": 1,
+          "sum": 7.08,
+          "mean": 7.08,
+          "median": 7.08,
+          "min": 7.08,
+          "max": 7.08
+        }
+      },
+      "launch_analysis": {
+        "window_us": 454476.63623046875,
+        "device_busy_union_us": 85111.271484375,
+        "no_device_activity_us": 369365.36474609375,
+        "operator_link_counts": {
+          "resolved": 6769,
+          "unresolved": 432
+        }
+      },
+      "module_attribution": {
+        "status": "partial",
+        "counts": {
+          "unique_device_events": 7203,
+          "unique_cpu_links": 6182,
+          "outside_module_events": 25,
+          "excluded_device_annotations": 1761,
+          "owned_device_events": 6157,
+          "operator_linked_device_events": 6157,
+          "missing_cpu_links": 849,
+          "cpu_id_collision_events": 748,
+          "ambiguous_cpu_links": 172,
+          "namespace_resolved_device_events": 576
+        },
+        "coverage": {
+          "cpu_link_event_rate": 0.8582535054838262,
+          "module_event_rate": 0.8547827294182979,
+          "cpu_link_duration_rate": 0.951306897662934,
+          "module_duration_rate": 0.9484400645007242,
+          "durations_us": {
+            "captured_us": 85110.98700000024,
+            "outside_module_us": 243.99900000000002,
+            "cpu_linked_us": 80966.66900000053,
+            "owned_us": 80722.67000000052,
+            "function_linked_us": 80722.67000000052,
+            "missing_cpu_links_us": 2411.357999999995,
+            "ambiguous_cpu_links_us": 1732.9600000000007
+          }
+        },
+        "accounting": {
+          "status": "pass",
+          "checks": {
+            "device_count_balanced": true,
+            "kernel_count_balanced": true,
+            "kernel_duration_balanced": true,
+            "module_self_balanced": true,
+            "hierarchy_module_self_balanced": true,
+            "category_self_balanced": true,
+            "operator_self_balanced": true,
+            "hierarchy_operator_self_balanced": true,
+            "operator_self_not_exceeding_module": true
+          },
+          "module_self_us": 80722.67,
+          "operator_self_us": 80722.67000000001,
+          "kernel_duration_us": 85110.98699999996,
+          "kernel_events": 7203,
+          "module_duration_without_function_link_us": 5.093170329928398e-10
+        }
+      }
+    }
+  },
+  "input_sha256": {
+    "data/data/rope-fp32-fused/sign-xor.rkEy7N/tensor/result.json": "23bd39832307752610d394478e7e3ab9c9e4447c3fa5cc225391a352950704af",
+    "data/data/rope-fp32-fused/sign-xor.rkEy7N/tensor/kernel-000/assessment.json": "bbe6d4ca2b5aa802dae2e20c1eed4f71598c71c6c7afd685a5591618bdf27db3",
+    "data/data/rope-fp32-fused/sign-xor.rkEy7N/tensor/kernel-001/assessment.json": "616db2252e301c1ef6ca9db461cbf61fe95d094ee4264e827b93b01c0813a366",
+    "data/data/rope-fp32-fused/sign-xor.rkEy7N/tensor/kernel-002/assessment.json": "bb41547cfeda10b655fc6ebdc47a27461d6064cfce1ce7c372b6090a5d649b7e",
+    "data/data/rope-fp32-fused/sign-xor.rkEy7N/tensor/kernel-003/assessment.json": "cbb872c9866ac6b897a4af19c0a7382f0418bb4f320840b85847ac2098192038",
+    "data/data/rope-fp32-fused/sign-xor.rkEy7N/tensor/kernel-004/assessment.json": "92afbfdcaf3a3997bcda147f83e7ed8cc19662f70fde61eae9d5a1478e46d072",
+    "data/data/rope-fp32-fused/sign-xor.rkEy7N/tensor/kernel-005/assessment.json": "4827c0f690ad9fcb2d53917da2853211d93729a1d02951cc145a35f80948cd4d",
+    "data/data/rope-fp32-fused/sign-xor.rkEy7N/tensor/kernel-006/assessment.json": "d7266d35bfa28779ea8ebd040f03ce5424f38fc511f48e0381db994cdc84253e",
+    "data/data/rope-fp32-fused/sign-xor.rkEy7N/tensor/kernel-007/assessment.json": "b7b972c856cfc78d46f121a798b20199b483c70f5b8a779ea2235bf2008363d4",
+    "data/data/rope-fp32-fused/sign-xor.rkEy7N/tensor/kernel-008/assessment.json": "cdf788a090c866ead34aca794dd066dfea2d43af5a3be53470ff0efe988f881a",
+    "data/data/rope-fp32-fused/sign-xor.rkEy7N/tensor/kernel-009/assessment.json": "293d10f78c94b17cda30f5e4a99fb64dcf84733f3450d547b60e335099fa1370",
+    "data/data/rope-fp32-fused/sign-xor.rkEy7N/tensor/kernel-010/assessment.json": "f0ba7a7d4c5d372ff35201dcca42a4d9bb286263f916d6ec33a0f0ff8f80e040",
+    "data/data/rope-fp32-fused/sign-xor.rkEy7N/tensor/kernel-011/assessment.json": "faa0400b02f8665a184ed5a2ea358b0127e3af10af22d95329237e87e2580b47",
+    "data/data/rope-fp32-fused/sign-xor.rkEy7N/tensor/kernel-012/assessment.json": "aef7b0b2d03159008b72c1fd0a6e9dfd0cc5d5925fda24aa2032b938e3fa5f8f",
+    "data/data/rope-fp32-fused/sign-xor.rkEy7N/tensor/kernel-013/assessment.json": "cc481980cee32ec010c6ef9437d165c69e25948c9fd39478d4b03762585fef1c",
+    "data/data/rope-fp32-fused/sign-xor.rkEy7N/tensor/kernel-014/assessment.json": "6ed531fbf26e9709b26c6c3ef4ef02bd23cdeab10433f391faf11a743939089d",
+    "data/data/rope-fp32-fused/sign-xor.rkEy7N/tensor/kernel-015/assessment.json": "11d0f060c8914d0c9b9b9c1770dd3ef57235bad1ea1abe3f74dc362fcf3e0baa",
+    "data/data/rope-fp32-fused/sign-xor.rkEy7N/tensor/kernel-016/assessment.json": "5616f76abf7bf700eb4641c17c7e9068cc0e64eccfd99836f69ffe08491f4aed",
+    "data/data/rope-fp32-fused/sign-xor.rkEy7N/tensor/kernel-017/assessment.json": "b4b1bbcbc4534b8c93937a45763ef95f917b17fedc918e805d63f61e49030096",
+    "data/data/rope-fp32-fused/sign-xor.rkEy7N/tensor/kernel-018/assessment.json": "a6173af79cfd38fe92c3dc5bbcf8c9792c72798778771a0e03881ee80afb58f3",
+    "data/data/rope-fp32-fused/sign-xor.rkEy7N/tensor/kernel-019/assessment.json": "0c18467b644dcea52bf88804f1a8c8de5ea4c9c8a426340a4bf2f372da6dd97c",
+    "data/data/rope-fp32-fused/sign-xor.rkEy7N/tensor/kernel-020/assessment.json": "70ce218caeac757755750382c17b5564eff358514de5429ba1c3d795fefc7a1e",
+    "data/data/rope-fp32-fused/sign-xor.rkEy7N/tensor/kernel-021/assessment.json": "e70a0141b34ab61a6712b8c45781250573b76f9fb5084941d373723285c455ab",
+    "data/data/rope-fp32-fused/sign-xor.rkEy7N/tensor/kernel-022/assessment.json": "b5ab5e7f8f8792d6470ebe066f7c0801ed8189dddb5f17551cd34ab274735908",
+    "data/data/rope-fp32-fused/sign-xor.rkEy7N/tensor/kernel-023/assessment.json": "37f6c50daa290b5ce8e2f92b0bfdb46c0508fbf934c19e00ec86e54c4a2f7f45",
+    "data/data/rope-fp32-fused/sign-xor.rkEy7N/tensor/kernel-024/assessment.json": "44f2eb5a781d9ee9907beeefb8f609b06d0500cf2d50ea1a0861dbbf200ab6fc",
+    "data/data/rope-fp32-fused/sign-xor.rkEy7N/tensor/kernel-025/assessment.json": "13decb6e2e69af4e9dcdd2dea0961754aeadfac3ade1134c7fa4effab458288c",
+    "data/data/rope-fp32-fused/sign-xor.rkEy7N/tensor/kernel-026/assessment.json": "87c601da11f0eaa8c7a008645749553a4a2a60b2fc894f3f79772464e522b329",
+    "data/data/rope-fp32-fused/sign-xor.rkEy7N/tensor/kernel-027/assessment.json": "ab23ed747d13d8a31c0d17adbbf88d04091c603ec98457741b581c658ba36ee4",
+    "data/data/rope-fp32-fused/sign-xor.rkEy7N/tensor/kernel-028/assessment.json": "e4b94ed1bb4d080b1cd20f89beb9318e08a3a3b21b1bf66cdd916cb87c67171c",
+    "data/data/rope-fp32-fused/sign-xor.rkEy7N/tensor/kernel-029/assessment.json": "c4b6ae83486a6dd4b25b42c3499ada4e161fee631aecee397524b0d27ac7bd59",
+    "data/data/rope-fp32-fused/sign-xor.rkEy7N/tensor/kernel-030/assessment.json": "b9b1fa5288c51eefb9e1f0ae2c3899e63ef63d957617d9448d0ccde6c9628593",
+    "data/data/rope-fp32-fused/sign-xor.rkEy7N/tensor/kernel-031/assessment.json": "0ec2cdd586837cfedff8c8e46ae7eb83b7be354a57c1b5c3a2339803142842cf",
+    "data/data/rope-fp32-fused/sign-xor.rkEy7N/tensor/kernel-032/assessment.json": "fd14550340d51fd9e0b6b464c00ce37aacb42f17cabfc60e6c9001fb88a10f41",
+    "data/data/rope-fp32-fused/sign-xor.rkEy7N/tensor/kernel-033/assessment.json": "56bcc73b62f144e6660cf5ba80915a8151c9a87fe2668067e0cbd52f5e04461c",
+    "data/data/rope-fp32-fused/sign-xor.rkEy7N/tensor/kernel-034/assessment.json": "fc03ca8a307f7244249d0d5c46dd0d8e8892c313cdcf17b9c9c1475bbfedb8a1",
+    "data/data/rope-fp32-fused/sign-xor.rkEy7N/tensor/kernel-035/assessment.json": "ee2206a90eef57f9fa47d941c88369a91c557a88924809a967892c85e0ad3501",
+    "data/data/rope-fp32-fused/sign-xor.rkEy7N/tensor/kernel-036/assessment.json": "763d58b3311abf8cbfe4e9eb4599a6afbb0a3186be9b69bf78e4ab6bb2eb17ad",
+    "data/data/full-precision.PJhwWG/self/20261030T121149Z-feat-rope-fp32-fused-a2utwod1/metadata.json": "b37d4813c0709dc3479959e3f974de18ccc5332c0ab5905bf171f383d18fd578",
+    "data/data/full-precision.PJhwWG/self/20261030T121149Z-feat-rope-fp32-fused-a2utwod1/summary.json": "b755c3f073a6571df2eefddd681eae6ad2c46a750b1343d117613e7eda82dbc9",
+    "data/data/full-precision.PJhwWG/self/20261030T121149Z-feat-rope-fp32-fused-a2utwod1/topk_comparison.json": "e77d49023296dab6ee53b7dc2501e3487774aaf313887ac495028c8d6b82708c",
+    "data/data/full-precision.PJhwWG/fused/20261030T121502Z-feat-rope-fp32-fused-wtpe6w7j/metadata.json": "b37d4813c0709dc3479959e3f974de18ccc5332c0ab5905bf171f383d18fd578",
+    "data/data/full-precision.PJhwWG/fused/20261030T121502Z-feat-rope-fp32-fused-wtpe6w7j/summary.json": "b755c3f073a6571df2eefddd681eae6ad2c46a750b1343d117613e7eda82dbc9",
+    "data/data/full-precision.PJhwWG/fused/20261030T121502Z-feat-rope-fp32-fused-wtpe6w7j/topk_comparison.json": "52805f485fa57f7b12b7165c2ddf063513933b3fea40eec94304ecbb4b977d83",
+    "data/data/benchmark.TXZNKC/round1-rope_expanded/20261030T122905Z-feat-rope-fp32-fused-d8su0vt8/result.json": "b0dca1c7c07b0c9c04028d2fe90a7cb8ec9d1b97782ccf39918b8876280554d0",
+    "data/data/benchmark.TXZNKC/round1-rope_fp32_fused/20261030T123318Z-feat-rope-fp32-fused-lfwu415y/result.json": "346683179efe9d61aea1d6d258060b45669c1d5d97e965c8f375d16050b9019d",
+    "data/data/benchmark.TXZNKC/round2-rope_expanded/20261030T124132Z-feat-rope-fp32-fused-_k4xcn7o/result.json": "6d34c41f34529e07e2758923bfb1a2348e9e1b44a781e69deff71e49c62bf9ad",
+    "data/data/benchmark.TXZNKC/round2-rope_fp32_fused/20261030T123726Z-feat-rope-fp32-fused-afhtmr_x/result.json": "748ccd464e1b5c5528b29ee2055d0b2ff5c8852d608f8e28625c4c691330033e",
+    "data/data/trace.thqPOM/review/results.json": "f1b1950d693e7f6e864bdf27d9e27cab4f07d54d7aeaf730f5bd2d03b54d0bf2",
+    "data/data/trace.thqPOM/main-rope_expanded/20261030T125130Z-feat-rope-fp32-fused-dedcg9p4/metadata.json": "0e0e9cb9d944d59e80478d3a9e59a3f214dce935390e67a9cfe8483103444155",
+    "data/data/trace.thqPOM/main-rope_expanded/20261030T125130Z-feat-rope-fp32-fused-dedcg9p4/launch-analysis/summary.json": "2a7ef63295e434687efef418bdf0eef4bc554741e18c74741ab85e4826123c4b",
+    "data/data/trace.thqPOM/main-rope_expanded/20261030T125130Z-feat-rope-fp32-fused-dedcg9p4/load2_b8_l32_g256.trace.json": "2d85a5899ee744a8e040ac4791bdf6ab382bd4f880843dec162297cf6264c48b",
+    "data/data/trace.thqPOM/main-rope_fp32_fused/20261030T125157Z-feat-rope-fp32-fused-4xr_wk42/metadata.json": "bfd3aa11ed5a7af402d164d5d3b6a2e13d3456c28669b9521a5f23a908929172",
+    "data/data/trace.thqPOM/main-rope_fp32_fused/20261030T125157Z-feat-rope-fp32-fused-4xr_wk42/launch-analysis/summary.json": "f4c19ea224c3c9ce5a010f0062ff30d921f7db628c97f17fdb614dd1876a7c4e",
+    "data/data/trace.thqPOM/main-rope_fp32_fused/20261030T125157Z-feat-rope-fp32-fused-4xr_wk42/load2_b8_l32_g256.trace.json": "5414c45da4f86859a28331c7c647ebdba668b187ee6acf3aa603dad816f84ea3",
+    "data/data/trace.thqPOM/marked-rope_expanded/20261030T125221Z-feat-rope-fp32-fused-gov6_cuy/metadata.json": "d5ae1d1382ce0e1c8d139257b0c31e101645e442db7f78bee2188e0204643e55",
+    "data/data/trace.thqPOM/marked-rope_expanded/20261030T125221Z-feat-rope-fp32-fused-gov6_cuy/launch-analysis/summary.json": "b2e2b0f7f448a07b0bb8d4e07af123fd42e0588edd120ab9d1baa3ac96825353",
+    "data/data/trace.thqPOM/marked-rope_expanded/20261030T125221Z-feat-rope-fp32-fused-gov6_cuy/load2_b8_l32_g256.trace.json": "6bc5833ede225ecf3c9d1fd15c835428dcb0bea34498d3c78b942eb204aa8716",
+    "data/data/trace.thqPOM/marked-rope_fp32_fused/20261030T125248Z-feat-rope-fp32-fused-9lxpjzhg/metadata.json": "688ebe70a968ccd3b9629b5bc8b640b7c8d3edfff9c2c392eb681cbedc2b821d",
+    "data/data/trace.thqPOM/marked-rope_fp32_fused/20261030T125248Z-feat-rope-fp32-fused-9lxpjzhg/launch-analysis/summary.json": "381da6327ad17b61b72bd98296b46c81d36877f96d740058da7dc554ff4c179c",
+    "data/data/trace.thqPOM/marked-rope_fp32_fused/20261030T125248Z-feat-rope-fp32-fused-9lxpjzhg/load2_b8_l32_g256.trace.json": "5aa9d23d42a1181a0d075dfc1b8e8e77035c4725950b868683559540f2df2928",
+    "data/data/trace.thqPOM/modules-rope_expanded/20261030T125313Z-feat-rope-fp32-fused-m_3nazjm/metadata.json": "2fe32d9da89942582131cf896b62f20c45d5e83b50f8de5ff04b23ba360b7e27",
+    "data/data/trace.thqPOM/modules-rope_expanded/20261030T125313Z-feat-rope-fp32-fused-m_3nazjm/launch-analysis/summary.json": "ca552063e72dea279ab47b1abe16eabedfaba80300379623d54fe201f1972657",
+    "data/data/trace.thqPOM/modules-rope_expanded/20261030T125313Z-feat-rope-fp32-fused-m_3nazjm/load2_b8_l32_g256.trace.json": "9f7fb12047306aaf519d2ccf61374e6763cd0ae2cbe8e62677470db443b5c9bb",
+    "data/data/trace.thqPOM/modules-rope_fp32_fused/20261030T125347Z-feat-rope-fp32-fused-1as8qrvj/metadata.json": "c286c87a9926ec85b54acbcba8e89e7297cd2cdf3930175b388708c14f8d66bd",
+    "data/data/trace.thqPOM/modules-rope_fp32_fused/20261030T125347Z-feat-rope-fp32-fused-1as8qrvj/launch-analysis/summary.json": "2735733ef0418530a6e8a6d2716a581a0fbcb10cfc5c92c64b5f79d1de3dc7d8",
+    "data/data/trace.thqPOM/modules-rope_fp32_fused/20261030T125347Z-feat-rope-fp32-fused-1as8qrvj/load2_b8_l32_g256.trace.json": "8179ad4df3e14cbd142c46e320c676e097655f8a1d8effb35fe60eeaa325c9f4"
+  },
+  "precision_dtype": "FP32"
+}
