@@ -27,17 +27,19 @@ K length = previous cache length + 1. Cached multi-token chunks use the bottom
 rows of the causal buffer, rather than an upper-left triangular mask.
 
 The patch changes only `_attn` on the existing instances; module types, names,
-projection modules, RoPE and KV tensors stay intact. SDPA receives FP32 tensors,
-zero dropout and an explicit reciprocal of the upstream rounded scale. Square
-prefill uses `is_causal=True`; one-token decode uses no mask and
+projection modules, RoPE and KV tensors stay intact. SDPA receives FP32 tensors by
+default, zero dropout and an explicit reciprocal of the upstream rounded scale.
+`PROGEN_ATTN_DTYPE=fp16|bf16` instead casts Q/K/V immediately before the call and
+casts the output back to FP32; that is the only dtype change and it is off by
+default. Square prefill uses `is_causal=True`; one-token decode uses no mask and
 `is_causal=False`; cached chunks use the original bottom-right boolean slice.
-There are no added casts, layout conversions or backend context switches per
-layer in the default native configuration.
+Otherwise there are no added casts, layout conversions or backend context
+switches per layer in the default native configuration.
 
 SDPA uses -inf for blocked scores versus upstream -1e9. For ordinary finite model
 scores, blocked probabilities underflow to zero in both, but this is not a claim
 of bitwise equality for arbitrary scores or degenerate masked rows. Extra
-additive/head masks, training, non-FP32 inputs and attention-weight outputs are
+additive/head masks, training, a non-FP32 model and attention-weight outputs are
 explicitly unsupported in this experiment. Use the original control for those
 APIs. This boundary does not affect the existing competition generate path.
 SDPA can change rounding/reduction order; full server generation consistency
@@ -55,11 +57,17 @@ Set variables before starting each process (read at Solution construction):
 | | `sdpa-flash` | Only Flash enabled during generate; failure propagates |
 | `PROGEN_QKV_LAYOUT` | `native` (default) | Pass existing strides directly |
 | | `contiguous` | Explicit Q/K/V contiguous ablation immediately before SDPA |
+| `PROGEN_ATTN_DTYPE` | `fp32` (default) | Q/K/V reach SDPA unchanged |
+| | `fp16` | Cast Q/K/V to FP16 before SDPA; output cast back to FP32 |
+| | `bf16` | Cast Q/K/V to BF16 before SDPA; output cast back to FP32 |
 
 There is no automatic retry, dtype reduction or backend fallback in forced
 configurations. Auto can select Math; its name does not prove fused execution.
 Read actual SDPA operators/device activity in the profile. Flash availability
-for the supplied HIP build, DCU, FP32 and these strides is **unknown**. A rejected
+for the supplied HIP build, DCU, FP32 and these strides is **unknown**; on the
+current gfx936 image FP32 Flash is rejected, while FP16 and BF16 dispatch and run
+fused `flash_fwd_kernel` / `flash_fwd_splitkv_kernel`, yet their generation
+consistency did not pass. The measured numbers are in ROADMAP.md. A rejected
 Flash-only run is a capability result, not a performance result. Backend flags
 are scoped to a whole generate request and restored on exit/error.
 
