@@ -70,7 +70,7 @@ def call_sdpa(q, k, v, mask, is_causal):
 
 
 def device_kernels(device, q, k, v, mask, is_causal, repeats=3):
-    """Return the counter names with nonzero device work for this exact call."""
+    """Return (name, microseconds per call) for kernels with nonzero device work."""
     from torch.profiler import ProfilerActivity, profile
     activities = [ProfilerActivity.CPU, ProfilerActivity.CUDA]
     with torch.inference_mode():
@@ -83,10 +83,10 @@ def device_kernels(device, q, k, v, mask, is_causal, repeats=3):
             torch.cuda.synchronize(device)
     names = []
     for event in prof.key_averages():
-        # Torch 2.4 exposes device time as self_device_time_total.
+        # Torch reports self_device_time_total in microseconds, totalled over repeats.
         device_time = getattr(event, "self_device_time_total", 0)
         if device_time and device_time > 0:
-            names.append((event.key, int(device_time)))
+            names.append((event.key, float(device_time) / repeats))
     names.sort(key=lambda item: item[1], reverse=True)
     return names
 
@@ -202,8 +202,8 @@ def main():
                 print(f"  {dtype_name:<4} {record['shape']:<19} "
                       f"{record['status']:<9} {detail}", flush=True)
                 if args.profile and record["kernel_names"]:
-                    for kernel, nanos in record["kernel_names"][:4]:
-                        print(f"        kernel {kernel}  ({nanos / 1000.0:.3f} us)", flush=True)
+                    for kernel, microseconds in record["kernel_names"][:4]:
+                        print(f"        kernel {kernel}  ({microseconds:.3f} us/call)", flush=True)
 
     print("\n===== verdict =====", flush=True)
     verdict = {}

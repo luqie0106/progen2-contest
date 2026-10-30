@@ -1,5 +1,81 @@
 # Attention 后续优化计划
 
+## 低精度 Attention Core 对照实验结果（2026-10-30）
+
+本节记录 `feat/sdpa-fp16` 分支上完成的四组对照；结论是**低精度路线在 gfx936 上关闭**。
+
+### 环境与方法
+
+- 环境：Torch 2.4.1，`torch.version.hip=6.1.25065`，设备 `BW gfx936:sramecc+:xnack-`，容器镜像 `jupyterlab-pytorch:2.4.1-ubuntu22.04-dtk25.04-py3.10-devel`。
+- 基线分支：`origin/feat/attention-core`（HEAD `09aa63c`）；本实验分支 `feat/sdpa-fp16`。
+- 改动：仅给 `attention_core/core.py` 增加 `precision` 维度——在进入 `F.scaled_dot_product_attention` 之前把 Q/K/V cast 成 FP16/BF16，SDPA 输出再 cast 回原 dtype。投影、RoPE、KV cache 和其余模块保持 FP32，默认 `fp32` 与原行为完全一致；`baseline/`、模型源码、评测与一致率规则均未修改。
+- 开关：`PROGEN_ATTN_DTYPE=fp32|fp16|bf16`（`PROGEN_ATTENTION_BACKEND` 仍为 `sdpa-math|sdpa-flash`）。
+- 每组：四个负载、warmup 3 次、测量 5 次，沿用既有 Benchmark 与一致率规则；准确率为与 `public_cases.json` 的 `reference_outputs` 逐 token 匹配率。
+
+### 耗时（5 次算术平均，秒）
+
+| 配置 | 1/32/256 | 8/32/256 | 4/32/512 | 4/512/64 |
+| --- | ---: | ---: | ---: | ---: |
+| baseline | 9.003 | 8.938 | 17.79\* | 2.362 |
+| SDPA Math FP32 | 8.358 | 8.337 | 16.734 | 2.217 |
+| SDPA Math FP16 | 8.822 | 8.785 | 17.687 | 2.314 |
+| SDPA Flash FP16 | 8.277 | 8.186 | 16.597 | 2.171 |
+| SDPA Flash BF16 | 8.318 | 8.219 | 16.672 | 2.199 |
+
+\* 该格只保留了第 5 次观测值 17.792657，其余四次未留在日志视图中；权威均值可由本轮 `result.json` 重新汇总。
+
+### 生成一致率
+
+| 配置 | 1/32/256 | 8/32/256 | 4/32/512 | 4/512/64 |
+| --- | ---: | ---: | ---: | ---: |
+| baseline | 100% | 100% | 100% | 100% |
+| SDPA Math FP32 | 100% | 100% | 100% | 100% |
+| SDPA Math FP16 | 100% | 100% | 100% | 100% |
+| SDPA Flash FP16 | 100% | **96.24%**（1971/2048） | 100% | 100% |
+| SDPA Flash BF16 | 100% | **≈73%**（67.82%–78.32%） | **≈68%**（60.60%–71.34%） | 100% |
+
+### 四条结论
+
+1. **SDPA 接口本身的收益与精度无关。** `baseline → Math FP32` 在四个负载上快 6%–7%，一致率全为 100%。这部分是本轮唯一可以直接采纳的收益。
+2. **单独降精度是负收益。** `Math FP32 → Math FP16` 反而慢约 5%（例如 8.358 → 8.822）。原因是每层需为 Q/K/V 各做一次 fp16 拷贝、输出再做一次 fp32 拷贝，而 Math 后端在 FP16 下没有加速。准确率仍为 100%。
+3. **FP16 Flash 内核确实生效，但换不来可用的一致率。** 相对 `Math FP16` 快 6.2%–6.8%，证明融合内核有效；相对 `Math FP32` 只快 0.8%–2.1%，拷贝与后端切换吃掉了大部分收益。代价是 `8/32/256` 稳定丢 3.76%（五次均为 1971/2048，可复现）。
+4. **BF16 Flash 明显更差且不可复现。** 同一配置、同一输入连续五次结果在 67.82%–78.32% 之间波动，说明存在对执行顺序敏感的数值不稳定，不满足确定性输出要求。
+
+### 关键归因
+
+| 配置 | dtype | 内核 | 8/32/256 一致率 |
+| --- | --- | --- | ---: |
+| SDPA Math FP16 | fp16 | bmm + softmax | 100% |
+| SDPA Flash FP16 | fp16 | Flash 融合内核 | 96.24% |
+
+两组 dtype 完全相同，唯一变量是内核。因此**一致率损失来自 Flash 内核自身的数值行为，而不是 FP16 转换**。据此不采用"加宽累加精度即可修复"之类的后续尝试。
+
+### 内核证据（`--profile`，FP16）
+
+- prefill `32×32`（causal）：`aten::_flash_attention_forward` + `flash_fwd_kernel<Flash_fwd_kernel_traits<96, 64, 64, 4, ..., cutlass::half_t, ...>>`
+- decode `1×256`：`flash_fwd_splitkv_kernel` + `flash_fwd_splitkv_combine_kernel`（decode 专用 split-KV 路径）
+- prefill `512×512`（causal）：`flash_fwd_kernel<...>`
+- 三组均无 `bmm` / `softmax` / `gemm`，说明没有回退到 Math。BF16 只验证了可派发（`OK`），未单独抓取内核名。
+
+### 判定与后续
+
+- **低精度 Attention Core 在 gfx936 上不可用**：要么准确率达标但无速度（Math FP16），要么有速度但准确率不达标（Flash FP16 / BF16）。
+- 后续回到路线一的 FP32 方向：RoPE 缓存、KV 预分配与写入、FP32 Attention Core 融合内核。这些不改变数值契约，没有一致率风险。
+- 本轮 baseline 比 2026-10-28 那轮快 5%–7%，说明两次会话的机器状态不同；**跨会话耗时不可直接比较**，本表只能在同一轮内部做相对比较。
+
+### 复现
+
+```bash
+cd /root/progen2-contest
+python -u tools/benchmark_inference.py --submission baseline --warmup 3 --repeat 5 --output-root /root/run/1-baseline
+env PROGEN_ATTENTION_BACKEND=sdpa-math  PROGEN_ATTN_DTYPE=fp32 python -u tools/benchmark_inference.py --submission attention_core --warmup 3 --repeat 5 --output-root /root/run/2-math-fp32
+env PROGEN_ATTENTION_BACKEND=sdpa-math  PROGEN_ATTN_DTYPE=fp16 python -u tools/benchmark_inference.py --submission attention_core --warmup 3 --repeat 5 --output-root /root/run/3-math-fp16
+env PROGEN_ATTENTION_BACKEND=sdpa-flash PROGEN_ATTN_DTYPE=fp16 python -u tools/benchmark_inference.py --submission attention_core --warmup 3 --repeat 5 --output-root /root/run/4-flash-fp16
+env PROGEN_ATTENTION_BACKEND=sdpa-flash PROGEN_ATTN_DTYPE=bf16 python -u tools/benchmark_inference.py --submission attention_core --warmup 3 --repeat 5 --output-root /root/run/5-flash-bf16
+```
+
+本轮原始结果留在服务器 `/root/run/`，打包为 `/root/sdpa-fp16-results.tgz`（含五组 `result.json`、`bench.log` 与 Flash 探针日志）。`data/` 不进 git。
+
 ## 当前结论（2026-10-28）
 
 以下为用户回传的真实 DCU 日志结果；本地没有 DCU。
@@ -43,6 +119,8 @@ Auto 与 Math 的小幅耗时差异尚未完成归因，不据此宣称 Auto 使
 FP32 融合内核在该设备上的可行性和收益尚未验证，不能把通用 CUDA Flash 实现直接视为可移植结果。
 
 ## 路线二：后续可选的精度实验
+
+**2026-10-30 更新：第 2、3 项已执行，结论见本文开头的对照实验结果——低精度 Attention Core 不可用，本条路线关闭。** 第 4、5 项（投影 / MLP 混合精度、INT8）未执行，且在当前一致率要求下不具备可行性。
 
 此节仅记录候选方向，不授权或启用降精度。当前基线和 Attention 实验继续保持 FP32。
 实施前需确认竞赛规则及用户对独立精度实验的授权；不得修改 FP32 baseline、公开测试或一致率计算规则来适配结果。
