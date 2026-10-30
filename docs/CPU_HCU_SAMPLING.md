@@ -4,6 +4,10 @@
 连续性改动。已完成的 KV 结论保存在 `exp/kv-rope` 的 `docs/KV_LAYOUT_FINDINGS.md`。
 本工具不修改模型、公共测试器、Benchmark 或原 Profiler 的采集/归属算法。
 
+四负载 Benchmark、B1 阶段 Trace、B8 短 Trace/模块数据已有。当前优先复用这些数据，
+Launch API 与设备空档交集的离线结论见 [KERNEL_LAUNCH_FINDINGS.md](KERNEL_LAUNCH_FINDINGS.md)。
+下方采集命令保留作复现入口，不代表应重新运行已有实验。
+
 ## 同输入独立采集
 
 每个作品/负载在独立进程中运行，默认只生成 8 Token（包含完整输入的 Prefill）：

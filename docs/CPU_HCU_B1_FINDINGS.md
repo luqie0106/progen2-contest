@@ -96,8 +96,11 @@ rocBLAS/Tensile 等路径，但还含仅地址/共享库名的帧，且采样有
 
 ## 下一步
 
-先扩展 B8/L32 与 B4/L512 的相同 8 Token 对照，验证单核提交限制是否随批量和 Prefill
-规模改变。再优先做减少逐算子提交/融合的独立实验，并评估 HIP Graph 的形状和状态约束。
+四负载两轮完整 Benchmark 已在 `20261029T094230Z-exp-rope-sdpa-h_3vosrq` 中完成，
+B8 短 Trace 和 16 Token 模块数据也已存在，不重复安排这些测试。
+当前基于已有 Trace 检查 Launch API 与提交间隔，结果见
+[KERNEL_LAUNCH_FINDINGS.md](KERNEL_LAUNCH_FINDINGS.md)。MLP 原生融合由队友负责，
+本线关注主机提交路径，不重复实现该融合；HIP Graph 的形状和状态约束仍需单独验证。
 不因 interop=128 或 CPU 约 100% 直接增加线程，不恢复 KV 连续性实验，不据此宣布
 Linear/MLP 的纯计算或显存带宽已经成为主瓶颈。
 
