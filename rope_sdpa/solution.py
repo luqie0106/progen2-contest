@@ -9,9 +9,10 @@ from rope_cache.solution import Solution as RopeSolution
 
 class Solution(RopeSolution):
     team_name = "rope_sdpa_fp32_experiment"
+    default_attention_backend = "sdpa-auto"
 
     def __init__(self, model_dir, tokenizer_path, device="cuda:0"):
-        self.attention_backend = os.environ.get("PROGEN_ATTENTION_BACKEND", "sdpa-auto")
+        self.attention_backend = os.environ.get("PROGEN_ATTENTION_BACKEND", self.default_attention_backend)
         self.qkv_layout = os.environ.get("PROGEN_QKV_LAYOUT", "native")
         if self.attention_backend not in ("sdpa-auto", "sdpa-math", "sdpa-flash"):
             raise ValueError(f"Unknown SDPA backend: {self.attention_backend}")
