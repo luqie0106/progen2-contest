@@ -59,6 +59,27 @@ Python、GIL、ATen 或 HIP driver 中的哪一层占主导，也不能排除 na
 - 服务器没有 py-spy/perf，可用 Python 栈不包含 native CPU/HIP 栈。没有显存带宽计数器，
   当前数据不能区分设备计算吞吐与带宽瓶颈。
 
+## 补充：逐 Token CPU 分项边界
+
+无采集实测主线程 CPU 时间，按 8 个生成步平均为 Baseline 34.99 ms/步、RoPE+SDPA
+29.60 ms/步（含 Prefill 与请求首尾）。轻量采样的 Decode forward 主线程 CPU 为
+34.93→28.99 ms/步；这是实际 CPU 秒，不能与下面另一趟 Profiler 的范围墙钟混算。
+
+排除最后 Token 的一次性输出/同步尾部，6 个初始 Decode 步的互斥范围墙钟平均值：
+
+| 主线程范围墙钟 (ms/步) | Baseline | RoPE+SDPA |
+|---|---:|---:|
+| ATen 范围扣除内部 runtime | 29.32 | 26.12 |
+| HIP runtime，扣除同步/阻塞复制 API | 6.60 | 6.34 |
+| 同步/阻塞复制 API | 2.27 | 0.00 |
+| 未标记范围 | 17.54 | 14.45 |
+| 合计 | 55.73 | 46.92 |
+
+这些不是 Python / Dispatcher / HIP / 等待四类实际 CPU 消耗。ATen 范围含 native
+包装、TensorIterator 和分配器；未标记范围含 Python、其他 native/框架代码及采集开销；
+同步调用也可能消耗 CPU 或忙等。四类精确 CPU 时间保留未知，不把缺项强行凑为 100%。
+当前已有 Trace 可通过 `tools/cpu_token_budget.py <pair目录> --pair` 离线补算，无需重跑 HCU。
+
 ## 下一步
 
 先扩展 B8/L32 与 B4/L512 的相同 8 Token 对照，验证单核提交限制是否随批量和 Prefill

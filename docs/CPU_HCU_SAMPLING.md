@@ -89,11 +89,36 @@ BASH
 单次复查：`python tools/timeline_report.py /本轮某次确切采集目录`。
 `partial` 仍须检查缺失/歧义/身份字段计数，不因重算通过而变成完整归属。
 
+## 逐 Token 主线程范围预算
+
+每次新采样还保存 `cpu-token-budget.json`。已有目录可离线补算，无需重跑 HCU：
+
+```bash
+python tools/cpu_token_budget.py /本轮确切pair目录 --pair
+```
+
+每个 Token 从本次 model forward 开始至下次 forward 开始；最后一个包含输出转换与最终同步。
+输入准备单列，最后 Token 的请求尾部也单列（已包含在最后 Token，不能重复相加）。
+分别报告首 Token、全部 Decode、排除最终 Token 的 Decode 平均值，避免一次性输出开销污染稳态。
+
+范围按同步/阻塞复制 API > 其他 HIP runtime > ATen > 未标记范围的优先级求互斥区间，
+嵌套 ATen 与内部 HIP 调用不重复记账。它们是主线程调用墙钟，不是四类实际 CPU 时间：
+
+- ATen 去掉 runtime 的范围还含 TensorIterator、分配器及 native 包装，不能改名为 Dispatcher。
+- 未标记范围含 Python、框架/native 未标记代码、调度失去 CPU 和采集开销，不能全称为 Python。
+- 同步 API 时长含实际工作、阻塞或忙等，不能全称为同步等待。
+- 四类精确 CPU 消耗明确保留 null；另给无采集实测主线程 CPU 秒/生成步，以及轻量采样中
+  Prefill/Decode forward 的主线程 CPU 秒/步。不得用这些值缩放 Profiler 分项伪造归属。
+
+精确区分 Python / Dispatcher / HIP runtime / 等待，还需要 native CPU 栈或 off-CPU 证据。
+当前服务器没有 py-spy/perf；现有 Python 栈不能代替 native 栈。
+
 ## 本地检查
 
 ```bash
 python tools/check_cpu_hcu_timeline.py
 python tools/check_cpu_hcu_capture.py
+python tools/check_cpu_token_budget.py
 ```
 
 前者使用合成 Trace；后者使用本地 CPU Torch 验证 Hooks、Python 栈与 CPU 时间记录。

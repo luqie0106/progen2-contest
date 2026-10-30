@@ -261,6 +261,8 @@ def main():
         with stage("offline_timeline_analysis"):
             report = analyze(json.loads((run / "timeline.trace.json").read_text()), load["batch_size"], args.tokens)
             (run / "timeline.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+            from cpu_token_budget import process_run
+            process_run(run, metadata)
         if source_state() != metadata["source"]:
             raise RuntimeError("Source changed during capture; discard matched comparison")
         metadata["status"] = "completed"
