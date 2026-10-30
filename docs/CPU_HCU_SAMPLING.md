@@ -111,7 +111,55 @@ python tools/cpu_token_budget.py /本轮确切pair目录 --pair
   Prefill/Decode forward 的主线程 CPU 秒/步。不得用这些值缩放 Profiler 分项伪造归属。
 
 精确区分 Python / Dispatcher / HIP runtime / 等待，还需要 native CPU 栈或 off-CPU 证据。
-当前服务器没有 py-spy/perf；现有 Python 栈不能代替 native 栈。
+首轮服务器尚无 py-spy/perf；该轮 Python 栈不能代替 native 栈。安装后的流程见下节。
+
+## 已安装 py-spy 后的独立 native 采样
+
+用户已在 `/opt/conda` 的 Python 3.10.16 环境验证 `py-spy dump --pid` 能读 Python 栈。
+`tools/sample_pyspy.py` 另做原生采样验证和 Baseline / RoPE+SDPA 对照：
+
+1. 通过 py-spy 启动一个 OpenSSL PBKDF2 小进程，以 `--native --idle` 记录 speedscope。
+   必须在明确的 smoke 函数范围里观察到 crypto/PBKDF 原生帧；仅能读 Python 栈不算通过。
+   不通过即停止，保留日志和原始文件，不自动退回 Python-only 结果。
+2. 两个版本各有一个独立 control 进程和一个由 py-spy 启动的 native 采样进程。
+   每个进程加载模型、短窗口预热 3 次，再运行默认 10 秒的重复真实短窗口生成。
+   对照和采样使用相同的根 forward 函数标记包装，不运行 Torch Profiler 或内部栈采样线程。
+3. 每次生成核对字符参考，记录墙钟与主线程/进程 CPU 秒；比较 native 采样对延迟的扰动。
+4. 原始 speedscope 包含加载/预热；离线仅保留 `pyspy_generation_window` 帧下的样本，
+   输出 `generation.speedscope.json`。Prefill/Decode 由两个明确的 Python 函数帧标记区分，
+   其余生成外围工作保留 `generation_other`，不与另一趟 Trace 按时间戳猜测对齐。
+
+不使用 `--gil`，避免丢失释放 GIL 后仍在运行的 C/C++ 扩展。`--idle` 保留等待栈，
+因此样本出现次数不是实际 CPU 秒，也不是四类 CPU 消耗百分比。报告的 native 符号族
+提示可重叠；不能把整个 libtorch 栈归为 Dispatcher，也不能把同步符号全当作阻塞等待。
+无可识别 native 帧时标为 `unresolved`；仅识别到 native 帧而未匹配符号族时标为
+`native_frames_without_recognized_families`。native 帧计数可以包含只有共享库名的帧，
+不保证每帧都解析出了函数符号；py-spy 也不覆盖所有纯 native worker 线程。
+参考：[py-spy 官方说明](https://github.com/benfred/py-spy#can-py-spy-profile-native-extensions)。
+
+此前 `pair.mpW1Vc` 的离线 Token 预算可稍后补算，不是本次采样前置条件。
+
+```bash
+cd /root/progen2-contest
+git status
+git branch --show-current
+git fetch origin
+git switch exp/rope-sdpa
+git pull --ff-only origin exp/rope-sdpa
+ls -lh tools/sample_pyspy.py tools/report_pyspy.py rope_sdpa/solution.py
+py-spy --version
+export PROGEN_ATTENTION_BACKEND=sdpa-auto
+export PROGEN_QKV_LAYOUT=native
+python -u tools/sample_pyspy.py --submission both --load load1_b1_l32_g256 \
+  --tokens 8 --seconds 10 --rate 100
+```
+
+入口自动做离线配对检查。回传打印的整个本轮 `data/pyspy/<唯一目录>`，包含
+manifest、smoke、各进程 worker.json、原始/过滤 speedscope、栈摘要、对照汇总及日志。
+源码记录同时保存 Git 提交/差异指纹与本次两个 py-spy 执行脚本的内容指纹。
+单独复核：`python tools/report_pyspy.py /本轮确切目录`。
+若 native smoke 失败，先回传该目录和 `native-smoke.log`，不要把 Python dump 成功当作
+native 栈可用。失败/Ctrl+C 时只终止本工具创建的子进程组，不影响其他进程。
 
 ## 本地检查
 
@@ -119,8 +167,12 @@ python tools/cpu_token_budget.py /本轮确切pair目录 --pair
 python tools/check_cpu_hcu_timeline.py
 python tools/check_cpu_hcu_capture.py
 python tools/check_cpu_token_budget.py
+python tools/check_pyspy_sampling.py
 ```
 
-前者使用合成 Trace；后者使用本地 CPU Torch 验证 Hooks、Python 栈与 CPU 时间记录。
+时间线和 Token 报告检查使用合成 Trace；capture 检查使用本地 CPU Torch 验证
+Hooks、Python 栈与 CPU 时间记录。py-spy 检查使用合成 speedscope 和模拟 worker，
+验证阶段过滤、native smoke 判定、独立进程命令、生成标记、输出失败及入口恢复；
+不验证真实 ptrace/native 栈或 DCU 运行。
 两者都不证明真实 HIP 采集或性能。拿到实际数据后，先评估采集相对无采集对照的扰动，
 再决定减少 Launch/融合/HIP Graph、MLP/Linear，或是否需要额外硬件计数器。

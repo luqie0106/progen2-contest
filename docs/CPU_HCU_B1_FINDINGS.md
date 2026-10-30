@@ -56,7 +56,7 @@ Python、GIL、ATen 或 HIP driver 中的哪一层占主导，也不能排除 na
   和 Linear/SDPA 调用处，提示这些路径可作为融合候选；不代表其数学计算已是设备瓶颈。
 - 优化版 Profiler 末尾一次 CPU 输出复制调用为 12.296 ms，最后设备活动到观察窗口结束
   相隔约 12.529 ms。该异常只见于此采集，不能当作正常生成的稳定输出成本。
-- 服务器没有 py-spy/perf，可用 Python 栈不包含 native CPU/HIP 栈。没有显存带宽计数器，
+- 首轮采集时服务器没有 py-spy/perf，当时的 Python 栈不包含 native CPU/HIP 栈。没有显存带宽计数器，
   当前数据不能区分设备计算吞吐与带宽瓶颈。
 
 ## 补充：逐 Token CPU 分项边界
