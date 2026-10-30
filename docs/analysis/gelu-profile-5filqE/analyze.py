@@ -25,6 +25,20 @@ def quantile(values, q):
     return values[i] + (values[min(i + 1, len(values) - 1)] - values[i]) * (x - i)
 
 
+def split_gap(start, end, first_entry, first_return):
+    """Partition captured-work evidence; API return is not a hardware queue timestamp."""
+    entry = min(end, max(start, first_entry))
+    returned = min(end, max(start, first_return))
+    assert start <= entry <= returned <= end
+    return entry-start, returned-entry, end-returned
+
+
+assert split_gap(0, 10, 3, 5) == (3, 2, 5)
+assert split_gap(0, 10, -3, -1) == (0, 0, 10)
+assert split_gap(0, 10, -3, 12) == (0, 10, 0)
+assert split_gap(0, 10, 12, 15) == (10, 0, 0)
+
+
 results = []
 with tarfile.open(SOURCE) as archive:
     members = archive.getmembers()
@@ -54,8 +68,10 @@ with tarfile.open(SOURCE) as archive:
             assert all(len(r) == 1 for r in links)
             # Suffix minima cover ALL future captured device work, not just next work.
             suffix = [float('inf')] * (len(devices) + 1)
+            suffix_return = [float('inf')] * (len(devices) + 1)
             for i in range(len(devices) - 1, -1, -1):
                 suffix[i] = min(suffix[i + 1], links[i][0]['ts'])
+                suffix_return[i] = min(suffix_return[i + 1], links[i][0]['ts'] + links[i][0]['dur'])
             merged = []
             gaps = []
             for i, e in enumerate(devices):
@@ -66,6 +82,11 @@ with tarfile.open(SOURCE) as archive:
                     ops = cpu[rt['args'].get('External id')]
                     ops = [o for o in ops if o['pid'] == rt['pid'] and o['tid'] == rt['tid'] and o['ts'] <= rt['ts'] and o['ts'] + o['dur'] >= rt['ts'] + rt['dur']]
                     gaps.append(dict(start_us=start, duration_us=a-start, next_runtime=rt['name'], correlation=e['args']['correlation'], next_op=ops[0]['name'] if len(ops)==1 else 'unavailable', runtime_entry_after_gap_us=rt['ts']-start, no_future_captured_work_entered_runtime=suffix[i] > start))
+                    host, inflight, returned = split_gap(start, a, suffix[i], suffix_return[i])
+                    gaps[-1].update(host_before_any_future_api_us=host, after_entry_before_any_return_us=inflight,
+                                    after_any_future_api_return_us=returned,
+                                    earliest_future_api_entry_relative_us=suffix[i]-start,
+                                    earliest_future_api_return_relative_us=suffix_return[i]-start)
                 if merged and a <= merged[-1][1]:
                     merged[-1][1] = max(merged[-1][1], b)
                 else:
@@ -101,6 +122,10 @@ with tarfile.open(SOURCE) as archive:
             assert len(chains) == (216 if group=='eager' else 0)
             row=dict(group=group, load=load['id'], trace_sha256=hashlib.sha256(raw).hexdigest(), wall_ms=load['profiled_wall_time_s']*1000, kernels=len(kernels), copies=sum(e['cat']=='gpu_memcpy' for e in devices), envelope_ms=span/1000, busy_ms=busy/1000, idle_ms=(span-busy)/1000, gap_count=len(gaps), gap_median_us=quantile([g['duration_us'] for g in gaps],.5), gap_p90_us=quantile([g['duration_us'] for g in gaps],.9), gap_p99_us=quantile([g['duration_us'] for g in gaps],.99), no_future_submitted_gap_ms=sum(g['duration_us'] for g in gaps if g['no_future_captured_work_entered_runtime'])/1000, launch_interval_median_us=quantile(launch_intervals,.5), custom_gelu_count=len(custom), custom_gelu_duration_ms=sum(e['dur'] for e in custom)/1000, unique_runtime_links=len(devices), unavailable_aten_links=missing, linked_aten_device_activities=dict(aten_devices), largest_gaps=sorted(gaps,key=lambda g:g['duration_us'],reverse=True)[:10])
             results.append(row)
+            row['gap_partition_ms'] = {key: sum(g[key] for g in gaps)/1000 for key in (
+                'host_before_any_future_api_us', 'after_entry_before_any_return_us', 'after_any_future_api_return_us')}
+            assert abs(sum(row['gap_partition_ms'].values())-row['idle_ms']) < 1e-6
+            row['positive_next_runtime_entry_delay_median_us'] = quantile([g['runtime_entry_after_gap_us'] for g in gaps if g['runtime_entry_after_gap_us']>0], .5)
             row['source_assisted_gelu_chains'] = dict(count=len(chains),
                 kernel_sum_ms=sum(c['kernel_sum_us'] for c in chains)/1000,
                 internal_idle_ms=sum(c['internal_idle_us'] for c in chains)/1000,
