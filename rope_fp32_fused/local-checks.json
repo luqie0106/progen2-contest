@@ -1,0 +1,27 @@
+{
+  "purpose": "CPU_source_body_simulation",
+  "device": "cpu",
+  "torch": "2.1.2",
+  "hip": null,
+  "git_commit": "dd2a2026d7096ee5efddb3ab85ef36f9265d2ed0",
+  "git_status": "## feat/rope-fp32-fused...origin/feat/rope-fp32-fused\n M rope_fp32_fused/README.md\n?? rope_fp32_fused/SERVER_VALIDATION.md\n?? rope_fp32_fused/__init__.py\n?? rope_fp32_fused/core.py\n?? rope_fp32_fused/environment-evidence.json\n?? rope_fp32_fused/kernel.py\n?? rope_fp32_fused/solution.py\n?? tools/check_rope_fp32_fused.py\n?? tools/rope_fusion_artifacts.py",
+  "case_count": 41,
+  "simulated_attention_forwards": 18,
+  "max_absolute_error": 0.0,
+  "max_relative_error": 0.0,
+  "source_sha256": {
+    "rope_fp32_fused/kernel.py": "c10916205ad845478c7901d37a464369b8904ddc3f03f6191cddfd61c680c453",
+    "rope_fp32_fused/solution.py": "7d251d4ae37eb062d7baa31e95b84cb6bbdad55c8b60a90c7b8bb52acbe23872",
+    "rope_fp32_fused/__init__.py": "3c8f93326b7a1b5207b7300bde267a872b84b8e997e5f12357af61b35f24b1fb",
+    "rope_fp32_fused/core.py": "f43e34ccff2116bb39c1924945671da6420c0f3db3b356f61ee886a2f20581ec",
+    "tools/check_rope_fp32_fused.py": "4bbe80f14332ec20f7c3e64daf51c907851be22b322bd1a60563ab02b5c8cf2a",
+    "tools/rope_fusion_artifacts.py": "5329d7fc1ce06b3c338f521a65b9b642be61697d600d1a549d1faa3b8735b551",
+    "rope_expanded/core.py": "02a6d5df1f38cbc72ac27fe2c2cd5d18b8c8793248f6cc8fbbb8fa6b1b6f6297"
+  },
+  "full_generation_tested": false,
+  "raw_result_sha256": "ead18c13e911ee76d2d4b2b16591b2d51b1f1f65b634559aea2889b6add2e8d3",
+  "all_cases_bitwise_equal": true,
+  "signed_zero_mismatches": 0,
+  "unmodified_expanded_regression": "passed: 360 table/RoPE, 42 Math forwards, 2282 equal comparisons, max_abs=max_rel=0",
+  "DCU_validation": "not run; only environment inventory supplied by user"
+}

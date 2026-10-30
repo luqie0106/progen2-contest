@@ -2,15 +2,38 @@
 
 2026-10-30。分支 `feat/rope-fp32-fused` 从 `exp/fp32-combined`
 的 `f881ea36bb6c9b1d68bfc25b0f15d6d970c89113` 创建。
-当前交付是实现前审查及环境检查工具，尚未实现或接入融合 Kernel。
-未运行服务器。main、其他分支、已有 baseline 文档和运行时代码均未修改。
+已收到服务器环境盘点，并新增独立候选入口 `rope_fp32_fused`，不替换原入口。
+新增 `FusedRopeTables`、单launch Triton Kernel、CPU语义模拟/服务器张量及编译产物检查。
+未运行服务器；main、其他分支、已有 baseline 文档和已有运行时代码均未修改。
+服务器分阶段操作见 [SERVER_VALIDATION.md](SERVER_VALIDATION.md)，先张量/编译门槛，再完整生成和性能。
+
+## 当前候选与验证状态
+
+- `FusedRopeTables` 继承 Expanded 表构建/缓存，仅覆盖旋转 apply；构造期沿原 installer
+  使用 table_type 绑定。Solution 仅换安装器和metadata，generate/reset/SDPA实现继承不变。
+- 输入、两张表和输出均FP32；必须HIP cuda设备，支持非负stride及view storage_offset；
+  非FP32、CPU、autograd等不受支持输入显式报错，无自动fallback。
+- 一个输出元素读取原值及相邻列、选取原奇列负号，然后两次FP32 mul和一次add。
+  输出连续，不额外加storage_offset，sin/cos各自使用独立stride。
+- 固定BLOCK256、num_warps4、num_stages1，无autotune；显式
+  enable_fp_fusion=False / allow_flush_denorm=False / reorder_instr=0。
+  OFFSET为运行时标量，避免每个decode位置都产生constexpr specialization。
+- CPU测试执行真实Kernel函数体的AST并模拟load/store，不依赖Triton，不是产品CPU fallback。
+  局部41组、18次真实小Attention结构中的模拟forward通过：位模式一致，
+  max_abs/max_rel=0，signed-zero mismatch=0。另检查单次host调用和配置、实例绑定，
+  以及产物门槛对FMA/relaxed flags/缺失机器码的拒绝。
+- 服务器环境JSON已保存在 `environment-evidence.json`：Torch2.4.1/HIP6.1.25065、
+  BW gfx936、厂商Triton3.0.0，hipcc=/opt/dtk/bin/hipcc；后端源码明确接受上述选项。
+  环境JSON仍为 kernel_compiled=false / inference_executed=false。
+- 真实DCU编译、生成机器码、局部Tensor误差、完整Token一致率、两轮性能和热点变化均待验。
+  编译/数值失败先保存产物和报错，不自动改flag、精度或断言以绕过失败。
 
 ## 原实现逐项审查
 
 审查全部 `rope_expanded/core.py`，以及 `rope_cache/core.py` 的实例绑定、
 `rope_expanded/solution.py` → `rope_sdpa/solution.py` 的安装顺序，
 模型 `ProGenAttention.forward/_split_heads`、原始旋转函数。
-Expanded tables 先安装，再由原 SDPA 包装；后续只应通过新的 table_type 替换 apply，
+Expanded tables 先安装，再由原 SDPA 包装；通过新的 table_type 替换 apply，
 不改 Attention Core、KV、MLP、Linear 或精度配置。
 
 - 输入为 permute 前的 `[B,S,H,R]` Q/K 前段。medium：hidden=1536，H=16，
@@ -70,7 +93,7 @@ Kernel；host launch 是否同步减少必须重新独立统计。上述设备�
 采集提交4821cf58，工作区有 attention_core 两文件改动；不是新分支的干净验收。
 不把历史窗口或历史完整 token 结果冒充融合实现结果。
 
-## 环境证据与当前阻塞
+## 环境证据与硬件验收边界
 
 本机 macOS ARM64，Torch2.1.2，HIP=None，cuda_available=False，无 Triton、hipcc。
 本机不能编译或执行目标 Kernel，也不能验证生成机器码的 FMA/重排。
@@ -85,12 +108,12 @@ cache/inductor 代码使用 `import triton.language as tl` 和 `@triton.jit`。
 这证明历史厂商栈有 Triton 路径，不证明当前 pip 上游版本可替换它，
 也不证明该厂商版本能对本算子可靠禁用 FMA。不能直接移用 CUDA PTX inline asm。
 
-优先补齐当前已安装厂商后端和编译选项，再决定独立 Triton Kernel 是否可用。
+本次环境JSON补齐了当前厂商后端及选项，故实现独立Triton候选；能否编译并保持舍入仍需手动执行。
 HIP C++ extension 只有在实际 hipcc/headers、架构、PyTorch ABI、stream 和编译验证
 齐全后才是另一条候选，不默认标准 ROCm 工具链适配 gfx936。
 不安装/升级/替换服务器 Torch、Triton、驱动，不为通过测试启用 fast-math。
 
-## 给环境检查 agent 的交接
+## 环境盘点交接（现已收到JSON；保留复核步骤）
 
 先只收集信息，回传完整 JSON 和终端输出。此脚本不编译、不运行模型、不分配计算张量；
 读取设备属性可能初始化运行时，不等于完全无驱动调用。缺项在 errors 中明确记录。
@@ -127,7 +150,7 @@ printf '%s\n' "$ROPE_ENV_DIR/environment.json"
    `enable_fp_fusion=False`、是否有独立 fast-math/denorm/reorder 选项及其实际语义。
 3. 后续需要显式手动编译一个独立最小 FP32 元素算子并执行、同步，保存原始报错或成功
    输出和编译产物，确认目标 gfx936/current stream 能运行。这一步须在看到环境后
-   按实际 API 编写，不以 import 成功代替。这里尚未提供或自动执行编译探针。
+   按实际 API 编写，不以 import 成功代替。现由 check_rope_fp32_fused.py 提供独立小张量编译/执行与产物保存；尚未在服务器执行。
 4. 随后的旋转候选必须保存 TTIR/LLVM IR/机器码：两条 FP32 mul 再 add、无相应 FMA/
    MAD 收缩、无把负号变为其他舍入路径的重排；核对次正规数设置，辅以能区分 FMA
    与分开舍入的输入及 signed-zero/极值/随机张量测试。只设置一个 flag 不算验证完成。
@@ -135,7 +158,7 @@ printf '%s\n' "$ROPE_ENV_DIR/environment.json"
 ## 环境确认后的数值与性能验收约定
 
 仍使用 `PROGEN_ATTENTION_BACKEND=sdpa-math`、`PROGEN_QKV_LAYOUT=native`。
-当前没有融合入口，所以这里不提供不可执行的候选 Benchmark 命令。
+当前候选入口为 rope_fp32_fused，具体可执行步骤见 SERVER_VALIDATION.md；下述为验收口径。
 
 - 先 CPU 静态与索引测试（真实 stride、非零 storage_offset、offset、部分/全旋转、
   B1/B8、prefill/decode/chunk），再 DCU 局部 Q/K：逐位相等、绝对/相对误差、dtype/
@@ -161,7 +184,7 @@ printf '%s\n' "$ROPE_ENV_DIR/environment.json"
 这些是未改原实现的 CPU 回归，不是融合 Kernel 验收。
 环境收集脚本在本机输出有效 JSON，明确记录缺少 Triton/HIP/DCU。
 
-融合 tensor 误差：未测；FMA/重排：未验；完整生成 token 一致率：未测；
+融合CPU源码体模拟 tensor 误差为0；设备tensor误差：未测；FMA/重排：未验；完整生成 token 一致率：未测；
 两轮四负载 Benchmark、Kernel/Launch 和 host/device 瓶颈变化：均待实现及服务器测试。
 当前没有发现不一致，也没有证据证明融合可以保持一致。
-按用户要求在环境证据不足时保留实现，不强行接入未经验证的 Kernel。
+按用户要求将候选与原对照入口分开，待手动服务器验收；不把候选实现或CPU模拟描述为DCU一致性/性能通过。
