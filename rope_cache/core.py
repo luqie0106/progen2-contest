@@ -41,7 +41,7 @@ class RopeTables:
         return sum(t.numel() * t.element_size() for pair in self.tables.values() for t in pair)
 
 
-def install_rope_cache(model, attention_type, max_positions):
+def install_rope_cache(model, attention_type, max_positions, *, table_type=RopeTables):
     """Bind cached table lookup into each unwrapped upstream Attention forward."""
     modules = [module for module in model.modules() if isinstance(module, attention_type)]
     if not modules:
@@ -63,10 +63,12 @@ def install_rope_cache(model, attention_type, max_positions):
         dimensions_and_devices.append((dim, module.qkv_proj.weight.device))
         originals.append((module, function))
 
-    tables = RopeTables(dimensions_and_devices, max_positions)
+    tables = table_type(dimensions_and_devices, max_positions)
     for module, function in originals:
         globals_copy = dict(function.__globals__)
         globals_copy["fixed_pos_embedding"] = tables.fixed_pos_embedding
+        if hasattr(tables, "apply_rotary_pos_emb"):
+            globals_copy["apply_rotary_pos_emb"] = tables.apply_rotary_pos_emb
         patched = FunctionType(
             function.__code__, globals_copy, function.__name__,
             function.__defaults__, function.__closure__,
