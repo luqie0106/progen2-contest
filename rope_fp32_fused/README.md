@@ -28,6 +28,24 @@
 - 真实DCU编译、生成机器码、局部Tensor误差、完整Token一致率、两轮性能和热点变化均待验。
   编译/数值失败先保存产物和报错，不自动改flag、精度或断言以绕过失败。
 
+## 负号路径修复：bitcast + XOR
+
+用户回传的gfx936首例 bitwise_equal=true/max_abs=0，但静态门槛仅
+llvm_sub_absent=false：LLVM为 `fsub float 0.000000e+00, %33`，机器码为
+`v_sub_f32_e32` 后接cndmask。两次mul与一次add保留、未见FMA。
+此为用户回传的首例结果，不是41组全部通过。
+
+本修复将partner bitcast为uint32，整数选择偶数列的0x80000000/奇数列的0作为掩码，
+XOR后bitcast回FP32。负号与选择均在整数域表达，保留+0/-0符号位；
+`x*cos`、`rotated*sin`、最终加法和三项禁用选项均未更改。
+编译器仍可能改写表达式，必须以新LLVM/AMDGPU产物和位模式测试验收；产物不符即停。
+继续拒绝fsub/FMA/MAD/relaxed flags，新增拒绝机器码v_sub*_f32，包括e32/e64后缀。
+
+41组数量保持不变：消去误差case扩成四对相反符号输入，四个边界case各包含16种
+有限值的全部256对（含+0/-0、最小/次小/最大次正规、最小正规等）。
+另直接执行源码负号路径32条lane检查，确认中间量的零符号，且能识别0-partner的错误；
+不宣称NaN payload覆盖。此修复的本地验证见local-checks.json；没有执行服务器。
+
 ## 原实现逐项审查
 
 审查全部 `rope_expanded/core.py`，以及 `rope_cache/core.py` 的实例绑定、

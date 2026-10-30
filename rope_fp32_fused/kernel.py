@@ -48,7 +48,11 @@ def _rotary_kernel(
                         + rotary * cos_rotary_stride, mask, 0.0)
 
     even = (rotary & 1) == 0
-    rotated = tl.where(even, -partner, partner)
+    # Flip the IEEE-754 sign bit, including +0/-0, without a floating subtract.
+    # Use a lane-dependent integer mask to keep the sign selection in integer space.
+    partner_bits = tl.cast(partner, tl.uint32, bitcast=True)
+    sign_mask = tl.cast(tl.where(even, 0x80000000, 0), tl.uint32)
+    rotated = tl.cast(partner_bits ^ sign_mask, tl.float32, bitcast=True)
 
     # Keep the source arithmetic in upstream order: two separately rounded
     # FP32 products, followed by their FP32 sum. Launch options also disable

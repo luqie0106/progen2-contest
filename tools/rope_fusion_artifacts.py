@@ -15,9 +15,10 @@ def check_artifacts(asm, metadata):
     if isinstance(machine, bytes):
         machine = machine.decode()
     # Reject contraction and relaxed arithmetic rather than certifying by a flag.
-    relaxed = re.findall(r'\b(?:fmul|fadd|fsub)\s+[^\n]*\b(?:fast|contract|reassoc|nsz|afn|arcp|nnan|ninf)\b[^\n]*', llvm)
+    relaxed = re.findall(r'\b(?:fmul|fadd|fsub|fneg)\s+[^\n]*\b(?:fast|contract|reassoc|nsz|afn|arcp|nnan|ninf)\b[^\n]*', llvm)
     fused_ir = re.findall(r'[^\n]*llvm\.(?:fma|fmuladd)[^\n]*', llvm)
     fused_machine = re.findall(r'^.*\bv_(?:(?:pk|dual)_)?(?:fma\w*|mad\w*)_f32(?:_e(?:32|64))?\b.*$', machine, re.M)
+    sub_machine = re.findall(r'^.*\bv_(?:(?:pk|dual)_)?sub\w*_f32(?:_e(?:32|64))?\b.*$', machine, re.M)
     checks = {
         'llvm_present': bool(llvm), 'machine_present': bool(machine),
         'fp_fusion_disabled': metadata.get('enable_fp_fusion') is False,
@@ -29,11 +30,12 @@ def check_artifacts(asm, metadata):
         'llvm_relaxed_flags_absent': not relaxed,
         'llvm_fused_intrinsics_absent': not fused_ir,
         'machine_fused_fp32_absent': not fused_machine,
+        'machine_sub_fp32_absent': not sub_machine,
     }
     return {'purpose': 'conservative_static_gate_not_formal_equivalence_proof',
             'checks': checks, 'passed': all(checks.values()),
             'relaxed_lines': relaxed, 'fused_ir_lines': fused_ir,
-            'fused_machine_lines': fused_machine,
+            'fused_machine_lines': fused_machine, 'sub_machine_lines': sub_machine,
             'review_note': 'Also inspect negative partner/sign path, denorm mode and tensor bit patterns.'}
 
 

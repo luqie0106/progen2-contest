@@ -35,6 +35,13 @@ class Pointer:
 
 class CPULanguage:
     constexpr = int
+    # Signed storage has identical 32-bit XOR semantics; Torch 2.1 has no uint32.
+    uint32 = torch.int32
+    float32 = torch.float32
+
+    @staticmethod
+    def cast(value, dtype, bitcast=False):
+        return value.view(dtype) if bitcast else value.to(dtype)
     program = 0
 
     def program_id(self, axis):
@@ -117,20 +124,57 @@ def cases(device):
         pair = ExpandedRopeTables([(48, device)], 1024).fixed_pos_embedding(x, seq_len=1024)
         yield f'end-of-table-{sequence}', x, pair, offset
 
-    # Cancellation chosen to distinguish separate FP32 mul/add from FMA.
-    x = torch.tensor([1 + 2**-23, 1.0], dtype=torch.float32, device=device).view(1, 1, 1, 2)
-    sin = torch.tensor([[1., 1.]], device=device)
-    cos = torch.tensor([[1 - 2**-23, 1.]], device=device)
-    assert float(((x.double()[..., 0] * cos.double()[..., 0]) - 1).item()) != 0.
+    # Four opposite-sign cancellation pairs distinguish a rounded product from FMA.
+    eps = 2**-23
+    x = torch.tensor([1+eps, 1., 1-eps, 1., -(1+eps), -1., -(1-eps), -1.],
+                     dtype=torch.float32, device=device).view(1, 1, 1, 8)
+    sin = torch.ones(1, 8, device=device)
+    cos = torch.tensor([[1-eps, 1., 1+eps, 1., 1-eps, 1., 1+eps, 1.]], device=device)
+    exact_even = x.double()[..., ::2] * cos.double()[..., ::2] - x.double()[..., 1::2]
+    rounded_even = x[..., ::2] * cos[..., ::2] - x[..., 1::2]
+    assert bool((exact_even != rounded_even.double()).all())
     yield 'fma-cancellation', x, (sin, cos), 0
-    # Signs, subnormals and large finite inputs; avoid NaN payload equivalence claims.
-    values = [0., -0., 2**-149, -2**-149, 2**-126, -2**-126,
-              2**120, -2**120, 1., -1., 1 + 2**-23, -(1 + 2**-23)]
-    x = torch.tensor(values, dtype=torch.float32, device=device).view(1, 1, 1, -1)
+    # Exhaust every pair of these finite values, including signed zero and the
+    # smallest/largest subnormal. No NaN payload equivalence is asserted.
+    values = edge_values()
+    x = torch.tensor([v for a in values for b in values for v in (a, b)],
+                     dtype=torch.float32, device=device).view(1, 1, 1, -1)
     for sin_value, cos_value in ((0., -0.), (-0., 0.), (0.5, 0.5), (1., 1.)):
         sin = torch.full((1, x.shape[-1]), sin_value, device=device)
         cos = torch.full_like(sin, cos_value)
         yield f'edges-{sin_value!r}-{cos_value!r}', x, (sin, cos), 0
+
+
+def edge_values():
+    return [0., -0., 2**-149, -2**-149, 2**-148, -2**-148,
+            2**-126 - 2**-149, -(2**-126 - 2**-149), 2**-126, -2**-126,
+            2**120, -2**120, 1., -1., 1 + 2**-23, -(1 + 2**-23)]
+
+
+def check_sign_path():
+    # Execute the exact sign-selection AST separately so final +0 cannot hide a
+    # wrong rotated -0. This remains a CPU semantics check, even in --device cuda:0.
+    path = ROOT / 'rope_fp32_fused/kernel.py'
+    tree = ast.parse(path.read_text())
+    function = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == '_rotary_kernel')
+    names = {'even', 'partner_bits', 'sign_mask', 'rotated'}
+    body = [n for n in function.body if isinstance(n, ast.Assign) and
+            any(isinstance(t, ast.Name) and t.id in names for t in n.targets)]
+    assert len(body) == 4
+    module = ast.Module(body=body, type_ignores=[])
+    # Both lane parities see each sign/value; directly assert +0 -> -0 and reverse.
+    partner = torch.tensor([v for v in edge_values() for _ in (0, 1)], dtype=torch.float32)
+    rotary = torch.arange(partner.numel())
+    namespace = dict(tl=CPULanguage(), partner=partner, rotary=rotary)
+    exec(compile(module, str(path), 'exec'), namespace)
+    expected = torch.where((rotary & 1) == 0, -partner, partner)
+    actual = namespace['rotated']
+    assert torch.equal(expected.view(torch.int32), actual.view(torch.int32))
+    assert torch.signbit(actual[0]) and not torch.signbit(actual[2])
+    wrong_sub = torch.where((rotary & 1) == 0, torch.zeros_like(partner) - partner, partner)
+    assert not torch.equal(expected.view(torch.int32), wrong_sub.view(torch.int32))
+    return {'purpose': 'CPU_raw_sign_selection_not_HIP', 'finite_values': len(edge_values()),
+            'lane_checks': partner.numel(), 'bitwise_equal': True, 'nan_payload_tested': False}
 
 
 def compare(reference, actual):
@@ -152,8 +196,15 @@ def check_gate():
     for instruction in ('v_fma_f32 v0, v1, v2, v3', 'v_fmac_f32 v0, v1, v2', 'v_mad_f32 v0, v1, v2, v3',
                         'v_fma_f32_e64 v0, v1, v2, v3', 'v_fmac_f32_e32 v0, v1, v2'):
         assert not check_artifacts(dict(asm, amdgcn=instruction), metadata)['passed']
-    for flag in ('fast', 'contract', 'reassoc', 'nsz', 'nnan', 'ninf'):
+    for instruction in ('v_sub_f32 v1, 0, v5', 'v_sub_f32_e32 v1, 0, v5', 'v_sub_f32_e64 v1, 0, v5'):
+        assert not check_artifacts(dict(asm, amdgcn=instruction), metadata)['passed']
+    sub_ir = asm['llir'] + '\n%neg = fsub float 0.000000e+00, %partner'
+    assert not check_artifacts(dict(asm, llir=sub_ir), metadata)['passed']
+    for intrinsic in ('llvm.fma.f32', 'llvm.fmuladd.f32'):
+        assert not check_artifacts(dict(asm, llir=asm['llir'] + '\ncall float @' + intrinsic), metadata)['passed']
+    for flag in ('fast', 'contract', 'reassoc', 'nsz', 'nnan', 'ninf', 'afn', 'arcp'):
         assert not check_artifacts(dict(asm, llir=asm['llir'].replace('fmul float', f'fmul {flag} float')), metadata)['passed']
+        assert not check_artifacts(dict(asm, llir=asm['llir'] + f'\n%n = fneg {flag} float %partner'), metadata)['passed']
     assert not check_artifacts(asm, dict(metadata, enable_fp_fusion=True))['passed']
 
 
@@ -270,6 +321,7 @@ def main():
         torch.set_num_threads(1)
         torch.manual_seed(120)
         check_gate()
+        result['raw_sign_path'] = check_sign_path()
         check_launcher()
         if args.device == 'cpu':
             check_installer()

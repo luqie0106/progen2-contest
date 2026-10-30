@@ -1,4 +1,4 @@
-# 手动服务器验收（尚未执行）
+# 手动服务器验收（本修复版尚未执行）
 
 原入口 `rope_expanded` 与基点 f881ea36 的运行时代码逐字一致，候选入口为
 `rope_fp32_fused`。以下都在同一新分支/提交上比较二者，不切换其他功能分支。
@@ -47,12 +47,13 @@ PYCHECK
 
 保存全部 kernel-* 内的 TTIR/TTGIR/LLVM IR/AMDGPU 汇编/HSACO、metadata 和 assessment。
 静态门槛检查禁用 FP fusion/flush/reorder，至少两次 fmul 和 fadd，拒绝 fsub、
-relaxed flags、FMA/MAD（包含 encoding suffix）。这不是形式化等价证明：还需检查负号
+relaxed flags、FMA/MAD与机器码v_sub*_f32（包含 encoding suffix）。这不是形式化等价证明：还需检查负号
 路径和 denorm 模式。任何字段/源码/机器码不符合预期都停下复核，不自动绕过。
 
 41组张量包括四负载对应的 medium prefill/decode 布局、Q/K、全head、部分旋转、
 chunk、非零 storage_offset、非连续/零stride广播/置换、独立 sin/cos stride、
-位置1023及1024边界、FMA敏感消去、负零、次正规和大有限值。
+位置1023及1024边界、四对FMA敏感消去、负零、次正规和大有限值。
+四个边界case各遍历16种有限值的全部256对；另做32条lane的CPU原始符号路径检查。
 不宣称覆盖 NaN payload。`torch_equal` 与 int32 位模式相等分开记录，后者含负零。
 同张量还调用实际 FusedRopeTables 绑定核对；本地 CPU 模拟没有运行这个 HIP 产品路径。
 
