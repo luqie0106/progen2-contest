@@ -6,7 +6,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from timeline_report import analyze, union_duration, compare_pair
+from timeline_report import analyze, union_duration, compare_pair, equivalent
 
 
 def fixture():
@@ -30,6 +30,13 @@ def fixture():
 
 
 class TimelineChecks(unittest.TestCase):
+    def test_float_recalculation_tolerance_does_not_hide_count_or_schema_changes(self):
+        self.assertTrue(equivalent({"cpu_us": 388624.00200000004}, {"cpu_us": 388624.002}))
+        self.assertFalse(equivalent({"cpu_us": 388624.002}, {"cpu_us": 388625.002}))
+        self.assertFalse(equivalent({"calls": 10218}, {"calls": 10219}))
+        self.assertFalse(equivalent({"calls": 10218}, {"other": 10218}))
+        self.assertFalse(equivalent({"start_us": 2469156225574.722}, {"start_us": 2469156225575.722}))
+
     def test_union_clips_and_merges_overlapping_streams(self):
         busy, gaps = union_duration([(-5, 2), (1, 4), (7, 12)], (0, 10))
         self.assertEqual(busy, 7)

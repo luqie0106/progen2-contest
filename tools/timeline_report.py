@@ -4,6 +4,7 @@ from bisect import bisect_right
 import json
 from pathlib import Path
 import statistics
+import math
 
 from profile_inference import KERNEL_LAUNCH_APIS, GRAPH_LAUNCH_APIS
 
@@ -226,6 +227,18 @@ def analyze(trace, batch, tokens):
                              "CPU scopes are wall time, not CPU busy time. No memory-bandwidth counter was collected."])
 
 
+def equivalent(left, right):
+    """Allow insignificant cross-Python floating summation differences only."""
+    if isinstance(left, dict) and isinstance(right, dict):
+        return left.keys() == right.keys() and all(equivalent(left[k], right[k]) for k in left)
+    if isinstance(left, list) and isinstance(right, list):
+        return len(left) == len(right) and all(equivalent(a, b) for a, b in zip(left, right))
+    if isinstance(left, float) or isinstance(right, float):
+        return (isinstance(left, (int, float)) and isinstance(right, (int, float))
+                and math.isclose(left, right, rel_tol=1e-15, abs_tol=1e-8))
+    return left == right
+
+
 def check_run(run):
     metadata = json.loads((run / "metadata.json").read_text())
     recalculated = analyze(json.loads((run / "timeline.trace.json").read_text()),
@@ -233,7 +246,7 @@ def check_run(run):
     saved = json.loads((run / "timeline.json").read_text())
     comparisons = metadata["controls"] + [metadata["sampled_control"], metadata["profile_consistency"]]
     expected = metadata["batch_size"] * metadata["profile_tokens"]
-    passed = (metadata["status"] == "completed" and saved == recalculated
+    passed = (metadata["status"] == "completed" and equivalent(saved, recalculated)
               and len(metadata["controls"]) == 3
               and all(row["same"] == row["total"] == expected for row in comparisons))
     return dict(run=str(run), passed=passed, attribution=recalculated["status"],
