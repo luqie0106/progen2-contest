@@ -80,6 +80,20 @@ Python、GIL、ATen 或 HIP driver 中的哪一层占主导，也不能排除 na
 同步调用也可能消耗 CPU 或忙等。四类精确 CPU 时间保留未知，不把缺项强行凑为 100%。
 当前已有 Trace 可通过 `tools/cpu_token_budget.py <pair目录> --pair` 离线补算，无需重跑 HCU。
 
+## 补充：首次 py-spy native 采样
+
+服务器提交 `a21ed32`、py-spy 0.4.2 的目录
+`data/pyspy/20261030T030644Z-exp-rope-sdpa-5oi81hl_`：native smoke 通过；
+Baseline control 完成 35 次请求，native worker 完成 8 次请求，逐次均为 8/8 字符一致。
+两组请求墙钟中位数为 283.48 / 1300.49 ms，采样/对照约 4.59 倍；
+主线程 CPU 秒中位数除以 8 个生成步为 35.14 / 35.03 ms。不能将采样后的墙钟当作正常性能。
+
+py-spy 保存 3527 个样本并记录 232 次采样错误，随后报 `No child process (os error 10)`；
+主流程保留 failed 状态，未运行 RoPE+SDPA。生成标记内有 1034 个样本，
+其中 Prefill 92、Decode 939、生成外围 3。栈可见 Dispatcher、TensorIterator、HIP launch、
+rocBLAS/Tensile 等路径，但还含仅地址/共享库名的帧，且采样有扰动与错误；
+不能据此换算四类精确 CPU 消耗或作两版性能比较。
+
 ## 下一步
 
 先扩展 B8/L32 与 B4/L512 的相同 8 Token 对照，验证单核提交限制是否随批量和 Prefill

@@ -51,12 +51,103 @@ def pyspy_generation_window(solution, prefixes, tokens, torch):
     return output
 
 
-def record_command(binary, output, worker, rate):
+def record_command(binary, output, pid, rate):
     # Include idle stacks to observe waiting; never --gil, which drops active
     # native extension work after releasing the GIL. No --duration: loading is
     # outside the worker's generation deadline and filtered by marker frames.
     return [binary, "record", "--native", "--idle", "--rate", str(rate),
-            "--format", "speedscope", "--output", str(output), "--", *worker]
+            "--format", "speedscope", "--output", str(output), "--pid", str(pid)]
+
+
+def wait_for_sampler(args, directory):
+    if args.wait_for_sampler:
+        ready = directory / "capture-ready.json"
+        ready.with_suffix(".tmp").write_text(json.dumps(dict(pid=os.getpid())))
+        ready.with_suffix(".tmp").replace(ready)
+        if sys.stdin.readline() != "sample\n":
+            raise RuntimeError("Sampler did not release the worker")
+
+
+def stop_owned_process(process):
+    # Each subprocess has its own session. Reap only the processes we created.
+    try:
+        os.killpg(process.pid, signal.SIGTERM)
+    except ProcessLookupError:
+        pass
+    try:
+        process.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(process.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        process.wait()
+
+
+def wait_until_ready(predicate, processes, timeout):
+    deadline = time.monotonic() + timeout
+    while True:
+        for process in processes:
+            code = process.poll()
+            if code is not None:
+                raise RuntimeError(f"Process exited before sampling was ready: pid={process.pid}, exit={code}")
+        if predicate():
+            return
+        if time.monotonic() >= deadline:
+            raise TimeoutError("Timed out waiting for sampling readiness")
+        time.sleep(.05)
+
+
+def run_attached(binary, output, command, rate, log):
+    """Own/reap the worker here; py-spy only attaches to its PID.
+
+    py-spy 0.4.2's spawned-program path calls try_wait after recording. Native
+    tracing can leave that path reporting ECHILD despite a completed worker.
+    The PID path avoids that child-reaping step without ignoring any exit code.
+    """
+    folder = Path(output).parent
+    environment = os.environ.copy()
+    environment.setdefault("RUST_BACKTRACE", "1")
+    with subprocess.Popen([*command, "--wait-for-sampler"], cwd=ROOT, stdin=subprocess.PIPE,
+                          stdout=log, stderr=subprocess.STDOUT, text=True,
+                          start_new_session=True, env=environment) as target:
+        recorder = None
+        try:
+            ready = folder / "capture-ready.json"
+            wait_until_ready(ready.is_file, [target], 300)
+            if json.loads(ready.read_text())["pid"] != target.pid:
+                raise RuntimeError("Worker readiness PID mismatch")
+            capture = record_command(binary, output, target.pid, rate)
+            log.write("ATTACH " + json.dumps(capture) + "\n")
+            log.flush()
+            recorder = subprocess.Popen(capture, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT,
+                                        start_new_session=True, env=environment)
+            # py-spy prints this only after constructing its Sampler. Do not
+            # release inference based on an arbitrary startup sleep.
+            wait_until_ready(lambda: "Sampling process " in Path(log.name).read_text(),
+                             [target, recorder], 60)
+            target.stdin.write("sample\n")
+            target.stdin.flush()
+            target.stdin.close()
+            while target.poll() is None:
+                if recorder.poll() is not None:
+                    # A tracer can finish just before our next poll observes
+                    # the worker exit. Reap it, but do not let a dead sampler
+                    # leave an unsampled worker running indefinitely.
+                    target.wait(timeout=5)
+                    break
+                time.sleep(.05)
+            if target.returncode:
+                raise subprocess.CalledProcessError(target.returncode, command)
+            code = recorder.wait(timeout=30)
+            if code:
+                raise subprocess.CalledProcessError(code, capture)
+            return dict(worker_exit_code=target.returncode, sampler_exit_code=code, sampler_command=capture)
+        except BaseException:
+            if recorder is not None:
+                stop_owned_process(recorder)
+            stop_owned_process(target)
+            raise
 
 
 def run_logged(command, log):
@@ -81,6 +172,7 @@ def run_logged(command, log):
 def worker(args, directory):
     directory.mkdir(parents=True, exist_ok=True)
     if args.smoke:
+        wait_for_sampler(args, directory)
         pyspy_native_smoke_window(2)
         return
     import public_test as contest
@@ -123,6 +215,7 @@ def worker(args, directory):
             solution.reset()
             solution.generate(load["warmup_prefixes"], args.tokens)
         torch.cuda.synchronize()
+        wait_for_sampler(args, directory)
         original = solution.model.forward
         state = dict(step=0)
 
@@ -175,6 +268,7 @@ def main():
     parser.add_argument("--output-root", default=str(ROOT / "data/pyspy"))
     parser.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--smoke", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--wait-for-sampler", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--mode", choices=("control", "native"), default="control", help=argparse.SUPPRESS)
     args = parser.parse_args()
     if args.seconds < 2 or not 1 <= args.rate <= 1000:
@@ -196,12 +290,17 @@ def main():
     def save():
         (root / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
 
-    def execute(label, command):
+    def execute(label, command, native_output=None):
         manifest["commands"].append(dict(label=label, command=command, status="running"))
+        if native_output is not None:
+            manifest["commands"][-1]["capture_method"] = "attach_after_warmup"
         save()
         print(f"BEGIN {label}", flush=True)
         with (root / f"{label}.log").open("w") as log:
-            run_logged(command, log)
+            if native_output is None:
+                run_logged(command, log)
+            else:
+                manifest["commands"][-1].update(run_attached(binary, native_output, command, args.rate, log))
         manifest["commands"][-1]["status"] = "completed"
         save()
         print(f"END {label}", flush=True)
@@ -212,7 +311,7 @@ def main():
         smoke = root / "smoke"
         smoke.mkdir()
         command = [sys.executable, str(Path(__file__).resolve()), "--worker", "--smoke", "--output-root", str(smoke)]
-        execute("native-smoke", record_command(binary, smoke / "native.speedscope.json", command, args.rate))
+        execute("native-smoke", command, smoke / "native.speedscope.json")
         if not native_smoke_supported(json.loads((smoke / "native.speedscope.json").read_text())):
             raise RuntimeError("Native crypto frames not resolved in smoke test; inspect raw profile/log, no fallback")
         for variant in variants:
@@ -222,9 +321,8 @@ def main():
                 command = [sys.executable, str(Path(__file__).resolve()), "--worker", "--mode", mode,
                            "--submission", variant, "--load", args.load, "--tokens", str(args.tokens),
                            "--seconds", str(args.seconds), "--output-root", str(folder)]
-                if mode == "native":
-                    command = record_command(binary, folder / "native.speedscope.json", command, args.rate)
-                execute(f"{variant}-{mode}", command)
+                execute(f"{variant}-{mode}", command,
+                        folder / "native.speedscope.json" if mode == "native" else None)
                 completed = json.loads((folder / "worker.json").read_text())
                 if completed["status"] != "completed" or completed["source"] != manifest["source"]:
                     raise RuntimeError(f"Worker failed or changed source: {variant}/{mode}")

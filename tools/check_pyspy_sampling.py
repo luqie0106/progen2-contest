@@ -11,7 +11,7 @@ import sys
 from types import SimpleNamespace
 from unittest.mock import patch
 from report_pyspy import profile_summary, native_smoke_supported, check_pair
-from sample_pyspy import record_command, run_logged, worker
+from sample_pyspy import record_command, run_logged, run_attached, worker, wait_for_sampler, stop_owned_process
 
 
 def fixture():
@@ -58,7 +58,7 @@ class SamplingChecks(unittest.TestCase):
             get_float32_matmul_precision=lambda: "highest",
             backends=SimpleNamespace(cuda=SimpleNamespace(matmul=SimpleNamespace(allow_tf32=False))))
         args = SimpleNamespace(smoke=False, mode="control", submission="baseline", load="fixture",
-                               tokens=8, seconds=2)
+                               tokens=8, seconds=2, wait_for_sampler=False)
         with patch.dict(sys.modules, public_test=contest, torch=torch), \
              patch("sample_pyspy.ROOT", root), \
              patch("sample_pyspy.sampling_source_state", return_value={"commit": "fixture"}), \
@@ -116,12 +116,73 @@ class SamplingChecks(unittest.TestCase):
         self.assertFalse(native_smoke_supported(data))
 
     def test_no_gil_filter_or_startup_duration_limit(self):
-        command = record_command("/bin/py-spy", "output.json", ["python", "worker.py"], 100)
+        command = record_command("/bin/py-spy", "output.json", 12345, 100)
         self.assertIn("--native", command)
         self.assertIn("--idle", command)
         self.assertNotIn("--gil", command)
         self.assertNotIn("--duration", command)
-        self.assertEqual(command[-3:], ["--", "python", "worker.py"])
+        self.assertNotIn("--", command)
+        self.assertEqual(command[-2:], ["--pid", "12345"])
+
+    def test_worker_requires_sampler_release(self):
+        with tempfile.TemporaryDirectory() as directory, patch("sample_pyspy.sys.stdin", io.StringIO("")):
+            with self.assertRaisesRegex(RuntimeError, "did not release"):
+                wait_for_sampler(SimpleNamespace(wait_for_sampler=True), Path(directory))
+
+    def run_attached_fixture(self, worker_exit=0, sampler_exit=0, sampler_ready=True):
+        """Real local child processes; the recorder is a stub, not ptrace."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            target = root / "worker.py"
+            target.write_text(
+                "import sys, os, json, time\nfrom pathlib import Path\n"
+                "folder = Path(sys.argv[1])\n"
+                "ready = folder / 'capture-ready.json'\n"
+                "ready.with_suffix('.tmp').write_text(json.dumps(dict(pid=os.getpid())))\n"
+                "ready.with_suffix('.tmp').replace(ready)\n"
+                "assert sys.stdin.readline() == 'sample\\n'\n"
+                "(folder / 'released').write_text('yes')\n"
+                "time.sleep(.15)\n"
+                f"sys.exit({worker_exit})\n")
+            recorder = root / "recorder"
+            recorder.write_text(f"#!{sys.executable}\n" +
+                "import sys, os, time\n"
+                "pid = int(sys.argv[sys.argv.index('--pid') + 1])\n" +
+                ("print('Sampling process 100 times a second.', flush=True)\n"
+                 "while True:\n"
+                 "    try: os.kill(pid, 0)\n"
+                 "    except ProcessLookupError: break\n"
+                 "    time.sleep(.02)\n" if sampler_ready else "") +
+                f"sys.exit({sampler_exit})\n")
+            recorder.chmod(0o755)
+            with (root / "capture.log").open("w") as log:
+                result = run_attached(str(recorder), root / "output.json",
+                                      [sys.executable, str(target), str(root)], 100, log)
+            self.assertTrue((root / "released").is_file())
+            return result
+
+    def test_pid_attach_handshake_and_both_exit_codes(self):
+        result = self.run_attached_fixture()
+        self.assertEqual(result["worker_exit_code"], 0)
+        self.assertEqual(result["sampler_exit_code"], 0)
+        self.assertIn("--pid", result["sampler_command"])
+
+    def test_attached_worker_failure_is_not_accepted(self):
+        with self.assertRaises(subprocess.CalledProcessError) as error:
+            self.run_attached_fixture(worker_exit=9)
+        self.assertEqual(error.exception.returncode, 9)
+
+    def test_attached_recorder_failure_after_worker_is_not_accepted(self):
+        with self.assertRaises(subprocess.CalledProcessError) as error:
+            self.run_attached_fixture(sampler_exit=7)
+        self.assertEqual(error.exception.returncode, 7)
+
+    def test_recorder_startup_failure_cleans_up_waiting_worker(self):
+        with patch("sample_pyspy.stop_owned_process", wraps=stop_owned_process) as stop:
+            with self.assertRaisesRegex(RuntimeError, "before sampling was ready"):
+                self.run_attached_fixture(sampler_exit=7, sampler_ready=False)
+        self.assertEqual(stop.call_count, 2)
+        self.assertTrue(all(call.args[0].poll() is not None for call in stop.call_args_list))
 
     def test_malformed_samples_do_not_get_silently_reweighted(self):
         data = fixture()

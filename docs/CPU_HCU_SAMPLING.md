@@ -118,14 +118,17 @@ python tools/cpu_token_budget.py /本轮确切pair目录 --pair
 用户已在 `/opt/conda` 的 Python 3.10.16 环境验证 `py-spy dump --pid` 能读 Python 栈。
 `tools/sample_pyspy.py` 另做原生采样验证和 Baseline / RoPE+SDPA 对照：
 
-1. 通过 py-spy 启动一个 OpenSSL PBKDF2 小进程，以 `--native --idle` 记录 speedscope。
+1. 脚本启动 OpenSSL PBKDF2 小进程，再用 py-spy `--pid --native --idle` 附加并记录 speedscope。
    必须在明确的 smoke 函数范围里观察到 crypto/PBKDF 原生帧；仅能读 Python 栈不算通过。
    不通过即停止，保留日志和原始文件，不自动退回 Python-only 结果。
-2. 两个版本各有一个独立 control 进程和一个由 py-spy 启动的 native 采样进程。
+2. 两个版本各有一个独立 control 进程和一个由脚本启动、py-spy 按 PID 附加的 native 采样进程。
    每个进程加载模型、短窗口预热 3 次，再运行默认 10 秒的重复真实短窗口生成。
    对照和采样使用相同的根 forward 函数标记包装，不运行 Torch Profiler 或内部栈采样线程。
+   采样 worker 在预热后通过就绪文件和 stdin 等待；父进程确认 py-spy 已构造采样器，
+   才发送生成启动信号。就绪等待有超时，不自动重试。
 3. 每次生成核对字符参考，记录墙钟与主线程/进程 CPU 秒；比较 native 采样对延迟的扰动。
-4. 原始 speedscope 包含加载/预热；离线仅保留 `pyspy_generation_window` 帧下的样本，
+4. 新流程在加载/预热后附加；原始 speedscope 仍可能含握手、校验及退出样本，
+   旧流程的原始文件还包含加载/预热。离线仅保留 `pyspy_generation_window` 帧下的样本，
    输出 `generation.speedscope.json`。Prefill/Decode 由两个明确的 Python 函数帧标记区分，
    其余生成外围工作保留 `generation_other`，不与另一趟 Trace 按时间戳猜测对齐。
 
@@ -138,6 +141,14 @@ python tools/cpu_token_budget.py /本轮确切pair目录 --pair
 参考：[py-spy 官方说明](https://github.com/benfred/py-spy#can-py-spy-profile-native-extensions)。
 
 此前 `pair.mpW1Vc` 的离线 Token 预算可稍后补算，不是本次采样前置条件。
+
+2026-10-30 的首轮 py-spy 0.4.2 运行在 Baseline worker 完成后，保存了 3527 个样本，
+随后报 `No child process (os error 10)`，主流程按失败停止，尚无 RoPE+SDPA 采样。
+上游 0.4.2 在启动子进程的路径中于采样结束后调用 `try_wait()`；新的 PID 附加路径
+避开该回收步骤，由脚本单独检查 worker 和采样器退出码，任何非零值仍失败，
+不靠忽略 ECHILD、自动重试或 Python-only 降级继续。
+参考：[py-spy 0.4.2 入口实现](https://github.com/benfred/py-spy/blob/v0.4.2/src/main.rs#L380-L438)。
+此修改本地通过模拟采样器与真实子进程的生命周期检查；真实 native/DCU 验收仍需服务器重跑。
 
 ```bash
 cd /root/progen2-contest
@@ -173,6 +184,7 @@ python tools/check_pyspy_sampling.py
 时间线和 Token 报告检查使用合成 Trace；capture 检查使用本地 CPU Torch 验证
 Hooks、Python 栈与 CPU 时间记录。py-spy 检查使用合成 speedscope 和模拟 worker，
 验证阶段过滤、native smoke 判定、独立进程命令、生成标记、输出失败及入口恢复；
+附加模式另用本地真实子进程及模拟采样器验证握手、退出码与失败清理。
 不验证真实 ptrace/native 栈或 DCU 运行。
 两者都不证明真实 HIP 采集或性能。拿到实际数据后，先评估采集相对无采集对照的扰动，
 再决定减少 Launch/融合/HIP Graph、MLP/Linear，或是否需要额外硬件计数器。
