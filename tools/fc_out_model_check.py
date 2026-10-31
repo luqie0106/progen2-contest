@@ -1,4 +1,4 @@
-"""Untimed B8/8-token, one-layer fc_out diagnostic; no search or performance test."""
+"""Untimed B8/8-token fc_out diagnostic; one layer or opt-in all layers, no search."""
 import argparse
 import contextlib
 import csv
@@ -29,14 +29,14 @@ def write_json(path,value):
     path.write_text(json.dumps(value,indent=2,allow_nan=False)+'\n')
 
 
-def selected(phase,path,shape):
-    return path==TARGET and tuple(shape)==(8,1,6144) and phase in (
+def selected(phase,path,shape,targets=None):
+    return path in (targets if targets is not None else [TARGET]) and tuple(shape)==(8,1,6144) and phase in (
         'candidate_free','candidate_shared','replay_candidate','replay_candidate_repeat')
 
 
 class ModelScope:
     """Temporary serial wrapper; original module and parameters stay in place."""
-    def __init__(self,torch,tunable,model,report):
+    def __init__(self,torch,tunable,model,report,all_fc_out=False):
         self.torch,self.t,self.model,self.r=torch,tunable,model,report
         self.phase='';self.pending={};self.handles=[];self.real={};self.replay_input=None
         modules=dict(model.named_modules())
@@ -47,8 +47,13 @@ class ModelScope:
             if (not isinstance(module,torch.nn.Linear) or tuple(module.weight.shape)!=(1536,6144)
                     or module.bias is None or tuple(module.bias.shape)!=(1536,)):
                 raise ValueError('Unexpected actual fc_out structure: '+path)
-        self.target=self.fc_out[TARGET];self.original=self.target.forward
-        if 'forward' in self.target.__dict__:raise ValueError('Target already has an instance forward override')
+        self.target=self.fc_out[TARGET]
+        self.targets=list(self.fc_out) if all_fc_out else [TARGET]
+        if any('forward' in self.fc_out[path].__dict__ for path in self.targets):
+            raise ValueError('Target already has an instance forward override')
+        self.originals={path:self.fc_out[path].forward for path in self.targets}
+        report['target_paths']=self.targets
+        report['all_fc_out']=all_fc_out
         report['fc_out_paths']=list(self.fc_out)
         report['linear_paths']=[path for path,module in modules.items() if isinstance(module,torch.nn.Linear)]
         report['linear_entry_counts']={path:0 for path in report['linear_paths']}
@@ -60,19 +65,23 @@ class ModelScope:
             if isinstance(module,self.torch.nn.Linear):
                 self.handles.append(module.register_forward_pre_hook(self.before(path)))
                 self.handles.append(module.register_forward_hook(self.after(path)))
-        self.target.forward=self.forward
+        for path in self.targets:self.fc_out[path].forward=self.forward_for(path)
+
+    def forward_for(self,path):
+        def forward(x):return self.forward(path,x)
+        return forward
 
     def before(self,path):
         def hook(module,args):
             if self.t.is_enabled() or self.t.tuning_is_enabled():raise ValueError('Linear entered with route/search enabled: '+path)
             self.r['linear_entry_counts'][path]+=1
-            if path!=TARGET:self.r['non_target_linear_checks']+=1
+            if path not in self.targets:self.r['non_target_linear_checks']+=1
             if path in self.fc_out:
                 x=args[0];shape=list(x.shape)
                 if shape not in ([8,32,6144],[8,1,6144]) or x.dtype!=self.torch.float32 or not x.is_contiguous():
                     raise ValueError('Unproven actual fc_out input layout: '+str(shape))
                 entry=dict(phase=self.phase,module_path=path,input_shape=shape,input_stride=list(x.stride()),
-                           a=hex(module.weight.data_ptr()),b=hex(x.data_ptr()),selected=selected(self.phase,path,shape),
+                           a=hex(module.weight.data_ptr()),b=hex(x.data_ptr()),selected=selected(self.phase,path,shape,self.targets),
                            enabled_before=False,enabled_during=False,enabled_after=False)
                 self.pending[path]=entry;self.r['fc_out_calls'].append(entry)
         return hook
@@ -88,13 +97,13 @@ class ModelScope:
                 entry['c']=hex(output.data_ptr())
         return hook
 
-    def forward(self,x):
-        entry=self.pending[TARGET]
-        bootstrap=self.phase=='reference' and tuple(x.shape)==(8,1,6144) and not self.real
+    def forward(self,path,x):
+        entry=self.pending[path]
+        bootstrap=path==TARGET and self.phase=='reference' and tuple(x.shape)==(8,1,6144) and not self.real
         entry['bootstrap_default']=bootstrap
         if entry['selected'] or bootstrap:
-            output=scoped_linear_call(self.t,lambda:self.original(x),entry)
-        else:output=self.original(x)
+            output=scoped_linear_call(self.t,lambda:self.originals[path](x),entry)
+        else:output=self.originals[path](x)
         if bootstrap:
             self.replay_input=x.detach().clone()
             self.real={name:value.detach().cpu().contiguous().clone() for name,value in
@@ -103,7 +112,8 @@ class ModelScope:
         return output
 
     def close(self):
-        if 'forward' in self.target.__dict__:del self.target.forward
+        for path in self.targets:
+            if 'forward' in self.fc_out[path].__dict__:del self.fc_out[path].forward
         for handle in self.handles:handle.remove()
 
 
@@ -123,6 +133,10 @@ def review(run):
         if r.get('probe_exit_code')!=0:raise ValueError('Model probe did not complete')
         paths=r['fc_out_paths'];calls=r['fc_out_calls']
         if TARGET not in paths or len(set(paths))!=len(paths):raise ValueError('Invalid model fc_out paths')
+        targets=r.get('target_paths',[TARGET])
+        if (not targets or len(set(targets))!=len(targets) or TARGET not in targets or not set(targets)<=set(paths)
+                or (set(targets)!=set(paths) if r.get('all_fc_out',False) else targets!=[TARGET])):
+            raise ValueError('Selected target paths do not match declared scope')
         for phase in PHASES:
             rows=[x for x in calls if x['phase']==phase]
             if len(rows)!=8*len(paths):raise ValueError('Wrong short-window module call count: '+phase)
@@ -138,7 +152,7 @@ def review(run):
         if TARGET not in expected_counts or r['linear_entry_counts']!=expected_counts or r['linear_exit_counts']!=expected_counts:
             raise ValueError('Actual Linear entry/exit coverage differs')
         for x in calls:
-            if x['selected']!=selected(x['phase'],x['module_path'],x['input_shape']):raise ValueError('Selected scope mismatch')
+            if x['selected']!=selected(x['phase'],x['module_path'],x['input_shape'],targets):raise ValueError('Selected scope mismatch')
             bootstrap=x['phase']=='reference' and x['module_path']==TARGET and x.get('bootstrap_default',False)
             if bootstrap and x['input_shape']!=[8,1,6144]:raise ValueError('Bootstrap must be a real decode call')
             if x['enabled_before'] or x['enabled_after'] or x['enabled_during']!=(x['selected'] or bootstrap):
@@ -165,12 +179,14 @@ def review(run):
             if (a,b,c)!=(event['a'],event['b'],event['c']) or float(alpha)!=1 or float(beta)!=1 or row[-1]!='atomics_allowed':
                 raise ValueError('Native/model pointer/scalar/mode mismatch')
         fixed=[x for x in gemms if x[0]=='rocblas_gemm_ex' and (x[21]!='0' or x[22]!='0')]
-        if len(fixed)!=16 or len([x for x in decoded if x[0]=='rocblas_gemm_ex'])!=16:
+        expected_fixed=14*len(targets)+2
+        if len(fixed)!=expected_fixed or len([x for x in decoded if x[0]=='rocblas_gemm_ex'])!=expected_fixed:
             raise ValueError('Unexpected fixed request outside target decode/replay')
         replay=[x for x in expected if x['phase'] in REPLAYS]
         if len({(x['a'],x['b']) for x in replay})!=1:raise ValueError('Replay did not reuse the same weight/input pointers')
-        result.update(serial_actual_model_routing='confirmed_at_API_level',selected_requests=16,
+        result.update(serial_actual_model_routing='confirmed_at_API_level',selected_requests=expected_fixed,
                       decode_calls_checked=len(decoded),source_result_sha256=hashlib.sha256((run/'check/result.json').read_bytes()).hexdigest())
+        if r.get('all_fc_out',False):result.update(all_fc_out_decode_routing='confirmed_at_API_level',selected_module_count=len(targets))
         rc=0
     except Exception as error:result['error']=str(error)
     result['review_exit_code']=rc;write_json(run/'route_review.json',result)
@@ -180,9 +196,10 @@ def review(run):
 def probe(args):
     if args.out.exists():raise ValueError('Output directory must be new')
     args.out.mkdir(parents=True)
-    r=dict(purpose='one actual baseline fc_out, B8/8-token diagnostic plus same-input replay',
+    all_fc_out=args.all_fc_out_proof is not None
+    r=dict(purpose='actual baseline fc_out, B8/8-token diagnostic plus layer-0 same-input replay',
            numerical_acceptance='not_assessed',performance_measured=False,full_workload_tested=False,
-           target=TARGET,load=LOAD,diagnostic_tokens=8,fc_out_calls=[],tuning=False,
+           target=TARGET,all_fc_out=all_fc_out,load=LOAD,diagnostic_tokens=8,fc_out_calls=[],tuning=False,
            script_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
            git_head=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip())
     scope=None;t=None;old_filename=None;records={};replays={};rc=1
@@ -195,6 +212,19 @@ def probe(args):
             with contextlib.redirect_stdout(io.StringIO()):
                 if review_isolation(copy)!=0:raise ValueError('Prior module-isolation native review failed')
         r['isolation_proof_sha256']=hashlib.sha256(prior_path.read_bytes()).hexdigest()
+        model_proof=None
+        if all_fc_out:
+            path=args.all_fc_out_proof/'check/result.json';model_proof=json.loads(path.read_text())
+            if (model_proof.get('all_fc_out',False) or model_proof['target']!=TARGET or model_proof['load']!=LOAD
+                    or model_proof['diagnostic_tokens']!=8 or model_proof['isolation_proof_sha256']!=r['isolation_proof_sha256']
+                    or model_proof['token_comparisons']['candidate_free']['full_window_equal'] is not True):
+                raise ValueError('All-layer mode requires the successful single-layer B8/8-token proof')
+            with tempfile.TemporaryDirectory() as d:
+                copy=Path(d);(copy/'check').mkdir()
+                for name in ('check/result.json','rocblas-trace.log'):shutil.copyfile(args.all_fc_out_proof/name,copy/name)
+                with contextlib.redirect_stdout(io.StringIO()):
+                    if review(copy)!=0:raise ValueError('Prior real single-layer native review failed')
+            r['single_layer_proof_sha256']=hashlib.sha256(path.read_bytes()).hexdigest()
         required={'PYTORCH_TUNABLEOP_TUNING':'0','PYTORCH_TUNABLEOP_ROCBLAS_ENABLED':'1','PYTORCH_TUNABLEOP_HIPBLASLT_ENABLED':'0',
                   'PYTORCH_TUNABLEOP_FILENAME':str(args.out.resolve()/'bootstrap.csv')}
         if any(os.environ.get(k)!=v for k,v in required.items()):raise ValueError('Required process-local Tunable settings differ')
@@ -214,7 +244,9 @@ def probe(args):
         entry=table_schema(headers,prior['observed_problem'],8880)
         old_filename=t.get_filename();t.write_file_on_exit(False)
         t.set_filename(str(args.out.resolve()/'bootstrap.csv'),insert_device_ordinal=False)
+        r['current_phase']='model_load';write_json(args.out/'result.json',r);print('BEGIN model_load',flush=True)
         solution=contest.load_solution(ROOT/'baseline',ROOT/'progen2/checkpoints/progen2-medium',ROOT/'progen2/tokenizer.json','cuda:0')
+        print('END model_load',flush=True)
         if {p.dtype for p in solution.model.parameters()}!={torch.float32}:raise ValueError('Model parameters are not all FP32')
         load=next(x for x in json.loads((ROOT/'public_test_data/public_cases.json').read_text())['loads'] if x['id']==LOAD)
         contest.validate_prefixes(solution.tokenizer,load['prefixes'],8,32)
@@ -223,7 +255,10 @@ def probe(args):
         source=Path(inspect.getfile(type(solution.model))).resolve()
         r.update(model_source=str(source),model_source_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),
                  baseline_source_sha256=hashlib.sha256((ROOT/'baseline/solution.py').read_bytes()).hexdigest())
-        scope=ModelScope(torch,t,solution.model,r);scope.install()
+        scope=ModelScope(torch,t,solution.model,r,all_fc_out=all_fc_out)
+        if model_proof is not None and any(r[key]!=model_proof[key] for key in ('model_source_sha256','baseline_source_sha256','fc_out_paths')):
+            raise ValueError('Actual model/source differs from the prior single-layer proof')
+        scope.install()
         for phase in PHASES:
             r['current_phase']=phase;scope.phase=phase;write_json(args.out/'result.json',r)
             print('BEGIN '+phase,flush=True)
@@ -273,7 +308,7 @@ def probe(args):
         if t is not None:
             t.enable(False)
             if old_filename is not None:t.set_filename(old_filename,insert_device_ordinal=False)
-            r['restored_state']=dict(enabled=t.is_enabled(),tuning=t.tuning_is_enabled(),forward_restored=scope is not None and 'forward' not in scope.target.__dict__)
+            r['restored_state']=dict(enabled=t.is_enabled(),tuning=t.tuning_is_enabled(),forward_restored=scope is not None and all('forward' not in scope.fc_out[path].__dict__ for path in scope.targets))
         if records:torch.save(records,args.out/'model_captures.pt')
         if replays:torch.save(replays,args.out/'real_replays.pt')
         r['probe_exit_code']=rc;write_json(args.out/'result.json',r)
@@ -285,7 +320,10 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     mode=parser.add_mutually_exclusive_group(required=True)
     mode.add_argument('--isolation-proof',type=Path);mode.add_argument('--review-run',type=Path)
-    parser.add_argument('--out',type=Path);args=parser.parse_args()
+    parser.add_argument('--out',type=Path)
+    parser.add_argument('--all-fc-out-proof',type=Path,help='Passed single-layer model run; enable decode scopes for every actual fc_out')
+    args=parser.parse_args()
+    if args.review_run and args.all_fc_out_proof:parser.error('--all-fc-out-proof is only for an active probe')
     if args.review_run:return review(args.review_run)
     if args.out is None:parser.error('--out required')
     return probe(args)

@@ -437,3 +437,47 @@ acceptance. Short free-generation agreement covers only **64 tokens**, only this
 one modified layer and baseline runtime, with no official/full-workload or
 optimized-integration claim. `numerical_acceptance` remains `not_assessed` even
 if all 64 match. Do not start performance R/A0/A1 automatically.
+
+## All-layer M8 decode diagnostic after `model-check.gGdH0c`
+
+The single-layer real-checkpoint run passed native review and free-generation
+agreement for 64/64 tokens. `--model-all` requires both that exact successful
+single-layer run and the earlier module-isolation proof, rechecks their native
+logs and linkage, and compares actual model source hashes and fc_out paths.
+
+This opt-in mode wraps every actual `ProGenMLP.fc_out` while keeping the same
+FP32 baseline, B8/L32 input, 8-token window, five generation phases and four
+layer-0 same-input replays. Each wrapper closes over its own original forward.
+Only M8 decode in the two candidate generations enables Tunable. All prefill,
+the reference/default-repeat/restored phases, fc_in, attention projections and
+lm_head stay on Default. The first reference still has exactly one layer-0
+Default bootstrap call; no candidate table is loaded until reference completes.
+
+For the verified model's 27 fc_out layers, expected fixed requests are
+`2 * 7 * 27 + 2 = 380`. The reviewer derives the count from actual target paths,
+requires the target set to equal all actual fc_out paths, and rejects a missing
+layer, an unexpected default decode, or a fixed request in prefill/other modules.
+All wrappers and hooks are removed in `finally`; original parameters and source
+files are preserved. Native decode/replay coverage remains 949 calls for this
+model. Replay still characterizes only the captured layer-0 input/weight/output;
+the all-layer effect is observed in model logits and independent free tokens.
+
+```bash
+cd /root/progen2-contest
+git status
+git branch --show-current
+git pull --ff-only origin codex/fc-out-p0-diagnostics
+git rev-parse --short HEAD
+ls -lh tools/fc_out_model_check.py tools/check_fc_out_model.py tools/run_fc_out_p0.sh
+python -B tools/check_fc_out_model.py
+bash -n tools/run_fc_out_p0.sh
+bash tools/run_fc_out_p0.sh --model-all data/fc-out-p0/module-isolation.Cnec0O data/fc-out-p0/model-check.gGdH0c
+```
+
+Return the newly printed `model-all-check.*` directory, including all `check/`
+files and `route_review.json`. The runner performs the offline review itself.
+Phase logging now includes model loading, and the output directory is printed
+before model inference starts. Both exits zero remain diagnostic completion
+and API routing evidence, with numerical acceptance `not_assessed`, no timing,
+no search, no full-workload/integration acceptance and no automatic performance
+R/A0/A1. M1/M4 and other shapes are outside this mode.

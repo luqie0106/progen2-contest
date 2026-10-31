@@ -20,7 +20,13 @@ case "${1:---inventory}" in
     task_p0_mode=model-check
     task_route_proof=$2
     ;;
-  *) printf '%s\n' 'usage: bash tools/run_fc_out_p0.sh [--inventory|--verify|--tunable <native-run>|--isolation <native-run> <passed-tunable-run>|--model <passed-isolation-run>]' >&2; exit 2 ;;
+  --model-all)
+    [ "$#" -eq 3 ] || { printf '%s\n' 'usage: --model-all <passed-module-isolation-run> <passed-single-layer-model-run>' >&2; exit 2; }
+    task_p0_mode=model-all-check
+    task_route_proof=$2
+    task_single_layer_proof=$3
+    ;;
+  *) printf '%s\n' 'usage: bash tools/run_fc_out_p0.sh [--inventory|--verify|--tunable <native-run>|--isolation <native-run> <passed-tunable-run>|--model <passed-isolation-run>|--model-all <passed-isolation-run> <passed-single-layer-model-run>]' >&2; exit 2 ;;
 esac
 task_p0_repo=$(git rev-parse --show-toplevel)
 cd "$task_p0_repo"
@@ -32,11 +38,14 @@ if [ "$task_p0_mode" = tunable-control ] || [ "$task_p0_mode" = module-isolation
   [ -f "$task_native_proof/check/result.json" ] || { printf 'Missing native proof: %s\n' "$task_native_proof/check/result.json" >&2; exit 2; }
   [ -f tools/fc_out_tunable_check.py ] || { printf '%s\n' 'Missing tools/fc_out_tunable_check.py' >&2; exit 2; }
 fi
-if [ "$task_p0_mode" = module-isolation ] || [ "$task_p0_mode" = model-check ]; then
+if [ "$task_p0_mode" = module-isolation ] || [ "$task_p0_mode" = model-check ] || [ "$task_p0_mode" = model-all-check ]; then
   [ -f "$task_route_proof/check/result.json" ] || { printf 'Missing Tunable proof: %s\n' "$task_route_proof/check/result.json" >&2; exit 2; }
 fi
-if [ "$task_p0_mode" = model-check ]; then
+if [ "$task_p0_mode" = model-check ] || [ "$task_p0_mode" = model-all-check ]; then
   [ -f tools/fc_out_model_check.py ] || { printf '%s\n' 'Missing tools/fc_out_model_check.py' >&2; exit 2; }
+fi
+if [ "$task_p0_mode" = model-all-check ]; then
+  [ -f "$task_single_layer_proof/check/result.json" ] || { printf 'Missing single-layer proof: %s\n' "$task_single_layer_proof/check/result.json" >&2; exit 2; }
 fi
 mkdir -p data/fc-out-p0
 task_p0_run=$(mktemp -d "data/fc-out-p0/$task_p0_mode.XXXXXX")
@@ -58,12 +67,16 @@ elif [ "$task_p0_mode" = verify ]; then
 else
   task_log_root="$(pwd -P)/$task_p0_run"
   task_probe_script=tools/fc_out_tunable_check.py
-  if [ "$task_p0_mode" = model-check ]; then
+  if [ "$task_p0_mode" = model-check ] || [ "$task_p0_mode" = model-all-check ]; then
     task_probe_script=tools/fc_out_model_check.py
     task_probe_args=(--isolation-proof "$task_route_proof")
+    if [ "$task_p0_mode" = model-all-check ]; then task_probe_args+=(--all-fc-out-proof "$task_single_layer_proof"); fi
   else
     task_probe_args=(--api-control-run "$task_native_proof")
     if [ "$task_p0_mode" = module-isolation ]; then task_probe_args+=(--isolation-proof "$task_route_proof"); fi
+  fi
+  if [ "$task_p0_mode" = model-check ] || [ "$task_p0_mode" = model-all-check ]; then
+    printf 'Model diagnostic running: %s\n' "$task_log_root"
   fi
   PYTORCH_TUNABLEOP_TUNING=0 PYTORCH_TUNABLEOP_ROCBLAS_ENABLED=1 PYTORCH_TUNABLEOP_HIPBLASLT_ENABLED=0 PYTORCH_TUNABLEOP_FILENAME="$task_log_root/check/bootstrap.csv" ROCBLAS_LAYER=3 ROCBLAS_LOG_TRACE_PATH="$task_log_root/rocblas-trace.log" ROCBLAS_LOG_BENCH_PATH="$task_log_root/rocblas-bench.log" python -B "$task_probe_script" "${task_probe_args[@]}" --out "$task_p0_run/check" > "$task_p0_run/check.stdout" 2> "$task_p0_run/check.stderr" || task_first_rc=$?
   printf 'probe_exit=%s\n' "$task_first_rc" > "$task_p0_run/exit-codes.txt"
