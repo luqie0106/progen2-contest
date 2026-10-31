@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import tarfile
@@ -30,6 +31,51 @@ def command(argv, cwd):
 
 def write(out, name, data):
     (out / name).write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n')
+
+
+def scan_device_handles(proc=Path('/proc')):
+    """Read visible Linux process handles without fuser or driver-node assumptions."""
+    result = dict(method='proc-fd', scope='visible process namespace only',
+                  inspected_pids=[], exited_pids=[], devices=[], blockers=[], errors=[])
+    try:
+        processes = sorted(p for p in proc.iterdir() if p.name.isdigit())
+    except OSError as exc:
+        result['errors'].append(dict(path=str(proc), error=str(exc)))
+        return result
+    if not processes:
+        result['errors'].append(dict(path=str(proc), error='No visible process directories'))
+    for process in processes:
+        if int(process.name) == os.getpid():
+            continue
+        try:
+            descriptors = list((process / 'fd').iterdir())
+            result['inspected_pids'].append(int(process.name))
+        except FileNotFoundError:
+            result['exited_pids'].append(int(process.name))
+            continue
+        except OSError as exc:
+            result['errors'].append(dict(path=str(process / 'fd'), error=str(exc)))
+            continue
+        for descriptor in descriptors:
+            try:
+                target = os.readlink(descriptor)
+                if not target.startswith('/dev/'):
+                    continue
+                item = dict(pid=int(process.name), fd=descriptor.name, target=target)
+                gpu_named = bool(re.match(r'^/dev/(?:kfd|dri/|dcu|hcu|hycu|nvidia)', target))
+                ordinary = bool(re.match(
+                    r'^/dev/(?:pts/(?:\d+|ptmx)|tty\w*|null|zero|random|urandom|full|console|ptmx)$', target))
+                is_char = stat.S_ISCHR(descriptor.stat().st_mode)
+                item.update(character_device=is_char, gpu_named=gpu_named)
+                result['devices'].append(item)
+                if gpu_named or (is_char and not ordinary):
+                    result['blockers'].append(item)
+            except FileNotFoundError:
+                # Processes may exit or close/reuse handles during the snapshot.
+                continue
+            except OSError as exc:
+                result['errors'].append(dict(path=str(descriptor), error=str(exc)))
+    return result
 
 
 def preflight(repo, out):
@@ -66,16 +112,12 @@ def preflight(repo, out):
     index = header.index('HCU%')
     if any(len(row) <= index or float(row[index].rstrip('%')) != 0 for row in rows):
         raise RuntimeError('INCOMPLETE: device utilization is nonzero')
-    devices = [Path('/dev/kfd')] + sorted(Path('/dev/dri').glob('renderD*'))
-    if not devices[0].exists() or not shutil.which('fuser'):
-        raise RuntimeError('INCOMPLETE: cannot check open GPU device handles (kfd/fuser unavailable)')
-    ownership = command(['fuser', '-v', *map(str, devices)], repo)
+    ownership = scan_device_handles()
+    ownership['node_inventory'] = {str(p): p.exists() for p in
+                                   [Path('/dev/kfd'), Path('/dev/dri'), Path('/dev/hcu'), Path('/dev/dcu')]}
     write(out, 'device_ownership.json', ownership)
-    # fuser returns 1 with empty output when no handles were found. Permission
-    # errors and unavailable ownership evidence stop execution conservatively.
-    if (ownership.get('returncode') != 1 or ownership.get('stdout', '').strip()
-            or ownership.get('stderr', '').strip()):
-        raise RuntimeError('INCOMPLETE: GPU device handles found or ownership check failed')
+    if ownership['errors'] or ownership['blockers']:
+        raise RuntimeError('INCOMPLETE: GPU/unknown character-device handles or unreadable process handles found')
     hashes = {}
     for name, expected in EXPECTED.items():
         payload = (repo / name).read_bytes()
@@ -193,14 +235,16 @@ def main():
     tempfile.tempdir = os.environ['TMPDIR']
     os.environ['PYTORCH_TUNABLEOP_ENABLED'] = '0'
     os.environ['PYTORCH_TUNABLEOP_TUNING'] = '0'
-    status = dict(status='INCOMPLETE', stage='layout', completed=False)
+    status = dict(status='INCOMPLETE', stage='layout', step='preflight', completed=False)
     shutil.copyfile(__file__, out / 'probe_layout.py')
     with (out / 'run.log').open('w') as log, contextlib.redirect_stdout(log), contextlib.redirect_stderr(log):
         try:
             preflight(repo, out)
+            status['step'] = 'observe'
             observe(repo, out)
             status.update(completed=True, note='Layout probe complete; no prototype tested')
-        except Exception:
+        except Exception as exc:
+            status['reason'] = str(exc)
             traceback.print_exc()
     write(out, 'status.json', status)
     archive = out.with_suffix('.tar.gz')

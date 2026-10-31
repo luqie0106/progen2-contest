@@ -1,0 +1,12 @@
+{
+  "status": "INCOMPLETE",
+  "run": "data/fp32-flash-attention/20261031T153611Z-layout-jza_k8j1",
+  "archive_sha256": "1223393e77276fb843299be74b03bb5d5910ba74a08a7d9d6f93779c36553c4f",
+  "archived_file_count": 4,
+  "archive_matches_extracted": true,
+  "returned_source_matches_commit": "bdaf650",
+  "completed": false,
+  "blocker": "kfd/fuser requirement in original preflight; exact missing component not recorded",
+  "framework_imported": false,
+  "device_compute_started": false
+}
