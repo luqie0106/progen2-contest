@@ -1,0 +1,34 @@
+Benchmark output: /public/home/xdzs2026_b0651/progen2-contest/data/baseline-vs-fp32-integrated/abba.XEZzyH/A1/results/20261031T010320Z-integration-fp32-optimized-_bckc0i4
+ProGenForCausalLM has generative capabilities, as `prepare_inputs_for_generation` is explicitly overwritten. However, it doesn't directly inherit from `GenerationMixin`. From 👉v4.50👈 onwards, `PreTrainedModel` will NOT inherit from `GenerationMixin`, and this model will lose the ability to call `generate` and other related functions.
+  - If you're using `trust_remote_code=True`, you can get rid of this warning by loading the model with an auto class. See https://huggingface.co/docs/transformers/en/model_doc/auto#auto-classes
+  - If you are the owner of the model architecture code, please modify your model class such that it inherits from `GenerationMixin` (after `PreTrainedModel`, otherwise you'll get an exception).
+  - If you are not the owner of the model architecture class, please contact the model code owner to update it.
+
+[load1_b1_l32_g256] warmup=3, repeat=5
+[load1_b1_l32_g256] run 1: 9.295717s, same=256/256, consistency=100.00%
+[load1_b1_l32_g256] run 2: 9.287230s, same=256/256, consistency=100.00%
+[load1_b1_l32_g256] run 3: 9.283466s, same=256/256, consistency=100.00%
+[load1_b1_l32_g256] run 4: 9.281273s, same=256/256, consistency=100.00%
+[load1_b1_l32_g256] run 5: 9.282183s, same=256/256, consistency=100.00%
+
+[load2_b8_l32_g256] warmup=3, repeat=5
+[load2_b8_l32_g256] run 1: 9.271610s, same=2048/2048, consistency=100.00%
+[load2_b8_l32_g256] run 2: 9.246976s, same=2048/2048, consistency=100.00%
+[load2_b8_l32_g256] run 3: 9.237596s, same=2048/2048, consistency=100.00%
+[load2_b8_l32_g256] run 4: 9.250526s, same=2048/2048, consistency=100.00%
+[load2_b8_l32_g256] run 5: 9.247444s, same=2048/2048, consistency=100.00%
+
+[load3_b4_l32_g512] warmup=3, repeat=5
+[load3_b4_l32_g512] run 1: 18.667246s, same=2048/2048, consistency=100.00%
+[load3_b4_l32_g512] run 2: 18.614412s, same=2048/2048, consistency=100.00%
+[load3_b4_l32_g512] run 3: 18.880564s, same=2048/2048, consistency=100.00%
+[load3_b4_l32_g512] run 4: 19.112257s, same=2048/2048, consistency=100.00%
+[load3_b4_l32_g512] run 5: 19.062930s, same=2048/2048, consistency=100.00%
+
+[load4_b4_l512_g64] warmup=3, repeat=5
+[load4_b4_l512_g64] run 1: 2.512358s, same=256/256, consistency=100.00%
+[load4_b4_l512_g64] run 2: 2.463118s, same=256/256, consistency=100.00%
+[load4_b4_l512_g64] run 3: 2.454822s, same=256/256, consistency=100.00%
+[load4_b4_l512_g64] run 4: 2.454422s, same=256/256, consistency=100.00%
+[load4_b4_l512_g64] run 5: 2.457516s, same=256/256, consistency=100.00%
+Saved benchmark: /public/home/xdzs2026_b0651/progen2-contest/data/baseline-vs-fp32-integrated/abba.XEZzyH/A1/results/20261031T010320Z-integration-fp32-optimized-_bckc0i4

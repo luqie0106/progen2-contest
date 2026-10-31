@@ -1,0 +1,5 @@
+USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
+root           1  0.0  0.0  15488  9064 ?        Ss   08:06   0:00 sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups
+root          27  0.0  0.0  16240 10288 ?        Ss   09:00   0:00 sshd: root@pts/0
+root          38  0.0  0.0   7768  4596 pts/0    Ss   09:00   0:00 -bash
+root         156  0.0  0.0  10124  1600 pts/0    R+   09:08   0:00 ps aux
