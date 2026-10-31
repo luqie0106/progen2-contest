@@ -1,0 +1,55 @@
+{
+  "purpose": "environment_inventory_only_not_kernel_acceptance",
+  "python": "3.10.16 (main, Dec 11 2024, 16:24:50) [GCC 11.2.0]",
+  "platform": "Linux-5.10.134-17.1.3.sga8.x86_64-x86_64-with-glibc2.35",
+  "executables": {
+    "hipcc": "/opt/dtk/bin/hipcc",
+    "clang++": "/opt/dtk/llvm/bin/clang++",
+    "rocminfo": "/opt/dtk/bin/rocminfo",
+    "rocm-smi": "/opt/dtk/bin/rocm-smi",
+    "hy-smi": "/opt/hyhal/bin/hy-smi"
+  },
+  "kernel_compiled": false,
+  "inference_executed": false,
+  "errors": {},
+  "torch": {
+    "version": "2.4.1",
+    "hip": "6.1.25065",
+    "cuda_available": true,
+    "build_config": "PyTorch built with:\n  - GCC 10.3\n  - C++ Version: 201703\n  - Intel(R) Math Kernel Library Version 2020.0.4 Product Build 20200917 for Intel(R) 64 architecture applications\n  - OpenMP 201511 (a.k.a. OpenMP 4.5)\n  - LAPACK is enabled (usually provided by MKL)\n  - NNPACK is enabled\n  - CPU capability usage: AVX512\n  - HIP Runtime 6.1.25085\n  - MIOpen 2.16.0\n  - Magma 2.8.0\n  - Build settings: BLAS_INFO=mkl, BUILD_TYPE=Release, CXX_COMPILER=/opt/rh/gcc-toolset-10/root/usr/bin/c++, CXX_FLAGS= -D_GLIBCXX_USE_CXX11_ABI=1 -fvisibility-inlines-hidden -DUSE_PTHREADPOOL -DNDEBUG -DUSE_KINETO -DLIBKINETO_NOCUPTI -DUSE_FBGEMM -DUSE_PYTORCH_QNNPACK -DUSE_XNNPACK -DSYMBOLICATE_MOBILE_DEBUG_HANDLE -O2 -fPIC -Wall -Wextra -Werror=return-type -Werror=non-virtual-dtor -Werror=bool-operation -Wnarrowing -Wno-missing-field-initializers -Wno-type-limits -Wno-array-bounds -Wno-unknown-pragmas -Wno-unused-parameter -Wno-unused-function -Wno-unused-result -Wno-strict-overflow -Wno-strict-aliasing -Wno-stringop-overflow -Wsuggest-override -Wno-psabi -Wno-error=pedantic -Wno-error=old-style-cast -Wno-missing-braces -fdiagnostics-color=always -faligned-new -Wno-unused-but-set-variable -Wno-maybe-uninitialized -fno-math-errno -fno-trapping-math -Werror=format -Wno-stringop-overflow, FORCE_FALLBACK_CUDA_MPI=1, LAPACK_INFO=mkl, PERF_WITH_AVX=1, PERF_WITH_AVX2=1, PERF_WITH_AVX512=1, TORCH_VERSION=2.4.1, USE_CUDA=0, USE_CUDNN=OFF, USE_CUSPARSELT=OFF, USE_EXCEPTION_PTR=1, USE_GFLAGS=1, USE_GLOG=1, USE_GLOO=1, USE_MKL=ON, USE_MKLDNN=0, USE_MPI=1, USE_NCCL=1, USE_NNPACK=ON, USE_OPENMP=1, USE_ROCM=ON, USE_ROCM_KERNEL_ASSERT=OFF, \n",
+    "device0": "_CudaDeviceProperties(name='BW', major=9, minor=3, gcnArchName='gfx936:sramecc+:xnack-', total_memory=65520MB, multi_processor_count=80)"
+  },
+  "triton": {
+    "version": "3.0.0",
+    "file": "/opt/conda/lib/python3.10/site-packages/triton/__init__.py",
+    "backend": {
+      "source_file": "/opt/conda/lib/python3.10/site-packages/triton/backends/amd/compiler.py",
+      "source_sha256": "3e5573bb581fd89a4827ad3dbeda1f6d4e11ffd8b7896051ca4ffe32f6d414a1",
+      "option_fields": [
+        "num_warps",
+        "waves_per_eu",
+        "num_stages",
+        "reorder_instr",
+        "num_ctas",
+        "num_ldmatrixes",
+        "extern_libs",
+        "cluster_dims",
+        "debug",
+        "arch",
+        "supported_fp8_dtypes",
+        "deprecated_fp8_dtypes",
+        "default_dot_input_precision",
+        "allowed_dot_input_precisions",
+        "enable_fp_fusion",
+        "matrix_instr_nonkdim",
+        "kpack",
+        "allow_flush_denorm",
+        "max_num_imprecise_acc_default",
+        "backend_name",
+        "instruction_sched_variant"
+      ],
+      "HIPOptions_source": "@dataclass(frozen=True)\nclass HIPOptions:\n    num_warps: int = 4\n    waves_per_eu: int = 1\n    num_stages: int = 0\n    reorder_instr: int = 1\n    num_ctas: int = 1\n    num_ldmatrixes: int = 0\n    extern_libs: dict = None\n    cluster_dims: tuple = (1, 1, 1)\n    debug: bool = False\n    arch: str = None\n    supported_fp8_dtypes: Tuple[str] = (\"fp8e5\", )\n    deprecated_fp8_dtypes: Tuple[str] = ()\n    default_dot_input_precision: str = \"ieee\"\n    allowed_dot_input_precisions: Tuple[str] = (\"ieee\", )\n    enable_fp_fusion: bool = True\n    matrix_instr_nonkdim: int = 0\n    kpack: int = 1\n    allow_flush_denorm: bool = False\n    max_num_imprecise_acc_default: int = 0\n    backend_name: str = 'hip'\n\n    # The following option provides hints to the AMDGPU backend regarding instruction scheduling\n    # for all `tt.dot` operations in a kernel. The \"default\" variant preserves the default\n    # instruction scheduling of the AMDGPU backend which aims at maximizing occupancy.\n    # The option is experimental and may change at any time regarding its semantics and/or may\n    # be gone entirely anytime.\n    instruction_sched_variant: str = 'default'\n\n    def __post_init__(self):\n        default_libdir = Path(__file__).parent / 'lib'\n        extern_libs = {} if self.extern_libs is None else dict(self.extern_libs)\n        # Ignore user-defined warp size for gfx9\n        warp_size = 32 if 'gfx10' in self.arch or 'gfx11' in self.arch else 64\n        object.__setattr__(self, 'warp_size', warp_size)\n        libs = [\"ocml\", \"ockl\"]\n        for lib in libs:\n            extern_libs[lib] = str(default_libdir / f'{lib}.bc')\n        object.__setattr__(self, 'extern_libs', tuple(extern_libs.items()))\n        assert self.num_warps > 0 and (self.num_warps & (self.num_warps - 1)) == 0, \\\n               \"num_warps must be a power of 2\"\n\n    def hash(self):\n        key = '_'.join([f'{name}-{val}' for name, val in self.__dict__.items()])\n        return hashlib.sha256(key.encode(\"utf-8\")).hexdigest()\n",
+      "parse_options_source": "    def parse_options(self, opts) -> Any:\n        args = {'arch': self.target.arch}\n\n        if \"supported_fp8_dtypes\" not in opts:\n            supported_fp8_dtypes = set(HIPOptions.supported_fp8_dtypes)\n            if self.target.arch in ('gfx940', 'gfx941', 'gfx942'):\n                supported_fp8_dtypes.update({'fp8e4b8', 'fp8e5b16'})\n            args[\"supported_fp8_dtypes\"] = tuple(sorted(supported_fp8_dtypes))\n\n        if \"enable_fp_fusion\" not in opts:\n            args[\"enable_fp_fusion\"] = os.getenv(\"TRITON_DEFAULT_FP_FUSION\", \"1\") == \"1\"\n        args.update({k: opts[k] for k in HIPOptions.__dataclass_fields__.keys() if k in opts})\n        return HIPOptions(**args)\n"
+    }
+  }
+}

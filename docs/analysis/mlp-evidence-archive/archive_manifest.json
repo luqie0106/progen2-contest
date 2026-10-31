@@ -1,0 +1,22 @@
+[
+  {
+    "archive": "mlp-paired-profile.td9gKR.tar.gz",
+    "size_bytes": 9209360,
+    "sha256": "00beeb11d2700e8831ffe1072970dd185315594deb7e5fce36c2e998d3cec3e0"
+  },
+  {
+    "archive": "mlp-fp32-comparison.tar.gz",
+    "size_bytes": 115725,
+    "sha256": "b05fb79459fbed1c10cfba9a8a224ed42d809ee613a8d35463f50fa7db0c3734"
+  },
+  {
+    "archive": "gelu-paired-profile.5filqE.tar.gz",
+    "size_bytes": 9286082,
+    "sha256": "5ca02e177849dde8818efd051ced6d4e1a1f4341bc9f459c28418af80a7d490d"
+  },
+  {
+    "archive": "gelu-overhead-pair.m7yCB2.tar.gz",
+    "size_bytes": 30012799,
+    "sha256": "262a1c7ad3df28eade5446ce1992f3964312515e6d42fa21cc08afe5a3ec9cf3"
+  }
+]

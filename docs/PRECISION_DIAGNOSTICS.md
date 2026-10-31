@@ -46,3 +46,12 @@ Top-K 与 Margin 均限制在真正参加选择的 20 个氨基酸上；全词�
 `generated_position` 从 1 开始；`sample_index` 和输入序列的 `input_position` 从 0 开始。不同样本各自记录首次分歧。全层 Hidden States/QKV 定位暂未实现，不生成空的层误差报告。
 
 离线检查重新由保存的完整 Logits/Token 构建三个报告并逐项比对；通过只代表保存数据与报告一致，不代表真实模型正确性或完整 Benchmark 通过。本地检查使用轻量模型驱动未修改的基线 `generate()`，覆盖共享前缀、首次分歧、Top-K 外目标、非候选词表误差、同分、非有限值和 Hook 清理；真实 ProGen2/DCU 仍需服务器运行。
+
+## 本实验分支补充
+
+工具来源为 bcda80ae3027d5a177476cbc3586f386bbf147e5 的独立文件检出。
+`--reference` 可指定原 RoPE+SDPA 对照（默认仍为 baseline，参考参数必须 FP32）；
+每位置新增 `torch_equal` 与 `max_relative_error`，分母为 max(abs(reference),1e-12)。
+生成相同但 logits 不同的情况仍出现在 topk_comparison.json 中。
+本实验请使用 [ROPE_EXPANDED_CACHE.md](ROPE_EXPANDED_CACHE.md) 的分支同步和完整命令，
+上面的 main 自比较命令是原工具的用法记录，不是要求把本实验合并到 main。

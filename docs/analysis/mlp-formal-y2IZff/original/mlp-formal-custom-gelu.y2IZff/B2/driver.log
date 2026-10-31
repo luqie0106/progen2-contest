@@ -1,0 +1,37 @@
+Run directory: /root/progen2-contest/data/runs/20261030T130314Z-feat-mlp-optimization-1Ahe9GzD
+python: 3.10.16
+torch: 2.4.1+das.opt2.dtk2504
+transformers: 4.46.3
+tokenizers: 0.20.3
+accelerate: 1.5.2
+numpy: 1.24.3
+torch HIP: 6.1.25065
+torch.cuda available: True
+device: BW
+model n_positions: 1024
+model file bytes: 3060333315
+model SHA256: skipped (use --full-hash for the 3 GB file)
+ENVIRONMENT_CHECK_PASSED
+ProGenForCausalLM has generative capabilities, as `prepare_inputs_for_generation` is explicitly overwritten. However, it doesn't directly inherit from `GenerationMixin`. From 👉v4.50👈 onwards, `PreTrainedModel` will NOT inherit from `GenerationMixin`, and this model will lose the ability to call `generate` and other related functions.
+  - If you're using `trust_remote_code=True`, you can get rid of this warning by loading the model with an auto class. See https://huggingface.co/docs/transformers/en/model_doc/auto#auto-classes
+  - If you are the owner of the model architecture code, please modify your model class such that it inherits from `GenerationMixin` (after `PreTrainedModel`, otherwise you'll get an exception).
+  - If you are not the owner of the model architecture class, please contact the model code owner to update it.
+Loading submission (model loading is not timed): /public/home/xdzs2026_b0651/progen2-contest/mlp_fusion
+Loaded in 4.955s
+
+[load1_b1_l32_g256] warmup: B=1, L=32, G=256
+[load1_b1_l32_g256] time=8.7233s, same=256/256, consistency=100.00%
+
+[load2_b8_l32_g256] warmup: B=8, L=32, G=256
+[load2_b8_l32_g256] time=8.7059s, same=2048/2048, consistency=100.00%
+
+[load3_b4_l32_g512] warmup: B=4, L=32, G=512
+[load3_b4_l32_g512] time=17.5732s, same=2048/2048, consistency=100.00%
+
+[load4_b4_l512_g64] warmup: B=4, L=512, G=64
+[load4_b4_l512_g64] time=2.3106s, same=256/256, consistency=100.00%
+
+Saved: /public/home/xdzs2026_b0651/progen2-contest/data/runs/20261030T130314Z-feat-mlp-optimization-1Ahe9GzD/result.json
+PUBLIC_INTERFACE_TEST_PASSED (100% match with the public FP32 reference)
+四项任务测试完成，结果已保存。
+Saved run to: /root/progen2-contest/data/runs/20261030T130314Z-feat-mlp-optimization-1Ahe9GzD (exit code 0)

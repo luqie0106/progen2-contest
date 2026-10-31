@@ -1,0 +1,6 @@
+candidate=custom-gelu
+dtype=float32
+order=A1,B1,B2,A2
+entry=run_recorded_test.sh
+warmup=1
+repeat=1

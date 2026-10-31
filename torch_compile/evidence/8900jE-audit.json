@@ -1,0 +1,3969 @@
+{
+  "schema_version": 1,
+  "run_folder": "torch-compile.compile-mlp.default.auto.8900jE",
+  "local_evidence_root": "/Users/hualaiwu/Documents/progen2_contest/data/data/torch-compile.compile-mlp.default.auto.8900jE",
+  "server_evidence_root": "/root/progen2-contest/data/torch-compile.compile-mlp.default.auto.8900jE",
+  "git_commit": "d46ef3bfb226c879cf5294e67210b3dde2293f02",
+  "settings": {
+    "scope": "compile-mlp",
+    "mode": "default",
+    "dynamic": "auto"
+  },
+  "loads": [
+    {
+      "load_id": "load1_b1_l32_g256",
+      "batch": 1,
+      "prefix_tokens": 32,
+      "new_tokens": 256,
+      "baseline": {
+        "times_s": [
+          9.028938299044967,
+          9.021356912795454,
+          9.023293132893741,
+          9.012334587983787,
+          9.019150577951223
+        ],
+        "mean_s": 9.021014702133835,
+        "min_s": 9.012334587983787,
+        "max_s": 9.028938299044967,
+        "sample_cv_pct": 0.06718029314831321,
+        "output_tokens_per_s": 28.3781823279199,
+        "same_total": [
+          [
+            256,
+            256
+          ],
+          [
+            256,
+            256
+          ],
+          [
+            256,
+            256
+          ],
+          [
+            256,
+            256
+          ],
+          [
+            256,
+            256
+          ]
+        ]
+      },
+      "compile_mlp": {
+        "times_s": [
+          9.008974608965218,
+          9.007915816968307,
+          9.007846615975723,
+          9.015866040019318,
+          9.042423404986039
+        ],
+        "mean_s": 9.01660529738292,
+        "min_s": 9.007846615975723,
+        "max_s": 9.042423404986039,
+        "sample_cv_pct": 0.1642736355314041,
+        "output_tokens_per_s": 28.39206015531192,
+        "same_total": [
+          [
+            256,
+            256
+          ],
+          [
+            256,
+            256
+          ],
+          [
+            256,
+            256
+          ],
+          [
+            256,
+            256
+          ],
+          [
+            256,
+            256
+          ]
+        ]
+      },
+      "elapsed_change_pct": -0.048879254679312645,
+      "delta_us_per_generated_step_per_layer_27": -0.6379347151207244,
+      "normalization_note": "Arithmetic normalization only; includes prefill, not measured MLP self latency."
+    },
+    {
+      "load_id": "load2_b8_l32_g256",
+      "batch": 8,
+      "prefix_tokens": 32,
+      "new_tokens": 256,
+      "baseline": {
+        "times_s": [
+          8.988206713926047,
+          8.998320200946182,
+          9.004197730915621,
+          8.990037690848112,
+          8.987568970071152
+        ],
+        "mean_s": 8.993666261341422,
+        "min_s": 8.987568970071152,
+        "max_s": 9.004197730915621,
+        "sample_cv_pct": 0.08108463584500994,
+        "output_tokens_per_s": 227.71581027007522,
+        "same_total": [
+          [
+            2048,
+            2048
+          ],
+          [
+            2048,
+            2048
+          ],
+          [
+            2048,
+            2048
+          ],
+          [
+            2048,
+            2048
+          ],
+          [
+            2048,
+            2048
+          ]
+        ]
+      },
+      "compile_mlp": {
+        "times_s": [
+          9.31645021517761,
+          9.395812562201172,
+          9.29967940109782,
+          9.292475293157622,
+          9.313323489855975
+        ],
+        "mean_s": 9.32354819229804,
+        "min_s": 9.292475293157622,
+        "max_s": 9.395812562201172,
+        "sample_cv_pct": 0.4458619013042866,
+        "output_tokens_per_s": 219.65886353135429,
+        "same_total": [
+          [
+            2048,
+            2048
+          ],
+          [
+            2048,
+            2048
+          ],
+          [
+            2048,
+            2048
+          ],
+          [
+            2048,
+            2048
+          ],
+          [
+            2048,
+            2048
+          ]
+        ]
+      },
+      "elapsed_change_pct": 3.6679360938106864,
+      "delta_us_per_generated_step_per_layer_27": 47.72597380738093,
+      "normalization_note": "Arithmetic normalization only; includes prefill, not measured MLP self latency."
+    },
+    {
+      "load_id": "load3_b4_l32_g512",
+      "batch": 4,
+      "prefix_tokens": 32,
+      "new_tokens": 512,
+      "baseline": {
+        "times_s": [
+          18.119015550939366,
+          18.097683663945645,
+          18.075654861982912,
+          18.09080979297869,
+          18.075067340163514
+        ],
+        "mean_s": 18.091646242002025,
+        "min_s": 18.075067340163514,
+        "max_s": 18.119015550939366,
+        "sample_cv_pct": 0.10028916985687904,
+        "output_tokens_per_s": 113.20141752746144,
+        "same_total": [
+          [
+            2048,
+            2048
+          ],
+          [
+            2048,
+            2048
+          ],
+          [
+            2048,
+            2048
+          ],
+          [
+            2048,
+            2048
+          ],
+          [
+            2048,
+            2048
+          ]
+        ]
+      },
+      "compile_mlp": {
+        "times_s": [
+          18.768779256148264,
+          18.72808629204519,
+          18.588053812040016,
+          18.570485712960362,
+          18.536074868170545
+        ],
+        "mean_s": 18.638295988272876,
+        "min_s": 18.536074868170545,
+        "max_s": 18.768779256148264,
+        "sample_cv_pct": 0.554081253484799,
+        "output_tokens_per_s": 109.88128964625261,
+        "same_total": [
+          [
+            2048,
+            2048
+          ],
+          [
+            2048,
+            2048
+          ],
+          [
+            2048,
+            2048
+          ],
+          [
+            2048,
+            2048
+          ],
+          [
+            2048,
+            2048
+          ]
+        ]
+      },
+      "elapsed_change_pct": 3.021558894965204,
+      "delta_us_per_generated_step_per_layer_27": 39.54352909945397,
+      "normalization_note": "Arithmetic normalization only; includes prefill, not measured MLP self latency."
+    },
+    {
+      "load_id": "load4_b4_l512_g64",
+      "batch": 4,
+      "prefix_tokens": 512,
+      "new_tokens": 64,
+      "baseline": {
+        "times_s": [
+          2.38294000714086,
+          2.379436596063897,
+          2.38208868005313,
+          2.3813218839932233,
+          2.3814856179524213
+        ],
+        "mean_s": 2.381454557040706,
+        "min_s": 2.379436596063897,
+        "max_s": 2.38294000714086,
+        "sample_cv_pct": 0.0543432866157278,
+        "output_tokens_per_s": 107.49732731331903,
+        "same_total": [
+          [
+            256,
+            256
+          ],
+          [
+            256,
+            256
+          ],
+          [
+            256,
+            256
+          ],
+          [
+            256,
+            256
+          ],
+          [
+            256,
+            256
+          ]
+        ]
+      },
+      "compile_mlp": {
+        "times_s": [
+          2.426770827965811,
+          2.423699946142733,
+          2.421917258994654,
+          2.426023143110797,
+          2.4262310180347413
+        ],
+        "mean_s": 2.424928438849747,
+        "min_s": 2.421917258994654,
+        "max_s": 2.426770827965811,
+        "sample_cv_pct": 0.0846789878828453,
+        "output_tokens_per_s": 105.57012565757707,
+        "same_total": [
+          [
+            256,
+            256
+          ],
+          [
+            256,
+            256
+          ],
+          [
+            256,
+            256
+          ],
+          [
+            256,
+            256
+          ],
+          [
+            256,
+            256
+          ]
+        ]
+      },
+      "elapsed_change_pct": 1.8255180087527467,
+      "delta_us_per_generated_step_per_layer_27": 25.15849641726909,
+      "normalization_note": "Arithmetic normalization only; includes prefill, not measured MLP self latency."
+    }
+  ],
+  "benchmark_files": {
+    "baseline": "bench/baseline/20261029T023958Z-feat-torch-compile-_l0gktab/result.json",
+    "compile_mlp": "bench/compile-mlp/20261029T024522Z-feat-torch-compile-98c00bsh/result.json"
+  },
+  "compile_summary": {
+    "entrypoints": 27,
+    "backend_invocations": 108,
+    "backend_compile_s": 25.77621854096651,
+    "retained_frame_metrics": 64
+  },
+  "diagnostic_reuse": [
+    {
+      "load_id": "load1_b1_l32_g256",
+      "reuse_mean_s": 9.046398541890085,
+      "reuse_no_new_compilation": true
+    },
+    {
+      "load_id": "load2_b8_l32_g256",
+      "reuse_mean_s": 9.251213096897118,
+      "reuse_no_new_compilation": true
+    },
+    {
+      "load_id": "load3_b4_l32_g512",
+      "reuse_mean_s": 18.548263673321344,
+      "reuse_no_new_compilation": true
+    },
+    {
+      "load_id": "load4_b4_l512_g64",
+      "reuse_mean_s": 2.4318693010136485,
+      "reuse_no_new_compilation": true
+    }
+  ],
+  "profile_options": {
+    "submission": "torch_compile",
+    "device": "cuda:0",
+    "load": [
+      "load1_b1_l32_g256"
+    ],
+    "output_root": "/root/progen2-contest/data/torch-compile.compile-mlp.default.auto.8900jE/profile",
+    "trace": false,
+    "module_scopes": true,
+    "activities": "cpu+cuda",
+    "profile_tokens": 8,
+    "measure_unprofiled": false,
+    "module_report": false,
+    "module_sort": "dcu_self",
+    "module_top": 30,
+    "module_expand": null,
+    "module_kernels": false
+  },
+  "profile_loads": [
+    {
+      "id": "load1_b1_l32_g256",
+      "status": "completed",
+      "benchmark_new_tokens": 256,
+      "profile_new_tokens": 8,
+      "scope": "short_window_diagnostic",
+      "reference_comparison": "prefix_only",
+      "current_phase": "device_events_and_csv",
+      "phase_started_utc": "2026-10-29T02:52:08.997567+00:00",
+      "phase_times_s": {
+        "validate_inputs": 0.000317906029522419,
+        "warmup": 19.064365033060312,
+        "profile_prepare": 0.004422221099957824,
+        "profiler_initialization": 7.939105853438377e-05,
+        "profiler_start": 0.0005422311369329691,
+        "profile_initial_synchronize": 5.504116415977478e-05,
+        "generate": 0.5361815479118377,
+        "dcu_synchronize": 5.0001079216599464e-05,
+        "profiler_stop_and_collect": 5.827887193998322,
+        "validate_outputs": 2.5981105864048004e-05,
+        "key_averages": 6.209586535813287,
+        "csv_write": 0.013474176172167063,
+        "events_access": 6.109941750764847e-06,
+        "device_events_and_csv": 0.3315372229553759
+      },
+      "module_scopes": true,
+      "profiled_wall_time_s": 0.5362248390447348,
+      "same": 8,
+      "total": 8,
+      "consistency_rate": 1.0,
+      "self_cpu_sum_us": 555231.2569999996,
+      "self_device_sum_us": 1064719.18200001,
+      "event_count": 499,
+      "device_activity_count": 9309,
+      "device_activity_sum_us": 79118.33800000389,
+      "device_annotation_count_excluded": 1329,
+      "device_activity_status": "recorded",
+      "device_timing_status": "recorded"
+    }
+  ],
+  "profile_cpu_rows": {
+    "TorchDynamo Cache Lookup": {
+      "name": "TorchDynamo Cache Lookup",
+      "calls": "216",
+      "self_cpu_us": "3566.2889999999497",
+      "self_cpu_pct": "0.6423069585940029",
+      "total_cpu_us": "3566.2889999999497",
+      "total_cpu_pct": "0.6423069585940029",
+      "self_device_us": "0.0",
+      "self_device_pct": "0.0",
+      "total_device_us": "0.0",
+      "total_device_pct": "0.0"
+    },
+    "Torch-Compiled Region": {
+      "name": "Torch-Compiled Region",
+      "calls": "216",
+      "self_cpu_us": "23982.518999999393",
+      "self_cpu_pct": "4.3193748006156305",
+      "total_cpu_us": "50559.18599999968",
+      "total_cpu_pct": "9.105968974653694",
+      "self_device_us": "0.0",
+      "self_device_pct": "0.0",
+      "total_device_us": "26099.662000000324",
+      "total_device_pct": "2.45131884925504"
+    }
+  },
+  "generated_wrapper_count": 216,
+  "kernel_variants": [
+    {
+      "shape_stride_assertions": [
+        "assert_size_stride(arg0_1, (6144, 1536), (1536, 1))",
+        "assert_size_stride(arg1_1, (6144, ), (1, ))",
+        "assert_size_stride(arg2_1, (1536, 6144), (6144, 1))",
+        "assert_size_stride(arg3_1, (1536, ), (1, ))",
+        "assert_size_stride(arg6_1, (s0, s1, 1536), (1536*s1, 1536, 1))"
+      ],
+      "size_hints": [
+        "131072"
+      ],
+      "representative": {
+        "file": "cache/inductor/2c/c2cozb752yefekfzybhfjs2undqmnnduaw5sb6a25mvhjadmv4ix.py",
+        "call_start_line": 88,
+        "addmm_calls": 2,
+        "allocations": 2,
+        "explicit_copy_calls": 0,
+        "triton_load_sites": 1,
+        "triton_store_sites": 1,
+        "in_place_gelu": true
+      },
+      "files": [
+        "cache/inductor/2c/c2cozb752yefekfzybhfjs2undqmnnduaw5sb6a25mvhjadmv4ix.py",
+        "cache/inductor/2l/c2lbqumtmr52c6evkirldfyxsxx3kcp5n4ansh77uspjb5ca22kc.py",
+        "cache/inductor/2q/c2q3rlgcbxk22xdggy7pbo3rwgb7fifgo66id3w4s57fjpl6yode.py",
+        "cache/inductor/2q/c2qy5eetlefk32cb3mxg6tyzs7by52f5b62f5oxkklgkwtrqp652.py",
+        "cache/inductor/33/c33xdtk4u4gw25i4irmnm6z3zhx6wkh7ejmvi3pxaydxplnbeedo.py",
+        "cache/inductor/34/c34ufhst65s4vz75sy6nkvncyabiuwamgnpoidgg7edqgbackvax.py",
+        "cache/inductor/4i/c4igkpmdc4icjdakxg3vcexv5syo5s6k4ofxtye5vawphqzvcnrg.py",
+        "cache/inductor/4q/c4qs5gvpeurz73nl6jqtadxbq5wnc6jat6j2zkzcaxkeq57pctcb.py",
+        "cache/inductor/7i/c7ibtmxjoebjh3jnrt2eehj333mx725qnausrqeayqlbsaiutp6j.py",
+        "cache/inductor/b7/cb7ixlybrrumvwtiymalkxxzvbtdsig4nm2ckfe75ocl52h3mu24.py",
+        "cache/inductor/dq/cdqtlk2afgstzkqe2f7lntlpebszbmtqgqykm3urjcvor3qvxtr4.py",
+        "cache/inductor/eo/ceobschorbax3x3xal6nsh2xgojgowpfjqmz6y5lxdixhuriemjl.py",
+        "cache/inductor/go/cgolp2jgh2uuif7sqjmcwlppfv7gi6bevtg5svgkhiiics5dxr4v.py",
+        "cache/inductor/gr/cgrpadmgxl5rjfwdtqcwdkjumt5cxg63chtmlkb4q46cr6yyu455.py",
+        "cache/inductor/ip/cipphoak3wktnenburqfm2drmojciw2hgkfnt3kah4hhxjtk3fug.py",
+        "cache/inductor/jc/cjczpn7huhga5zmpja5ymydiqd74emsvgtvxb6h65f43gv6yqavr.py",
+        "cache/inductor/k4/ck4z42yl7klda37lnib56lteurht6opmiaztzsiawplpopu7cosb.py",
+        "cache/inductor/l3/cl3xfkcegtc3maog5de2lfl47xsjmk3rl5k6elqaflzczxbqcpoi.py",
+        "cache/inductor/nf/cnfmk2rnh564xzqrir7agck37esrit6o2whrw2eiqgwmmhnwlpt2.py",
+        "cache/inductor/p2/cp2g2w25ocplti3sn77gw7v7jxdw46lu7ag4ye4ikhrtfg4dfat2.py",
+        "cache/inductor/pi/cpixuzu3decgue5sfbiph7xd5zuxulz7qqxmyz62ctwjbnapjhxw.py",
+        "cache/inductor/po/cporzevfgkibiboygp5qplmqkxs6m2ltdis7b5orag7hgflodig3.py",
+        "cache/inductor/sf/csfbtmswepi57nv26qx5vp2al5wgsfoisz7a2dpeuzg5p2qwhzsr.py",
+        "cache/inductor/sj/csjgr275ruw5zmjqlrkyoj2wudugsbiubbzsyktw52q6wlegz6lh.py",
+        "cache/inductor/ug/cuglhzkglpqxuphu4tirj7bfkrz6475vqaj6ovxgn36g6mvhl6hd.py",
+        "cache/inductor/up/cupxkgj5vkvdvdlaqohmkhylssgebvousel3u635rwximprjyzcj.py",
+        "cache/inductor/yr/cyrgzftgrot4x6d4rdwly7m3nqkefejnv2zjdmpejwzgrmfrbl45.py"
+      ]
+    },
+    {
+      "shape_stride_assertions": [
+        "assert_size_stride(arg0_1, (6144, 1536), (1536, 1))",
+        "assert_size_stride(arg1_1, (6144, ), (1, ))",
+        "assert_size_stride(arg2_1, (1536, 6144), (6144, 1))",
+        "assert_size_stride(arg3_1, (1536, ), (1, ))",
+        "assert_size_stride(arg5_1, (s0, 1, 1536), (1536, 1536, 1))"
+      ],
+      "size_hints": [
+        "65536"
+      ],
+      "representative": {
+        "file": "cache/inductor/2i/c2igo3hapi7c6snk35phwny7scpmgv6rfbya42b6yp3vyz7yecbk.py",
+        "call_start_line": 88,
+        "addmm_calls": 2,
+        "allocations": 2,
+        "explicit_copy_calls": 0,
+        "triton_load_sites": 1,
+        "triton_store_sites": 1,
+        "in_place_gelu": true
+      },
+      "files": [
+        "cache/inductor/2i/c2igo3hapi7c6snk35phwny7scpmgv6rfbya42b6yp3vyz7yecbk.py",
+        "cache/inductor/32/c32a5w5ywviixegwdmqv2w4owjdcnpkd6shjrpgpwxyr7gpu7jm7.py",
+        "cache/inductor/4b/c4blbroeqmm5dzz3c3kky7pmwrliv7s7ofuyjuljaqqwdr6kzptg.py",
+        "cache/inductor/5x/c5xsl7psz43rwurgvvu33tvjwvbtmhauk7owvrnewv733u7i624h.py",
+        "cache/inductor/63/c63nvar5iybbsrbz3ole636wqk7nhfw6rwfd6khamsx55nsdz73w.py",
+        "cache/inductor/6y/c6yxvnksrfxiynndnsuxqp4zqup5shpqjkwbxiey2dbsphrr4yxt.py",
+        "cache/inductor/ao/caolqd2axuxozc2guvsjpixlftj5y3wnrgcwfw5zt7tffgxhuiq5.py",
+        "cache/inductor/h3/ch3mw3gyhrhougsyg4ho3rllhge2qnvbjo76rd3utjiugnlx7y3d.py",
+        "cache/inductor/ik/cikzvkcr6j6cqpdapn2qwukjg2cqqlmxnssw7r4hkri6xx5xw4s7.py",
+        "cache/inductor/jl/cjlaypdspzio4v64ya4ydijewzixgi2g3cefkoyquoeantpy7beh.py",
+        "cache/inductor/jo/cjoyv6isi73wruwefy3mbztppmvgcgyvrxoa2llxial4psr5t4vw.py",
+        "cache/inductor/jr/cjr6xqnjtppfafocegpa4kgm3ffc43d3hpn7nwhmfli6rsmngdor.py",
+        "cache/inductor/l2/cl2liqmsxyn4vl6vptkq2nyw3wquzfpok27b32rmceforvox5j3y.py",
+        "cache/inductor/nh/cnhntppgqtv2jwlgiizt3ngjfvarvo6ov2luyz5ar4ug3ero5vs5.py",
+        "cache/inductor/og/cogdov77r4hndprk2hyimjw7xpbmfafqp3ziyoqcorq46tsshaha.py",
+        "cache/inductor/oo/cooec7sjirkd4m3wvfkuya2dtcmausnztxxmnsgobm3x2amft57j.py",
+        "cache/inductor/pu/cpuv2slp2iheztmykypvytkj42wzxkmimrsdkvdlaq2wgz7j2nqm.py",
+        "cache/inductor/q4/cq4aggzu6wa6cgbtzh4roupzfjvjbzvappw27dz2gamwxz2p6oqr.py",
+        "cache/inductor/qq/cqqnkaszellp5u2bk3mew6qeg3tqiew4s2tvfzyaxcbq2aw5gx5w.py",
+        "cache/inductor/qq/cqqtoltd7xzgbmz63rialzqvapvm3qtar4dtsowmlg4wvprw5j3d.py",
+        "cache/inductor/st/cstpkduacrg7eziqsb2f6j6jiiychqdv6qynfgm6f4cxbtaehnco.py",
+        "cache/inductor/tt/ctt7tuj42hutihlyss26gbcdsh4yhikvb7rpoocddjpv5kvolsrn.py",
+        "cache/inductor/w6/cw65r5um2ljw6qj7ic7fsvpo2lqkgxqnjof2lb73scg2mrtrzicn.py",
+        "cache/inductor/wy/cwyhyjoiiuao42tkm4sazbzgtqkzx4iz5b24adci766xra7rs4al.py",
+        "cache/inductor/x5/cx53qeiyrqiclggvcttmcjjwledcwqt4ou6vx3jwhcjznvzk7vq3.py",
+        "cache/inductor/y7/cy7v5t5alm6g4zzdv42cvcdzmmwskewsijy32waubvisnbos7w4c.py",
+        "cache/inductor/yv/cyvizghozey4k6yogs36go6xirrxvwuiymyg4sdqcsg4psnzudix.py"
+      ]
+    },
+    {
+      "shape_stride_assertions": [
+        "assert_size_stride(arg0_1, (6144, 1536), (1536, 1))",
+        "assert_size_stride(arg1_1, (6144, ), (1, ))",
+        "assert_size_stride(arg2_1, (1536, 6144), (6144, 1))",
+        "assert_size_stride(arg3_1, (1536, ), (1, ))",
+        "assert_size_stride(arg4_1, (1, 32, 1536), (49152, 1536, 1))"
+      ],
+      "size_hints": [
+        "262144"
+      ],
+      "representative": {
+        "file": "cache/inductor/2n/c2n4y3s2nbwc3zugssrl2cvjh2ca2gxjrmz3hjxkefg55dwyqhcj.py",
+        "call_start_line": 89,
+        "addmm_calls": 2,
+        "allocations": 2,
+        "explicit_copy_calls": 0,
+        "triton_load_sites": 1,
+        "triton_store_sites": 1,
+        "in_place_gelu": true
+      },
+      "files": [
+        "cache/inductor/2n/c2n4y3s2nbwc3zugssrl2cvjh2ca2gxjrmz3hjxkefg55dwyqhcj.py",
+        "cache/inductor/2v/c2vorhae5pcfisiy4ch2kyywnk6546s24pmvyzjoyghcxn5fre2q.py",
+        "cache/inductor/2w/c2w7i3jooiayupbv7g5ozzyowhk35zrtkayrjpqzdpwxcwhsne4u.py",
+        "cache/inductor/47/c472dicl5laqulsliciwuxdwjsgdeslit244z5mlee5wvgnynilz.py",
+        "cache/inductor/5z/c5z3le5vz6lnn4sltuj67xaitedadu3hm3mzkk3w7lk6rhkfhlu6.py",
+        "cache/inductor/7p/c7ppdzbrqavehh6ouwcwz7p5ozs2x63gqj7a7yb7jopzncmqe54r.py",
+        "cache/inductor/7s/c7suej4a56ef7ozmr5asflj7od62qcnrpzyqh6cbsm2clsbw6q65.py",
+        "cache/inductor/bw/cbwo4qigtol2v5zipvowkuw4ublixae6cs43ino4p3phdtaiuhyk.py",
+        "cache/inductor/cc/cccgeiivryk2jauvyjnbwezmghek4657yhkiqwizgwogavjlbz54.py",
+        "cache/inductor/f7/cf7ovusjufprmihnblxkmxlsphl2cvlic7ivdx4ijtvrvrblj4pt.py",
+        "cache/inductor/fh/cfhzogklyxz7w563iq4yftnnmxjipm7y63gxtziz2fp2olokctqv.py",
+        "cache/inductor/i7/ci7kyhnmrs4rngh73apdve4cgf54lyzgzsqkrnxpgkbdqiyziknw.py",
+        "cache/inductor/jo/cjotihzvwxhhjiyki25u6dnxyz77lljyunwqgz2dfmwc43fr4oeh.py",
+        "cache/inductor/ky/ckydito6hfzxv3w5febzd2ujll2pazqb64eji4xzrksjwt3mw65e.py",
+        "cache/inductor/m4/cm4e5zazlk6cjrwyawkqrw2or6rh445vi7w6an3472yhx6uel3tq.py",
+        "cache/inductor/nz/cnzdpqwu2slm74n7s5czxv5x6ywgzn5jqhaddrpqdlaud64xvcut.py",
+        "cache/inductor/on/con55in5haivwxjuewlsy5jh6r73b2em333wp2dnh7aih7nttejc.py",
+        "cache/inductor/ow/cowjgnktrnpawp4vpogkgukrpocmmphhh4b77cie2pjqaxefc6m5.py",
+        "cache/inductor/p4/cp4brbf62iejcz4rxuitnxdnxukjtlnl57wx6bps4b52rv3zhyhu.py",
+        "cache/inductor/pd/cpd47ulmhvrnqnj3itzo6nsqojef77y6mjugfdpun5n77qgbntfm.py",
+        "cache/inductor/qi/cqivsfctnh2itmb53jw7c2qf5ktcj5ts7rpckgxymbqbuok4qmp5.py",
+        "cache/inductor/rb/crbdjgumwaqmfmi4mnigaroqrwr6iy4hd6wmafkp4u6z6h6va45k.py",
+        "cache/inductor/rm/crmlulkqwmmt6jblkkove3pzviw6qzkjqsxsqv4schw2ycy6u7iz.py",
+        "cache/inductor/vd/cvd27ji2vyw5x4qikirpopz2rh3o6zztxdekslc3sopatmkw7qna.py",
+        "cache/inductor/wz/cwzs3zr2xrs5na2ax5yqc5r67zhr6suqwbwf3mb3qn5f6fzw5c3g.py",
+        "cache/inductor/xv/cxv7rbh4ccbegzwdz34mr2iycpnjkudobguz75gbxjbdtj6yc5o2.py",
+        "cache/inductor/zi/czib65f3twts4food3kykhesf7rt77ynelovqwmpl4lroaj7enry.py"
+      ]
+    },
+    {
+      "shape_stride_assertions": [
+        "assert_size_stride(arg0_1, (6144, 1536), (1536, 1))",
+        "assert_size_stride(arg1_1, (6144, ), (1, ))",
+        "assert_size_stride(arg2_1, (1536, 6144), (6144, 1))",
+        "assert_size_stride(arg3_1, (1536, ), (1, ))",
+        "assert_size_stride(arg6_1, (s0, s1, 1536), (1536*s1, 1536, 1))"
+      ],
+      "size_hints": [
+        "2097152"
+      ],
+      "representative": {
+        "file": "cache/inductor/34/c34hdwh4nxr6psa5turhflawzsqq76fgzrjm7tb7pjhgtbgx3u3d.py",
+        "call_start_line": 88,
+        "addmm_calls": 2,
+        "allocations": 2,
+        "explicit_copy_calls": 0,
+        "triton_load_sites": 1,
+        "triton_store_sites": 1,
+        "in_place_gelu": true
+      },
+      "files": [
+        "cache/inductor/34/c34hdwh4nxr6psa5turhflawzsqq76fgzrjm7tb7pjhgtbgx3u3d.py",
+        "cache/inductor/6l/c6lknjinkbullvdcohbrq5e2t57tvqmu5nlcyakmnu3iz6pllfzs.py",
+        "cache/inductor/7b/c7bycicziven53ppes6zuknnll5yqdydb2q4g2ftptxssufjyrhx.py",
+        "cache/inductor/a2/ca2nah64lpmbwv6fzo5yzjrv52tco2dv3m5k7xoonszx5vjlcvmg.py",
+        "cache/inductor/a7/ca7nx7ejywacbiotagskccrgjfvhtgmeyu52wmoc45pftgntzuhr.py",
+        "cache/inductor/c5/cc5slra7rjqhniemveubd2ne7ic5hhr4lb5bfj5f6ggwcr6i6wom.py",
+        "cache/inductor/d5/cd5wnqklt7aluiafkybsce3hlvu5mtoqbpb4wrbdlo2wm5hefc5c.py",
+        "cache/inductor/eq/ceqbvvk66ftbqbx66bsikny7gunouvtao5ad777isd4l32ag5h3c.py",
+        "cache/inductor/gq/cgqqmhq26y2ofeiadkczx5bei7lhzuyv2qaywlwbs3kdq47zyot5.py",
+        "cache/inductor/hg/chgoolkzu6pmen6afihcbwjjjxhqeamamap5jesxqjp2uy6kelsk.py",
+        "cache/inductor/jm/cjml6lgtidsulmiiaorjg7uov6agtb72xlstwi2cjxwmmgwcbu63.py",
+        "cache/inductor/ju/cjutrq62iub4xgb262nggoghcit4thqhmjhat3yzaxnaof2hlk4w.py",
+        "cache/inductor/ky/ckygqjgc76743gntthkfrkblx7dogiqwg3ox4nfjgeoysx75wlfc.py",
+        "cache/inductor/md/cmdvt4rznp7yyyxcy53cw5haha6mygnty4dehx5aa3hu2yzrmxoc.py",
+        "cache/inductor/n4/cn44iw5wwvbc2b42wu6lfaebt4y6e7vjjc2cy6iydid3d3aiat3b.py",
+        "cache/inductor/o5/co52lajvninb6f7az2xdo4aorxyij4pisuv7ypmyyvofp2ivumev.py",
+        "cache/inductor/oj/cojezzucrqodhpigy6ko4fnpdktlhia4oeg32mzmlp3suliq3moa.py",
+        "cache/inductor/r7/cr7in3555qa7f3hxbh27d3mpcx3jdxnffx7q4kr64mzrry2wgpul.py",
+        "cache/inductor/ra/crakw5yfvgzsrxkty3l47zpfmhwn2o57ttgccz7zryk54n6rduav.py",
+        "cache/inductor/ri/crionefz6h2w4yltvyhkpjelzr5d7ksjy2mtatdnungshsbu4e4g.py",
+        "cache/inductor/se/cse4liqahc4hswrgduhdp7f6inyai4lvq3u6p5l32yyg25peqqvv.py",
+        "cache/inductor/sy/csyicyzol5uyrcuygerovsasaxzsqy4rklceod7end4pxza4avdm.py",
+        "cache/inductor/us/cusqsktwprmgvqaefodw5zcwjqjwyxttfoqqar7xd4vlrde3yjw4.py",
+        "cache/inductor/vp/cvprs2ozdfurorsbic7g25gdapyt2ykg5cjyw44lhs7vij4skrzq.py",
+        "cache/inductor/xc/cxcm3vuzirjaqossu5nuspadbc7t2gyirbnuyr6k75v2rmbjvsjd.py",
+        "cache/inductor/yx/cyxerclvlbtfiqwcczwex7x2orl2ymcdouq4k2nbn3tzv425xdov.py",
+        "cache/inductor/zs/czsp34wvngtmraaqrcbljuq7uxhlo3gd2dndkntwws5jz4xcvlkx.py"
+      ]
+    },
+    {
+      "shape_stride_assertions": [
+        "assert_size_stride(arg0_1, (6144, 1536), (1536, 1))",
+        "assert_size_stride(arg1_1, (6144, ), (1, ))",
+        "assert_size_stride(arg2_1, (1536, 6144), (6144, 1))",
+        "assert_size_stride(arg3_1, (1536, ), (1, ))",
+        "assert_size_stride(arg4_1, (1, 1, 1536), (1536, 1536, 1))"
+      ],
+      "size_hints": [
+        "8192"
+      ],
+      "representative": {
+        "file": "cache/inductor/34/c34zm7rtv2mxdkxrwp74lj5nqxfzukiostsastaip65qyytvj2ul.py",
+        "call_start_line": 89,
+        "addmm_calls": 2,
+        "allocations": 2,
+        "explicit_copy_calls": 0,
+        "triton_load_sites": 1,
+        "triton_store_sites": 1,
+        "in_place_gelu": true
+      },
+      "files": [
+        "cache/inductor/34/c34zm7rtv2mxdkxrwp74lj5nqxfzukiostsastaip65qyytvj2ul.py",
+        "cache/inductor/73/c73xenb7pr7azn6xnty7q4oosaggriwvko4rvo5n56yvvfm6kv3k.py",
+        "cache/inductor/7h/c7hbvaarsqomnh4nni43tmt5334xqi7hjseie4nfknestvgme752.py",
+        "cache/inductor/ay/cayh57j4fcmffp5juv6zje7bje62swx6ejp5crlurhfvydilip5x.py",
+        "cache/inductor/ck/cckngddepuybziynxxokqse6jku776hah4ndetzb6qkzt2d4l2z7.py",
+        "cache/inductor/dy/cdyzsf7jqrjiqpd2bwx33s3y4p6jc2kdon676qfig5geits5fxbl.py",
+        "cache/inductor/ev/cevoiwoo5zyvtpw3s3nalsx2dxwieueslzv437jppdgexxermn7g.py",
+        "cache/inductor/fi/cfi7o25iaq4y5omv6yusl5lfltxutbj652fetcwybvb6mrqgzr4t.py",
+        "cache/inductor/fi/cfivadzoamabquetnrbq6zk6mn2p3ejs2jvsp2mbnnur6nl32yf2.py",
+        "cache/inductor/fs/cfs3dbqgshnowmsq47k4obyl2mmglq635usczooffakfqm76dfrd.py",
+        "cache/inductor/gg/cgg47m3eoaghreavyqsdkbrrujjwuzrotbqey6ljqeyurchd4gu6.py",
+        "cache/inductor/gg/cggmp4ew6fjdtnk56z3cumyktrnuhngtddkfqotwlv4jcqyy5h7d.py",
+        "cache/inductor/iq/ciqzu4lclhv3z4xb53w4iczkbi34dck7vmu3seesdqxykc6xop5l.py",
+        "cache/inductor/j2/cj2hevvzn4s2ea7yurx5ncekeee7jamluyozlr35cafqlpkvyfbh.py",
+        "cache/inductor/kv/ckvkd6pmy6ggnuig4yyulwhogbwy5mortlkucaqxktjek7ffszuk.py",
+        "cache/inductor/lo/clokytwnhgxcsan3wx3hifzailipqopxhcaf4gyymvk44wwd4d2c.py",
+        "cache/inductor/qw/cqwrhamjtmxxtr75z2kydlwbzbi6zw5jssjkcpdl3k4exnyycg7w.py",
+        "cache/inductor/re/creuu5cotayb7bdkcxd6rctwsacu5562nghyms2zreuqzvyzjyib.py",
+        "cache/inductor/rg/crgvyv2bwqvw5lfuwnjenhn7jst33qk3d6tmmgejhbbyivwttjw4.py",
+        "cache/inductor/s6/cs6erfkqusbkbkqdlhe6eyr5xcbxaowlk7lpydvhsl37rxdrjhrz.py",
+        "cache/inductor/tq/ctqc6z3ipqot6m67alyqbble77n6dhqzg23tc25d2ok4gdgqjvdu.py",
+        "cache/inductor/uc/cucmmaf53iw7a5wzalb2xqoz2hysegnjje657fyf5qydexvr3ahp.py",
+        "cache/inductor/y5/cy5kbu7qsytjm4sx6n45mk37pm57dhuomp4dlfahtlgf3sej6ay5.py",
+        "cache/inductor/z6/cz6nyml7v6pxx47spf5mqacwgesgloyyy7i7pia62w232rvoss4n.py",
+        "cache/inductor/zj/czjcvtyikzakmeiryjwanvu3g7rjd6d5ajkx6fwxzli6v33autb3.py",
+        "cache/inductor/zk/czkvudztjno7k3cbbikgyk2unq2odh4s6e2iclpxarxdnidr2o4d.py",
+        "cache/inductor/zw/czwp6rh5izjgudelgefnsi2eybt2jkjomi32fd22dsxg4szor3q3.py"
+      ]
+    },
+    {
+      "shape_stride_assertions": [
+        "assert_size_stride(arg0_1, (6144, 1536), (1536, 1))",
+        "assert_size_stride(arg1_1, (6144, ), (1, ))",
+        "assert_size_stride(arg2_1, (1536, 6144), (6144, 1))",
+        "assert_size_stride(arg3_1, (1536, ), (1, ))",
+        "assert_size_stride(arg5_1, (1, s0, 1536), (1536*s0, 1536, 1))"
+      ],
+      "size_hints": [
+        "32768"
+      ],
+      "representative": {
+        "file": "cache/inductor/3p/c3p2yvp6djsa7ezpr755r6v4oslv546bsiz4xzshypytg4cjn5en.py",
+        "call_start_line": 88,
+        "addmm_calls": 2,
+        "allocations": 2,
+        "explicit_copy_calls": 0,
+        "triton_load_sites": 1,
+        "triton_store_sites": 1,
+        "in_place_gelu": true
+      },
+      "files": [
+        "cache/inductor/3p/c3p2yvp6djsa7ezpr755r6v4oslv546bsiz4xzshypytg4cjn5en.py",
+        "cache/inductor/3q/c3qhxdcxti2doxjevseytqkomhm565m4g7nof44wwgrm3pqmqdbn.py",
+        "cache/inductor/6o/c6ovxin4vdsiqzd4asb7t6ji7ny5rnqizwzjkfqyyk6xtkijv53w.py",
+        "cache/inductor/aj/cajr5itsmw7od36nyoazblwdeacivaysay56djxiozhorp7wzbcq.py",
+        "cache/inductor/bt/cbtj7ni455wkpgj52ejgokspsmybzb3v6q3dgofvvvxsc5rzxtl4.py",
+        "cache/inductor/ca/ccam6o3tn5xeoqm24zb4fzhkjq2s5xnii4ksapmy6gyzaxuajrte.py",
+        "cache/inductor/dl/cdll57feshyojgd5qoohkwpsd6ffio5tml6qyt7hxd4pyy7rcbh2.py",
+        "cache/inductor/el/cel3zh4vt57ujdsg5lijp2zwvki346na4yzlr4rwj2ex46egrlu5.py",
+        "cache/inductor/gh/cghl4pilqie3ncmmke7eojzxis5ulep63vopktufxfmjdavfqkws.py",
+        "cache/inductor/gz/cgzs4kensfq2xklqs3ocnau5f5y463wvzmwrc2fasqipehfdb6le.py",
+        "cache/inductor/hf/chfvn5vz3r7kixho2dgkfyyefzudcybg4pysrmsjcss6l3xsvoju.py",
+        "cache/inductor/hm/chm5rjikbe3apj2tjmuxsuny63hleqp6edfdn5pf2ahmdzcrnmqk.py",
+        "cache/inductor/ih/cihdrucfc2f5hmad2hmnfixm4vvfjgz6gsncrxmk5oappn4cn54p.py",
+        "cache/inductor/k7/ck77p325iqsovkpffpepsocq6ambftyk2j346wiellcpiul453j5.py",
+        "cache/inductor/nn/cnnk45knriysooes33vuqga5wp3yegwjjbkzm7vraxds7rfl7ny4.py",
+        "cache/inductor/ob/cobnjw2vems2ij5y4s4xia3dtim3osii5yehs46dadcct5fn4rnp.py",
+        "cache/inductor/pj/cpjcgsswuzdj6w6xmeaby5edea4x4cahnfzqcb3hbwrfuflj4jei.py",
+        "cache/inductor/pv/cpvfcb2ytfjnxae7ue7rsf4o4etyu23bikufxqlooejub3oznzfe.py",
+        "cache/inductor/pv/cpvjdgumaszxx7ko64sdbsgfjxq43xmhr3lqxkhwluudfvrkkxx7.py",
+        "cache/inductor/rc/crcyw6gpq6v623h6bcmay7isc7e3s7jkzkerq5uzlhdnnhenkunp.py",
+        "cache/inductor/t3/ct326ltzdbst7cni4bvokmtfhdrorwklqxtsi5p433r6dne72bb3.py",
+        "cache/inductor/wv/cwv5ej72dp7y2qoaqmdquvn6kjmmjstrhb2x4bc7kiledwwxbhjv.py",
+        "cache/inductor/xi/cxir7atgnpb5cpuyca26nv2vez3zmygr2iijuzitcuizjeu6ehsi.py",
+        "cache/inductor/xi/cxixstrwy5fceflyagxhfyqlszhubcurrhlu7ccmbgslfechiu2h.py",
+        "cache/inductor/xr/cxrxxtlyzkyo3zleh7jtujikkyfivqei2bfu6dz4ehzf23hczb7t.py",
+        "cache/inductor/yc/cycztnpmhvta5woze3mst3alzbuaixh7pzubbu76nrobjytbc6qb.py",
+        "cache/inductor/zn/cznrskflsxdi257xozzhujeihm2lyn3ijuzxyy7xkbjghcsewn7c.py"
+      ]
+    },
+    {
+      "shape_stride_assertions": [
+        "assert_size_stride(arg0_1, (6144, 1536), (1536, 1))",
+        "assert_size_stride(arg1_1, (6144, ), (1, ))",
+        "assert_size_stride(arg2_1, (1536, 6144), (6144, 1))",
+        "assert_size_stride(arg3_1, (1536, ), (1, ))",
+        "assert_size_stride(arg5_1, (s0, 1, 1536), (1536, 1536, 1))"
+      ],
+      "size_hints": [
+        "16384"
+      ],
+      "representative": {
+        "file": "cache/inductor/3y/c3yd7vrf67dyumxpuqdj4y7r3vigufjmk6emvh5qfi5oxpthm5kn.py",
+        "call_start_line": 88,
+        "addmm_calls": 2,
+        "allocations": 2,
+        "explicit_copy_calls": 0,
+        "triton_load_sites": 1,
+        "triton_store_sites": 1,
+        "in_place_gelu": true
+      },
+      "files": [
+        "cache/inductor/3y/c3yd7vrf67dyumxpuqdj4y7r3vigufjmk6emvh5qfi5oxpthm5kn.py",
+        "cache/inductor/45/c45hex54j5wxkjjtt7gqwrjujzhjmwdn5wovygnx5echqomsm4te.py",
+        "cache/inductor/55/c55t7vshqhfdu4cpx66ijogfi2rg26cpy3c6qzjnaszb4ndgm4l6.py",
+        "cache/inductor/6r/c6rfeo6evp4dr3weu3ixgcouzk7psw7aar47xsgfxer4fdqfcfyv.py",
+        "cache/inductor/a3/ca3u27rympwlxub2kz66xiwezytl4t6ftun2gwpoux3a4h36by2l.py",
+        "cache/inductor/a6/ca6mlgu64jd6ggfylul622exoxbnhr3kg3gea5gjweblgqocv6jn.py",
+        "cache/inductor/b4/cb4hzujwhxtd3m6ya2pyufok4dqdductgmwc72dx5diewhnzvm3w.py",
+        "cache/inductor/bk/cbknmafdbhwofuhp6iuz7ui4i2i7in457bybyhnxf5b4fcydxr6x.py",
+        "cache/inductor/ec/cecote5xcpaficlskugfjwd65cwianinidf5m2uex3yw4ttz23yv.py",
+        "cache/inductor/fl/cfl6pigh7ny6jvnsks6ixeayljjjfzwvq4can6abzdvwhxtk3a7l.py",
+        "cache/inductor/fm/cfmmgmc7o4bjuxy5jnkv272j4kryy422uqoykblftpk6mzvh3vfb.py",
+        "cache/inductor/gh/cghuownig4s3yjlv4sblmfy7b33rbtuhpqgbicq4hmriffaehdo3.py",
+        "cache/inductor/i6/ci6y5ufrfegjc3bgtxybmhr6yiri4l5li2bg25pw4fembo3nzbqa.py",
+        "cache/inductor/ik/cikp2uwoju67p34xi7hbdwy7ljkdo4yww3s3qyhpvyiqzd5o4jos.py",
+        "cache/inductor/ik/ciktbdonwesbbhu4wqhaz2lw56styr5xmki6cxvr4atpq2y6wiug.py",
+        "cache/inductor/ja/cjaq7zqryhfd7bwbfb7hppk5y7ifhsnegvdkkihkjcgfab5cjppk.py",
+        "cache/inductor/jp/cjpamunrtasmbc2uw5rjugsohyv37uavwdd3eax2laffwl6xld3g.py",
+        "cache/inductor/me/cmeq33i3zqxtqbuqmt6sax7434py76a5mzg5vv4exaijhvjemqo4.py",
+        "cache/inductor/n2/cn2akqil7aregqbvjd24hvz5s2xzwjctkrkuauyhvshgz2c5bmlc.py",
+        "cache/inductor/q2/cq2aapczjwpjn5qrpm2wnqoqfso7srvtjiplzqmakcx2gffdw5lj.py",
+        "cache/inductor/ry/cryh56my34vfhazm77ehc4wnhi3zmn4rxo64i4fmu5qu6yiuu3du.py",
+        "cache/inductor/s7/cs7mmap3kgtwrbvav6flnb3r25pjwhryo7h7mvdsvofopvnouegz.py",
+        "cache/inductor/u4/cu4ix7zgsuapara4tstmqid3nhu6oaftil7cmgvzt6eruf7q6dyt.py",
+        "cache/inductor/ul/culuc67xrvyu4pmhpe63imzrwdzske3z2zvy54wcg6gvn7srzp4x.py",
+        "cache/inductor/up/cupywqv6m2mmxjmtgyfbgjorgd6vd766g6h75fhb6l42acmtivfl.py",
+        "cache/inductor/yp/cypyyl2kpg6e2zofhfqiigmy56zujyg2k3nytx62xymgzwel73wi.py",
+        "cache/inductor/yv/cyvugrh7phqz6rd4mi7d6pfbpzivppaxoih7my6xjcfooer4dbg4.py"
+      ]
+    },
+    {
+      "shape_stride_assertions": [
+        "assert_size_stride(arg0_1, (6144, 1536), (1536, 1))",
+        "assert_size_stride(arg1_1, (6144, ), (1, ))",
+        "assert_size_stride(arg2_1, (1536, 6144), (6144, 1))",
+        "assert_size_stride(arg3_1, (1536, ), (1, ))",
+        "assert_size_stride(arg4_1, (1, 8, 1536), (12288, 1536, 1))"
+      ],
+      "size_hints": [
+        "65536"
+      ],
+      "representative": {
+        "file": "cache/inductor/77/c77j3kufysjnagregwgn7ipx4duh3ptx3yml2fnquk6rgqxof76c.py",
+        "call_start_line": 89,
+        "addmm_calls": 2,
+        "allocations": 2,
+        "explicit_copy_calls": 0,
+        "triton_load_sites": 1,
+        "triton_store_sites": 1,
+        "in_place_gelu": true
+      },
+      "files": [
+        "cache/inductor/77/c77j3kufysjnagregwgn7ipx4duh3ptx3yml2fnquk6rgqxof76c.py",
+        "cache/inductor/bc/cbcw5ybgvozhfgq32bfe364mi5yvxd4sbtvl5mxmj2swqyi73dht.py",
+        "cache/inductor/bf/cbf5wbykhtc4s6exf4w2a2cwvj4ct7ch6wbtfchve4rcwo23zvas.py",
+        "cache/inductor/eh/ceh5fek4bwdqrr5fnu24xgpcupgsmqn5drrawiaq4kzrewkbpffm.py",
+        "cache/inductor/f3/cf3l5tgr3ck3wjvps4cjmpghp62qhynwxy464hovcdlhozsit2lo.py",
+        "cache/inductor/fa/cfaangxg57fo7jow4kd2iadgvbrvhw3bf4club3sca7jnarcwvbt.py",
+        "cache/inductor/fj/cfjvhouj5nv7sd4v7v3do23pgciu7ofsjuxtdh4pgdrnrgr27an2.py",
+        "cache/inductor/gf/cgf6kkgixvsrm3ssx7aszl5pghb6s3yzun6yf7gp7eo5aq7bkhgr.py",
+        "cache/inductor/iy/ciyqfovm656g6ylfpbtncmkwwblh6c2wuvkzr43kjqtipbo2g4yj.py",
+        "cache/inductor/kw/ckwbc3bfrmubn5hhhsdtmjjldteab6smsgngelx5vnzoyyhnaspx.py",
+        "cache/inductor/lx/clx7mpecdhnoelzymgrthlend6vhteabt7o2ix3pcmci4eiokeyw.py",
+        "cache/inductor/m2/cm2yajmmbtz4nuz5vkd6ifsvmevwfmskxgn2a2owxzn4grexpbfe.py",
+        "cache/inductor/m6/cm6n6gpqd5m5d4xa244kgklydxcmsdlzxtfpumbvs5g6zm5365o7.py",
+        "cache/inductor/me/cmeyndezdhl6jcophgkq63geyn56yvtb2pv6ndjfjspg5ufkjm2k.py",
+        "cache/inductor/pg/cpgm5g73br3bzfgb57koyppcnzumkpke7pde6qa2rdsyusyuijek.py",
+        "cache/inductor/pw/cpwgqx7zk2dxvugsvga6wbwheoxt55vyzoeh2oer4cixb3h6ugjr.py",
+        "cache/inductor/q4/cq4x3jy3j2lgccskc5lvshjfmihamcw3zwrh2tvhh22al6x4fn3h.py",
+        "cache/inductor/qk/cqk5fxvfoa6pkeingoe3hyyyir5xouisgicssofvexfac6ujd4kj.py",
+        "cache/inductor/sm/csmckzo45qfv5tx5fssledsdvsqpuw3nwgl26fqhj2iiigucua3z.py",
+        "cache/inductor/sn/csnvkws5x564fgdnu3qy73lpcvcquib3245aafh7kyal3akb2yjy.py",
+        "cache/inductor/sx/csxkm7cyzwh7mbyvnqznmx2cmh6aje6yqfmou4v6nap3ypff3kfq.py",
+        "cache/inductor/vu/cvurc35magkjp7lkc55nvbegno2lfv7mazqi5d6lhfrpps3jhhs4.py",
+        "cache/inductor/vw/cvwd4f76udk47imr52ir37nmzmn4ijnhwjcz36wuln6dmv6hm4jk.py",
+        "cache/inductor/wz/cwzrttrtqvh2kydye2vs7coy7nfvhus3vgkvqwsyoun5qqlruz3z.py",
+        "cache/inductor/xq/cxq2qlquzekmofuv7xoylz63rfxuf25kqcrlb7cixu543mek7qm7.py",
+        "cache/inductor/yw/cywijaawxswnessn7zbzvi62422hz26quucfmncdgrk7jltiyrty.py",
+        "cache/inductor/zu/czuz7kvuj7f7epolodqcjsk5poe6wzs7yzhmsa72myv6eiv5bl5k.py"
+      ]
+    }
+  ],
+  "generated_wrapper_inventory": [
+    {
+      "file": "cache/inductor/2c/c2cozb752yefekfzybhfjs2undqmnnduaw5sb6a25mvhjadmv4ix.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/2i/c2igo3hapi7c6snk35phwny7scpmgv6rfbya42b6yp3vyz7yecbk.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/2l/c2lbqumtmr52c6evkirldfyxsxx3kcp5n4ansh77uspjb5ca22kc.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/2n/c2n4y3s2nbwc3zugssrl2cvjh2ca2gxjrmz3hjxkefg55dwyqhcj.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/2q/c2q3rlgcbxk22xdggy7pbo3rwgb7fifgo66id3w4s57fjpl6yode.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/2q/c2qy5eetlefk32cb3mxg6tyzs7by52f5b62f5oxkklgkwtrqp652.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/2v/c2vorhae5pcfisiy4ch2kyywnk6546s24pmvyzjoyghcxn5fre2q.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/2w/c2w7i3jooiayupbv7g5ozzyowhk35zrtkayrjpqzdpwxcwhsne4u.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/32/c32a5w5ywviixegwdmqv2w4owjdcnpkd6shjrpgpwxyr7gpu7jm7.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/33/c33xdtk4u4gw25i4irmnm6z3zhx6wkh7ejmvi3pxaydxplnbeedo.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/34/c34hdwh4nxr6psa5turhflawzsqq76fgzrjm7tb7pjhgtbgx3u3d.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/34/c34ufhst65s4vz75sy6nkvncyabiuwamgnpoidgg7edqgbackvax.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/34/c34zm7rtv2mxdkxrwp74lj5nqxfzukiostsastaip65qyytvj2ul.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/3p/c3p2yvp6djsa7ezpr755r6v4oslv546bsiz4xzshypytg4cjn5en.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/3q/c3qhxdcxti2doxjevseytqkomhm565m4g7nof44wwgrm3pqmqdbn.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/3y/c3yd7vrf67dyumxpuqdj4y7r3vigufjmk6emvh5qfi5oxpthm5kn.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/45/c45hex54j5wxkjjtt7gqwrjujzhjmwdn5wovygnx5echqomsm4te.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/47/c472dicl5laqulsliciwuxdwjsgdeslit244z5mlee5wvgnynilz.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/4b/c4blbroeqmm5dzz3c3kky7pmwrliv7s7ofuyjuljaqqwdr6kzptg.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/4i/c4igkpmdc4icjdakxg3vcexv5syo5s6k4ofxtye5vawphqzvcnrg.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/4q/c4qs5gvpeurz73nl6jqtadxbq5wnc6jat6j2zkzcaxkeq57pctcb.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/55/c55t7vshqhfdu4cpx66ijogfi2rg26cpy3c6qzjnaszb4ndgm4l6.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/5x/c5xsl7psz43rwurgvvu33tvjwvbtmhauk7owvrnewv733u7i624h.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/5z/c5z3le5vz6lnn4sltuj67xaitedadu3hm3mzkk3w7lk6rhkfhlu6.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/63/c63nvar5iybbsrbz3ole636wqk7nhfw6rwfd6khamsx55nsdz73w.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/6l/c6lknjinkbullvdcohbrq5e2t57tvqmu5nlcyakmnu3iz6pllfzs.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/6o/c6ovxin4vdsiqzd4asb7t6ji7ny5rnqizwzjkfqyyk6xtkijv53w.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/6r/c6rfeo6evp4dr3weu3ixgcouzk7psw7aar47xsgfxer4fdqfcfyv.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/6y/c6yxvnksrfxiynndnsuxqp4zqup5shpqjkwbxiey2dbsphrr4yxt.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/73/c73xenb7pr7azn6xnty7q4oosaggriwvko4rvo5n56yvvfm6kv3k.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/77/c77j3kufysjnagregwgn7ipx4duh3ptx3yml2fnquk6rgqxof76c.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/7b/c7bycicziven53ppes6zuknnll5yqdydb2q4g2ftptxssufjyrhx.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/7h/c7hbvaarsqomnh4nni43tmt5334xqi7hjseie4nfknestvgme752.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/7i/c7ibtmxjoebjh3jnrt2eehj333mx725qnausrqeayqlbsaiutp6j.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/7p/c7ppdzbrqavehh6ouwcwz7p5ozs2x63gqj7a7yb7jopzncmqe54r.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/7s/c7suej4a56ef7ozmr5asflj7od62qcnrpzyqh6cbsm2clsbw6q65.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/a2/ca2nah64lpmbwv6fzo5yzjrv52tco2dv3m5k7xoonszx5vjlcvmg.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/a3/ca3u27rympwlxub2kz66xiwezytl4t6ftun2gwpoux3a4h36by2l.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/a6/ca6mlgu64jd6ggfylul622exoxbnhr3kg3gea5gjweblgqocv6jn.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/a7/ca7nx7ejywacbiotagskccrgjfvhtgmeyu52wmoc45pftgntzuhr.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/aj/cajr5itsmw7od36nyoazblwdeacivaysay56djxiozhorp7wzbcq.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/ao/caolqd2axuxozc2guvsjpixlftj5y3wnrgcwfw5zt7tffgxhuiq5.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/ay/cayh57j4fcmffp5juv6zje7bje62swx6ejp5crlurhfvydilip5x.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/b4/cb4hzujwhxtd3m6ya2pyufok4dqdductgmwc72dx5diewhnzvm3w.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/b7/cb7ixlybrrumvwtiymalkxxzvbtdsig4nm2ckfe75ocl52h3mu24.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/bc/cbcw5ybgvozhfgq32bfe364mi5yvxd4sbtvl5mxmj2swqyi73dht.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/bf/cbf5wbykhtc4s6exf4w2a2cwvj4ct7ch6wbtfchve4rcwo23zvas.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/bk/cbknmafdbhwofuhp6iuz7ui4i2i7in457bybyhnxf5b4fcydxr6x.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/bt/cbtj7ni455wkpgj52ejgokspsmybzb3v6q3dgofvvvxsc5rzxtl4.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/bw/cbwo4qigtol2v5zipvowkuw4ublixae6cs43ino4p3phdtaiuhyk.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/c5/cc5slra7rjqhniemveubd2ne7ic5hhr4lb5bfj5f6ggwcr6i6wom.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/ca/ccam6o3tn5xeoqm24zb4fzhkjq2s5xnii4ksapmy6gyzaxuajrte.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/cc/cccgeiivryk2jauvyjnbwezmghek4657yhkiqwizgwogavjlbz54.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/ck/cckngddepuybziynxxokqse6jku776hah4ndetzb6qkzt2d4l2z7.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/d5/cd5wnqklt7aluiafkybsce3hlvu5mtoqbpb4wrbdlo2wm5hefc5c.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/dl/cdll57feshyojgd5qoohkwpsd6ffio5tml6qyt7hxd4pyy7rcbh2.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/dq/cdqtlk2afgstzkqe2f7lntlpebszbmtqgqykm3urjcvor3qvxtr4.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/dy/cdyzsf7jqrjiqpd2bwx33s3y4p6jc2kdon676qfig5geits5fxbl.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/ec/cecote5xcpaficlskugfjwd65cwianinidf5m2uex3yw4ttz23yv.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/eh/ceh5fek4bwdqrr5fnu24xgpcupgsmqn5drrawiaq4kzrewkbpffm.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/el/cel3zh4vt57ujdsg5lijp2zwvki346na4yzlr4rwj2ex46egrlu5.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/eo/ceobschorbax3x3xal6nsh2xgojgowpfjqmz6y5lxdixhuriemjl.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/eq/ceqbvvk66ftbqbx66bsikny7gunouvtao5ad777isd4l32ag5h3c.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/ev/cevoiwoo5zyvtpw3s3nalsx2dxwieueslzv437jppdgexxermn7g.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/f3/cf3l5tgr3ck3wjvps4cjmpghp62qhynwxy464hovcdlhozsit2lo.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/f7/cf7ovusjufprmihnblxkmxlsphl2cvlic7ivdx4ijtvrvrblj4pt.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/fa/cfaangxg57fo7jow4kd2iadgvbrvhw3bf4club3sca7jnarcwvbt.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/fh/cfhzogklyxz7w563iq4yftnnmxjipm7y63gxtziz2fp2olokctqv.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/fi/cfi7o25iaq4y5omv6yusl5lfltxutbj652fetcwybvb6mrqgzr4t.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/fi/cfivadzoamabquetnrbq6zk6mn2p3ejs2jvsp2mbnnur6nl32yf2.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/fj/cfjvhouj5nv7sd4v7v3do23pgciu7ofsjuxtdh4pgdrnrgr27an2.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/fl/cfl6pigh7ny6jvnsks6ixeayljjjfzwvq4can6abzdvwhxtk3a7l.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/fm/cfmmgmc7o4bjuxy5jnkv272j4kryy422uqoykblftpk6mzvh3vfb.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/fs/cfs3dbqgshnowmsq47k4obyl2mmglq635usczooffakfqm76dfrd.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/gf/cgf6kkgixvsrm3ssx7aszl5pghb6s3yzun6yf7gp7eo5aq7bkhgr.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/gg/cgg47m3eoaghreavyqsdkbrrujjwuzrotbqey6ljqeyurchd4gu6.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/gg/cggmp4ew6fjdtnk56z3cumyktrnuhngtddkfqotwlv4jcqyy5h7d.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/gh/cghl4pilqie3ncmmke7eojzxis5ulep63vopktufxfmjdavfqkws.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/gh/cghuownig4s3yjlv4sblmfy7b33rbtuhpqgbicq4hmriffaehdo3.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/go/cgolp2jgh2uuif7sqjmcwlppfv7gi6bevtg5svgkhiiics5dxr4v.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/gq/cgqqmhq26y2ofeiadkczx5bei7lhzuyv2qaywlwbs3kdq47zyot5.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/gr/cgrpadmgxl5rjfwdtqcwdkjumt5cxg63chtmlkb4q46cr6yyu455.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/gz/cgzs4kensfq2xklqs3ocnau5f5y463wvzmwrc2fasqipehfdb6le.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/h3/ch3mw3gyhrhougsyg4ho3rllhge2qnvbjo76rd3utjiugnlx7y3d.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/hf/chfvn5vz3r7kixho2dgkfyyefzudcybg4pysrmsjcss6l3xsvoju.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/hg/chgoolkzu6pmen6afihcbwjjjxhqeamamap5jesxqjp2uy6kelsk.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/hm/chm5rjikbe3apj2tjmuxsuny63hleqp6edfdn5pf2ahmdzcrnmqk.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/i6/ci6y5ufrfegjc3bgtxybmhr6yiri4l5li2bg25pw4fembo3nzbqa.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/i7/ci7kyhnmrs4rngh73apdve4cgf54lyzgzsqkrnxpgkbdqiyziknw.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/ih/cihdrucfc2f5hmad2hmnfixm4vvfjgz6gsncrxmk5oappn4cn54p.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/ik/cikp2uwoju67p34xi7hbdwy7ljkdo4yww3s3qyhpvyiqzd5o4jos.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/ik/ciktbdonwesbbhu4wqhaz2lw56styr5xmki6cxvr4atpq2y6wiug.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/ik/cikzvkcr6j6cqpdapn2qwukjg2cqqlmxnssw7r4hkri6xx5xw4s7.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/ip/cipphoak3wktnenburqfm2drmojciw2hgkfnt3kah4hhxjtk3fug.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/iq/ciqzu4lclhv3z4xb53w4iczkbi34dck7vmu3seesdqxykc6xop5l.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/iy/ciyqfovm656g6ylfpbtncmkwwblh6c2wuvkzr43kjqtipbo2g4yj.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/j2/cj2hevvzn4s2ea7yurx5ncekeee7jamluyozlr35cafqlpkvyfbh.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/ja/cjaq7zqryhfd7bwbfb7hppk5y7ifhsnegvdkkihkjcgfab5cjppk.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/jc/cjczpn7huhga5zmpja5ymydiqd74emsvgtvxb6h65f43gv6yqavr.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/jl/cjlaypdspzio4v64ya4ydijewzixgi2g3cefkoyquoeantpy7beh.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/jm/cjml6lgtidsulmiiaorjg7uov6agtb72xlstwi2cjxwmmgwcbu63.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/jo/cjotihzvwxhhjiyki25u6dnxyz77lljyunwqgz2dfmwc43fr4oeh.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/jo/cjoyv6isi73wruwefy3mbztppmvgcgyvrxoa2llxial4psr5t4vw.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/jp/cjpamunrtasmbc2uw5rjugsohyv37uavwdd3eax2laffwl6xld3g.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/jr/cjr6xqnjtppfafocegpa4kgm3ffc43d3hpn7nwhmfli6rsmngdor.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/ju/cjutrq62iub4xgb262nggoghcit4thqhmjhat3yzaxnaof2hlk4w.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/k4/ck4z42yl7klda37lnib56lteurht6opmiaztzsiawplpopu7cosb.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/k7/ck77p325iqsovkpffpepsocq6ambftyk2j346wiellcpiul453j5.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/kv/ckvkd6pmy6ggnuig4yyulwhogbwy5mortlkucaqxktjek7ffszuk.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/kw/ckwbc3bfrmubn5hhhsdtmjjldteab6smsgngelx5vnzoyyhnaspx.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/ky/ckydito6hfzxv3w5febzd2ujll2pazqb64eji4xzrksjwt3mw65e.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/ky/ckygqjgc76743gntthkfrkblx7dogiqwg3ox4nfjgeoysx75wlfc.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/l2/cl2liqmsxyn4vl6vptkq2nyw3wquzfpok27b32rmceforvox5j3y.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/l3/cl3xfkcegtc3maog5de2lfl47xsjmk3rl5k6elqaflzczxbqcpoi.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/lo/clokytwnhgxcsan3wx3hifzailipqopxhcaf4gyymvk44wwd4d2c.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/lx/clx7mpecdhnoelzymgrthlend6vhteabt7o2ix3pcmci4eiokeyw.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/m2/cm2yajmmbtz4nuz5vkd6ifsvmevwfmskxgn2a2owxzn4grexpbfe.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/m4/cm4e5zazlk6cjrwyawkqrw2or6rh445vi7w6an3472yhx6uel3tq.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/m6/cm6n6gpqd5m5d4xa244kgklydxcmsdlzxtfpumbvs5g6zm5365o7.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/md/cmdvt4rznp7yyyxcy53cw5haha6mygnty4dehx5aa3hu2yzrmxoc.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/me/cmeq33i3zqxtqbuqmt6sax7434py76a5mzg5vv4exaijhvjemqo4.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/me/cmeyndezdhl6jcophgkq63geyn56yvtb2pv6ndjfjspg5ufkjm2k.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/n2/cn2akqil7aregqbvjd24hvz5s2xzwjctkrkuauyhvshgz2c5bmlc.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/n4/cn44iw5wwvbc2b42wu6lfaebt4y6e7vjjc2cy6iydid3d3aiat3b.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/nf/cnfmk2rnh564xzqrir7agck37esrit6o2whrw2eiqgwmmhnwlpt2.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/nh/cnhntppgqtv2jwlgiizt3ngjfvarvo6ov2luyz5ar4ug3ero5vs5.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/nn/cnnk45knriysooes33vuqga5wp3yegwjjbkzm7vraxds7rfl7ny4.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/nz/cnzdpqwu2slm74n7s5czxv5x6ywgzn5jqhaddrpqdlaud64xvcut.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/o5/co52lajvninb6f7az2xdo4aorxyij4pisuv7ypmyyvofp2ivumev.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/ob/cobnjw2vems2ij5y4s4xia3dtim3osii5yehs46dadcct5fn4rnp.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/og/cogdov77r4hndprk2hyimjw7xpbmfafqp3ziyoqcorq46tsshaha.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/oj/cojezzucrqodhpigy6ko4fnpdktlhia4oeg32mzmlp3suliq3moa.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/on/con55in5haivwxjuewlsy5jh6r73b2em333wp2dnh7aih7nttejc.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/oo/cooec7sjirkd4m3wvfkuya2dtcmausnztxxmnsgobm3x2amft57j.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/ow/cowjgnktrnpawp4vpogkgukrpocmmphhh4b77cie2pjqaxefc6m5.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/p2/cp2g2w25ocplti3sn77gw7v7jxdw46lu7ag4ye4ikhrtfg4dfat2.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/p4/cp4brbf62iejcz4rxuitnxdnxukjtlnl57wx6bps4b52rv3zhyhu.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/pd/cpd47ulmhvrnqnj3itzo6nsqojef77y6mjugfdpun5n77qgbntfm.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/pg/cpgm5g73br3bzfgb57koyppcnzumkpke7pde6qa2rdsyusyuijek.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/pi/cpixuzu3decgue5sfbiph7xd5zuxulz7qqxmyz62ctwjbnapjhxw.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/pj/cpjcgsswuzdj6w6xmeaby5edea4x4cahnfzqcb3hbwrfuflj4jei.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/po/cporzevfgkibiboygp5qplmqkxs6m2ltdis7b5orag7hgflodig3.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/pu/cpuv2slp2iheztmykypvytkj42wzxkmimrsdkvdlaq2wgz7j2nqm.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/pv/cpvfcb2ytfjnxae7ue7rsf4o4etyu23bikufxqlooejub3oznzfe.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/pv/cpvjdgumaszxx7ko64sdbsgfjxq43xmhr3lqxkhwluudfvrkkxx7.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/pw/cpwgqx7zk2dxvugsvga6wbwheoxt55vyzoeh2oer4cixb3h6ugjr.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/q2/cq2aapczjwpjn5qrpm2wnqoqfso7srvtjiplzqmakcx2gffdw5lj.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/q4/cq4aggzu6wa6cgbtzh4roupzfjvjbzvappw27dz2gamwxz2p6oqr.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/q4/cq4x3jy3j2lgccskc5lvshjfmihamcw3zwrh2tvhh22al6x4fn3h.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/qi/cqivsfctnh2itmb53jw7c2qf5ktcj5ts7rpckgxymbqbuok4qmp5.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/qk/cqk5fxvfoa6pkeingoe3hyyyir5xouisgicssofvexfac6ujd4kj.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/qq/cqqnkaszellp5u2bk3mew6qeg3tqiew4s2tvfzyaxcbq2aw5gx5w.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/qq/cqqtoltd7xzgbmz63rialzqvapvm3qtar4dtsowmlg4wvprw5j3d.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/qw/cqwrhamjtmxxtr75z2kydlwbzbi6zw5jssjkcpdl3k4exnyycg7w.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/r7/cr7in3555qa7f3hxbh27d3mpcx3jdxnffx7q4kr64mzrry2wgpul.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/ra/crakw5yfvgzsrxkty3l47zpfmhwn2o57ttgccz7zryk54n6rduav.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/rb/crbdjgumwaqmfmi4mnigaroqrwr6iy4hd6wmafkp4u6z6h6va45k.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/rc/crcyw6gpq6v623h6bcmay7isc7e3s7jkzkerq5uzlhdnnhenkunp.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/re/creuu5cotayb7bdkcxd6rctwsacu5562nghyms2zreuqzvyzjyib.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/rg/crgvyv2bwqvw5lfuwnjenhn7jst33qk3d6tmmgejhbbyivwttjw4.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/ri/crionefz6h2w4yltvyhkpjelzr5d7ksjy2mtatdnungshsbu4e4g.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/rm/crmlulkqwmmt6jblkkove3pzviw6qzkjqsxsqv4schw2ycy6u7iz.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/ry/cryh56my34vfhazm77ehc4wnhi3zmn4rxo64i4fmu5qu6yiuu3du.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/s6/cs6erfkqusbkbkqdlhe6eyr5xcbxaowlk7lpydvhsl37rxdrjhrz.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/s7/cs7mmap3kgtwrbvav6flnb3r25pjwhryo7h7mvdsvofopvnouegz.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/se/cse4liqahc4hswrgduhdp7f6inyai4lvq3u6p5l32yyg25peqqvv.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/sf/csfbtmswepi57nv26qx5vp2al5wgsfoisz7a2dpeuzg5p2qwhzsr.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/sj/csjgr275ruw5zmjqlrkyoj2wudugsbiubbzsyktw52q6wlegz6lh.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/sm/csmckzo45qfv5tx5fssledsdvsqpuw3nwgl26fqhj2iiigucua3z.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/sn/csnvkws5x564fgdnu3qy73lpcvcquib3245aafh7kyal3akb2yjy.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/st/cstpkduacrg7eziqsb2f6j6jiiychqdv6qynfgm6f4cxbtaehnco.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/sx/csxkm7cyzwh7mbyvnqznmx2cmh6aje6yqfmou4v6nap3ypff3kfq.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/sy/csyicyzol5uyrcuygerovsasaxzsqy4rklceod7end4pxza4avdm.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/t3/ct326ltzdbst7cni4bvokmtfhdrorwklqxtsi5p433r6dne72bb3.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/tq/ctqc6z3ipqot6m67alyqbble77n6dhqzg23tc25d2ok4gdgqjvdu.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/tt/ctt7tuj42hutihlyss26gbcdsh4yhikvb7rpoocddjpv5kvolsrn.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/u4/cu4ix7zgsuapara4tstmqid3nhu6oaftil7cmgvzt6eruf7q6dyt.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/uc/cucmmaf53iw7a5wzalb2xqoz2hysegnjje657fyf5qydexvr3ahp.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/ug/cuglhzkglpqxuphu4tirj7bfkrz6475vqaj6ovxgn36g6mvhl6hd.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/ul/culuc67xrvyu4pmhpe63imzrwdzske3z2zvy54wcg6gvn7srzp4x.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/up/cupxkgj5vkvdvdlaqohmkhylssgebvousel3u635rwximprjyzcj.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/up/cupywqv6m2mmxjmtgyfbgjorgd6vd766g6h75fhb6l42acmtivfl.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/us/cusqsktwprmgvqaefodw5zcwjqjwyxttfoqqar7xd4vlrde3yjw4.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/vd/cvd27ji2vyw5x4qikirpopz2rh3o6zztxdekslc3sopatmkw7qna.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/vp/cvprs2ozdfurorsbic7g25gdapyt2ykg5cjyw44lhs7vij4skrzq.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/vu/cvurc35magkjp7lkc55nvbegno2lfv7mazqi5d6lhfrpps3jhhs4.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/vw/cvwd4f76udk47imr52ir37nmzmn4ijnhwjcz36wuln6dmv6hm4jk.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/w6/cw65r5um2ljw6qj7ic7fsvpo2lqkgxqnjof2lb73scg2mrtrzicn.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/wv/cwv5ej72dp7y2qoaqmdquvn6kjmmjstrhb2x4bc7kiledwwxbhjv.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/wy/cwyhyjoiiuao42tkm4sazbzgtqkzx4iz5b24adci766xra7rs4al.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/wz/cwzrttrtqvh2kydye2vs7coy7nfvhus3vgkvqwsyoun5qqlruz3z.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/wz/cwzs3zr2xrs5na2ax5yqc5r67zhr6suqwbwf3mb3qn5f6fzw5c3g.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/x5/cx53qeiyrqiclggvcttmcjjwledcwqt4ou6vx3jwhcjznvzk7vq3.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/xc/cxcm3vuzirjaqossu5nuspadbc7t2gyirbnuyr6k75v2rmbjvsjd.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/xi/cxir7atgnpb5cpuyca26nv2vez3zmygr2iijuzitcuizjeu6ehsi.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/xi/cxixstrwy5fceflyagxhfyqlszhubcurrhlu7ccmbgslfechiu2h.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/xq/cxq2qlquzekmofuv7xoylz63rfxuf25kqcrlb7cixu543mek7qm7.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/xr/cxrxxtlyzkyo3zleh7jtujikkyfivqei2bfu6dz4ehzf23hczb7t.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/xv/cxv7rbh4ccbegzwdz34mr2iycpnjkudobguz75gbxjbdtj6yc5o2.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/y5/cy5kbu7qsytjm4sx6n45mk37pm57dhuomp4dlfahtlgf3sej6ay5.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/y7/cy7v5t5alm6g4zzdv42cvcdzmmwskewsijy32waubvisnbos7w4c.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/yc/cycztnpmhvta5woze3mst3alzbuaixh7pzubbu76nrobjytbc6qb.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/yp/cypyyl2kpg6e2zofhfqiigmy56zujyg2k3nytx62xymgzwel73wi.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/yr/cyrgzftgrot4x6d4rdwly7m3nqkefejnv2zjdmpejwzgrmfrbl45.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/yv/cyvizghozey4k6yogs36go6xirrxvwuiymyg4sdqcsg4psnzudix.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/yv/cyvugrh7phqz6rd4mi7d6pfbpzivppaxoih7my6xjcfooer4dbg4.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/yw/cywijaawxswnessn7zbzvi62422hz26quucfmncdgrk7jltiyrty.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/yx/cyxerclvlbtfiqwcczwex7x2orl2ymcdouq4k2nbn3tzv425xdov.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/z6/cz6nyml7v6pxx47spf5mqacwgesgloyyy7i7pia62w232rvoss4n.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/zi/czib65f3twts4food3kykhesf7rt77ynelovqwmpl4lroaj7enry.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/zj/czjcvtyikzakmeiryjwanvu3g7rjd6d5ajkx6fwxzli6v33autb3.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/zk/czkvudztjno7k3cbbikgyk2unq2odh4s6e2iclpxarxdnidr2o4d.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/zn/cznrskflsxdi257xozzhujeihm2lyn3ijuzxyy7xkbjghcsewn7c.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/zs/czsp34wvngtmraaqrcbljuq7uxhlo3gd2dndkntwws5jz4xcvlkx.py",
+      "call_start_line": 88,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/zu/czuz7kvuj7f7epolodqcjsk5poe6wzs7yzhmsa72myv6eiv5bl5k.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    },
+    {
+      "file": "cache/inductor/zw/czwp6rh5izjgudelgefnsi2eybt2jkjomi32fd22dsxg4szor3q3.py",
+      "call_start_line": 89,
+      "addmm_calls": 2,
+      "allocations": 2,
+      "explicit_copy_calls": 0,
+      "triton_load_sites": 1,
+      "triton_store_sites": 1,
+      "in_place_gelu": true
+    }
+  ],
+  "evidence": {
+    "commit.txt": {
+      "sha256": "c668b8d6e19e6e173604aff60e0bad7cdd0f662e5d5ea941ae20e17336bcb972",
+      "bytes": 41
+    },
+    "configuration.txt": {
+      "sha256": "4d62a739eebf79ac2045bbca8c637bf47432c38a4f57cbe582b6b03f642ac44d",
+      "bytes": 44
+    },
+    "baseline.log": {
+      "sha256": "75c76ba95be52e4707385bf0804bfd0a819fd004cd09239d85828d433c8322bd",
+      "bytes": 2814
+    },
+    "benchmark.log": {
+      "sha256": "add3764583b39d790a01c022df0f32b91206af9080ff9484aedd1daa1dfd3d90",
+      "bytes": 62946
+    },
+    "diagnostic.log": {
+      "sha256": "581b7e8d9a344b7b8e0c5199fc4aec5fe72f71674805f2cc878b5758e42724a6",
+      "bytes": 64339
+    },
+    "profile.log": {
+      "sha256": "2badba4f0fc3557beba333c4d77c48451be6d2823a6d2b78dcff5b2bd446400d",
+      "bytes": 19348
+    },
+    "scope.log": {
+      "sha256": "b6ae9705a694d639b9c17b1451ddec2351c5a40338b47c41632ae4210d507966",
+      "bytes": 147248
+    },
+    "bench/baseline/20261029T023958Z-feat-torch-compile-_l0gktab/result.json": {
+      "sha256": "c1554b9f66a436a37038ada1c82c467b5f6584d467d4a0bc98990b01b14e1da6",
+      "bytes": 5150
+    },
+    "bench/compile-mlp/20261029T024522Z-feat-torch-compile-98c00bsh/result.json": {
+      "sha256": "97a29624e6e923c38beb7214fa88056e56fd528718ecf2c23b47062ff9c0aec5",
+      "bytes": 5154
+    },
+    "benchmark-backend.json": {
+      "sha256": "62e27d7bb2cb438fa0d32e9bb2dfb0d052dc68f3ff2d55fd7e973effdaa7bb09",
+      "bytes": 121905
+    },
+    "diagnostic.json": {
+      "sha256": "2edde8cb4b6a27d47c8bac78cb6533cdde71135311e71b12f29274b1a53b8c58",
+      "bytes": 138210
+    },
+    "profile/20261029T025130Z-feat-torch-compile-l6fp74o4/metadata.json": {
+      "sha256": "cad50b12c635579d562b01b537f666015a34fda6f6a4f174ebfaa44e1804018e",
+      "bytes": 4568
+    },
+    "profile-backend.json": {
+      "sha256": "c272013700052a8a83d32b44f289498267907ab1d6c67e4e575ede01d920212a",
+      "bytes": 84161
+    },
+    "diagnostic-backend.json": {
+      "sha256": "3f141d9d0ceed9f4210798ce0136aa3bb7c5e311c07a583b6438aa71beb09055",
+      "bytes": 121924
+    },
+    "scope.json": {
+      "sha256": "d93493e6a59e8026d69ee04d63fd3350c356fbf2f57a050234625ca9e1205250",
+      "bytes": 223753
+    },
+    "profile/20261029T025130Z-feat-torch-compile-l6fp74o4/load1_b1_l32_g256.csv": {
+      "sha256": "d9636aff4bb2e2c13547b079488aafd5d1f1916b5cfd0904bd5c143cbdfbd24a",
+      "bytes": 85277
+    },
+    "profile/20261029T025130Z-feat-torch-compile-l6fp74o4/load1_b1_l32_g256.device.csv": {
+      "sha256": "758124b59290f6ca80bdd34fcabf5f2538afb07d24cdff90a1f60e00e6cf66b6",
+      "bytes": 13142
+    },
+    "cache/inductor/2c/c2cozb752yefekfzybhfjs2undqmnnduaw5sb6a25mvhjadmv4ix.py": {
+      "sha256": "1cb140153c84ae1ea5262c790089f476e0d9c075b1a0e56295e5744acde0af6b",
+      "bytes": 6552
+    },
+    "cache/inductor/2i/c2igo3hapi7c6snk35phwny7scpmgv6rfbya42b6yp3vyz7yecbk.py": {
+      "sha256": "afb977b393aa4164dfae2843d186c9e8e564a0e2ac71630bfe7024b068d88451",
+      "bytes": 6474
+    },
+    "cache/inductor/2l/c2lbqumtmr52c6evkirldfyxsxx3kcp5n4ansh77uspjb5ca22kc.py": {
+      "sha256": "f716121e1949408d19930890130b87c762f62b2f19182a487c1f80ee02451751",
+      "bytes": 6553
+    },
+    "cache/inductor/2n/c2n4y3s2nbwc3zugssrl2cvjh2ca2gxjrmz3hjxkefg55dwyqhcj.py": {
+      "sha256": "a977cfdbb68955d5398763ca06996dc32f1a5b25a3fcb77b0093da22ec650a11",
+      "bytes": 6321
+    },
+    "cache/inductor/2q/c2q3rlgcbxk22xdggy7pbo3rwgb7fifgo66id3w4s57fjpl6yode.py": {
+      "sha256": "8367270b7b633603e590af401ed6242f7088c89a3ca63fa7636b48d9585d1524",
+      "bytes": 6552
+    },
+    "cache/inductor/2q/c2qy5eetlefk32cb3mxg6tyzs7by52f5b62f5oxkklgkwtrqp652.py": {
+      "sha256": "fd8b7822f676c4cd416bf2c9c2d8ef113bd42a11d2318c79e6798e819fa27911",
+      "bytes": 6552
+    },
+    "cache/inductor/2v/c2vorhae5pcfisiy4ch2kyywnk6546s24pmvyzjoyghcxn5fre2q.py": {
+      "sha256": "c71ed33f33f39c4734eaef79146c7c801b77b8244dcb6f5ffa4c4fafade81282",
+      "bytes": 6321
+    },
+    "cache/inductor/2w/c2w7i3jooiayupbv7g5ozzyowhk35zrtkayrjpqzdpwxcwhsne4u.py": {
+      "sha256": "af9c93a5a9793d7119d488aa2a022fd92f41276fa8a5902249760194c3642c28",
+      "bytes": 6320
+    },
+    "cache/inductor/32/c32a5w5ywviixegwdmqv2w4owjdcnpkd6shjrpgpwxyr7gpu7jm7.py": {
+      "sha256": "13fe9ac1ede612b7a1a0ae5c2776c9a1752aa41dbef4d1aa35214b32405a51b8",
+      "bytes": 6474
+    },
+    "cache/inductor/33/c33xdtk4u4gw25i4irmnm6z3zhx6wkh7ejmvi3pxaydxplnbeedo.py": {
+      "sha256": "35ce215bd363aa888f7fceb9b985f3fcdf230ea293d59f025e8b382554e7df21",
+      "bytes": 6553
+    },
+    "cache/inductor/34/c34hdwh4nxr6psa5turhflawzsqq76fgzrjm7tb7pjhgtbgx3u3d.py": {
+      "sha256": "a95976888fc401ca8b70d6aa857b5636f1a37cc13fb38dabec04ed9aa7aae302",
+      "bytes": 6555
+    },
+    "cache/inductor/34/c34ufhst65s4vz75sy6nkvncyabiuwamgnpoidgg7edqgbackvax.py": {
+      "sha256": "86bff9720e97b8952be8a081c1342f072ccc3f7efa3bbc9f1c6da0d70c0c64e3",
+      "bytes": 6552
+    },
+    "cache/inductor/34/c34zm7rtv2mxdkxrwp74lj5nqxfzukiostsastaip65qyytvj2ul.py": {
+      "sha256": "defc5de8e1f7a4816d37aa96158f76fc82f06a5483c5428e4adcd90849d2f349",
+      "bytes": 6297
+    },
+    "cache/inductor/3p/c3p2yvp6djsa7ezpr755r6v4oslv546bsiz4xzshypytg4cjn5en.py": {
+      "sha256": "8bfd1211be7a9e79887abfaa7f6f6eaad942ded29446db301167e809bfa1eeb0",
+      "bytes": 6483
+    },
+    "cache/inductor/3q/c3qhxdcxti2doxjevseytqkomhm565m4g7nof44wwgrm3pqmqdbn.py": {
+      "sha256": "aaf131a12f5e397bc35a9b5990d0c90e689c6177e231953fb742ec6c1b1bed8b",
+      "bytes": 6483
+    },
+    "cache/inductor/3y/c3yd7vrf67dyumxpuqdj4y7r3vigufjmk6emvh5qfi5oxpthm5kn.py": {
+      "sha256": "222e7ecc15c327519c6f0a1c28432ca91021599d3ff14177dd10b8fd9bc81587",
+      "bytes": 6475
+    },
+    "cache/inductor/45/c45hex54j5wxkjjtt7gqwrjujzhjmwdn5wovygnx5echqomsm4te.py": {
+      "sha256": "18ae10edac27e86f09dbc01efbda25cc1db6dfa8929437c5f28ce03cf02d8aaa",
+      "bytes": 6475
+    },
+    "cache/inductor/47/c472dicl5laqulsliciwuxdwjsgdeslit244z5mlee5wvgnynilz.py": {
+      "sha256": "7590190d674cd9358d9be696e6c0c8e748c0dac265e81b0cbbe120dd00180465",
+      "bytes": 6320
+    },
+    "cache/inductor/4b/c4blbroeqmm5dzz3c3kky7pmwrliv7s7ofuyjuljaqqwdr6kzptg.py": {
+      "sha256": "97e7b78121544b971b5e710de3738f215078981e0452fbaad1385a10a288675e",
+      "bytes": 6474
+    },
+    "cache/inductor/4i/c4igkpmdc4icjdakxg3vcexv5syo5s6k4ofxtye5vawphqzvcnrg.py": {
+      "sha256": "2c1588d58d4fefa747779cfab7d352f4ddc4b9e39b200c116c9c13500536002c",
+      "bytes": 6552
+    },
+    "cache/inductor/4q/c4qs5gvpeurz73nl6jqtadxbq5wnc6jat6j2zkzcaxkeq57pctcb.py": {
+      "sha256": "a4ed29341a3e9d23fd7407a623aca4ded7c60e8c43589cd388bf7e49af664cfd",
+      "bytes": 6552
+    },
+    "cache/inductor/55/c55t7vshqhfdu4cpx66ijogfi2rg26cpy3c6qzjnaszb4ndgm4l6.py": {
+      "sha256": "69317af979ddaa80b5f04d8cd2448bec55a512a6841fe86dabd0d79215193e07",
+      "bytes": 6475
+    },
+    "cache/inductor/5x/c5xsl7psz43rwurgvvu33tvjwvbtmhauk7owvrnewv733u7i624h.py": {
+      "sha256": "5dadee56391bfe9c84f222439f16e385bbb64fff32ee257481922360deeef84d",
+      "bytes": 6475
+    },
+    "cache/inductor/5z/c5z3le5vz6lnn4sltuj67xaitedadu3hm3mzkk3w7lk6rhkfhlu6.py": {
+      "sha256": "7b18aa5b91f952e7921280030e726d532e681b049373c28bd57b825ae04d7137",
+      "bytes": 6321
+    },
+    "cache/inductor/63/c63nvar5iybbsrbz3ole636wqk7nhfw6rwfd6khamsx55nsdz73w.py": {
+      "sha256": "9b58bd3dd5fb2ee2afcf2c426b4a05db7370c6ace948fe08bbb448e50d907e75",
+      "bytes": 6474
+    },
+    "cache/inductor/6l/c6lknjinkbullvdcohbrq5e2t57tvqmu5nlcyakmnu3iz6pllfzs.py": {
+      "sha256": "77cec28228f6ee379eb3dffb2aa0783b209d7a17008406b23a74d26782741d02",
+      "bytes": 6555
+    },
+    "cache/inductor/6o/c6ovxin4vdsiqzd4asb7t6ji7ny5rnqizwzjkfqyyk6xtkijv53w.py": {
+      "sha256": "e734507ef08f28a867f6eee20dc7ae2428a5d9ca88e537ff5d39467e0fc374a6",
+      "bytes": 6483
+    },
+    "cache/inductor/6r/c6rfeo6evp4dr3weu3ixgcouzk7psw7aar47xsgfxer4fdqfcfyv.py": {
+      "sha256": "dce187d66d141e40b36a940c56ca1b0a29b62cfd2dcd17bd8689ec16545ca27e",
+      "bytes": 6475
+    },
+    "cache/inductor/6y/c6yxvnksrfxiynndnsuxqp4zqup5shpqjkwbxiey2dbsphrr4yxt.py": {
+      "sha256": "e71daab297370814eafb3b0e68903bf57335b20a65cf5d2268dda80398aa479f",
+      "bytes": 6475
+    },
+    "cache/inductor/73/c73xenb7pr7azn6xnty7q4oosaggriwvko4rvo5n56yvvfm6kv3k.py": {
+      "sha256": "fc68a0ad463d1da3af0b14e7577aabb9daf495aa22d13576791190a6f5dc5fb2",
+      "bytes": 6297
+    },
+    "cache/inductor/77/c77j3kufysjnagregwgn7ipx4duh3ptx3yml2fnquk6rgqxof76c.py": {
+      "sha256": "d45d7a23025e7d75ea9a42e69c65164170b856eb982cae6e9bae40bd3d2fd646",
+      "bytes": 6308
+    },
+    "cache/inductor/7b/c7bycicziven53ppes6zuknnll5yqdydb2q4g2ftptxssufjyrhx.py": {
+      "sha256": "eee192beaf700179780043ec85ebaf54e6128775b516371af4aac55f2a7092d4",
+      "bytes": 6555
+    },
+    "cache/inductor/7h/c7hbvaarsqomnh4nni43tmt5334xqi7hjseie4nfknestvgme752.py": {
+      "sha256": "ea1c3012a3a37e4566a323a5adf0bee40122564f5471f1554436aabe76c8e977",
+      "bytes": 6297
+    },
+    "cache/inductor/7i/c7ibtmxjoebjh3jnrt2eehj333mx725qnausrqeayqlbsaiutp6j.py": {
+      "sha256": "fec53810d92635e25132df3a4a0f8ad8ac4b54a1362caa5888e4327008014b58",
+      "bytes": 6552
+    },
+    "cache/inductor/7p/c7ppdzbrqavehh6ouwcwz7p5ozs2x63gqj7a7yb7jopzncmqe54r.py": {
+      "sha256": "17b64c6e03c206b065e40a9587a2da3750ffd734375e1310777df47d66c1c108",
+      "bytes": 6321
+    },
+    "cache/inductor/7s/c7suej4a56ef7ozmr5asflj7od62qcnrpzyqh6cbsm2clsbw6q65.py": {
+      "sha256": "b75d980cd29c011c64606eae83abbdf305d9f37e49e852f6b080b9bcedae33c3",
+      "bytes": 6320
+    },
+    "cache/inductor/a2/ca2nah64lpmbwv6fzo5yzjrv52tco2dv3m5k7xoonszx5vjlcvmg.py": {
+      "sha256": "3b22364df2c2f584c8924bca664280df140be5954c15de6fdbfa62dea4779cca",
+      "bytes": 6555
+    },
+    "cache/inductor/a3/ca3u27rympwlxub2kz66xiwezytl4t6ftun2gwpoux3a4h36by2l.py": {
+      "sha256": "35d8fd7a63a3b59c593dbd066ed2b4dd120a7e02f516fbb82e28bc7dbfd30efe",
+      "bytes": 6475
+    },
+    "cache/inductor/a6/ca6mlgu64jd6ggfylul622exoxbnhr3kg3gea5gjweblgqocv6jn.py": {
+      "sha256": "f7cd33d2eb52985ca89751ab9df87636cf556a46c9aa695fe63e75e9a7327735",
+      "bytes": 6475
+    },
+    "cache/inductor/a7/ca7nx7ejywacbiotagskccrgjfvhtgmeyu52wmoc45pftgntzuhr.py": {
+      "sha256": "17d0fa8073af55d17c2d9db302d78cc7bf5e65379a7c13839da0a5bcbad63b1a",
+      "bytes": 6555
+    },
+    "cache/inductor/aj/cajr5itsmw7od36nyoazblwdeacivaysay56djxiozhorp7wzbcq.py": {
+      "sha256": "c8b7ff1e50e6409081ee1977534e6bb0cf24985f476eb69af40c4255453cf737",
+      "bytes": 6483
+    },
+    "cache/inductor/ao/caolqd2axuxozc2guvsjpixlftj5y3wnrgcwfw5zt7tffgxhuiq5.py": {
+      "sha256": "fcf86e3fb0872db624eb9d49ef99eb572706b6c7db86bbfdcd215c89266d8067",
+      "bytes": 6474
+    },
+    "cache/inductor/ay/cayh57j4fcmffp5juv6zje7bje62swx6ejp5crlurhfvydilip5x.py": {
+      "sha256": "b34a68e0bc80a83a42f0cf0bcd962cd300d20d20d3d82c7ac10bef75901a24a3",
+      "bytes": 6297
+    },
+    "cache/inductor/b4/cb4hzujwhxtd3m6ya2pyufok4dqdductgmwc72dx5diewhnzvm3w.py": {
+      "sha256": "a8a9f505fb29e2504639a369313a18445c3846662e8e56459dbd9c6e5f3a7307",
+      "bytes": 6475
+    },
+    "cache/inductor/b7/cb7ixlybrrumvwtiymalkxxzvbtdsig4nm2ckfe75ocl52h3mu24.py": {
+      "sha256": "09986a848e5ce2211efbe83b809e80e0ca2806c0021ed8ee2f77a5642195dba9",
+      "bytes": 6553
+    },
+    "cache/inductor/bc/cbcw5ybgvozhfgq32bfe364mi5yvxd4sbtvl5mxmj2swqyi73dht.py": {
+      "sha256": "626667f4836a6543b9ad323f67200467991fa1f457b0bc44d12cc8ea5a89a3f7",
+      "bytes": 6308
+    },
+    "cache/inductor/bf/cbf5wbykhtc4s6exf4w2a2cwvj4ct7ch6wbtfchve4rcwo23zvas.py": {
+      "sha256": "d2360b9cd7d79f25e6a7371769842c9815539f091b67856d034baee17f5060cb",
+      "bytes": 6307
+    },
+    "cache/inductor/bk/cbknmafdbhwofuhp6iuz7ui4i2i7in457bybyhnxf5b4fcydxr6x.py": {
+      "sha256": "3cb6c16633b34bee5371a7fce3748fe9ad6ce325a8ab02e5bd3f6591b27eff21",
+      "bytes": 6475
+    },
+    "cache/inductor/bt/cbtj7ni455wkpgj52ejgokspsmybzb3v6q3dgofvvvxsc5rzxtl4.py": {
+      "sha256": "9116729c978dca7f098e61154c736ef1de3e28ecc228e56e6603dd839fa5fb1f",
+      "bytes": 6483
+    },
+    "cache/inductor/bw/cbwo4qigtol2v5zipvowkuw4ublixae6cs43ino4p3phdtaiuhyk.py": {
+      "sha256": "d8a02772ff219904d94d01b9d2a94b64566af7c8577006bd48c730ef8a928c40",
+      "bytes": 6320
+    },
+    "cache/inductor/c5/cc5slra7rjqhniemveubd2ne7ic5hhr4lb5bfj5f6ggwcr6i6wom.py": {
+      "sha256": "b25935afa84712a95808dba4286de7809493f7606019562c535768219f59ec8f",
+      "bytes": 6555
+    },
+    "cache/inductor/ca/ccam6o3tn5xeoqm24zb4fzhkjq2s5xnii4ksapmy6gyzaxuajrte.py": {
+      "sha256": "4405f74083f2ef5574ca6c5da9bec0735d900b00c46d0a727daa272ebdc85ece",
+      "bytes": 6483
+    },
+    "cache/inductor/cc/cccgeiivryk2jauvyjnbwezmghek4657yhkiqwizgwogavjlbz54.py": {
+      "sha256": "15986d2286410c5b157300f38a86583bf5f69bbb0c90015c5071c2feff446d9c",
+      "bytes": 6321
+    },
+    "cache/inductor/ck/cckngddepuybziynxxokqse6jku776hah4ndetzb6qkzt2d4l2z7.py": {
+      "sha256": "3c06be5d526e4dba97465675edf0f6a386444f298661c281080d8161714d7f09",
+      "bytes": 6297
+    },
+    "cache/inductor/d5/cd5wnqklt7aluiafkybsce3hlvu5mtoqbpb4wrbdlo2wm5hefc5c.py": {
+      "sha256": "a981d2265680ef2cfa01e53841eadf10a1846581e36e9709436be6b9a12a0a2f",
+      "bytes": 6555
+    },
+    "cache/inductor/dl/cdll57feshyojgd5qoohkwpsd6ffio5tml6qyt7hxd4pyy7rcbh2.py": {
+      "sha256": "95eed465e77f25aaa8cd7935d0fd002165fa440960ba7f5c80dbab0fbf7b4e0a",
+      "bytes": 6483
+    },
+    "cache/inductor/dq/cdqtlk2afgstzkqe2f7lntlpebszbmtqgqykm3urjcvor3qvxtr4.py": {
+      "sha256": "959af24a554dd1859360520a04baf80f98b087ac6596dcf055ca048467113a27",
+      "bytes": 6552
+    },
+    "cache/inductor/dy/cdyzsf7jqrjiqpd2bwx33s3y4p6jc2kdon676qfig5geits5fxbl.py": {
+      "sha256": "6867c42aceca095b7741d72647f8e8bd0aaefc14937750ecb6c8e0c6ec16d4cf",
+      "bytes": 6297
+    },
+    "cache/inductor/ec/cecote5xcpaficlskugfjwd65cwianinidf5m2uex3yw4ttz23yv.py": {
+      "sha256": "44c9eb982d43142d622c1ed2f40e63e42a0c35f8af982cc03fb117cfa86e2563",
+      "bytes": 6475
+    },
+    "cache/inductor/eh/ceh5fek4bwdqrr5fnu24xgpcupgsmqn5drrawiaq4kzrewkbpffm.py": {
+      "sha256": "77a925ed77c1fa3b49873e6e3f4fcf634fc848e2321e324123f7bd74b85b770a",
+      "bytes": 6308
+    },
+    "cache/inductor/el/cel3zh4vt57ujdsg5lijp2zwvki346na4yzlr4rwj2ex46egrlu5.py": {
+      "sha256": "80f1d9ab8d751b05e2a2214db881a5fae58d0409700db0c3c2bc4f1d1a8e3e5a",
+      "bytes": 6483
+    },
+    "cache/inductor/eo/ceobschorbax3x3xal6nsh2xgojgowpfjqmz6y5lxdixhuriemjl.py": {
+      "sha256": "8edc9d4f33b0958e892e91a7bf2f0775a6e96425e2865c59ed7ae1f435009b03",
+      "bytes": 6552
+    },
+    "cache/inductor/eq/ceqbvvk66ftbqbx66bsikny7gunouvtao5ad777isd4l32ag5h3c.py": {
+      "sha256": "79ae344359729fc59b8812da40c9220bdffa70aee6e39a4940b2dba7210813bc",
+      "bytes": 6555
+    },
+    "cache/inductor/ev/cevoiwoo5zyvtpw3s3nalsx2dxwieueslzv437jppdgexxermn7g.py": {
+      "sha256": "a3936f2de2172f9e51c32f70f718c2150c40b5f9265a276b668948263c790477",
+      "bytes": 6297
+    },
+    "cache/inductor/f3/cf3l5tgr3ck3wjvps4cjmpghp62qhynwxy464hovcdlhozsit2lo.py": {
+      "sha256": "d0db3ea7c8d9e5f8d0bc0d9402dd91f3cae462345556f9a8f35fd75d94c0a8d2",
+      "bytes": 6308
+    },
+    "cache/inductor/f7/cf7ovusjufprmihnblxkmxlsphl2cvlic7ivdx4ijtvrvrblj4pt.py": {
+      "sha256": "bd29353d6ea6749d3fc4631e48ad3926fdc672ff2db6d650b082ad91151c2446",
+      "bytes": 6321
+    },
+    "cache/inductor/fa/cfaangxg57fo7jow4kd2iadgvbrvhw3bf4club3sca7jnarcwvbt.py": {
+      "sha256": "8eb2aea0554ad3644077d1f7e791c7d5925ace0351020592f64ea6c47d8514f7",
+      "bytes": 6308
+    },
+    "cache/inductor/fh/cfhzogklyxz7w563iq4yftnnmxjipm7y63gxtziz2fp2olokctqv.py": {
+      "sha256": "6b8ad9aa26f7a2c73e36194a8fe325c68b423ab4a3462e9e5325f04dcd24adf5",
+      "bytes": 6321
+    },
+    "cache/inductor/fi/cfi7o25iaq4y5omv6yusl5lfltxutbj652fetcwybvb6mrqgzr4t.py": {
+      "sha256": "943ebcf525d3c4177a60ce953422bb16b3a111ea399aa3498d20849fca231ab7",
+      "bytes": 6297
+    },
+    "cache/inductor/fi/cfivadzoamabquetnrbq6zk6mn2p3ejs2jvsp2mbnnur6nl32yf2.py": {
+      "sha256": "2009fa04d1f28e9403fa279fe494472aa5264e3b7455ece983e841bd1e616a02",
+      "bytes": 6297
+    },
+    "cache/inductor/fj/cfjvhouj5nv7sd4v7v3do23pgciu7ofsjuxtdh4pgdrnrgr27an2.py": {
+      "sha256": "fa412a0b751fa801b4cefe44383a38a61a793d09f1103b4e7b599e264935d4ef",
+      "bytes": 6308
+    },
+    "cache/inductor/fl/cfl6pigh7ny6jvnsks6ixeayljjjfzwvq4can6abzdvwhxtk3a7l.py": {
+      "sha256": "c93d5861cef1a19824d5e852c985d5cc8c6774ecab12e4800660a992b4eb1687",
+      "bytes": 6475
+    },
+    "cache/inductor/fm/cfmmgmc7o4bjuxy5jnkv272j4kryy422uqoykblftpk6mzvh3vfb.py": {
+      "sha256": "72f1372fe8884bceb220a6b88bcc3f9e4cdb259c1aaac9a885fa1b2ebdb49841",
+      "bytes": 6475
+    },
+    "cache/inductor/fs/cfs3dbqgshnowmsq47k4obyl2mmglq635usczooffakfqm76dfrd.py": {
+      "sha256": "c290c29212172dcf1e2767b08ca30b924be9b0a1a25caa47bdf758e0bd6a3f1b",
+      "bytes": 6297
+    },
+    "cache/inductor/gf/cgf6kkgixvsrm3ssx7aszl5pghb6s3yzun6yf7gp7eo5aq7bkhgr.py": {
+      "sha256": "c4075ef6f6b854343086b63e88986e37573bfc3eca570c05e04e343c5743b59a",
+      "bytes": 6308
+    },
+    "cache/inductor/gg/cgg47m3eoaghreavyqsdkbrrujjwuzrotbqey6ljqeyurchd4gu6.py": {
+      "sha256": "c73f23ab1496e4e624d183534be45b15369cc2099474937f56f2b5a4ea4d4399",
+      "bytes": 6297
+    },
+    "cache/inductor/gg/cggmp4ew6fjdtnk56z3cumyktrnuhngtddkfqotwlv4jcqyy5h7d.py": {
+      "sha256": "82e3ffaa85c6282dbc1a474b763addd0a9763b222103523b03be62117195d5c9",
+      "bytes": 6297
+    },
+    "cache/inductor/gh/cghl4pilqie3ncmmke7eojzxis5ulep63vopktufxfmjdavfqkws.py": {
+      "sha256": "393851012a7bd019d2c9735afde7b19827503a0fa4a9cade666f55b640ed4870",
+      "bytes": 6483
+    },
+    "cache/inductor/gh/cghuownig4s3yjlv4sblmfy7b33rbtuhpqgbicq4hmriffaehdo3.py": {
+      "sha256": "5805ba90fa9975314a5a40e2b76c98dba545222ebb54cf1432d802df0d7c2a58",
+      "bytes": 6475
+    },
+    "cache/inductor/go/cgolp2jgh2uuif7sqjmcwlppfv7gi6bevtg5svgkhiiics5dxr4v.py": {
+      "sha256": "e4fcccbe3568ce1504373367f52115f0efc7590598315af13d8d5e5c26b6e990",
+      "bytes": 6552
+    },
+    "cache/inductor/gq/cgqqmhq26y2ofeiadkczx5bei7lhzuyv2qaywlwbs3kdq47zyot5.py": {
+      "sha256": "dec92d10403dd311e5e28dafbc31a89aacbdfc0705ceab6b7e3effbc3cc1020d",
+      "bytes": 6555
+    },
+    "cache/inductor/gr/cgrpadmgxl5rjfwdtqcwdkjumt5cxg63chtmlkb4q46cr6yyu455.py": {
+      "sha256": "581c97cb8ca2366916d56d8ee241535e2ddc9f15b4c91b05aea98c00c524337c",
+      "bytes": 6552
+    },
+    "cache/inductor/gz/cgzs4kensfq2xklqs3ocnau5f5y463wvzmwrc2fasqipehfdb6le.py": {
+      "sha256": "a23b98d0aa1b902d1dbcf911637c1213601b4d3d86d14705d6ce4afd403e9719",
+      "bytes": 6483
+    },
+    "cache/inductor/h3/ch3mw3gyhrhougsyg4ho3rllhge2qnvbjo76rd3utjiugnlx7y3d.py": {
+      "sha256": "44b5f14b0299d630149133cea9b4336f1f3e93466924513432eab3f23b01da98",
+      "bytes": 6474
+    },
+    "cache/inductor/hf/chfvn5vz3r7kixho2dgkfyyefzudcybg4pysrmsjcss6l3xsvoju.py": {
+      "sha256": "89db96c3a23f24b15842be665003c1efca2e3c2efbc9ed65fb910c55bdd96d95",
+      "bytes": 6483
+    },
+    "cache/inductor/hg/chgoolkzu6pmen6afihcbwjjjxhqeamamap5jesxqjp2uy6kelsk.py": {
+      "sha256": "b4031b14bb22520477fbbd1e525f0efa2fb67b9aed3e93a734124a95a8583c4f",
+      "bytes": 6555
+    },
+    "cache/inductor/hm/chm5rjikbe3apj2tjmuxsuny63hleqp6edfdn5pf2ahmdzcrnmqk.py": {
+      "sha256": "c2a70f3033924e66cba166abe2419a4ff7f32b18d5519eeca20d1d258b5d89f8",
+      "bytes": 6483
+    },
+    "cache/inductor/i6/ci6y5ufrfegjc3bgtxybmhr6yiri4l5li2bg25pw4fembo3nzbqa.py": {
+      "sha256": "d4e53529e07ada8035bac5956ddd72765c0ef282fc5aed58fb7e734e646b6139",
+      "bytes": 6475
+    },
+    "cache/inductor/i7/ci7kyhnmrs4rngh73apdve4cgf54lyzgzsqkrnxpgkbdqiyziknw.py": {
+      "sha256": "50d99cfb1a6cf7f080d2a3f92ca531d0dfd44ec13d073be834505e253592b739",
+      "bytes": 6321
+    },
+    "cache/inductor/ih/cihdrucfc2f5hmad2hmnfixm4vvfjgz6gsncrxmk5oappn4cn54p.py": {
+      "sha256": "eaefdc8975b2984eb736d67ab7bfa2d5fbc76bd521f2621e6520174f6a5ee7d6",
+      "bytes": 6483
+    },
+    "cache/inductor/ik/cikp2uwoju67p34xi7hbdwy7ljkdo4yww3s3qyhpvyiqzd5o4jos.py": {
+      "sha256": "6b9080b25f827108bc8589e38ae4a3f9dc98465889c18dc31582df09c29fbef2",
+      "bytes": 6475
+    },
+    "cache/inductor/ik/ciktbdonwesbbhu4wqhaz2lw56styr5xmki6cxvr4atpq2y6wiug.py": {
+      "sha256": "205d26080930866c8ecee060d5f83b6d082a33b4aa501c057ae020c97aa4204b",
+      "bytes": 6475
+    },
+    "cache/inductor/ik/cikzvkcr6j6cqpdapn2qwukjg2cqqlmxnssw7r4hkri6xx5xw4s7.py": {
+      "sha256": "41555600753726692ab49d830bd1a6cd5d68193db13763e2d3cfd820dd04d325",
+      "bytes": 6474
+    },
+    "cache/inductor/ip/cipphoak3wktnenburqfm2drmojciw2hgkfnt3kah4hhxjtk3fug.py": {
+      "sha256": "2103e92d60f18ef88118f9ce9871e3fcf1f285ef02d91878edcec7cd83aa9520",
+      "bytes": 6552
+    },
+    "cache/inductor/iq/ciqzu4lclhv3z4xb53w4iczkbi34dck7vmu3seesdqxykc6xop5l.py": {
+      "sha256": "714ea1ac3dbb3e79085c5ecfd9a481b9289307c19cf44d49ddc9efc61705f266",
+      "bytes": 6297
+    },
+    "cache/inductor/iy/ciyqfovm656g6ylfpbtncmkwwblh6c2wuvkzr43kjqtipbo2g4yj.py": {
+      "sha256": "f1933e417f751d1c368b556295177884d73050c9b40237820120170fa39d093a",
+      "bytes": 6308
+    },
+    "cache/inductor/j2/cj2hevvzn4s2ea7yurx5ncekeee7jamluyozlr35cafqlpkvyfbh.py": {
+      "sha256": "f8f9fafaefd7d7ec8b10c097bf24077f4c530a0833afddb50dc097e5742872a4",
+      "bytes": 6297
+    },
+    "cache/inductor/ja/cjaq7zqryhfd7bwbfb7hppk5y7ifhsnegvdkkihkjcgfab5cjppk.py": {
+      "sha256": "e82d6d33f73e3ed77d415ed687bca2f82fa317c517d6b50a87f662e24fd276de",
+      "bytes": 6475
+    },
+    "cache/inductor/jc/cjczpn7huhga5zmpja5ymydiqd74emsvgtvxb6h65f43gv6yqavr.py": {
+      "sha256": "a5c0731570c06b0e06d1f90b701d3cb226e40f3002e804a174c34983ea2339cc",
+      "bytes": 6552
+    },
+    "cache/inductor/jl/cjlaypdspzio4v64ya4ydijewzixgi2g3cefkoyquoeantpy7beh.py": {
+      "sha256": "3c84d28129cbb740d6dc143179859d364b040cbb0ad317ee274b23a68fbfd41e",
+      "bytes": 6475
+    },
+    "cache/inductor/jm/cjml6lgtidsulmiiaorjg7uov6agtb72xlstwi2cjxwmmgwcbu63.py": {
+      "sha256": "185601a27c2c7f34a9b586f924d353ba21662c44d1db1b4397549259812433e6",
+      "bytes": 6555
+    },
+    "cache/inductor/jo/cjotihzvwxhhjiyki25u6dnxyz77lljyunwqgz2dfmwc43fr4oeh.py": {
+      "sha256": "0453b108e99dbb843925cd1573ea5e10ebda586206e50388f98a0ce1b704dcd4",
+      "bytes": 6321
+    },
+    "cache/inductor/jo/cjoyv6isi73wruwefy3mbztppmvgcgyvrxoa2llxial4psr5t4vw.py": {
+      "sha256": "a88dd5c5d0447479998dddb5283069131e91a9501d2defdf474449b9c8af9e00",
+      "bytes": 6475
+    },
+    "cache/inductor/jp/cjpamunrtasmbc2uw5rjugsohyv37uavwdd3eax2laffwl6xld3g.py": {
+      "sha256": "2639b91005bbb18ac89f538c8503c397ccdb88c67d4db4754d2ad512addfe16c",
+      "bytes": 6475
+    },
+    "cache/inductor/jr/cjr6xqnjtppfafocegpa4kgm3ffc43d3hpn7nwhmfli6rsmngdor.py": {
+      "sha256": "9d7a23a4855bd7437b37a0ffdc10853ee21fdbcd226c778b7d2ada05e25fd2fd",
+      "bytes": 6474
+    },
+    "cache/inductor/ju/cjutrq62iub4xgb262nggoghcit4thqhmjhat3yzaxnaof2hlk4w.py": {
+      "sha256": "57d379f54d2f459f9d43d1342ac5f655c2ea2ece3c50a44c757c6e29e124d877",
+      "bytes": 6555
+    },
+    "cache/inductor/k4/ck4z42yl7klda37lnib56lteurht6opmiaztzsiawplpopu7cosb.py": {
+      "sha256": "49294f1b5fdcd5fed89fe1f1aba25529823124eef7c2dab437ef60ee10f85671",
+      "bytes": 6552
+    },
+    "cache/inductor/k7/ck77p325iqsovkpffpepsocq6ambftyk2j346wiellcpiul453j5.py": {
+      "sha256": "e86d69c9ec60b6f4d8317cc86bedba6e4ea09da6fc9fa16be7975b488fd85f74",
+      "bytes": 6483
+    },
+    "cache/inductor/kv/ckvkd6pmy6ggnuig4yyulwhogbwy5mortlkucaqxktjek7ffszuk.py": {
+      "sha256": "4e6f54714578a4112e2df3dac37c7ff2c08f7b5d03d51f04d1759620b12586ba",
+      "bytes": 6297
+    },
+    "cache/inductor/kw/ckwbc3bfrmubn5hhhsdtmjjldteab6smsgngelx5vnzoyyhnaspx.py": {
+      "sha256": "b1d83ca356b7dfcc1d66c7230c9a9c0a5a0bd0c786b2d71667f1d032c67b7339",
+      "bytes": 6307
+    },
+    "cache/inductor/ky/ckydito6hfzxv3w5febzd2ujll2pazqb64eji4xzrksjwt3mw65e.py": {
+      "sha256": "f311ff97c7f8e8026dd5a8000ecc9db42469231bc238d334c89d4cbaeaa46d48",
+      "bytes": 6321
+    },
+    "cache/inductor/ky/ckygqjgc76743gntthkfrkblx7dogiqwg3ox4nfjgeoysx75wlfc.py": {
+      "sha256": "de52c3b9fc43e54d70ff6cd71e6fd5438e7cfaaf83fe73edce12e322fa9f03bd",
+      "bytes": 6555
+    },
+    "cache/inductor/l2/cl2liqmsxyn4vl6vptkq2nyw3wquzfpok27b32rmceforvox5j3y.py": {
+      "sha256": "32449210d78abc0e5d71e09ffe63f32341ff41a45cdb3b1174b39057c499a4b7",
+      "bytes": 6474
+    },
+    "cache/inductor/l3/cl3xfkcegtc3maog5de2lfl47xsjmk3rl5k6elqaflzczxbqcpoi.py": {
+      "sha256": "0f372d4ea2eddca2d855a29b4a60f6e9985885ade432dfab9478113119347bd6",
+      "bytes": 6552
+    },
+    "cache/inductor/lo/clokytwnhgxcsan3wx3hifzailipqopxhcaf4gyymvk44wwd4d2c.py": {
+      "sha256": "30432ced63bb2ed1c74e393e84607ec56cfae2f39d71fe636ffb14b88ec61cac",
+      "bytes": 6297
+    },
+    "cache/inductor/lx/clx7mpecdhnoelzymgrthlend6vhteabt7o2ix3pcmci4eiokeyw.py": {
+      "sha256": "55ade8c64deb8a62a41b9ce968467a6993c372b30621b10ed545b09a44787975",
+      "bytes": 6308
+    },
+    "cache/inductor/m2/cm2yajmmbtz4nuz5vkd6ifsvmevwfmskxgn2a2owxzn4grexpbfe.py": {
+      "sha256": "fc72cde9a3b1c68a046987c9b21557c422fb5526a0d96e5be32f86cd8c1771f6",
+      "bytes": 6308
+    },
+    "cache/inductor/m4/cm4e5zazlk6cjrwyawkqrw2or6rh445vi7w6an3472yhx6uel3tq.py": {
+      "sha256": "52eb6f891ca901d47957ce723a35cd37204e9650c125153cc8ea9211c62884ef",
+      "bytes": 6321
+    },
+    "cache/inductor/m6/cm6n6gpqd5m5d4xa244kgklydxcmsdlzxtfpumbvs5g6zm5365o7.py": {
+      "sha256": "2242257947455ab67cfb6e1698de057e789156e8805a08fc2d4e983284a1ef69",
+      "bytes": 6307
+    },
+    "cache/inductor/md/cmdvt4rznp7yyyxcy53cw5haha6mygnty4dehx5aa3hu2yzrmxoc.py": {
+      "sha256": "cc4b6d48da9c77637e6e4ab5cbdbcfcc38b44744735f3549e281d7bbe20d157e",
+      "bytes": 6555
+    },
+    "cache/inductor/me/cmeq33i3zqxtqbuqmt6sax7434py76a5mzg5vv4exaijhvjemqo4.py": {
+      "sha256": "42899fd03226c125b60e7cb01eef2c6da2dd489ee791cd4fa8f37ec807971fcd",
+      "bytes": 6475
+    },
+    "cache/inductor/me/cmeyndezdhl6jcophgkq63geyn56yvtb2pv6ndjfjspg5ufkjm2k.py": {
+      "sha256": "cce2552a294c14d38d3d3bf08561f5384413da3bccab885bc2deedd7e1caf00b",
+      "bytes": 6307
+    },
+    "cache/inductor/n2/cn2akqil7aregqbvjd24hvz5s2xzwjctkrkuauyhvshgz2c5bmlc.py": {
+      "sha256": "3d0265021d712a95394b37f0f9131f391d33e06e37f808faa9640469c964de0d",
+      "bytes": 6475
+    },
+    "cache/inductor/n4/cn44iw5wwvbc2b42wu6lfaebt4y6e7vjjc2cy6iydid3d3aiat3b.py": {
+      "sha256": "2ff34753df26abc06d6b02d6f87f7f581dea7731adf4ce6e212cd24c30976a00",
+      "bytes": 6555
+    },
+    "cache/inductor/nf/cnfmk2rnh564xzqrir7agck37esrit6o2whrw2eiqgwmmhnwlpt2.py": {
+      "sha256": "812ba411d88b14cef2fdf4367b147816495033fffa037b82445ffdf761d73fcf",
+      "bytes": 6553
+    },
+    "cache/inductor/nh/cnhntppgqtv2jwlgiizt3ngjfvarvo6ov2luyz5ar4ug3ero5vs5.py": {
+      "sha256": "2890d691816218e157c5b80caf3998045fcb3e1d213f64b3788ca1a9286782a8",
+      "bytes": 6475
+    },
+    "cache/inductor/nn/cnnk45knriysooes33vuqga5wp3yegwjjbkzm7vraxds7rfl7ny4.py": {
+      "sha256": "1885e506d598bc79d6ac96eb29a695ec454e8c1de164b52cdec862c6fd11074a",
+      "bytes": 6483
+    },
+    "cache/inductor/nz/cnzdpqwu2slm74n7s5czxv5x6ywgzn5jqhaddrpqdlaud64xvcut.py": {
+      "sha256": "d9c3f0ebf28e354bc28c456e02587a30442e6d1dcabfd03cd67a93377040d9f3",
+      "bytes": 6321
+    },
+    "cache/inductor/o5/co52lajvninb6f7az2xdo4aorxyij4pisuv7ypmyyvofp2ivumev.py": {
+      "sha256": "fb2af87d08e50bbaafbb959a1c98cdee7044f73e79a783c63646124b2154de61",
+      "bytes": 6555
+    },
+    "cache/inductor/ob/cobnjw2vems2ij5y4s4xia3dtim3osii5yehs46dadcct5fn4rnp.py": {
+      "sha256": "65cd9f60b56f764c7e126ffe0379ae89848a802ac46c660b9f8cd7b275965d5a",
+      "bytes": 6483
+    },
+    "cache/inductor/og/cogdov77r4hndprk2hyimjw7xpbmfafqp3ziyoqcorq46tsshaha.py": {
+      "sha256": "8d67c2e92270e04ee2d4eca99044743cd30435ea87988ed1aa01e389d848623d",
+      "bytes": 6474
+    },
+    "cache/inductor/oj/cojezzucrqodhpigy6ko4fnpdktlhia4oeg32mzmlp3suliq3moa.py": {
+      "sha256": "b1cfdff450bb78b8354769b64a3b6e8b3c20642b0aedcd4e3060baf9da618ce2",
+      "bytes": 6555
+    },
+    "cache/inductor/on/con55in5haivwxjuewlsy5jh6r73b2em333wp2dnh7aih7nttejc.py": {
+      "sha256": "ea7107bf13748a25b1e37d1e8f1d418104c299bab47ecab9b853192e1d8b3b0c",
+      "bytes": 6321
+    },
+    "cache/inductor/oo/cooec7sjirkd4m3wvfkuya2dtcmausnztxxmnsgobm3x2amft57j.py": {
+      "sha256": "03d5de3e8cc4fb7f69f480e1b99a520d8f12e66d80c847e40f8af633ce282a7e",
+      "bytes": 6474
+    },
+    "cache/inductor/ow/cowjgnktrnpawp4vpogkgukrpocmmphhh4b77cie2pjqaxefc6m5.py": {
+      "sha256": "db6a8ea11ad65b948d15d84e9d880441138afb0c2b4dda068c83e61dc9444022",
+      "bytes": 6321
+    },
+    "cache/inductor/p2/cp2g2w25ocplti3sn77gw7v7jxdw46lu7ag4ye4ikhrtfg4dfat2.py": {
+      "sha256": "7436f9fefa518d647dbd6d8c8bb93f998dc5a139d1d5697a8d2fd9f45b2ec7c6",
+      "bytes": 6552
+    },
+    "cache/inductor/p4/cp4brbf62iejcz4rxuitnxdnxukjtlnl57wx6bps4b52rv3zhyhu.py": {
+      "sha256": "7330156936750bd445e94e97c2af61e397ce4c1c81147e6a8bef71212afa1b24",
+      "bytes": 6320
+    },
+    "cache/inductor/pd/cpd47ulmhvrnqnj3itzo6nsqojef77y6mjugfdpun5n77qgbntfm.py": {
+      "sha256": "53ee242ece1475c97b1e5b5f259b89532dbcccf6284d77e3e577cbd736ac666a",
+      "bytes": 6320
+    },
+    "cache/inductor/pg/cpgm5g73br3bzfgb57koyppcnzumkpke7pde6qa2rdsyusyuijek.py": {
+      "sha256": "bbcf2e563f054ffef28a92c9325cabe3cebdd53875386d9bb54fba0a476f25e1",
+      "bytes": 6308
+    },
+    "cache/inductor/pi/cpixuzu3decgue5sfbiph7xd5zuxulz7qqxmyz62ctwjbnapjhxw.py": {
+      "sha256": "eb61328b6e80bb6c1a03b309314b0bdcec3fe8eeb28d9529e782011c0d318fc3",
+      "bytes": 6553
+    },
+    "cache/inductor/pj/cpjcgsswuzdj6w6xmeaby5edea4x4cahnfzqcb3hbwrfuflj4jei.py": {
+      "sha256": "259e38b83c2e9689a2093a14aebe5ef2d3fee6453728fa9f1479aadab25c864d",
+      "bytes": 6483
+    },
+    "cache/inductor/po/cporzevfgkibiboygp5qplmqkxs6m2ltdis7b5orag7hgflodig3.py": {
+      "sha256": "eae2fa91eedb7a88e00c0372569abeb18dd7a897d1e2bf5a7a9c1a91327258a5",
+      "bytes": 6553
+    },
+    "cache/inductor/pu/cpuv2slp2iheztmykypvytkj42wzxkmimrsdkvdlaq2wgz7j2nqm.py": {
+      "sha256": "37a07bc4c93280cea56f2a2a851f54b909017af0c8b9d68db9b524c0b4f6f44b",
+      "bytes": 6474
+    },
+    "cache/inductor/pv/cpvfcb2ytfjnxae7ue7rsf4o4etyu23bikufxqlooejub3oznzfe.py": {
+      "sha256": "fde25cebf099a043a889320f8c383098f37ffc668839eef87c2948530ea6a1b0",
+      "bytes": 6483
+    },
+    "cache/inductor/pv/cpvjdgumaszxx7ko64sdbsgfjxq43xmhr3lqxkhwluudfvrkkxx7.py": {
+      "sha256": "d0f9f02e17f14ad5bd8b1c9016e2ac2b255ae4ceb7c73efbfdd0ae0782a163cb",
+      "bytes": 6483
+    },
+    "cache/inductor/pw/cpwgqx7zk2dxvugsvga6wbwheoxt55vyzoeh2oer4cixb3h6ugjr.py": {
+      "sha256": "e40fa34c9b25f95cf0916f8c0e149a4d15e0d0f2866af16b8f3da62e12ed1753",
+      "bytes": 6308
+    },
+    "cache/inductor/q2/cq2aapczjwpjn5qrpm2wnqoqfso7srvtjiplzqmakcx2gffdw5lj.py": {
+      "sha256": "a3c45f0f956317d5b63b36057fa0b342ef028147ccc14db6503a5aff54475d67",
+      "bytes": 6475
+    },
+    "cache/inductor/q4/cq4aggzu6wa6cgbtzh4roupzfjvjbzvappw27dz2gamwxz2p6oqr.py": {
+      "sha256": "c1fdc579ec82e4faa4b46cc71fb96a00393cde333e388c962acb8e9e80d38048",
+      "bytes": 6474
+    },
+    "cache/inductor/q4/cq4x3jy3j2lgccskc5lvshjfmihamcw3zwrh2tvhh22al6x4fn3h.py": {
+      "sha256": "8cb1ce1963667f8bb01808b94ea0885fb26115d0bdb04d1beae7d019b7576484",
+      "bytes": 6308
+    },
+    "cache/inductor/qi/cqivsfctnh2itmb53jw7c2qf5ktcj5ts7rpckgxymbqbuok4qmp5.py": {
+      "sha256": "b1b26c611d63da8b5b743222737de8dfbdc398070028499eca66d8bbf02185a4",
+      "bytes": 6320
+    },
+    "cache/inductor/qk/cqk5fxvfoa6pkeingoe3hyyyir5xouisgicssofvexfac6ujd4kj.py": {
+      "sha256": "db1fa85cb9365a0fd43c0b7c9ea8617be33e55dd24051a8dfe82ca81ea2682ee",
+      "bytes": 6307
+    },
+    "cache/inductor/qq/cqqnkaszellp5u2bk3mew6qeg3tqiew4s2tvfzyaxcbq2aw5gx5w.py": {
+      "sha256": "8ce71b86a5af30949e430b3c02d48c1ad76c494c2d4bca2a8e3ed846a7cbd8dd",
+      "bytes": 6475
+    },
+    "cache/inductor/qq/cqqtoltd7xzgbmz63rialzqvapvm3qtar4dtsowmlg4wvprw5j3d.py": {
+      "sha256": "41ce472550f55fd4570c2d6b8da2c997fc285b28c07cddb69c33bc74cb399927",
+      "bytes": 6474
+    },
+    "cache/inductor/qw/cqwrhamjtmxxtr75z2kydlwbzbi6zw5jssjkcpdl3k4exnyycg7w.py": {
+      "sha256": "22c81a433575da4be7b5433184f0952cce2d56634d129b2d48618ca862bc35b5",
+      "bytes": 6297
+    },
+    "cache/inductor/r7/cr7in3555qa7f3hxbh27d3mpcx3jdxnffx7q4kr64mzrry2wgpul.py": {
+      "sha256": "1eb42963ed0a6afa5955f6f602d2b1aaf7162955150060b430e12be46786c840",
+      "bytes": 6555
+    },
+    "cache/inductor/ra/crakw5yfvgzsrxkty3l47zpfmhwn2o57ttgccz7zryk54n6rduav.py": {
+      "sha256": "21ea4718599ec9ae83f7c23f4e9f65b95fbe031998e296484e8b873324107383",
+      "bytes": 6555
+    },
+    "cache/inductor/rb/crbdjgumwaqmfmi4mnigaroqrwr6iy4hd6wmafkp4u6z6h6va45k.py": {
+      "sha256": "ec2277531e2aa132a55a930c5b6d0c1dc2e8f0d0cdea3bd6b729c53d78a6645b",
+      "bytes": 6320
+    },
+    "cache/inductor/rc/crcyw6gpq6v623h6bcmay7isc7e3s7jkzkerq5uzlhdnnhenkunp.py": {
+      "sha256": "9517f538755dbd95226fc151c0221cca547bfe50c7dc79ad6d273589117e9c21",
+      "bytes": 6483
+    },
+    "cache/inductor/re/creuu5cotayb7bdkcxd6rctwsacu5562nghyms2zreuqzvyzjyib.py": {
+      "sha256": "fa8f5e8c353242aa056b7e289849d2ab6dccd9106b3e5f428d0d6128b31e8d31",
+      "bytes": 6297
+    },
+    "cache/inductor/rg/crgvyv2bwqvw5lfuwnjenhn7jst33qk3d6tmmgejhbbyivwttjw4.py": {
+      "sha256": "dcab383168ce22acc359504804814831b0a85e033a575ff3856625a22134bfa2",
+      "bytes": 6297
+    },
+    "cache/inductor/ri/crionefz6h2w4yltvyhkpjelzr5d7ksjy2mtatdnungshsbu4e4g.py": {
+      "sha256": "33372a44f4ceb6aa722be4f58bf47cdd8027d52f7170e1031741677573e8b58b",
+      "bytes": 6555
+    },
+    "cache/inductor/rm/crmlulkqwmmt6jblkkove3pzviw6qzkjqsxsqv4schw2ycy6u7iz.py": {
+      "sha256": "3c1fcae0a107c07eb04c4ceee22f1b8a1b29969a911316421805eec19641868d",
+      "bytes": 6320
+    },
+    "cache/inductor/ry/cryh56my34vfhazm77ehc4wnhi3zmn4rxo64i4fmu5qu6yiuu3du.py": {
+      "sha256": "a04e19a2aabd4bfdd982cc48d2f381507571198ee40e428714f4e0d18eb886c0",
+      "bytes": 6475
+    },
+    "cache/inductor/s6/cs6erfkqusbkbkqdlhe6eyr5xcbxaowlk7lpydvhsl37rxdrjhrz.py": {
+      "sha256": "ddf0289cd2604534cd094b8e00d203953a296455008e606c474b5813121b45a9",
+      "bytes": 6297
+    },
+    "cache/inductor/s7/cs7mmap3kgtwrbvav6flnb3r25pjwhryo7h7mvdsvofopvnouegz.py": {
+      "sha256": "21242811da2073b70a5228e54bbf941339c0695bacfc57e2d9db8a8edcb7f32e",
+      "bytes": 6475
+    },
+    "cache/inductor/se/cse4liqahc4hswrgduhdp7f6inyai4lvq3u6p5l32yyg25peqqvv.py": {
+      "sha256": "2b4293d4dc13d84d92bacf700ae16f37f6e041756acbf47c25aa17b2d6ef8ab9",
+      "bytes": 6555
+    },
+    "cache/inductor/sf/csfbtmswepi57nv26qx5vp2al5wgsfoisz7a2dpeuzg5p2qwhzsr.py": {
+      "sha256": "68b6bfd1dab34679d2dccad0ec25b82dbed15ca7795b0ecf5a6ffde442374679",
+      "bytes": 6552
+    },
+    "cache/inductor/sj/csjgr275ruw5zmjqlrkyoj2wudugsbiubbzsyktw52q6wlegz6lh.py": {
+      "sha256": "c7ea56c875c105ddeda0eaaf159eb8c1b64ea34f11a54768a1b60e49ee9938fd",
+      "bytes": 6553
+    },
+    "cache/inductor/sm/csmckzo45qfv5tx5fssledsdvsqpuw3nwgl26fqhj2iiigucua3z.py": {
+      "sha256": "85298a54cefb40d473d0e49d1f2a77e92977e34a6daa1c6e832bb3c129b67046",
+      "bytes": 6307
+    },
+    "cache/inductor/sn/csnvkws5x564fgdnu3qy73lpcvcquib3245aafh7kyal3akb2yjy.py": {
+      "sha256": "8037c75ec8988ebc9ff43d6cac71c4cdde0c8606d4b5ad62126d066a5b4c3a34",
+      "bytes": 6307
+    },
+    "cache/inductor/st/cstpkduacrg7eziqsb2f6j6jiiychqdv6qynfgm6f4cxbtaehnco.py": {
+      "sha256": "fc6aa4d2eedb5134b7cfd2f8e2723f2986575b1d70a7daf958667fea2c7a43be",
+      "bytes": 6475
+    },
+    "cache/inductor/sx/csxkm7cyzwh7mbyvnqznmx2cmh6aje6yqfmou4v6nap3ypff3kfq.py": {
+      "sha256": "07e49d194a4665a65bfe197d882e197ac820db8bb5fc245cc40eccae767c6b6e",
+      "bytes": 6308
+    },
+    "cache/inductor/sy/csyicyzol5uyrcuygerovsasaxzsqy4rklceod7end4pxza4avdm.py": {
+      "sha256": "135d69bc97585ba36f453a0b659cb2350e47b7588c018ad0940cb84477c657ec",
+      "bytes": 6555
+    },
+    "cache/inductor/t3/ct326ltzdbst7cni4bvokmtfhdrorwklqxtsi5p433r6dne72bb3.py": {
+      "sha256": "1558e5f3caac75e8e6ffaf04ec755f2fe41de0f0cff49ead3ea4fcff8aa437ab",
+      "bytes": 6483
+    },
+    "cache/inductor/tq/ctqc6z3ipqot6m67alyqbble77n6dhqzg23tc25d2ok4gdgqjvdu.py": {
+      "sha256": "be5df2bf7282046d01f6f53e202a6eb87e0bd1d0462cada9cdeded31eed0b8e9",
+      "bytes": 6297
+    },
+    "cache/inductor/tt/ctt7tuj42hutihlyss26gbcdsh4yhikvb7rpoocddjpv5kvolsrn.py": {
+      "sha256": "3422295303343f6436c5e6756d95b370728d2866679c086f296ee478fe5853d5",
+      "bytes": 6474
+    },
+    "cache/inductor/u4/cu4ix7zgsuapara4tstmqid3nhu6oaftil7cmgvzt6eruf7q6dyt.py": {
+      "sha256": "993ad3175cd72ae1b809c2f1252c8afe876a805b09f4980c0c547e23035f6475",
+      "bytes": 6475
+    },
+    "cache/inductor/uc/cucmmaf53iw7a5wzalb2xqoz2hysegnjje657fyf5qydexvr3ahp.py": {
+      "sha256": "6ce13e2cd0aeecfc8a1e9c4065eb20a9157a261b39d757619a01d80b355b1c17",
+      "bytes": 6297
+    },
+    "cache/inductor/ug/cuglhzkglpqxuphu4tirj7bfkrz6475vqaj6ovxgn36g6mvhl6hd.py": {
+      "sha256": "4d59c8af5b0ed59922dd92c13746ed52f6563f0adbcab578b2d862147dccd8fb",
+      "bytes": 6553
+    },
+    "cache/inductor/ul/culuc67xrvyu4pmhpe63imzrwdzske3z2zvy54wcg6gvn7srzp4x.py": {
+      "sha256": "13d90056a7b092dbdd2004668ecce9653d4a0a79e3c2761e18eddfd3e23178d1",
+      "bytes": 6475
+    },
+    "cache/inductor/up/cupxkgj5vkvdvdlaqohmkhylssgebvousel3u635rwximprjyzcj.py": {
+      "sha256": "7075518c83ead39b0ff79838e291dc458b358fb32d71b8efd09886be094672dd",
+      "bytes": 6552
+    },
+    "cache/inductor/up/cupywqv6m2mmxjmtgyfbgjorgd6vd766g6h75fhb6l42acmtivfl.py": {
+      "sha256": "184813f76c23cd37a7a9df2c49ccb5eae206b14bc82831f14de4e5a3326c0908",
+      "bytes": 6475
+    },
+    "cache/inductor/us/cusqsktwprmgvqaefodw5zcwjqjwyxttfoqqar7xd4vlrde3yjw4.py": {
+      "sha256": "b7d4944dc94324b31a03e1c179bef8c4b24378b8d0b9c2430843bccf128284f7",
+      "bytes": 6555
+    },
+    "cache/inductor/vd/cvd27ji2vyw5x4qikirpopz2rh3o6zztxdekslc3sopatmkw7qna.py": {
+      "sha256": "f8b12c3fa3b2fa581eb2cdd74193dddb24ae4e3e5d8641f19894d2d0d476b6e9",
+      "bytes": 6321
+    },
+    "cache/inductor/vp/cvprs2ozdfurorsbic7g25gdapyt2ykg5cjyw44lhs7vij4skrzq.py": {
+      "sha256": "a55195561d729ee6b15c63aefa72708d06a592c7c1b6ae898983dd839d716f6d",
+      "bytes": 6555
+    },
+    "cache/inductor/vu/cvurc35magkjp7lkc55nvbegno2lfv7mazqi5d6lhfrpps3jhhs4.py": {
+      "sha256": "9e81b4e17fcc91ba1c3e12daaf85ae418e61d16b6c14b756481a98b23bf40208",
+      "bytes": 6307
+    },
+    "cache/inductor/vw/cvwd4f76udk47imr52ir37nmzmn4ijnhwjcz36wuln6dmv6hm4jk.py": {
+      "sha256": "0c2d90010a7c176f4dc5426b2c8d2db3897bc61c0c554f9217179b920353bac5",
+      "bytes": 6308
+    },
+    "cache/inductor/w6/cw65r5um2ljw6qj7ic7fsvpo2lqkgxqnjof2lb73scg2mrtrzicn.py": {
+      "sha256": "c8d417485a81793da1c6068d9e1ee6fbe4d173daf3db818154101bb4e397278e",
+      "bytes": 6474
+    },
+    "cache/inductor/wv/cwv5ej72dp7y2qoaqmdquvn6kjmmjstrhb2x4bc7kiledwwxbhjv.py": {
+      "sha256": "9133838d1842af114061c2bd6f061263b69f605a0bc1f6ce6e3ab7512f0c6eb6",
+      "bytes": 6483
+    },
+    "cache/inductor/wy/cwyhyjoiiuao42tkm4sazbzgtqkzx4iz5b24adci766xra7rs4al.py": {
+      "sha256": "7d68b19559689a8b57161591305c07dd8df017f5022e6b4c077a9b5ee928bddb",
+      "bytes": 6474
+    },
+    "cache/inductor/wz/cwzrttrtqvh2kydye2vs7coy7nfvhus3vgkvqwsyoun5qqlruz3z.py": {
+      "sha256": "9e9de5c1944b9140106c8b784ff61b36d4feb6d3c81842a5790259109d989125",
+      "bytes": 6307
+    },
+    "cache/inductor/wz/cwzs3zr2xrs5na2ax5yqc5r67zhr6suqwbwf3mb3qn5f6fzw5c3g.py": {
+      "sha256": "603394f4059bbf6324f4e4cc4eec29a4e7c26c747108260bf8f63f168bf39e1f",
+      "bytes": 6321
+    },
+    "cache/inductor/x5/cx53qeiyrqiclggvcttmcjjwledcwqt4ou6vx3jwhcjznvzk7vq3.py": {
+      "sha256": "3ce4e4db61fe3cbb9e199b1a61b78459c3aef9f75da9367c99c2a677d3fe1271",
+      "bytes": 6474
+    },
+    "cache/inductor/xc/cxcm3vuzirjaqossu5nuspadbc7t2gyirbnuyr6k75v2rmbjvsjd.py": {
+      "sha256": "091e26369eb7c84699f43a527d634decb4424a2778bb5b98cd0e821d7a3bdc95",
+      "bytes": 6555
+    },
+    "cache/inductor/xi/cxir7atgnpb5cpuyca26nv2vez3zmygr2iijuzitcuizjeu6ehsi.py": {
+      "sha256": "0ecdaab9051abbcfed16a7d2216a89773b5ba9e07bc0055fbc6f1d7cc62db7d0",
+      "bytes": 6483
+    },
+    "cache/inductor/xi/cxixstrwy5fceflyagxhfyqlszhubcurrhlu7ccmbgslfechiu2h.py": {
+      "sha256": "9adae46c23621540545a7879a3e66614c0a087d32180c320ab4caca16295df42",
+      "bytes": 6483
+    },
+    "cache/inductor/xq/cxq2qlquzekmofuv7xoylz63rfxuf25kqcrlb7cixu543mek7qm7.py": {
+      "sha256": "054cb04d32f33041436ead27e93d1fc004986e470edd12b9f78f4b2326faf3ff",
+      "bytes": 6308
+    },
+    "cache/inductor/xr/cxrxxtlyzkyo3zleh7jtujikkyfivqei2bfu6dz4ehzf23hczb7t.py": {
+      "sha256": "823cfb86f28434ba4fdd758135e4edea29d76663e3b9743edaf2b11f5e16c127",
+      "bytes": 6483
+    },
+    "cache/inductor/xv/cxv7rbh4ccbegzwdz34mr2iycpnjkudobguz75gbxjbdtj6yc5o2.py": {
+      "sha256": "426a343b4eb40f71db1f8ee0ec64c12709f66ecc2f11cd775e73364aa15a73db",
+      "bytes": 6321
+    },
+    "cache/inductor/y5/cy5kbu7qsytjm4sx6n45mk37pm57dhuomp4dlfahtlgf3sej6ay5.py": {
+      "sha256": "81430dff400feef2cb571671257415df3b2564e2260ebf44fcfc76b098a50639",
+      "bytes": 6297
+    },
+    "cache/inductor/y7/cy7v5t5alm6g4zzdv42cvcdzmmwskewsijy32waubvisnbos7w4c.py": {
+      "sha256": "a0543abb04da5becbbb10421c92ebc62458eecd7e48f476069b416f8cddb96b7",
+      "bytes": 6475
+    },
+    "cache/inductor/yc/cycztnpmhvta5woze3mst3alzbuaixh7pzubbu76nrobjytbc6qb.py": {
+      "sha256": "ce8eafb95f7a7fc7484847905fab717e937de701870699022efe650396154563",
+      "bytes": 6483
+    },
+    "cache/inductor/yp/cypyyl2kpg6e2zofhfqiigmy56zujyg2k3nytx62xymgzwel73wi.py": {
+      "sha256": "8687c2d1b4e0ee7a4432a7560df88c13ec5c70cb84b1aa61fa6e6efacbe4aba4",
+      "bytes": 6475
+    },
+    "cache/inductor/yr/cyrgzftgrot4x6d4rdwly7m3nqkefejnv2zjdmpejwzgrmfrbl45.py": {
+      "sha256": "ab7271050437d917da1f0882272e6731afbe221c45323cabbd5325a0360d0337",
+      "bytes": 6552
+    },
+    "cache/inductor/yv/cyvizghozey4k6yogs36go6xirrxvwuiymyg4sdqcsg4psnzudix.py": {
+      "sha256": "0f510f93f007cb637f7e09f36e491bde436bc7725b5ade9bdf359cd00c812620",
+      "bytes": 6474
+    },
+    "cache/inductor/yv/cyvugrh7phqz6rd4mi7d6pfbpzivppaxoih7my6xjcfooer4dbg4.py": {
+      "sha256": "77205467194b58ea6028b5116cda25087ce6b864747a5b463669748b1e0c63f0",
+      "bytes": 6475
+    },
+    "cache/inductor/yw/cywijaawxswnessn7zbzvi62422hz26quucfmncdgrk7jltiyrty.py": {
+      "sha256": "16f01a1730d64d312ea937ac0c1075252ef3658489a6a161a1b89029a34e0a29",
+      "bytes": 6308
+    },
+    "cache/inductor/yx/cyxerclvlbtfiqwcczwex7x2orl2ymcdouq4k2nbn3tzv425xdov.py": {
+      "sha256": "51695c1c039ba9b48fc9b29abfaad6bcd5896cbb2053bda4a28d5597b8fd28b1",
+      "bytes": 6555
+    },
+    "cache/inductor/z6/cz6nyml7v6pxx47spf5mqacwgesgloyyy7i7pia62w232rvoss4n.py": {
+      "sha256": "3df7d43e0a4be15cd301d361c94a0e6d12da7ed9af8db6e804f8e0c48f39fc09",
+      "bytes": 6297
+    },
+    "cache/inductor/zi/czib65f3twts4food3kykhesf7rt77ynelovqwmpl4lroaj7enry.py": {
+      "sha256": "fc17f56aab3e13c8d81a85e8846c112b4feb725e62c4b3233715a4044641f2b0",
+      "bytes": 6320
+    },
+    "cache/inductor/zj/czjcvtyikzakmeiryjwanvu3g7rjd6d5ajkx6fwxzli6v33autb3.py": {
+      "sha256": "894a8796b1ce13f2a73ef36a155f72001c4853047ae1a5c2a56c3773a0e1e59a",
+      "bytes": 6297
+    },
+    "cache/inductor/zk/czkvudztjno7k3cbbikgyk2unq2odh4s6e2iclpxarxdnidr2o4d.py": {
+      "sha256": "75492cfdbd34da884db2e850cbcae0343f54bb971c5620281219efdd4a1a096c",
+      "bytes": 6297
+    },
+    "cache/inductor/zn/cznrskflsxdi257xozzhujeihm2lyn3ijuzxyy7xkbjghcsewn7c.py": {
+      "sha256": "f9829ed09c8cd80b1642ad002bda50dee429c5d1a1712429c4a33a3a3f858128",
+      "bytes": 6483
+    },
+    "cache/inductor/zs/czsp34wvngtmraaqrcbljuq7uxhlo3gd2dndkntwws5jz4xcvlkx.py": {
+      "sha256": "7f3292a93a70f892c4d342cc70c535a37974d48fbd7209182a2d6c67179135d8",
+      "bytes": 6555
+    },
+    "cache/inductor/zu/czuz7kvuj7f7epolodqcjsk5poe6wzs7yzhmsa72myv6eiv5bl5k.py": {
+      "sha256": "f94c228991aa8eab4980d48f3212196fab8a4ee58fd30513bfe2392635964665",
+      "bytes": 6307
+    },
+    "cache/inductor/zw/czwp6rh5izjgudelgefnsi2eybt2jkjomi32fd22dsxg4szor3q3.py": {
+      "sha256": "a6526921adaf23a6b9db86d8fb1d60c6f7e9ff2ab1d3f80c6feeb3a9f8a7e19d",
+      "bytes": 6297
+    }
+  },
+  "limits": [
+    "Memory allocation is not DRAM traffic.",
+    "The profile covers B1 only; no B8 bandwidth counters or trace.",
+    "Disk cache spans multiple processes; wrapper-to-Benchmark mapping is unproven.",
+    "CPU profiler self times include diagnostic overhead and are not normal-run costs.",
+    "Frame metrics are bounded; backend_events is the invocation inventory."
+  ]
+}

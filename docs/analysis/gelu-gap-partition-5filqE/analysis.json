@@ -1,0 +1,1001 @@
+{
+  "archive_sha256": "5ca02e177849dde8818efd051ced6d4e1a1f4341bc9f459c28418af80a7d490d",
+  "results": [
+    {
+      "group": "eager",
+      "load": "load1_b1_l32_g256",
+      "trace_sha256": "9ce22e332e442c98e5dd9ab2c4de31f4364cb2b27f2e03e1a794214941f6efb4",
+      "wall_ms": 440.80433691851795,
+      "kernels": 10218,
+      "copies": 603,
+      "envelope_ms": 440.37947705078125,
+      "busy_ms": 83.0801630859375,
+      "idle_ms": 357.29931396484375,
+      "gap_count": 10088,
+      "gap_median_us": 28.959716796875,
+      "gap_p90_us": 66.080078125,
+      "gap_p99_us": 206.78218749999962,
+      "no_future_submitted_gap_ms": 349.8932705078125,
+      "launch_interval_median_us": 31.880859375,
+      "custom_gelu_count": 0,
+      "custom_gelu_duration_ms": 0.0,
+      "unique_runtime_links": 10821,
+      "unavailable_aten_links": 0,
+      "linked_aten_device_activities": {
+        "aten::copy_": {
+          "count": 1757,
+          "duration_us": 8353.582000000035
+        },
+        "aten::arange": {
+          "count": 8,
+          "duration_us": 19.04
+        },
+        "aten::index_select": {
+          "count": 24,
+          "duration_us": 135.68
+        },
+        "aten::native_layer_norm": {
+          "count": 224,
+          "duration_us": 1944.7960000000007
+        },
+        "aten::mm": {
+          "count": 621,
+          "duration_us": 13762.228000000008
+        },
+        "aten::sin": {
+          "count": 216,
+          "duration_us": 1551.8399999999997
+        },
+        "aten::cos": {
+          "count": 216,
+          "duration_us": 1482.559000000001
+        },
+        "aten::mul": {
+          "count": 1728,
+          "duration_us": 6118.396999999948
+        },
+        "aten::neg": {
+          "count": 432,
+          "duration_us": 1836.159000000003
+        },
+        "aten::cat": {
+          "count": 1675,
+          "duration_us": 10837.430000000046
+        },
+        "aten::add": {
+          "count": 1296,
+          "duration_us": 4584.796999999992
+        },
+        "aten::bmm": {
+          "count": 432,
+          "duration_us": 2129.599
+        },
+        "aten::div": {
+          "count": 216,
+          "duration_us": 937.2789999999977
+        },
+        "aten::where": {
+          "count": 216,
+          "duration_us": 1007.5199999999991
+        },
+        "aten::_softmax": {
+          "count": 216,
+          "duration_us": 1064.4800000000012
+        },
+        "aten::addmm": {
+          "count": 1104,
+          "duration_us": 25654.704000000096
+        },
+        "aten::pow": {
+          "count": 216,
+          "duration_us": 759.359999999999
+        },
+        "aten::tanh": {
+          "count": 216,
+          "duration_us": 784.1589999999991
+        },
+        "aten::argmax": {
+          "count": 8,
+          "duration_us": 116.48
+        }
+      },
+      "largest_gaps": [
+        {
+          "start_us": 2503801952446.6406,
+          "duration_us": 230.400390625,
+          "next_runtime": "hipMemcpyWithStream",
+          "correlation": 6503,
+          "next_op": "aten::copy_",
+          "runtime_entry_after_gap_us": 216.150390625,
+          "no_future_captured_work_entered_runtime": true,
+          "host_before_any_future_api_us": 216.150390625,
+          "after_entry_before_any_return_us": 14.25,
+          "after_any_future_api_return_us": 0.0,
+          "earliest_future_api_entry_relative_us": 216.150390625,
+          "earliest_future_api_return_relative_us": 293.8623046875
+        },
+        {
+          "start_us": 2503802196515.293,
+          "duration_us": 225.76025390625,
+          "next_runtime": "hipMemcpyWithStream",
+          "correlation": 70703,
+          "next_op": "aten::copy_",
+          "runtime_entry_after_gap_us": 211.6630859375,
+          "no_future_captured_work_entered_runtime": true,
+          "host_before_any_future_api_us": 211.6630859375,
+          "after_entry_before_any_return_us": 14.09716796875,
+          "after_any_future_api_return_us": 0.0,
+          "earliest_future_api_entry_relative_us": 211.6630859375,
+          "earliest_future_api_return_relative_us": 289.955078125
+        },
+        {
+          "start_us": 2503802317440.565,
+          "duration_us": 224.16015625,
+          "next_runtime": "hipMemcpyWithStream",
+          "correlation": 102389,
+          "next_op": "aten::copy_",
+          "runtime_entry_after_gap_us": 209.92626953125,
+          "no_future_captured_work_entered_runtime": true,
+          "host_before_any_future_api_us": 209.92626953125,
+          "after_entry_before_any_return_us": 14.23388671875,
+          "after_any_future_api_return_us": 0.0,
+          "earliest_future_api_entry_relative_us": 209.92626953125,
+          "earliest_future_api_return_relative_us": 289.58740234375
+        },
+        {
+          "start_us": 2503801944432.726,
+          "duration_us": 223.52001953125,
+          "next_runtime": "hipMemcpyWithStream",
+          "correlation": 4379,
+          "next_op": "aten::copy_",
+          "runtime_entry_after_gap_us": 209.27001953125,
+          "no_future_captured_work_entered_runtime": true,
+          "host_before_any_future_api_us": 209.27001953125,
+          "after_entry_before_any_return_us": 14.25,
+          "after_any_future_api_return_us": 0.0,
+          "earliest_future_api_entry_relative_us": 209.27001953125,
+          "earliest_future_api_return_relative_us": 286.7021484375
+        },
+        {
+          "start_us": 2503801974499.747,
+          "duration_us": 223.52001953125,
+          "next_runtime": "hipMemcpyWithStream",
+          "correlation": 12344,
+          "next_op": "aten::copy_",
+          "runtime_entry_after_gap_us": 209.70703125,
+          "no_future_captured_work_entered_runtime": true,
+          "host_before_any_future_api_us": 209.70703125,
+          "after_entry_before_any_return_us": 13.81298828125,
+          "after_any_future_api_return_us": 0.0,
+          "earliest_future_api_entry_relative_us": 209.70703125,
+          "earliest_future_api_return_relative_us": 287.048828125
+        },
+        {
+          "start_us": 2503801928215.136,
+          "duration_us": 223.51953125,
+          "next_runtime": "hipMemcpyWithStream",
+          "correlation": 131,
+          "next_op": "aten::copy_",
+          "runtime_entry_after_gap_us": 209.966796875,
+          "no_future_captured_work_entered_runtime": true,
+          "host_before_any_future_api_us": 209.966796875,
+          "after_entry_before_any_return_us": 13.552734375,
+          "after_any_future_api_return_us": 0.0,
+          "earliest_future_api_entry_relative_us": 209.966796875,
+          "earliest_future_api_return_relative_us": 256.16796875
+        },
+        {
+          "start_us": 2503802133455.667,
+          "duration_us": 222.39990234375,
+          "next_runtime": "hipMemcpyWithStream",
+          "correlation": 54123,
+          "next_op": "aten::copy_",
+          "runtime_entry_after_gap_us": 208.033203125,
+          "no_future_captured_work_entered_runtime": true,
+          "host_before_any_future_api_us": 208.033203125,
+          "after_entry_before_any_return_us": 14.36669921875,
+          "after_any_future_api_return_us": 0.0,
+          "earliest_future_api_entry_relative_us": 208.033203125,
+          "earliest_future_api_return_relative_us": 285.50537109375
+        },
+        {
+          "start_us": 2503802333602.955,
+          "duration_us": 220.31884765625,
+          "next_runtime": "hipMemcpyWithStream",
+          "correlation": 106637,
+          "next_op": "aten::copy_",
+          "runtime_entry_after_gap_us": 206.44775390625,
+          "no_future_captured_work_entered_runtime": true,
+          "host_before_any_future_api_us": 206.44775390625,
+          "after_entry_before_any_return_us": 13.87109375,
+          "after_any_future_api_return_us": 0.0,
+          "earliest_future_api_entry_relative_us": 206.44775390625,
+          "earliest_future_api_return_relative_us": 285.388671875
+        },
+        {
+          "start_us": 2503802237433.668,
+          "duration_us": 220.0,
+          "next_runtime": "hipMemcpyWithStream",
+          "correlation": 81442,
+          "next_op": "aten::copy_",
+          "runtime_entry_after_gap_us": 205.81884765625,
+          "no_future_captured_work_entered_runtime": true,
+          "host_before_any_future_api_us": 205.81884765625,
+          "after_entry_before_any_return_us": 14.18115234375,
+          "after_any_future_api_return_us": 0.0,
+          "earliest_future_api_entry_relative_us": 205.81884765625,
+          "earliest_future_api_return_relative_us": 283.93994140625
+        },
+        {
+          "start_us": 2503802325516.72,
+          "duration_us": 219.52001953125,
+          "next_runtime": "hipMemcpyWithStream",
+          "correlation": 104513,
+          "next_op": "aten::copy_",
+          "runtime_entry_after_gap_us": 205.5966796875,
+          "no_future_captured_work_entered_runtime": true,
+          "host_before_any_future_api_us": 205.5966796875,
+          "after_entry_before_any_return_us": 13.92333984375,
+          "after_any_future_api_return_us": 0.0,
+          "earliest_future_api_entry_relative_us": 205.5966796875,
+          "earliest_future_api_return_relative_us": 301.31884765625
+        }
+      ],
+      "gap_partition_ms": {
+        "host_before_any_future_api_us": 251.22978515625,
+        "after_entry_before_any_return_us": 46.170939453125,
+        "after_any_future_api_return_us": 59.89858935546875
+      },
+      "positive_next_runtime_entry_delay_median_us": 21.529296875,
+      "source_assisted_gelu_chains": {
+        "count": 216,
+        "kernel_sum_ms": 5.001277,
+        "internal_idle_ms": 18.86991276171875,
+        "launch_interval_median_us": 17.64013671875
+      }
+    },
+    {
+      "group": "eager",
+      "load": "load2_b8_l32_g256",
+      "trace_sha256": "5774f2f67de05fdde1fc2f419698a495c9c45c24e56fc55258eaeaf96a52a4c0",
+      "wall_ms": 445.78553014434874,
+      "kernels": 10495,
+      "copies": 218,
+      "envelope_ms": 445.10350390625,
+      "busy_ms": 103.53917626953125,
+      "idle_ms": 341.56432763671876,
+      "gap_count": 9666,
+      "gap_median_us": 30.8798828125,
+      "gap_p90_us": 66.07958984375,
+      "gap_p99_us": 203.9996826171875,
+      "no_future_submitted_gap_ms": 334.3238349609375,
+      "launch_interval_median_us": 31.469970703125,
+      "custom_gelu_count": 0,
+      "custom_gelu_duration_ms": 0.0,
+      "unique_runtime_links": 10713,
+      "unavailable_aten_links": 0,
+      "linked_aten_device_activities": {
+        "aten::copy_": {
+          "count": 1838,
+          "duration_us": 9091.346000000072
+        },
+        "aten::arange": {
+          "count": 8,
+          "duration_us": 19.68
+        },
+        "aten::index_select": {
+          "count": 24,
+          "duration_us": 184.16
+        },
+        "aten::native_layer_norm": {
+          "count": 224,
+          "duration_us": 1974.0780000000004
+        },
+        "aten::mm": {
+          "count": 432,
+          "duration_us": 20684.151000000067
+        },
+        "aten::sin": {
+          "count": 216,
+          "duration_us": 1590.5600000000004
+        },
+        "aten::cos": {
+          "count": 216,
+          "duration_us": 1461.2789999999998
+        },
+        "aten::mul": {
+          "count": 1728,
+          "duration_us": 7263.355999999965
+        },
+        "aten::neg": {
+          "count": 432,
+          "duration_us": 1679.677999999998
+        },
+        "aten::cat": {
+          "count": 1675,
+          "duration_us": 14029.916000000123
+        },
+        "aten::add": {
+          "count": 1296,
+          "duration_us": 4084.1559999999367
+        },
+        "aten::bmm": {
+          "count": 432,
+          "duration_us": 2825.277999999995
+        },
+        "aten::div": {
+          "count": 216,
+          "duration_us": 861.5980000000013
+        },
+        "aten::where": {
+          "count": 216,
+          "duration_us": 1059.5199999999973
+        },
+        "aten::_softmax": {
+          "count": 216,
+          "duration_us": 1610.8790000000004
+        },
+        "aten::addmm": {
+          "count": 1104,
+          "duration_us": 33201.25900000002
+        },
+        "aten::pow": {
+          "count": 216,
+          "duration_us": 926.0790000000046
+        },
+        "aten::tanh": {
+          "count": 216,
+          "duration_us": 859.8399999999991
+        },
+        "aten::argmax": {
+          "count": 8,
+          "duration_us": 132.16
+        }
+      },
+      "largest_gaps": [
+        {
+          "start_us": 2503813329320.297,
+          "duration_us": 252.80029296875,
+          "next_runtime": "hipLaunchKernel",
+          "correlation": 128662,
+          "next_op": "aten::_softmax",
+          "runtime_entry_after_gap_us": 239.201171875,
+          "no_future_captured_work_entered_runtime": true,
+          "host_before_any_future_api_us": 239.201171875,
+          "after_entry_before_any_return_us": 5.9501953125,
+          "after_any_future_api_return_us": 7.64892578125,
+          "earliest_future_api_entry_relative_us": 239.201171875,
+          "earliest_future_api_return_relative_us": 245.1513671875
+        },
+        {
+          "start_us": 2503813281952.806,
+          "duration_us": 232.6396484375,
+          "next_runtime": "hipMemcpyWithStream",
+          "correlation": 115818,
+          "next_op": "aten::copy_",
+          "runtime_entry_after_gap_us": 218.73779296875,
+          "no_future_captured_work_entered_runtime": true,
+          "host_before_any_future_api_us": 218.73779296875,
+          "after_entry_before_any_return_us": 13.90185546875,
+          "after_any_future_api_return_us": 0.0,
+          "earliest_future_api_entry_relative_us": 218.73779296875,
+          "earliest_future_api_return_relative_us": 269.39892578125
+        },
+        {
+          "start_us": 2503813505450.148,
+          "duration_us": 227.68017578125,
+          "next_runtime": "hipMemcpyWithStream",
+          "correlation": 175278,
+          "next_op": "aten::copy_",
+          "runtime_entry_after_gap_us": 213.52880859375,
+          "no_future_captured_work_entered_runtime": true,
+          "host_before_any_future_api_us": 213.52880859375,
+          "after_entry_before_any_return_us": 14.1513671875,
+          "after_any_future_api_return_us": 0.0,
+          "earliest_future_api_entry_relative_us": 213.52880859375,
+          "earliest_future_api_return_relative_us": 301.47998046875
+        },
+        {
+          "start_us": 2503813480607.123,
+          "duration_us": 227.0400390625,
+          "next_runtime": "hipMemcpyWithStream",
+          "correlation": 168699,
+          "next_op": "aten::copy_",
+          "runtime_entry_after_gap_us": 212.35302734375,
+          "no_future_captured_work_entered_runtime": true,
+          "host_before_any_future_api_us": 212.35302734375,
+          "after_entry_before_any_return_us": 14.68701171875,
+          "after_any_future_api_return_us": 0.0,
+          "earliest_future_api_entry_relative_us": 212.35302734375,
+          "earliest_future_api_return_relative_us": 292.03515625
+        },
+        {
+          "start_us": 2503813673446.9517,
+          "duration_us": 226.88037109375,
+          "next_runtime": "hipMemcpyWithStream",
+          "correlation": 219763,
+          "next_op": "aten::copy_",
+          "runtime_entry_after_gap_us": 212.17724609375,
+          "no_future_captured_work_entered_runtime": true,
+          "host_before_any_future_api_us": 212.17724609375,
+          "after_entry_before_any_return_us": 14.703125,
+          "after_any_future_api_return_us": 0.0,
+          "earliest_future_api_entry_relative_us": 212.17724609375,
+          "earliest_future_api_return_relative_us": 295.7080078125
+        },
+        {
+          "start_us": 2503813607466.7812,
+          "duration_us": 225.919921875,
+          "next_runtime": "hipMemcpyWithStream",
+          "correlation": 202301,
+          "next_op": "aten::copy_",
+          "runtime_entry_after_gap_us": 211.51171875,
+          "no_future_captured_work_entered_runtime": true,
+          "host_before_any_future_api_us": 211.51171875,
+          "after_entry_before_any_return_us": 14.408203125,
+          "after_any_future_api_return_us": 0.0,
+          "earliest_future_api_entry_relative_us": 211.51171875,
+          "earliest_future_api_return_relative_us": 291.0029296875
+        },
+        {
+          "start_us": 2503813648597.3164,
+          "duration_us": 225.91845703125,
+          "next_runtime": "hipMemcpyWithStream",
+          "correlation": 213184,
+          "next_op": "aten::copy_",
+          "runtime_entry_after_gap_us": 211.74169921875,
+          "no_future_captured_work_entered_runtime": true,
+          "host_before_any_future_api_us": 211.74169921875,
+          "after_entry_before_any_return_us": 14.1767578125,
+          "after_any_future_api_return_us": 0.0,
+          "earliest_future_api_entry_relative_us": 211.74169921875,
+          "earliest_future_api_return_relative_us": 291.3037109375
+        },
+        {
+          "start_us": 2503813472502.4883,
+          "duration_us": 225.27978515625,
+          "next_runtime": "hipMemcpyWithStream",
+          "correlation": 166547,
+          "next_op": "aten::copy_",
+          "runtime_entry_after_gap_us": 210.73193359375,
+          "no_future_captured_work_entered_runtime": true,
+          "host_before_any_future_api_us": 210.73193359375,
+          "after_entry_before_any_return_us": 14.5478515625,
+          "after_any_future_api_return_us": 0.0,
+          "earliest_future_api_entry_relative_us": 210.73193359375,
+          "earliest_future_api_return_relative_us": 290.203125
+        },
+        {
+          "start_us": 2503813447585.458,
+          "duration_us": 224.16015625,
+          "next_runtime": "hipMemcpyWithStream",
+          "correlation": 159968,
+          "next_op": "aten::copy_",
+          "runtime_entry_after_gap_us": 209.89990234375,
+          "no_future_captured_work_entered_runtime": true,
+          "host_before_any_future_api_us": 209.89990234375,
+          "after_entry_before_any_return_us": 14.26025390625,
+          "after_any_future_api_return_us": 0.0,
+          "earliest_future_api_entry_relative_us": 209.89990234375,
+          "earliest_future_api_return_relative_us": 290.4208984375
+        },
+        {
+          "start_us": 2503813632410.925,
+          "duration_us": 223.3603515625,
+          "next_runtime": "hipMemcpyWithStream",
+          "correlation": 208880,
+          "next_op": "aten::copy_",
+          "runtime_entry_after_gap_us": 209.1904296875,
+          "no_future_captured_work_entered_runtime": true,
+          "host_before_any_future_api_us": 209.1904296875,
+          "after_entry_before_any_return_us": 14.169921875,
+          "after_any_future_api_return_us": 0.0,
+          "earliest_future_api_entry_relative_us": 209.1904296875,
+          "earliest_future_api_return_relative_us": 287.642578125
+        }
+      ],
+      "gap_partition_ms": {
+        "host_before_any_future_api_us": 241.662810546875,
+        "after_entry_before_any_return_us": 43.91784716796875,
+        "after_any_future_api_return_us": 55.983669921875
+      },
+      "positive_next_runtime_entry_delay_median_us": 22.70751953125,
+      "source_assisted_gelu_chains": {
+        "count": 216,
+        "kernel_sum_ms": 6.895033000000001,
+        "internal_idle_ms": 17.797442402343748,
+        "launch_interval_median_us": 17.73974609375
+      }
+    },
+    {
+      "group": "custom-gelu",
+      "load": "load1_b1_l32_g256",
+      "trace_sha256": "6a63f4d3368e3d40949ef14fe1b19c54458ee33cba236ece10a628c4f314f70f",
+      "wall_ms": 427.84317187033594,
+      "kernels": 8706,
+      "copies": 603,
+      "envelope_ms": 427.4616201171875,
+      "busy_ms": 77.8953017578125,
+      "idle_ms": 349.566318359375,
+      "gap_count": 8915,
+      "gap_median_us": 33.76025390625,
+      "gap_p90_us": 67.0400390625,
+      "gap_p99_us": 203.680107421875,
+      "no_future_submitted_gap_ms": 342.57735791015625,
+      "launch_interval_median_us": 39.42041015625,
+      "custom_gelu_count": 216,
+      "custom_gelu_duration_ms": 0.5584,
+      "unique_runtime_links": 9309,
+      "unavailable_aten_links": 216,
+      "linked_aten_device_activities": {
+        "aten::copy_": {
+          "count": 1757,
+          "duration_us": 8317.907000000021
+        },
+        "aten::arange": {
+          "count": 8,
+          "duration_us": 19.2
+        },
+        "aten::index_select": {
+          "count": 24,
+          "duration_us": 136.0
+        },
+        "aten::native_layer_norm": {
+          "count": 224,
+          "duration_us": 1737.1189999999997
+        },
+        "aten::mm": {
+          "count": 621,
+          "duration_us": 13762.390000000029
+        },
+        "aten::sin": {
+          "count": 216,
+          "duration_us": 1473.7580000000003
+        },
+        "aten::cos": {
+          "count": 216,
+          "duration_us": 1447.1989999999992
+        },
+        "aten::mul": {
+          "count": 864,
+          "duration_us": 3604.7980000000057
+        },
+        "aten::neg": {
+          "count": 432,
+          "duration_us": 1765.9180000000006
+        },
+        "aten::cat": {
+          "count": 1675,
+          "duration_us": 10811.835000000048
+        },
+        "aten::add": {
+          "count": 864,
+          "duration_us": 3665.5950000000116
+        },
+        "aten::bmm": {
+          "count": 432,
+          "duration_us": 2112.1589999999983
+        },
+        "aten::div": {
+          "count": 216,
+          "duration_us": 932.4799999999979
+        },
+        "aten::where": {
+          "count": 216,
+          "duration_us": 1007.3589999999992
+        },
+        "aten::_softmax": {
+          "count": 216,
+          "duration_us": 1039.679
+        },
+        "aten::addmm": {
+          "count": 1104,
+          "duration_us": 25383.185000000147
+        },
+        "aten::argmax": {
+          "count": 8,
+          "duration_us": 120.32
+        }
+      },
+      "largest_gaps": [
+        {
+          "start_us": 2503842433955.101,
+          "duration_us": 2459.998046875,
+          "next_runtime": "hipExtModuleLaunchKernel",
+          "correlation": 14831,
+          "next_op": "aten::mm",
+          "runtime_entry_after_gap_us": 2444.87890625,
+          "no_future_captured_work_entered_runtime": true,
+          "host_before_any_future_api_us": 2444.87890625,
+          "after_entry_before_any_return_us": 7.6708984375,
+          "after_any_future_api_return_us": 7.4482421875,
+          "earliest_future_api_entry_relative_us": 2444.87890625,
+          "earliest_future_api_return_relative_us": 2452.5498046875
+        },
+        {
+          "start_us": 2503842561715.588,
+          "duration_us": 673.919921875,
+          "next_runtime": "hipLaunchKernel",
+          "correlation": 44335,
+          "next_op": "aten::copy_",
+          "runtime_entry_after_gap_us": 660.0712890625,
+          "no_future_captured_work_entered_runtime": true,
+          "host_before_any_future_api_us": 660.0712890625,
+          "after_entry_before_any_return_us": 6.4599609375,
+          "after_any_future_api_return_us": 7.388671875,
+          "earliest_future_api_entry_relative_us": 660.0712890625,
+          "earliest_future_api_return_relative_us": 666.53125
+        },
+        {
+          "start_us": 2503842433664.2207,
+          "duration_us": 286.72021484375,
+          "next_runtime": "hipExtModuleLaunchKernel",
+          "correlation": 14823,
+          "next_op": "aten::bmm",
+          "runtime_entry_after_gap_us": 85.8251953125,
+          "no_future_captured_work_entered_runtime": true,
+          "host_before_any_future_api_us": 85.8251953125,
+          "after_entry_before_any_return_us": 200.89501953125,
+          "after_any_future_api_return_us": 0.0,
+          "earliest_future_api_entry_relative_us": 85.8251953125,
+          "earliest_future_api_return_relative_us": 329.01025390625
+        },
+        {
+          "start_us": 2503842500201.548,
+          "duration_us": 239.84033203125,
+          "next_runtime": "hipMemcpyWithStream",
+          "correlation": 29813,
+          "next_op": "aten::copy_",
+          "runtime_entry_after_gap_us": 225.85791015625,
+          "no_future_captured_work_entered_runtime": true,
+          "host_before_any_future_api_us": 225.85791015625,
+          "after_entry_before_any_return_us": 13.982421875,
+          "after_any_future_api_return_us": 0.0,
+          "earliest_future_api_entry_relative_us": 225.85791015625,
+          "earliest_future_api_return_relative_us": 305.68994140625
+        },
+        {
+          "start_us": 2503842547507.437,
+          "duration_us": 226.56005859375,
+          "next_runtime": "hipMemcpyWithStream",
+          "correlation": 40972,
+          "next_op": "aten::copy_",
+          "runtime_entry_after_gap_us": 212.35107421875,
+          "no_future_captured_work_entered_runtime": true,
+          "host_before_any_future_api_us": 212.35107421875,
+          "after_entry_before_any_return_us": 14.208984375,
+          "after_any_future_api_return_us": 0.0,
+          "earliest_future_api_entry_relative_us": 212.35107421875,
+          "earliest_future_api_return_relative_us": 284.44189453125
+        },
+        {
+          "start_us": 2503842371816.02,
+          "duration_us": 225.919921875,
+          "next_runtime": "hipMemcpyWithStream",
+          "correlation": 131,
+          "next_op": "aten::copy_",
+          "runtime_entry_after_gap_us": 212.67822265625,
+          "no_future_captured_work_entered_runtime": true,
+          "host_before_any_future_api_us": 212.67822265625,
+          "after_entry_before_any_return_us": 13.24169921875,
+          "after_any_future_api_return_us": 0.0,
+          "earliest_future_api_entry_relative_us": 212.67822265625,
+          "earliest_future_api_return_relative_us": 261.00927734375
+        },
+        {
+          "start_us": 2503842612512.6587,
+          "duration_us": 224.00048828125,
+          "next_runtime": "hipMemcpyWithStream",
+          "correlation": 56271,
+          "next_op": "aten::copy_",
+          "runtime_entry_after_gap_us": 209.6953125,
+          "no_future_captured_work_entered_runtime": true,
+          "host_before_any_future_api_us": 209.6953125,
+          "after_entry_before_any_return_us": 14.30517578125,
+          "after_any_future_api_return_us": 0.0,
+          "earliest_future_api_entry_relative_us": 209.6953125,
+          "earliest_future_api_return_relative_us": 281.71630859375
+        },
+        {
+          "start_us": 2503842428589.7446,
+          "duration_us": 222.71923828125,
+          "next_runtime": "hipMemcpyWithStream",
+          "correlation": 13594,
+          "next_op": "aten::copy_",
+          "runtime_entry_after_gap_us": 208.83935546875,
+          "no_future_captured_work_entered_runtime": true,
+          "host_before_any_future_api_us": 208.83935546875,
+          "after_entry_before_any_return_us": 13.8798828125,
+          "after_any_future_api_return_us": 0.0,
+          "earliest_future_api_entry_relative_us": 208.83935546875,
+          "earliest_future_api_return_relative_us": 283.47119140625
+        },
+        {
+          "start_us": 2503842452492.208,
+          "duration_us": 222.080078125,
+          "next_runtime": "hipMemcpyWithStream",
+          "correlation": 18654,
+          "next_op": "aten::copy_",
+          "runtime_entry_after_gap_us": 208.046875,
+          "no_future_captured_work_entered_runtime": true,
+          "host_before_any_future_api_us": 208.046875,
+          "after_entry_before_any_return_us": 14.033203125,
+          "after_any_future_api_return_us": 0.0,
+          "earliest_future_api_entry_relative_us": 208.046875,
+          "earliest_future_api_return_relative_us": 281.1787109375
+        },
+        {
+          "start_us": 2503842567531.727,
+          "duration_us": 222.080078125,
+          "next_runtime": "hipMemcpyWithStream",
+          "correlation": 45572,
+          "next_op": "aten::copy_",
+          "runtime_entry_after_gap_us": 208.35205078125,
+          "no_future_captured_work_entered_runtime": true,
+          "host_before_any_future_api_us": 208.35205078125,
+          "after_entry_before_any_return_us": 13.72802734375,
+          "after_any_future_api_return_us": 0.0,
+          "earliest_future_api_entry_relative_us": 208.35205078125,
+          "earliest_future_api_return_relative_us": 280.15380859375
+        }
+      ],
+      "gap_partition_ms": {
+        "host_before_any_future_api_us": 251.2447607421875,
+        "after_entry_before_any_return_us": 43.1604912109375,
+        "after_any_future_api_return_us": 55.16106640625
+      },
+      "positive_next_runtime_entry_delay_median_us": 25.78857421875,
+      "source_assisted_gelu_chains": {
+        "count": 0,
+        "kernel_sum_ms": 0.0,
+        "internal_idle_ms": 0.0,
+        "launch_interval_median_us": null
+      }
+    },
+    {
+      "group": "custom-gelu",
+      "load": "load2_b8_l32_g256",
+      "trace_sha256": "ac0de7e661652b948f2982690c43dbb0f6bbe29a024df84991bfe8873e0f77aa",
+      "wall_ms": 491.76522507332265,
+      "kernels": 8983,
+      "copies": 218,
+      "envelope_ms": 491.034666015625,
+      "busy_ms": 97.88907666015625,
+      "idle_ms": 393.14558935546876,
+      "gap_count": 8493,
+      "gap_median_us": 41.92041015625,
+      "gap_p90_us": 75.52001953125,
+      "gap_p99_us": 213.80996093749997,
+      "no_future_submitted_gap_ms": 387.7010922851563,
+      "launch_interval_median_us": 45.73095703125,
+      "custom_gelu_count": 216,
+      "custom_gelu_duration_ms": 1.172799,
+      "unique_runtime_links": 9201,
+      "unavailable_aten_links": 216,
+      "linked_aten_device_activities": {
+        "aten::copy_": {
+          "count": 1838,
+          "duration_us": 9194.379000000095
+        },
+        "aten::arange": {
+          "count": 8,
+          "duration_us": 18.880000000000003
+        },
+        "aten::index_select": {
+          "count": 24,
+          "duration_us": 182.24
+        },
+        "aten::native_layer_norm": {
+          "count": 224,
+          "duration_us": 1719.5200000000023
+        },
+        "aten::mm": {
+          "count": 432,
+          "duration_us": 20755.351000000028
+        },
+        "aten::sin": {
+          "count": 216,
+          "duration_us": 1581.9200000000008
+        },
+        "aten::cos": {
+          "count": 216,
+          "duration_us": 1431.9990000000003
+        },
+        "aten::mul": {
+          "count": 864,
+          "duration_us": 3810.8779999999915
+        },
+        "aten::neg": {
+          "count": 432,
+          "duration_us": 1679.6779999999983
+        },
+        "aten::cat": {
+          "count": 1675,
+          "duration_us": 14168.150000000147
+        },
+        "aten::add": {
+          "count": 864,
+          "duration_us": 2329.4369999999844
+        },
+        "aten::bmm": {
+          "count": 432,
+          "duration_us": 2804.637999999996
+        },
+        "aten::div": {
+          "count": 216,
+          "duration_us": 795.8400000000007
+        },
+        "aten::where": {
+          "count": 216,
+          "duration_us": 1053.118999999997
+        },
+        "aten::_softmax": {
+          "count": 216,
+          "duration_us": 1609.7600000000014
+        },
+        "aten::addmm": {
+          "count": 1104,
+          "duration_us": 33450.22800000011
+        },
+        "aten::argmax": {
+          "count": 8,
+          "duration_us": 130.07999999999998
+        }
+      },
+      "largest_gaps": [
+        {
+          "start_us": 2503853974256.396,
+          "duration_us": 299.0400390625,
+          "next_runtime": "hipMemcpyWithStream",
+          "correlation": 100482,
+          "next_op": "aten::copy_",
+          "runtime_entry_after_gap_us": 283.2861328125,
+          "no_future_captured_work_entered_runtime": true,
+          "host_before_any_future_api_us": 283.2861328125,
+          "after_entry_before_any_return_us": 15.75390625,
+          "after_any_future_api_return_us": 0.0,
+          "earliest_future_api_entry_relative_us": 283.2861328125,
+          "earliest_future_api_return_relative_us": 351.43701171875
+        },
+        {
+          "start_us": 2503853973317.038,
+          "duration_us": 249.7578125,
+          "next_runtime": "hipLaunchKernel",
+          "correlation": 100376,
+          "next_op": "aten::arange",
+          "runtime_entry_after_gap_us": 215.65283203125,
+          "no_future_captured_work_entered_runtime": true,
+          "host_before_any_future_api_us": 215.65283203125,
+          "after_entry_before_any_return_us": 27.86083984375,
+          "after_any_future_api_return_us": 6.244140625,
+          "earliest_future_api_entry_relative_us": 215.65283203125,
+          "earliest_future_api_return_relative_us": 243.513671875
+        },
+        {
+          "start_us": 2503854439498.919,
+          "duration_us": 239.68017578125,
+          "next_runtime": "hipMemcpyWithStream",
+          "correlation": 197942,
+          "next_op": "aten::copy_",
+          "runtime_entry_after_gap_us": 225.51220703125,
+          "no_future_captured_work_entered_runtime": true,
+          "host_before_any_future_api_us": 225.51220703125,
+          "after_entry_before_any_return_us": 14.16796875,
+          "after_any_future_api_return_us": 0.0,
+          "earliest_future_api_entry_relative_us": 225.51220703125,
+          "earliest_future_api_return_relative_us": 306.61328125
+        },
+        {
+          "start_us": 2503854213436.872,
+          "duration_us": 232.64013671875,
+          "next_runtime": "hipMemcpyWithStream",
+          "correlation": 150750,
+          "next_op": "aten::copy_",
+          "runtime_entry_after_gap_us": 217.04296875,
+          "no_future_captured_work_entered_runtime": true,
+          "host_before_any_future_api_us": 217.04296875,
+          "after_entry_before_any_return_us": 15.59716796875,
+          "after_any_future_api_return_us": 0.0,
+          "earliest_future_api_entry_relative_us": 217.04296875,
+          "earliest_future_api_return_relative_us": 298.44482421875
+        },
+        {
+          "start_us": 2503854263484.707,
+          "duration_us": 230.7197265625,
+          "next_runtime": "hipMemcpyWithStream",
+          "correlation": 161147,
+          "next_op": "aten::copy_",
+          "runtime_entry_after_gap_us": 216.6171875,
+          "no_future_captured_work_entered_runtime": true,
+          "host_before_any_future_api_us": 216.6171875,
+          "after_entry_before_any_return_us": 14.1025390625,
+          "after_any_future_api_return_us": 0.0,
+          "earliest_future_api_entry_relative_us": 216.6171875,
+          "earliest_future_api_return_relative_us": 315.71923828125
+        },
+        {
+          "start_us": 2503854195497.042,
+          "duration_us": 230.39990234375,
+          "next_runtime": "hipMemcpyWithStream",
+          "correlation": 147014,
+          "next_op": "aten::copy_",
+          "runtime_entry_after_gap_us": 213.97509765625,
+          "no_future_captured_work_entered_runtime": true,
+          "host_before_any_future_api_us": 213.97509765625,
+          "after_entry_before_any_return_us": 16.4248046875,
+          "after_any_future_api_return_us": 0.0,
+          "earliest_future_api_entry_relative_us": 213.97509765625,
+          "earliest_future_api_return_relative_us": 303.0859375
+        },
+        {
+          "start_us": 2503854188672.726,
+          "duration_us": 229.43994140625,
+          "next_runtime": "hipMemcpyWithStream",
+          "correlation": 145613,
+          "next_op": "aten::copy_",
+          "runtime_entry_after_gap_us": 213.9697265625,
+          "no_future_captured_work_entered_runtime": true,
+          "host_before_any_future_api_us": 213.9697265625,
+          "after_entry_before_any_return_us": 15.47021484375,
+          "after_any_future_api_return_us": 0.0,
+          "earliest_future_api_entry_relative_us": 213.9697265625,
+          "earliest_future_api_return_relative_us": 299.8818359375
+        },
+        {
+          "start_us": 2503854430591.564,
+          "duration_us": 228.7998046875,
+          "next_runtime": "hipMemcpyWithStream",
+          "correlation": 196074,
+          "next_op": "aten::copy_",
+          "runtime_entry_after_gap_us": 214.7431640625,
+          "no_future_captured_work_entered_runtime": true,
+          "host_before_any_future_api_us": 214.7431640625,
+          "after_entry_before_any_return_us": 14.056640625,
+          "after_any_future_api_return_us": 0.0,
+          "earliest_future_api_entry_relative_us": 214.7431640625,
+          "earliest_future_api_return_relative_us": 298.22509765625
+        },
+        {
+          "start_us": 2503854272429.502,
+          "duration_us": 227.0390625,
+          "next_runtime": "hipMemcpyWithStream",
+          "correlation": 163015,
+          "next_op": "aten::copy_",
+          "runtime_entry_after_gap_us": 213.0849609375,
+          "no_future_captured_work_entered_runtime": true,
+          "host_before_any_future_api_us": 213.0849609375,
+          "after_entry_before_any_return_us": 13.9541015625,
+          "after_any_future_api_return_us": 0.0,
+          "earliest_future_api_entry_relative_us": 213.0849609375,
+          "earliest_future_api_return_relative_us": 296.40673828125
+        },
+        {
+          "start_us": 2503854114448.507,
+          "duration_us": 226.400390625,
+          "next_runtime": "hipMemcpyWithStream",
+          "correlation": 130079,
+          "next_op": "aten::copy_",
+          "runtime_entry_after_gap_us": 212.57421875,
+          "no_future_captured_work_entered_runtime": true,
+          "host_before_any_future_api_us": 212.57421875,
+          "after_entry_before_any_return_us": 13.826171875,
+          "after_any_future_api_return_us": 0.0,
+          "earliest_future_api_entry_relative_us": 212.57421875,
+          "earliest_future_api_return_relative_us": 290.79638671875
+        }
+      ],
+      "gap_partition_ms": {
+        "host_before_any_future_api_us": 291.92908203125,
+        "after_entry_before_any_return_us": 44.96385595703125,
+        "after_any_future_api_return_us": 56.2526513671875
+      },
+      "positive_next_runtime_entry_delay_median_us": 33.68408203125,
+      "source_assisted_gelu_chains": {
+        "count": 0,
+        "kernel_sum_ms": 0.0,
+        "internal_idle_ms": 0.0,
+        "launch_interval_median_us": null
+      }
+    }
+  ]
+}

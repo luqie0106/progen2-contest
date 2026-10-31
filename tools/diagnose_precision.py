@@ -106,6 +106,7 @@ def worker(config_path, role):
 def comparison(a, b, allowed, vocabulary, k, cosine=False):
     import torch
     # Double precision on CPU for statistics, including low precision inputs.
+    bitwise_equal = torch.equal(a, b)
     a, b = a.double(), b.double()
     error = (b - a).abs()
     choice = allowed[int(a[allowed].argmax())]
@@ -123,7 +124,9 @@ def comparison(a, b, allowed, vocabulary, k, cosine=False):
                 "fp32_chosen_token_allowed_rank": 1 + int((scores > target).sum()),
                 "fp32_chosen_token_vocab_rank": 1 + int((z > target).sum())}
 
-    result = {"reference": describe(a), "candidate": describe(b), "fp32_chosen_token_id": choice,
+    result = {"torch_equal": bitwise_equal,
+              "max_relative_error": float((error / a.abs().clamp_min(1e-12)).max()),
+              "reference": describe(a), "candidate": describe(b), "fp32_chosen_token_id": choice,
               "max_absolute_error": float(error.max()), "mean_absolute_error": float(error.mean()),
               "allowed_max_absolute_error": float(error[allowed].max()),
               "allowed_mean_absolute_error": float(error[allowed].mean())}
@@ -177,6 +180,7 @@ def build_reports(reference, candidate, loads, k, cosine):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--submission", default="baseline")
+    parser.add_argument("--reference", default=str(ROOT / "baseline"))
     parser.add_argument("--assets", default=str(ROOT / "progen2"))
     parser.add_argument("--cases", default=str(ROOT / "public_test_data/public_cases.json"))
     parser.add_argument("--device", default="cuda:0")
@@ -200,7 +204,7 @@ def main():
     loads = [dict(load, diagnostic_tokens=min(args.max_new_tokens or int(load["new_tokens"]), int(load["new_tokens"])))
              for load in loads if not args.load or str(load["id"]) in args.load]
     run = create_run_dir(Path(args.output_root).expanduser().resolve(), ROOT)
-    config = {"run": str(run), "reference": str(ROOT / "baseline"),
+    config = {"run": str(run), "reference": str(Path(args.reference).expanduser().resolve()),
               "candidate": str(Path(args.submission).expanduser().resolve()), "assets": str(Path(args.assets).expanduser().resolve()),
               "device": args.device, "loads": loads}
     write_json(run / "config.json", config)

@@ -90,6 +90,29 @@ class ProfileChecks(unittest.TestCase):
                       'dcu_synchronize', 'profiler_stop_and_collect', 'key_averages', 'csv_write'):
             self.assertIn(phase, self.row['phase_times_s'])
 
+    def test_compile_calls_attribute_warmup_unprofiled_and_profiled(self):
+        session = NS(events=[], call_context=None)
+        session.observation = lambda: dict(backend_invocations=len(session.events), graph_breaks=0,
+                                           compiler_entrypoints=1)
+        saved_phases = []
+        def save():
+            saved_phases.append(len(session.events))
+            if len(saved_phases) == 3:
+                self.assertTrue(self.prof.stopped)
+        session.save = save
+        self.solution.compile_session = session
+        def generate(prefixes, tokens):
+            if session.call_context['phase'] != 'unprofiled':
+                session.events.append(dict(is_recompile=False, duration_s=0.2))
+            return ['ACDE'[:tokens]]
+        self.solution.generate = generate
+        self.run_profile()
+        records = self.row['compile_calls']
+        self.assertEqual([r['phase'] for r in records], ['warmup', 'unprofiled', 'profiled'])
+        self.assertEqual([r['new_backend_invocations'] for r in records], [1, 0, 1])
+        self.assertEqual([r['backend_event_range'] for r in records], [[0, 1], [1, 1], [1, 2]])
+        self.assertIsNone(session.call_context)
+
     def test_full_reference_and_trace(self):
         self.args.trace = True
         self.run_profile(tokens=4)

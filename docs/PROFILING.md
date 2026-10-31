@@ -30,6 +30,9 @@ python tools/benchmark_inference.py --submission baseline --warmup 2 --repeat 3 
 
 ## 算子级 profiler
 
+Baseline / RoPE+SDPA 的独立 CPU/HCU 阶段时间线、Python 栈采样、区间并集及配对检查，
+见 [CPU_HCU_SAMPLING.md](CPU_HCU_SAMPLING.md)。该诊断入口不更改本节原有采集与归属逻辑。
+
 终端和每个负载的 `metadata.json` 现在单列 `kernel_launch_api_count` 与
 `kernel_launch_api_counts`，统计已有 `key_averages()` 中 CPU 侧已识别的 Kernel launch
 API 调用次数，例如 `hipLaunchKernel`、`hipExtModuleLaunchKernel`。原始算子 CSV

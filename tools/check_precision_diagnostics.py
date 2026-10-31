@@ -90,11 +90,14 @@ class Checks(unittest.TestCase):
         self.assertEqual(report["candidate"]["fp32_chosen_token_allowed_rank"], 20)
         self.assertEqual(report["max_absolute_error"], 100)
         self.assertEqual(report["allowed_max_absolute_error"], 29)
+        self.assertFalse(report["torch_equal"])
         self.assertIn(19, [r["token_id"] for r in report["candidate_union"]])
 
     def test_identical_ties_and_nonfinite(self):
         a = torch.zeros(22)
         report = comparison(a, a, list(range(20)), list(map(str, range(22))), 10, True)
+        self.assertTrue(report["torch_equal"])
+        self.assertEqual(report["max_relative_error"], 0)
         self.assertEqual(report["reference"]["argmax_token_id"], 0)
         self.assertEqual(report["reference"]["margin"], 0)
         self.assertIsNone(report["cosine_similarity"])
@@ -137,6 +140,16 @@ class Checks(unittest.TestCase):
             (run / "summary.json").write_text("{}")
             with self.assertRaisesRegex(ValueError, "does not match"):
                 check_saved(run)
+
+    def test_equal_tokens_changed_logits(self):
+        a = torch.arange(22, dtype=torch.float32)
+        b = a.clone()
+        b[19] += 0.125
+        report = comparison(a, b, list(range(20)), list(map(str, range(22))), 10)
+        self.assertFalse(report["torch_equal"])
+        self.assertGreater(report["max_relative_error"], 0)
+        self.assertEqual(report["max_absolute_error"], 0.125)
+        self.assertEqual(report["reference"]["argmax_token_id"], report["candidate"]["argmax_token_id"])
 
     def test_identical_reports(self):
         solution = toy()
