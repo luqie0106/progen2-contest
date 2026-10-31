@@ -33,6 +33,16 @@ weight and bias are compared bitwise with the saved real capture outside
 timing. No global precision or BLAS preference is changed. No compilation or
 dependency installation is required.
 
+The target environment preloads `/usr/lib/x86_64-linux-gnu/libffi.so.8`.
+This specific system FFI runtime is preserved, not unset. Both processes record
+its original environment value, resolved loaded path and SHA256; the offline
+summary requires the same preload identity in audit and measurement. An empty
+preload is also supported. Other/additional preloads or explicit profiler/tool
+injection variables stop the run and report their values. The earlier
+`screen.NxuQxj` stopped before inference because the initial blanket guard
+incorrectly rejected this system runtime; its measurement phase never started
+and provides no performance evidence.
+
 ## Measurements and boundaries
 
 Defaults are fixed in advance: **12 blocks**, 16 micro-operations per leg and

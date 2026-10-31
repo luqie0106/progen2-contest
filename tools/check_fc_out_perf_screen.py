@@ -8,7 +8,7 @@ from types import SimpleNamespace as NS
 import unittest
 from unittest.mock import patch
 
-from fc_out_perf_screen import Router,TARGET,LOAD,ROOT,paired,review_audit,summarize,measure
+from fc_out_perf_screen import Router,TARGET,LOAD,ROOT,paired,review_audit,summarize,measure,preload_context,SYSTEM_FFI_PRELOAD
 from fc_out_perf_native import NativePair
 
 
@@ -19,6 +19,26 @@ def rows(other='B',savings=None,comparison='end_to_end',metric='wall_ms'):
 
 
 class ScreenChecks(unittest.TestCase):
+    def test_empty_preload(self):
+        self.assertEqual(preload_context({}),dict(raw='',libraries=[]))
+
+    def test_reported_system_ffi_preserved_and_fingerprinted(self):
+        path=Path('/fake/libffi.so.8.1.0')
+        maps='1000-2000 r-xp 00000000 08:00 123 /fake/libffi.so.8.1.0\n'
+        with patch('fc_out_perf_screen.Path.resolve',return_value=path),patch('fc_out_perf_screen.Path.read_text',return_value=maps),patch('fc_out_perf_screen.Path.read_bytes',return_value=b'fake-ffi'):
+            result=preload_context({'LD_PRELOAD':SYSTEM_FFI_PRELOAD})
+        self.assertEqual(result['raw'],SYSTEM_FFI_PRELOAD)
+        self.assertEqual(result['libraries'][0]['resolved'],str(path))
+        self.assertEqual(len(result['libraries'][0]['sha256']),64)
+
+    def test_other_or_additional_preloads_rejected(self):
+        for value in ('/tmp/profiler.so',SYSTEM_FFI_PRELOAD+':/tmp/profiler.so',SYSTEM_FFI_PRELOAD+' /tmp/profiler.so'):
+            with self.assertRaisesRegex(ValueError,'Unreviewed LD_PRELOAD'):preload_context({'LD_PRELOAD':value})
+
+    def test_missing_loaded_ffi_rejected(self):
+        with patch('fc_out_perf_screen.Path.resolve',return_value=Path('/fake/libffi.so')),patch('fc_out_perf_screen.Path.read_text',return_value=''):
+            with self.assertRaisesRegex(ValueError,'not found'):preload_context({'LD_PRELOAD':SYSTEM_FFI_PRELOAD})
+
     def test_abba_cancels_linear_drift(self):
         result=paired(rows(),'end_to_end','wall_ms')
         self.assertEqual(result['paired_saving']['mean'],5)
@@ -73,7 +93,7 @@ class ScreenChecks(unittest.TestCase):
             if event['selected']:native.append('rocblas_gemm_ex,T,N,1536,8,6144,1,0x10,f32_r,6144,0x20,f32_r,6144,1,0x30,f32_r,1536,0x30,f32_r,1536,f32_r,1,8880,none,atomics_allowed')
             else:native.append('rocblas_sgemm,T,N,1536,8,6144,1,0x10,6144,0x20,6144,1,0x30,1536,atomics_allowed')
         (root/'audit/rocblas-trace.log').write_text('\n'.join(native)+'\n')
-        common=dict(proof_sha256='fake',torch='fake',torch_git='fake',hip='fake',device='fake',loaded_libraries=['fake'],fc_out_paths=paths,native_library_version='fake')
+        common=dict(proof_sha256='fake',torch='fake',torch_git='fake',hip='fake',device='fake',loaded_libraries=['fake'],fc_out_paths=paths,native_library_version='fake',ld_preload=dict(raw='',libraries=[]))
         (root/'audit/result.json').write_text(json.dumps(dict(status='completed',expected_native=expected,**common)))
         e2e=rows(savings=[saving]*8)+rows('C',[-1]*8,'route_control')
         load=next(x for x in json.loads((ROOT/'public_test_data/public_cases.json').read_text())['loads'] if x['id']==LOAD)
@@ -112,6 +132,11 @@ class ScreenChecks(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);self.fixture(root,5);path=root/'measure/result.json';r=json.loads(path.read_text());r['hip']='different';path.write_text(json.dumps(r))
             with self.assertRaisesRegex(ValueError,'environment'):summarize(root)
+
+    def test_preload_drift_invalidates_summary(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);self.fixture(root,5);path=root/'measure/result.json';r=json.loads(path.read_text());r['ld_preload']=dict(raw=SYSTEM_FFI_PRELOAD,libraries=[]);path.write_text(json.dumps(r))
+            with self.assertRaisesRegex(ValueError,'environment differs: ld_preload'):summarize(root)
 
     def test_simulated_measurement_separates_bias_events_and_uninstrumented_model(self):
         clock=NS(us=0,phase='micro',enabled=False)

@@ -13,6 +13,7 @@ import math
 import os
 from pathlib import Path
 import random
+import re
 import shutil
 import statistics as S
 import subprocess
@@ -27,6 +28,19 @@ from fc_out_perf_native import NativePair
 from run_storage import set_run_permissions
 
 VARIANTS={'A':'original/default','B':'all fc_out M8 fixed 8880','C':'same wrapper, scoped Default'}
+SYSTEM_FFI_PRELOAD='/usr/lib/x86_64-linux-gnu/libffi.so.8'
+
+
+def preload_context(environ):
+    """Preserve the reported system FFI runtime; do not admit arbitrary tools."""
+    raw=environ.get('LD_PRELOAD','')
+    if not raw:return dict(raw=raw,libraries=[])
+    if re.split(r'[:\s]+',raw.strip())!=[SYSTEM_FFI_PRELOAD]:
+        raise ValueError('Unreviewed LD_PRELOAD: '+repr(raw)+'; only the reported system libffi runtime is allowed')
+    path=Path(SYSTEM_FFI_PRELOAD).resolve(strict=True)
+    loaded={line.split(maxsplit=5)[-1] for line in Path('/proc/self/maps').read_text().splitlines() if len(line.split(maxsplit=5))==6}
+    if str(path) not in loaded:raise ValueError('Reported libffi preload not found in loaded process mappings')
+    return dict(raw=raw,libraries=[dict(requested=SYSTEM_FFI_PRELOAD,resolved=str(path),sha256=hashlib.sha256(path.read_bytes()).hexdigest())])
 
 
 def distribution(values):
@@ -100,6 +114,9 @@ class Router:
 
 
 def inputs_and_context(config,role,report):
+    # Record this before Torch/device initialization, including on rejection.
+    report['ld_preload_raw']=os.environ.get('LD_PRELOAD','')
+    report['ld_preload']=preload_context(os.environ)
     proof_dir=Path(config['proof']);proof=json.loads((proof_dir/'check/result.json').read_text())
     if (proof.get('all_fc_out') is not True or proof['load']!=LOAD or proof['diagnostic_tokens']!=8
             or not proof['token_comparisons']['candidate_free']['full_window_equal']):raise ValueError('Require passed all-layer 8-token P0 proof')
@@ -118,8 +135,8 @@ def inputs_and_context(config,role,report):
               'PYTORCH_TUNABLEOP_FILENAME':str(output/'bootstrap.csv'),'ROCBLAS_LAYER':'3' if role=='audit' else '0'}
     if any(os.environ.get(k)!=v for k,v in required.items()):raise ValueError('Private process settings differ')
     for key in ('PYTORCH_TUNABLEOP_ENABLED','ROCBLAS_TENSILE_GEMM_OVERRIDE_PATH','TORCH_BLAS_PREFER_CUBLASLT',
-                'DISABLE_ADDMM_CUDA_LT','DISABLE_ADDMM_HIP_LT','LD_PRELOAD','HSA_TOOLS_LIB','ROCP_TOOL_LIB','ROCPROFILER_LIBRARY'):
-        if os.environ.get(key):raise ValueError('Inherited route/tool override: '+key)
+                'DISABLE_ADDMM_CUDA_LT','DISABLE_ADDMM_HIP_LT','HSA_TOOLS_LIB','ROCP_TOOL_LIB','ROCPROFILER_LIBRARY'):
+        if os.environ.get(key):raise ValueError('Inherited route/tool override: '+key+'='+repr(os.environ[key]))
     if role=='measure' and any(k.startswith('ROCBLAS_LOG_') and v for k,v in os.environ.items()):raise ValueError('Refuse BLAS logging in timing process')
     start=time.perf_counter();real=torch.load(proof_dir/'check/real_target.pt',map_location='cpu',weights_only=True)
     if ({k:tuple(v.shape) for k,v in real.items()}!=dict(input=(8,1,6144),weight=(1536,6144),bias=(1536,),output=(8,1,1536))
@@ -326,7 +343,7 @@ def summarize(run):
     if (len(r['micro_samples'])!=config['blocks']*4 or len(r['linear_samples'])!=config['blocks']*8
             or len(r['e2e_samples'])!=config['blocks']*8):raise ValueError('Incomplete samples')
     original=json.loads((run/'audit/result.json').read_text())
-    for key in ('proof_sha256','torch','torch_git','hip','device','loaded_libraries','fc_out_paths','native_library_version'):
+    for key in ('proof_sha256','torch','torch_git','hip','device','loaded_libraries','fc_out_paths','native_library_version','ld_preload'):
         if original[key]!=r[key]:raise ValueError('Audit/timing environment differs: '+key)
     if r['profiler_used'] is not False or r['blas_logging'] is not False:raise ValueError('Timing must be unprofiled and without BLAS logging')
     load=next(x for x in json.loads((ROOT/'public_test_data/public_cases.json').read_text())['loads'] if x['id']==LOAD)
