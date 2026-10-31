@@ -27,6 +27,14 @@ def compare_values(reference, reference_bits, values, value_bits):
                 relative_error_denominator_floor=1e-30)
 
 
+def make_synthetic_inputs(torch, seed):
+    generator=torch.Generator(device='cpu').manual_seed(seed)
+    x=torch.randn((8,6144),generator=generator,dtype=torch.float32).to('cuda:0')
+    weight=(torch.randn((1536,6144),generator=generator,dtype=torch.float32)/math.sqrt(6144)).to('cuda:0')
+    bias=torch.randn((1536,),generator=generator,dtype=torch.float32).to('cuda:0')
+    return x,weight,bias
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--problem-run',type=Path,required=True)
@@ -128,10 +136,7 @@ def main():
         gemm.argtypes=prefix_types+[C.c_int,C.c_int32,C.c_uint32];gemm.restype=C.c_int
         query=lib.rocblas_gemm_ex_get_solutions
         query.argtypes=prefix_types+[C.c_int,C.c_uint32,C.POINTER(C.c_int32),C.POINTER(C.c_int32)];query.restype=C.c_int
-        generator=torch.Generator(device='cpu').manual_seed(report['seed'])
-        x=torch.randn((8,6144),generator=generator,dtype=torch.float32).to('cuda:0')
-        weight=(torch.randn((1536,6144),generator=generator,dtype=torch.float32)/math.sqrt(6144)).to('cuda:0')
-        bias=torch.randn((1536,),generator=generator,dtype=torch.float32).to('cuda:0')
+        x,weight,bias=make_synthetic_inputs(torch,report['seed'])
         alpha=C.c_float(params['alpha']);beta=C.c_float(params['beta'])
         def prefix(output):
             return (handle,op_a,op_b,params['m'],params['n'],params['k'],C.byref(alpha),

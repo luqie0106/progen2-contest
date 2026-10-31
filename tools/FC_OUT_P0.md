@@ -168,3 +168,42 @@ the script does not assert that it observed a kernel/GSU change. If the strict
 check stops before candidate execution, do not rerun with relaxed tolerances or
 another index. Tunable adoption and local module isolation are subsequent gates,
 not automatically enabled by a passing synthetic native check.
+
+## Reference-repeatability follow-up after `control.Ru02j7`
+
+That control stopped after its two default references differed; solution 8880
+was never executed. Do not classify this as a candidate failure. The next
+bounded diagnostic only characterizes **eight default F.linear calls** with the
+same synthetic inputs and existing precision/BLAS settings. It does not accept a
+new tolerance, select a candidate, alter the strict native-check gate, time or
+profile anything, or run a full model.
+
+`fc_out_reference_repeat.py` reuses the exact synthetic input generator and
+comparison function from the control probe. It records comparisons against the
+first/previous output and output addresses, and saves all CPU outputs. A zero
+process exit means finite characterization completed, **not** numerical
+acceptance; `bitwise_stable_against_first` may still be false. Eight samples do
+not establish a deterministic error bound or identify an atomic/GSU cause.
+
+```bash
+cd /root/progen2-contest
+git status
+git branch --show-current
+git pull --ff-only origin codex/fc-out-p0-diagnostics
+git rev-parse --short HEAD
+ls -lh tools/fc_out_reference_repeat.py tools/fc_out_solution_check.py
+task_prior_control=data/fc-out-p0/control.Ru02j7
+ls -lh "$task_prior_control/check/result.json"
+task_reference=$(mktemp -d data/fc-out-p0/reference.XXXXXX)
+task_reference_abs="$(pwd -P)/$task_reference"
+task_reference_rc=0
+PYTORCH_TUNABLEOP_TUNING=0 ROCBLAS_LAYER=3 ROCBLAS_LOG_TRACE_PATH="$task_reference_abs/rocblas-trace.log" ROCBLAS_LOG_BENCH_PATH="$task_reference_abs/rocblas-bench.log" python -B tools/fc_out_reference_repeat.py --control-run "$task_prior_control" --repeats 8 --out "$task_reference/check" > "$task_reference/check.stdout" 2> "$task_reference/check.stderr" || task_reference_rc=$?
+printf 'reference_exit=%s\n' "$task_reference_rc" > "$task_reference/exit-codes.txt"
+printf 'Output: %s\n' "$task_reference"
+cat "$task_reference/exit-codes.txt"
+```
+
+Return this exact directory, including CPU outputs and library logs. No adaptive
+retries or other solutions are attempted. Any future change to numerical
+acceptance must be stated separately; the observed default spread is not an
+automatic tolerance for a new solution.
