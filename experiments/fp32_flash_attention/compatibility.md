@@ -1,3 +1,5 @@
+> Update after server source return: see [STAGE1_REVIEW.md](STAGE1_REVIEW.md) and `source_review.json` for current findings. The initial source-collection checkpoint follows below. Runtime layout validation is still pending.
+
 # FP32 FlashAttention compatibility — stage 1 pending
 
 Status: **INCOMPLETE**. No target-device compilation, numerical test or timing has run.

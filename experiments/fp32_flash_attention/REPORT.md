@@ -1,3 +1,5 @@
+> Update after server source return: see [STAGE1_REVIEW.md](STAGE1_REVIEW.md) and `source_review.json` for current findings. The initial source-collection checkpoint follows below. Runtime layout validation is still pending.
+
 # FP32 FlashAttention research
 
 **INCOMPLETE** — local source review and read-only server collector prepared. Target installed source, actual runtime layout, compilation, correctness and performance evidence are absent. This is not a finding that FP32 FlashAttention is correct, slow, fast or unsupported.
