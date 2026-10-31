@@ -3,8 +3,9 @@
 Diagnostic scripts live in `tools/`; generated logs live in the ignored
 `data/fc-out-p0/`. Inventory and metadata modes inspect capabilities; opt-in
 control modes request one fixed, previously supported solution. All modes
-preserve model/runtime code and avoid automatic tuning/search, dependency
-compilation, profiling, performance timing and full-model tests.
+preserve model/runtime files and avoid automatic tuning/search, dependency
+compilation, profiling and performance timing. Only opt-in `--model` runs a
+bounded real-model short window; it does not run full contest workloads.
 
 `run_fc_out_p0.sh --inventory` reads DTK ELF exports, target declarations and
 PyTorch introspection. `--verify` performs metadata-only f32 solution enumeration
@@ -370,3 +371,69 @@ for these two synthetic modules only. The Tunable context is process-global;
 this is not a concurrency guarantee, cache rollback or full-model fc_out proof.
 Actual checkpoint activations/weights and short logits/Token comparisons remain
 subsequent gates. Do not start performance R/A0/A1 from this result alone.
+
+## Real checkpoint and short logits/Token diagnostic after `module-isolation.Cnec0O`
+
+That DCU run passed the eight-call native review, including same-shape peers and
+the pre-GEMM exception restoration. The next `--model` mode loads the original
+FP32 **baseline**, not the optimized integration entry. It temporarily wraps
+only the actual `transformer.h.0.mlp.fc_out` module, preserving its parameters
+and original forward and removing the wrapper/hooks in `finally`.
+
+The fixed workload is `load2_b8_l32_g256` shortened to **8 tokens**. This gives
+one B8/L32 prefill and seven B8/L1 decode calls. Only that target's decode calls
+request 8880. Prefill, all other fc_out layers, fc_in, attention projections and
+lm_head remain disabled/default; every actual Linear entry/exit checks the flag.
+Unknown shapes, strides, types or prior proof/schema/environment differences
+stop the diagnostic rather than selecting another path/index.
+
+There are five independent, untimed short generations:
+
+1. Reference: all native requests are Default. The target's first decode call
+   briefly enables Tunable with an empty private table to register live validators.
+   This is explicitly recorded; no fixed candidate is loaded until this generation
+   completes. The call's real input, checkpoint weight/bias and output are saved.
+2. Default repeat: the fixed table is present but Tunable stays disabled everywhere.
+3. Candidate free generation: only layer-0 fc_out decode requests 8880 (seven calls).
+4. Candidate shared history: reuse `diagnose_precision.capture` to save the actual
+   candidate logits before forcing the reference greedy tokens downstream. Its
+   forced token equality is **not** independent Token agreement (seven requests).
+5. Restored default: Tunable disabled everywhere, with the temporary wrapper still
+   observing the same default calls.
+
+Finally, the captured real activation is replayed through the same target with
+the same checkpoint weights, twice Default and twice fixed 8880. This adds only
+four target calls; selected requests total **16**, with no search or retries.
+All default/candidate/repeat differences are retained. No new tolerance is set;
+the observed default spread is not an acceptance envelope.
+
+The offline reviewer matches every actual fc_out **decode** call to the native
+BLAS log in order, including pointers, FP32 types, dimensions, LD, scalars and
+C=D. It requires exactly 16 fixed requests, none in prefill/other modules, full
+Linear entry/exit coverage and restored forward/global flags. Internal kernel
+identity/fallback and concurrency remain outside this API-level proof.
+
+```bash
+cd /root/progen2-contest
+git status
+git branch --show-current
+git pull --ff-only origin codex/fc-out-p0-diagnostics
+git rev-parse --short HEAD
+ls -lh tools/fc_out_model_check.py tools/check_fc_out_model.py tools/run_fc_out_p0.sh
+python -B tools/check_fc_out_model.py
+bash -n tools/run_fc_out_p0.sh
+bash tools/run_fc_out_p0.sh --model data/fc-out-p0/module-isolation.Cnec0O
+```
+
+The runner automatically reviews the newly created directory after probe exit 0.
+Return that exact directory including `route_review.json`, native logs and all
+`check/` files. `real_target.pt` includes approximately 38 MB of target weights;
+`model_captures.pt` retains five short logits/Token captures and
+`real_replays.pt` retains four outputs. `first_divergence.json` and
+`shared_history_logits.json` reuse the existing precision-report logic.
+
+Both exits zero mean the diagnostic and API review completed, not numerical
+acceptance. Short free-generation agreement covers only **64 tokens**, only this
+one modified layer and baseline runtime, with no official/full-workload or
+optimized-integration claim. `numerical_acceptance` remains `not_assessed` even
+if all 64 match. Do not start performance R/A0/A1 automatically.
