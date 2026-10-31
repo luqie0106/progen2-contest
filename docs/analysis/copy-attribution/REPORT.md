@@ -121,19 +121,45 @@ rocblas_sgemm,T,N,1536,8,6144,1,...,1,...
 
 因此 `_merge_heads().contiguous()` 的归属仍无法确认：`aten::contiguous`、`aten::clone` 在本采集中都**没有**直接关联的设备活动，756 次 `copy_` 也没有模块作用域可回溯。**v1 报告已声明这一点，v2 维持该结论。**
 
-## 7. `fc_out` / `fc_in` 的计数问题（P0-2）
+## 7. `fc_out` / `fc_in` 的计数问题（P0-2）—— 已解决
 
-本采集**没有模块作用域**（`module coverage = 0.0%`），因此无法把 addmm 的活动拆到 `fc_in` / `fc_out`。
+在 `profiles-manual` 采集（**同一提交、同时带模块作用域**，`module coverage = 99.5%`）上按模块 × 符号拆分 `aten::addmm`：
 
-上一轮 `profiles-manual` 采集（有模块作用域）曾给出 `fc_out 648 / fc_in 432`，本采集无法复核该拆分。可确认的只有**总账自洽**：
+| 模块 | Kernel 符号 | 次数 | 设备时间 |
+|---|---|---:|---:|
+| `mlp.fc_in` | `Cijk_Alik_Bljk_MT64x16x16` | 189 | 10444.8 µs |
+| `mlp.fc_out` | `Cijk_Alik_Bljk_MT32x16x16` | 189 | 9258.4 µs |
+| `mlp.fc_out` | `Cijk_Alik_Bljk_MT128x128x16` | 27 | 5237.9 µs |
+| `mlp.fc_in` | `Cijk_Alik_Bljk_MT128x128x16` | 27 | 4496.0 µs |
+| **`mlp.fc_out`** | **`Cijk_S`** | **216** | 1912.6 µs |
+| `mlp.fc_in` | `direct_copy_kernel_cuda(at::TensorIteratorBase&)` | 216 | 1384.3 µs |
+| **`mlp.fc_out`** | `direct_copy_kernel_cuda(...)` | 216 | 935.2 µs |
+| `lm_head` | `Cijk_Alik_Bljk_MT16x16x32` | 8 | 72.8 µs |
+| `lm_head` | `Cijk_S` | 8 | 31.7 µs |
+| `lm_head` | `direct_copy_kernel_cuda(...)` | 8 | 30.4 µs |
+
+**账目完全对齐：**
 
 ```
-GEMM 内核        440 = 432（27 × 8 次前向 × 2 个投影） + 8（lm_head）
-逐元素内核       440 = 432 + 8
-Cijk_S          224 = 216（27 × 8） + 8
+fc_in   = 216 GEMM + 216 copy                 = 432
+fc_out  = 216 GEMM + 216 copy + 216 Cijk_S    = 648   ← 多出的 216 就是 Cijk_S
+lm_head =   8 GEMM +   8 copy +   8 Cijk_S    =  24
+合计                                            = 1104  ✓
 ```
 
-即每个 `addmm` 调用恰好配 1 个 GEMM + 1 个逐元素内核。**`fc_out` 与 `fc_in` 之间的分配差异仍未解释**，需要一次同时导出 trace 与 module scopes 的采集才能定论。
+结论：`fc_out 648 / fc_in 432` **不是统计错误，也不是重复归属**；差异全部来自 `Cijk_S`——`fc_out` 每次调用多一个 rocBLAS 辅助内核，`fc_in` 没有。`Cijk_S` 在 `fc_out`（K=6144, N=1536）与 `lm_head`（K=1536, N=32）上出现，在 `fc_in`（K=1536, N=6144）上不出现；具体的触发条件仍取决于 rocBLAS 选中的 solution，trace 无法判定。
+
+**同时确定了 copy 内核的真实符号**：`216 + 216 + 8 = 440`，即 `direct_copy_kernel_cuda(at::TensorIteratorBase&)`。另一份采集里同一位置显示为 `at::native::elementwise_kernel<128, 2, gpu_kernel_impl>`，两者是同一族 TensorIterator 逐元素内核的不同符号形式。`direct_copy_kernel_cuda` 正是 PyTorch `aten::copy_` 的实现内核。
+
+**证据链（三条独立来源指向同一解释）：**
+
+| 来源 | 内容 |
+|---|---|
+| trace 符号 | `direct_copy_kernel_cuda`，即 `aten::copy_` 的内核 |
+| trace 计数 | 每次 `addmm` 恰好 1 个，440 = 216 + 216 + 8 |
+| 库层（`fc-out-p0`） | `rocblas_sgemm(..., beta = 1, ...)`，beta=1 要求 C 预装 bias |
+
+因此「bias 先由 copy 内核广播写入输出缓冲，再以 beta=1 调用 GEMM」是**强旁证支持的结论**，但仍缺形状与数值的直接验证，故未标为"已证明"。
 
 ## 8. 本报告不能支持的结论
 

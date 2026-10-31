@@ -232,8 +232,13 @@ def profile_load(solution, load, tokens, args, torch, device, progress, profile,
                     print("WARNING: solution.model is not a torch.nn.Module; module scopes unavailable.",
                           file=sys.stderr, flush=True)
             row["module_scopes"] = bool(scopes and scopes.handles)
+            row["record_shapes"] = bool(getattr(args, "record_shapes", False))
         with progress.phase("profiler_initialization"):
-            prof = profile(activities=activities)
+            # record_shapes is off by default because it enlarges every trace and
+            # slows collection. When enabled, the trace carries Input Dims and the
+            # offline attribution can report real shapes instead of Unknown.
+            prof = profile(activities=activities,
+                           record_shapes=getattr(args, "record_shapes", False))
         with progress.phase("profiler_start"):
             prof.start()
         try:
@@ -318,6 +323,9 @@ def main():
     parser.add_argument("--load", action="append", help="Load ID; repeat to select several (default: all)")
     parser.add_argument("--output-root", default=str(ROOT / "data" / "profiles"))
     parser.add_argument("--trace", action="store_true", help="Export full Chrome traces (may be very large)")
+    parser.add_argument("--record-shapes", dest="record_shapes", action="store_true",
+                        help="Record operator input shapes into the trace (larger and slower; "
+                             "off by default). Offline attribution reports Unknown shapes without it.")
     modules = parser.add_mutually_exclusive_group()
     modules.add_argument("--module-scopes", dest="module_scopes", action="store_true",
                          help="Enable module forward annotations (legacy default)")
