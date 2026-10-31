@@ -65,11 +65,13 @@ def _quantize_attention(module, dtype):
     """
     if getattr(module, "_quant_dtype", None) is not None:
         raise RuntimeError("attention module was already quantized")
-    scale = 1.0 / float(module.scale_attn)
+    # Upstream divides the scores by sqrt(head_dim); keep the divisor itself.
+    # (The SDPA experiment stored the reciprocal because SDPA takes a multiplier.)
+    divisor = float(module.scale_attn)
     _mark_quantized(module, dtype)
 
     def attn(self, query, key, value, attention_mask=None, head_mask=None,
-             *, _scale=scale, _dtype=dtype):
+             *, _divisor=divisor, _dtype=dtype):
         q_len, k_len = query.size(-2), key.size(-2)
         causal_mask = self.bias[:, :, k_len - q_len:k_len, :k_len]
 
@@ -77,7 +79,7 @@ def _quantize_attention(module, dtype):
         # handled in FP32 afterwards so the softmax path matches upstream.
         weights = torch.matmul(query.to(_dtype), key.to(_dtype).transpose(-1, -2))
         weights = weights.to(torch.float32)
-        weights = weights / _scale
+        weights = weights / _divisor
         weights = torch.where(causal_mask, weights, self.masked_bias.to(weights.dtype))
         if attention_mask is not None:
             weights = weights + attention_mask
