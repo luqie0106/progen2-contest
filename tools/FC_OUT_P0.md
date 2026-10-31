@@ -113,3 +113,58 @@ this query establish metadata support for the new buffers and the captured
 layout/scalars, not execution success, numerical agreement, the default
 selected solution or PyTorch Tunable backend adoption. Those remain separate
 verification gates, and R/A0/A1 must not start automatically.
+
+## Single-candidate native control and strict numerics (separately authorized stage)
+
+After `problem.Enu5Jp`, the user authorized continuation to a single-solution
+control/numerics check. `fc_out_solution_check.py` explicitly requests **8880**,
+one member of the target's 152 metadata-supported candidates. This choice is
+for a reproducible control check, not a performance ranking. The script accepts
+exactly one specified index and never searches or substitutes another one.
+
+This is an independent synthetic M=8 diagnostic, not a model implementation or
+full-model R/A0/A1. It checks at most six GEMMs:
+
+1. Two original FP32 `F.linear` references must be finite and bitwise stable.
+2. Two standard/default `rocblas_gemm_ex` calls must match that reference.
+3. Only then, one explicitly selected solution is run, with one repeat only if
+   its first output matches. The native default/selected calls use the same
+   GEMM wrapper, input/weight pointers, C=D output address, private handle/stream
+   and bias initialization; only the solution-selection arguments differ.
+
+The metadata support query is repeated for the actual diagnostic buffers before
+any selected execution. The existing DTK headers, library version, gfx936,
+precision policy, pointer/atomics modes and prior capture are checked. The
+script does not change global precision/BLAS preferences, enable TunableOp,
+compile code, time calls, profile, load a model or test other candidates.
+
+A bitwise difference stops the check. FP32 alone does not guarantee equivalence.
+Results retain finite checks, differing-element count, maximum absolute and
+relative errors, and CPU output tensors in `outputs.pt`. Synthetic equivalence
+does not certify checkpoint weights, full logits or Token agreement.
+
+```bash
+cd /root/progen2-contest
+git status
+git branch --show-current
+git pull --ff-only origin codex/fc-out-p0-diagnostics
+git rev-parse --short HEAD
+ls -lh tools/fc_out_solution_check.py tools/fc_out_p0_enumerate_types.py
+task_problem=data/fc-out-p0/problem.Enu5Jp
+ls -lh "$task_problem/problem-solutions.json"
+task_control=$(mktemp -d data/fc-out-p0/control.XXXXXX)
+task_control_abs="$(pwd -P)/$task_control"
+task_control_rc=0
+PYTORCH_TUNABLEOP_TUNING=0 ROCBLAS_LAYER=3 ROCBLAS_LOG_TRACE_PATH="$task_control_abs/rocblas-trace.log" ROCBLAS_LOG_BENCH_PATH="$task_control_abs/rocblas-bench.log" python -B tools/fc_out_solution_check.py --problem-run "$task_problem" --solution 8880 --out "$task_control/check" > "$task_control/check.stdout" 2> "$task_control/check.stderr" || task_control_rc=$?
+printf 'control_exit=%s\n' "$task_control_rc" > "$task_control/exit-codes.txt"
+printf 'Output: %s\n' "$task_control"
+cat "$task_control/exit-codes.txt"
+```
+
+Return this exact directory, including `check/result.json`, `check/outputs.pt`,
+stdout/stderr, exit codes and native library logs. API request, return status and
+log fields must be reviewed separately from internal kernel identity/fallback;
+the script does not assert that it observed a kernel/GSU change. If the strict
+check stops before candidate execution, do not rerun with relaxed tolerances or
+another index. Tunable adoption and local module isolation are subsequent gates,
+not automatically enabled by a passing synthetic native check.
