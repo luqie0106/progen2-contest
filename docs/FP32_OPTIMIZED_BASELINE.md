@@ -8,17 +8,24 @@
 
 ## 已验证运行时
 
-- 最新验收提交：`de13eeff9e78dc73823df8ec9e37165deb79b961`。
-- 最新实验来源：`exp/fp32-attention-rope`；真实 merge 回本分支，保留原功能和组合历史。
-- 当前作品入口：`attention_rope_layout/solution.py`。
-- 固定 FP32、Math SDPA、native QKV，包含 Expanded RoPE Cache、FP32 RoPE Fusion、custom GELU，以及完整 head 的 RoPE 输出，省掉 RoPE 后 Q/K 的拼接。
-- 原组合入口 `rope_fp32_fused_mlp/solution.py` 保留，作为不含本次优化的对照 A。
+- 最新验收提交：`4c379c6b91f77a712f48b3098dd7883dbdcd6702`。
+- 最新实验来源：`exp/qkv-fp32-optimized`；真实 merge 回本分支，保留原功能和组合历史。
+- 当前作品入口：`qkv_fp32_optimized/solution.py`。
+- 固定 FP32、Math SDPA、grouped QKV 投影布局和 view-only head 拆分；SDPA layout 保持 native，不额外 contiguous。包含 Expanded RoPE Cache、FP32 RoPE Fusion、custom GELU，以及完整 head 的 RoPE 输出。
+- 原集成入口 `attention_rope_layout/solution.py` 保留，作为不含 grouped QKV 的对照 A；更早的 `rope_fp32_fused_mlp/solution.py` 也保留。
 - 不启用 compile-gelu、compile-mlp 或 KV 优化；保留原生动态 KV 行为。
 - 原始参考入口仍为 `baseline/solution.py`，不修改它来指向优化方案。
 
-当前运行时代码与最新验收提交相同。最新四负载 ABBA 的 80 次测量全部 Token
-一致，总耗时相对原组合下降 4.7733%，四负载两次配对全部正向。
-完整原始 JSON、日志、进程快照、复算摘要及证据边界见
+当前 QKV 入口及其运行时依赖与最新验收提交相同。合并仅更新分支历史和集成说明，
+没有改变已测计算路径。最新真实 DCU 四负载 ABBA（warmup=3、repeat=5、无 Profiler）
+80 次测量全部 Token 一致，92,160/92,160；相对 `attention_rope_layout` 累计耗时下降
+8.4504%，四负载两个 AB 对全部正向，且各负载 max(B)<min(A)。
+B8/8 Token 冒烟通过，logits 不位相同。这是一轮公开负载增量验证，不能视为跨机器、
+跨日稳定性或官方比赛成绩。完整原包、配置身份、日志、逐次 JSON 与离线复核见
+[QKV 组合审核报告](analysis/qkv-fp32-optimized/REPORT.md)。
+
+此前完整 head RoPE 的验收提交为 `de13eeff9e78dc73823df8ec9e37165deb79b961`，
+相对 `rope_fp32_fused_mlp` 的同期增量耗时下降 4.7733%；见
 [Attention RoPE 接入报告](analysis/attention-rope-layout-qmV3Vn/REPORT.md)。
 此前 MLP 接入证据见 [历史审查](analysis/rope-fp32-fused-mlp-NWt1UW/REPORT.md)。
 
@@ -34,6 +41,6 @@
 Baseline 存在进程间漂移，不能视为任意环境的固定收益或比赛评分，
 完整数据与边界见 [总收益对照报告](analysis/baseline-vs-fp32-XEZzyH/REPORT.md)。
 
-上述 26.9089% 属于旧组合，不能与本次 4.7733% 相加，也不能当作当前入口
+上述 26.9089%、历史 4.7733% 和本轮 8.4504% 属于不同对照实验，不能相加或当作当前入口
 相对原始 Baseline 的直接测量。当前 main 保持不变；后续实验以
-`attention_rope_layout` 为新对照入口，单独验证精度和增量性能。
+`qkv_fp32_optimized` 为新对照入口，单独验证精度和增量性能。

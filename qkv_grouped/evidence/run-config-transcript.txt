@@ -1,0 +1,55 @@
+# 现场配置转抄（terminal scrollback）
+
+两次四负载运行的 stdout **没有重定向到文件**，服务器上没有完整日志；以下启动命令与
+metadata 行为终端回显的逐字转抄（2026-10-31，用户贴回）。**完整运行日志：未记录**。
+
+## 对照（PROGEN_QKV_GROUPED=0，四负载）
+
+启动命令：
+
+```
+PROGEN_QKV_GROUPED=0 python -u tools/benchmark_inference.py --submission qkv_grouped --warmup 2 --repeat 3 --output-root /tmp/qkv-ctl4
+```
+
+metadata：
+
+```
+QKV grouped experiment: {'team_name': 'qkv_grouped_experiment', 'precision': 'fp32', 'description': 'Grouped qkv projection layout (view-only head split)', 'qkv_grouped': False, 'grouped_modules': 0}
+```
+
+## 候选（PROGEN_QKV_GROUPED=1，四负载）
+
+启动命令：
+
+```
+PROGEN_QKV_GROUPED=1 python -u tools/benchmark_inference.py --submission qkv_grouped --warmup 2 --repeat 3 --output-root /tmp/qkv-grp4
+```
+
+metadata：
+
+```
+QKV grouped experiment: {'team_name': 'qkv_grouped_experiment', 'precision': 'fp32', 'description': 'Grouped qkv projection layout (view-only head split)', 'qkv_grouped': True, 'grouped_modules': 27}
+```
+
+## 单负载首跑（佐证，非验收口径）
+
+对照：
+
+```
+PROGEN_QKV_GROUPED=0 python -u tools/benchmark_inference.py --submission qkv_grouped --load load2_b8_l32_g256 --warmup 1 --repeat 1 --output-root /tmp/qkv-ctl
+QKV grouped experiment: {'team_name': 'qkv_grouped_experiment', ..., 'qkv_grouped': False, 'grouped_modules': 0}
+```
+
+候选：
+
+```
+PROGEN_QKV_GROUPED=1 python -u tools/benchmark_inference.py --submission qkv_grouped --load load2_b8_l32_g256 --warmup 1 --repeat 1 --output-root /tmp/qkv-grp
+QKV grouped experiment: {'team_name': 'qkv_grouped_experiment', ..., 'qkv_grouped': True, 'grouped_modules': 27}
+```
+
+## 身份如何核对
+
+metadata 由 `qkv_grouped/solution.py` 在加载后打印
+（`print(f"QKV grouped experiment: {self.metadata}")`），其中的 `qkv_grouped`（False/True）与
+`grouped_modules`（0/27）直接来自 `PROGEN_QKV_GROUPED` 环境变量，与启动命令里的 `=0/=1` 一一对应。
+`result.json` 中的 `git_commit`（`22bd38a…`）与 `submission` 路径佐证两次运行代码版本一致。
