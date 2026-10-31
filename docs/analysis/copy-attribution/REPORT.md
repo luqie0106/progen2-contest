@@ -1,5 +1,19 @@
 # GPU Copy 归因：addmm / KV cat / `_merge_heads`（离线分析）
 
+> ## ⚠️ 修正声明（2026-10-31，依据 lcr 反馈）
+>
+> **本报告第 4 节的「1104 条关联设备活动全部是 GEMM kernel」这一表述缺乏证据，已作废。**
+>
+> 原因：分析工具只按事件类别（`kernel` / `gpu_memcpy` / `gpu_memset`）分类，**从未读取 kernel 的符号名**。因此：
+>
+> - 「`addmm` 下 `gpu_memcpy = 0`」有证据；
+> - 「`addmm` 下 `aten::copy_ = 0`」有证据；
+> - **「全部是 GEMM kernel」是仅凭 category 作出的推断**——1104 条中完全可能包含 copy 符号家族或 `Cijk_S` 辅助内核，且这类内核归属于 `aten::addmm` 本身，本报告的统计口径看不见它们。
+>
+> 因此「三个假设均不成立」的判定**同样作废**，需在读出原始 kernel 符号后重做。
+>
+> 工具已补上符号枚举（`pairs`：`direct_aten × module_group × kernel_name`，逐字列出、不做家族归类），修订结果将另行提交。第 1、2、3 节的量化数据不受影响。
+
 分析对象：`integration/fp32-optimized`（`40c8d8c`），入口 `rope_fp32_fused_mlp`，负载 `load2_b8_l32_g256`（B8），`--profile-tokens 8`，`--trace --module-scopes`。
 
 采集目录：`data/profiles-manual/20261031T030526Z-integration-fp32-optimized-wjytd3zs/`
