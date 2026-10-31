@@ -254,3 +254,75 @@ cat "$task_api/exit-codes.txt"
 
 Return the entire new directory. No full model or performance test starts from
 this mode, even when native API requests complete successfully.
+
+## TunableOp native-route check after `api-control.CaB6FO`
+
+Native `gemm_ex` accepted two `algo=1,index=8880` requests, returning success and
+finite outputs. Numerical acceptance and internal kernel identity remain
+unverified. The next isolated probe tests whether **PyTorch TunableOp** can send
+that same fixed request to rocBLAS. It never searches, times, profiles, runs a
+full model, installs dependencies or selects another index.
+
+`fc_out_tunable_check.py`:
+
+1. Validates the actual native proof, target library/version, software, gfx936
+   and installed Tunable C++ header schema. Unknown/missing schema stops, without
+   guessing another key or index.
+2. Uses a private bootstrap file with search disabled and rocBLAS candidates only;
+   a Default-scoped call constructs this process's validators.
+3. Builds a private table using those actual validators and one fixed entry
+   (`Gemm_Rocblas_8880`). The key is derived from captured BLAS parameters and
+   checked installed schema; successful readback alone is not dispatch proof.
+4. Executes five independent synthetic Linear calls: disabled reference,
+   enabled Default, enabled fixed candidate twice, disabled restored reference.
+   Each scoped enable is restored in `finally`; all differences and CPU outputs
+   are retained. No numerical tolerance is introduced.
+5. After process exit, `--review-run` only reads logs. It requires the exact
+   `sgemm,sgemm,gemm_ex(index8880),gemm_ex(index8880),sgemm` sequence and matching
+   parameters/pointers/states. Wrong keys/fallback are not silently accepted.
+
+A successful review establishes host API routing and disabled-call restoration
+for this serial standalone probe. It does not establish internal kernel identity,
+absence of library-internal fallback, full-model fc_out isolation, concurrent
+safety, numerical acceptance or speed. Validators/results remain cached until
+process exit; flag restoration is not a full in-process cache rollback.
+
+```bash
+(
+set -eu
+cd /root/progen2-contest
+git status
+git fetch origin codex/fc-out-p0-diagnostics
+git switch codex/fc-out-p0-diagnostics
+git pull --ff-only origin codex/fc-out-p0-diagnostics
+git rev-parse --short HEAD
+ls -lh tools/fc_out_tunable_check.py
+task_native=data/fc-out-p0/api-control.CaB6FO
+ls -lh "$task_native/check/result.json" "$task_native/rocblas-trace.log"
+task_tunable=$(mktemp -d data/fc-out-p0/tunable-control.XXXXXX)
+task_tunable_abs="$(pwd -P)/$task_tunable"
+task_tunable_rc=0
+PYTORCH_TUNABLEOP_TUNING=0 PYTORCH_TUNABLEOP_ROCBLAS_ENABLED=1 PYTORCH_TUNABLEOP_HIPBLASLT_ENABLED=0 PYTORCH_TUNABLEOP_FILENAME="$task_tunable_abs/check/bootstrap.csv" ROCBLAS_LAYER=3 ROCBLAS_LOG_TRACE_PATH="$task_tunable_abs/rocblas-trace.log" ROCBLAS_LOG_BENCH_PATH="$task_tunable_abs/rocblas-bench.log" python -B tools/fc_out_tunable_check.py --api-control-run "$task_native" --out "$task_tunable/check" > "$task_tunable/check.stdout" 2> "$task_tunable/check.stderr" || task_tunable_rc=$?
+printf 'probe_exit=%s\n' "$task_tunable_rc" > "$task_tunable/exit-codes.txt"
+if [ "$task_tunable_rc" -eq 0 ]; then
+  task_review_rc=0
+  python -B tools/fc_out_tunable_check.py --review-run "$task_tunable" > "$task_tunable/review.stdout" 2> "$task_tunable/review.stderr" || task_review_rc=$?
+  printf 'review_exit=%s\n' "$task_review_rc" >> "$task_tunable/exit-codes.txt"
+fi
+printf 'Output: %s\n' "$task_tunable"
+cat "$task_tunable/exit-codes.txt"
+)
+```
+
+Return the entire new directory. `probe_exit=0` is not sufficient; inspect the
+separate `route_review.json`. Numerical acceptance stays `not_assessed` even
+with both exits zero. Keep the existing root `tunableop_results0.csv` untouched.
+
+### Result-manager side-effect correction
+
+Upstream 2.4.1 `get_results()` initializes the result manager, which opens its
+configured file in append mode even if TunableOp is disabled. Thus an empty
+result file is not evidence that tuning ran. Prior inventory wording calling
+this entirely read-only was too strong. The inventory now skips `get_results`;
+the active diagnostic explicitly confines manager files to the new output
+folder. Its private empty bootstrap file may be created, intentionally.
