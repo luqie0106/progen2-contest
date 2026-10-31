@@ -49,3 +49,32 @@ TunableOp remains disabled for the default call and search is disabled for that
 process. No precision flag is changed. PyTorch/ctypes scripts have not yet been
 validated on the target by this commit; local checks cover syntax and static
 safety boundaries only.
+
+## Continue after the `verify.OqHeTr` typedef guard failure
+
+The target header uses `#if defined(rocblas_ILP64)` for int64 and an `#else`
+default of int32. The enumeration probe now recognizes that exact conditional
+and binds its default LP64 declaration. It still rejects an explicit ILP64
+definition, unknown typedef forms or conflicting declarations.
+
+The reported `tunableop_results0.csv` is empty, so it supplies no reusable
+solution. The default GEMM source was already confirmed; rerun enumeration only,
+not `--verify`:
+
+```bash
+cd /root/progen2-contest
+git status
+git branch --show-current
+git pull --ff-only origin codex/fc-out-p0-diagnostics
+git rev-parse HEAD
+ls -lh tools/fc_out_p0_enumerate_types.py
+task_p0_run=$(mktemp -d data/fc-out-p0/enumerate.XXXXXX)
+task_enum_rc=0
+python -B tools/fc_out_p0_enumerate_types.py > "$task_p0_run/type-solutions.json" 2> "$task_p0_run/type-solutions.stderr" || task_enum_rc=$?
+printf 'enumeration_exit=%s\n' "$task_enum_rc" > "$task_p0_run/exit-codes.txt"
+printf 'P0 output: %s\n' "$task_p0_run"
+cat "$task_p0_run/exit-codes.txt"
+```
+
+Return that exact directory. No GEMM/algorithm is executed by this query; any
+indices remain type-level candidates until actual problem support is checked.

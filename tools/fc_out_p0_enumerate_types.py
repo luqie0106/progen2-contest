@@ -4,6 +4,24 @@ Run only on target; verify declarations and explicit enum values from its own he
 import ctypes as C
 import json,re,sys,os
 from pathlib import Path
+def default_rocblas_int_abi(text):
+    """Recognize only the reported DTK conditional, selecting its default LP64 arm.
+
+    This is not a general C preprocessor and does not claim an ILP64 ABI.
+    """
+    if re.search(r"^[ \t]*#define[ \t]+rocblas_ILP64\b", text, re.M):
+        raise SystemExit('Target headers define rocblas_ILP64; this LP64 probe cannot call that ABI')
+    compact = re.sub(r"\s+", "", text)
+    conditional = ('#ifdefined(rocblas_ILP64)typedefint64_trocblas_int;'
+                   '#elsetypedefint32_trocblas_int;#endif')
+    matched = compact.count(conditional)
+    resolved = compact.replace(conditional, 'typedefint32_trocblas_int;')
+    declarations = re.findall(r"typedef([^;{}]+)rocblas_int;", resolved)
+    if not declarations or set(declarations) != {'int32_t'}:
+        raise SystemExit('Unrecognized or conflicting rocblas_int declaration; stop without ABI call')
+    return dict(rocblas_int_bits=32, recognized_default_LP64_blocks=matched,
+                policy='Target header default LP64; probe does not define rocblas_ILP64')
+
 root=Path('/opt/dtk-25.04')
 header_root=root/'include/rocblas'
 if not header_root.exists():raise SystemExit('Target rocBLAS include directory missing')
@@ -20,7 +38,7 @@ expected=[
 ]
 for declaration in expected:
  if re.sub(r'\s+','',declaration) not in compact:raise SystemExit('Target declaration mismatch: '+declaration)
-if 'typedefint32_trocblas_int;' not in compact or 'typedefint64_trocblas_int;' in compact:raise SystemExit('rocblas_int width not unambiguously int32_t in inspected headers; stop without ABI call')
+integer_abi=default_rocblas_int_abi(text)
 def enum(name):
  matches=set(re.findall(r'\b'+name+r'\s*=\s*(0[xX][0-9a-fA-F]+|[0-9]+)\b',text))
  if len(matches)!=1:raise SystemExit('No unique explicit target enum value: '+name)
@@ -33,7 +51,7 @@ create=lib.rocblas_create_handle;create.argtypes=[C.POINTER(C.c_void_p)];create.
 destroy=lib.rocblas_destroy_handle;destroy.argtypes=[C.c_void_p];destroy.restype=C.c_int
 query=lib.rocblas_gemm_ex_get_solutions_by_type
 query.argtypes=[C.c_void_p,C.c_int,C.c_int,C.c_int,C.c_uint32,C.POINTER(C.c_int32),C.POINTER(C.c_int32)];query.restype=C.c_int
-r=dict(purpose='metadata enumeration only; no problem-level validity or selected execution',library=str(libpath.resolve()),enum_values=dict(f32=f32,flags_none=flags,status_success=success),header_files=list(headers),device_visibility={k:os.environ[k] for k in ('HIP_VISIBLE_DEVICES','ROCR_VISIBLE_DEVICES','CUDA_VISIBLE_DEVICES') if k in os.environ},calls=[])
+r=dict(purpose='metadata enumeration only; no problem-level validity or selected execution',library=str(libpath.resolve()),integer_abi=integer_abi,enum_values=dict(f32=f32,flags_none=flags,status_success=success),header_files=list(headers),device_visibility={k:os.environ[k] for k in ('HIP_VISIBLE_DEVICES','ROCR_VISIBLE_DEVICES','CUDA_VISIBLE_DEVICES') if k in os.environ},calls=[])
 buf=C.create_string_buffer(1024);rc=version(buf,len(buf));r['version_status']=rc;r['library_version']=buf.value.decode(errors='replace')
 handle=C.c_void_p();rc=create(C.byref(handle));r['create_status']=rc
 if rc!=success:
