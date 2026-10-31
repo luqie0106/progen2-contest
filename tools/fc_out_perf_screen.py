@@ -132,7 +132,7 @@ def inputs_and_context(config,role,report):
     if not str(torch.backends.cuda.preferred_blas_library()).endswith('.Cublas'):raise ValueError('BLAS preference differs')
     output=Path(config['run'])/role
     required={'PYTORCH_TUNABLEOP_TUNING':'0','PYTORCH_TUNABLEOP_ROCBLAS_ENABLED':'1','PYTORCH_TUNABLEOP_HIPBLASLT_ENABLED':'0',
-              'PYTORCH_TUNABLEOP_FILENAME':str(output/'bootstrap.csv'),'ROCBLAS_LAYER':'3' if role=='audit' else '0'}
+              'PYTORCH_TUNABLEOP_FILENAME':str(output/'bootstrap.csv'),'ROCBLAS_LAYER':'0' if role=='measure' else '3'}
     if any(os.environ.get(k)!=v for k,v in required.items()):raise ValueError('Private process settings differ')
     for key in ('PYTORCH_TUNABLEOP_ENABLED','ROCBLAS_TENSILE_GEMM_OVERRIDE_PATH','TORCH_BLAS_PREFER_CUBLASLT',
                 'DISABLE_ADDMM_CUDA_LT','DISABLE_ADDMM_HIP_LT','HSA_TOOLS_LIB','ROCP_TOOL_LIB','ROCPROFILER_LIBRARY'):
@@ -146,6 +146,17 @@ def inputs_and_context(config,role,report):
     x,weight,bias=[real[k].to('cuda:0') for k in ('input','weight','bias')];torch.cuda.synchronize()
     report['one_off_capture_H2D_s']=time.perf_counter()-start
     t.write_file_on_exit(False);t.set_filename(str(output/'bootstrap.csv'),insert_device_ordinal=False)
+    def record_runtime():
+        report.update(torch=torch.__version__,torch_git=torch.version.git_version,hip=torch.version.hip,device=proof['device'],
+                      proof_sha256=hashlib.sha256((proof_dir/'check/result.json').read_bytes()).hexdigest(),
+                      loaded_libraries=sorted({line.split()[-1] for line in Path('/proc/self/maps').read_text().splitlines()
+                        if any(name in line for name in ('librocblas','libhipblas','libtorch_hip'))}))
+        if report['loaded_libraries']!=proof['loaded_libraries']:raise ValueError('Loaded libraries differ from P0')
+    if role=='native_audit':
+        # No Torch GEMM/BLAS handle in this process: its private native logger
+        # must never share a file with the model's logger.
+        record_runtime()
+        return torch,t,proof,real,x,weight,bias
     # One real-input Default call initializes this process's candidate registry.
     # This is setup, not a repeated synthetic diagnostic or a timed sample.
     t.enable(True)
@@ -165,11 +176,7 @@ def inputs_and_context(config,role,report):
     with table.open('w',newline='') as f:
         writer=csv.writer(f,lineterminator='\n');writer.writerows(['Validator',k,v] for k,v in sorted(proof['validators'].items()));writer.writerow(entry)
     if not t.read_file(str(table)) or [list(v[:3]) for v in t.get_results()]!=[list(entry)]:raise ValueError('Private fixed table not adopted')
-    report.update(torch=torch.__version__,torch_git=torch.version.git_version,hip=torch.version.hip,device=proof['device'],
-                  proof_sha256=hashlib.sha256((proof_dir/'check/result.json').read_bytes()).hexdigest(),
-                  loaded_libraries=sorted({line.split()[-1] for line in Path('/proc/self/maps').read_text().splitlines()
-                    if any(name in line for name in ('librocblas','libhipblas','libtorch_hip'))}))
-    if report['loaded_libraries']!=proof['loaded_libraries']:raise ValueError('Loaded libraries differ from P0')
+    record_runtime()
     return torch,t,proof,real,x,weight,bias
 
 
@@ -199,7 +206,7 @@ def validate_tokens(outputs,load):
 
 def audit(config,report):
     torch,t,proof,real,x,w,b=inputs_and_context(config,'audit',report)
-    pair=None;router=None;hooks=[];expected=[report['setup_event']];pending={}
+    router=None;hooks=[];expected=[report['setup_event']];pending={}
     try:
         solution,router,load=load_model(torch,t,proof,real,report)
         def before(path):
@@ -219,6 +226,17 @@ def audit(config,report):
         for variant in ('A','B','C'):
             print('AUDIT '+variant,flush=True);router.use(variant);solution.reset()
             report.setdefault('tokens',{})[variant]=validate_tokens(solution.generate(load['prefixes'],8),load)
+        report['expected_native']=expected
+    finally:
+        for hook in hooks:hook.remove()
+        if router is not None:router.close()
+        t.enable(False)
+
+
+def native_audit(config,report):
+    torch,t,proof,real,x,w,b=inputs_and_context(config,'native_audit',report)
+    pair=None;expected=[]
+    try:
         pair=NativePair(torch,x,w,b,proof['library_version']);report['native_integer_abi']=pair.abi;report['native_library_version']=pair.version
         captures={}
         with torch.inference_mode():
@@ -228,23 +246,17 @@ def audit(config,report):
                 expected.append(dict(phase='native_'+variant,a=hex(w.data_ptr()),b=hex(x.data_ptr()),c=hex(pair.output.data_ptr()),selected=variant=='B'))
         report['native_comparison']=compare_capture(torch,captures['A'],captures['B'])
         if not report['native_comparison']['finite']:raise ValueError('Nonfinite native pair output')
-        torch.save(captures,Path(config['run'])/'audit/native_outputs.pt')
+        torch.save(captures,Path(config['run'])/'native_audit/native_outputs.pt')
         report['expected_native']=expected
     finally:
-        for hook in hooks:hook.remove()
-        if router is not None:router.close()
         t.enable(False)
         if pair is not None:pair.close()
 
 
-def review_audit(run):
-    audit=json.loads((run/'audit/result.json').read_text())
-    if audit.get('status')!='completed':raise ValueError('Audit process incomplete')
-    native=[x for x in csv.reader((run/'audit/rocblas-trace.log').read_text().splitlines()) if x and x[0] in ('rocblas_sgemm','rocblas_gemm_ex')]
+def review_trace(path,expected,fixed_count):
+    native=[x for x in csv.reader(path.read_text().splitlines()) if x and x[0] in ('rocblas_sgemm','rocblas_gemm_ex')]
     decoded=[x for x in native if x[1:6]==['T','N','1536','8','6144']]
-    expected=audit['expected_native']
-    layers=len(audit['fc_out_paths'])
-    if len(expected)!=3*7*layers+3 or len(decoded)!=len(expected):raise ValueError('Audit decode sequence count differs')
+    if len(decoded)!=len(expected):raise ValueError(f'{path.parent.name} decode sequence count differs: expected {len(expected)}, captured {len(decoded)}')
     for row,event in zip(decoded,expected):
         if event['selected']:
             if (row[0]!='rocblas_gemm_ex' or len(row)!=25 or row[21:24]!=['1','8880','none']
@@ -254,9 +266,21 @@ def review_audit(run):
             if row[0]!='rocblas_sgemm' or len(row)!=15 or [row[8],row[10],row[13]]!=['6144','6144','1536']:raise ValueError('Audit Default request differs')
             a,b,c,alpha,beta=row[7],row[9],row[12],row[6],row[11]
         if (a,b,c)!=(event['a'],event['b'],event['c']) or float(alpha)!=1 or float(beta)!=1 or row[-1]!='atomics_allowed':raise ValueError('Audit pointer/scalar/mode differs')
-    if sum(x[0]=='rocblas_gemm_ex' and (x[21]!='0' or x[22]!='0') for x in native)!=7*layers+1:raise ValueError('Audit found unexpected fixed calls')
-    result=dict(passed=True,decode_requests=len(decoded),fixed_requests=7*layers+1,
-                scope='current thin wrapper A/B/C and native pair, independent unmeasured process')
+    if sum(x[0]=='rocblas_gemm_ex' and (x[21]!='0' or x[22]!='0') for x in native)!=fixed_count:raise ValueError('Audit found unexpected fixed calls')
+    return len(decoded)
+
+
+def review_audit(run):
+    audit=json.loads((run/'audit/result.json').read_text())
+    direct=json.loads((run/'native_audit/result.json').read_text())
+    if audit.get('status')!='completed' or direct.get('status')!='completed':raise ValueError('Audit process incomplete')
+    layers=len(audit['fc_out_paths'])
+    if len(audit['expected_native'])!=3*7*layers+1 or len(direct['expected_native'])!=2:raise ValueError('Audit expected model/native sequence count differs')
+    model_count=review_trace(run/'audit/rocblas-trace.log',audit['expected_native'],7*layers)
+    native_count=review_trace(run/'native_audit/rocblas-trace.log',direct['expected_native'],1)
+    result=dict(passed=True,decode_requests=model_count+native_count,fixed_requests=7*layers+1,
+                model_decode_requests=model_count,native_decode_requests=native_count,
+                scope='current thin wrapper A/B/C and native pair, separate unmeasured processes/logs')
     write_json(run/'audit_review.json',result);return result
 
 
@@ -343,8 +367,12 @@ def summarize(run):
     if (len(r['micro_samples'])!=config['blocks']*4 or len(r['linear_samples'])!=config['blocks']*8
             or len(r['e2e_samples'])!=config['blocks']*8):raise ValueError('Incomplete samples')
     original=json.loads((run/'audit/result.json').read_text())
-    for key in ('proof_sha256','torch','torch_git','hip','device','loaded_libraries','fc_out_paths','native_library_version','ld_preload'):
+    direct=json.loads((run/'native_audit/result.json').read_text())
+    for key in ('proof_sha256','torch','torch_git','hip','device','loaded_libraries','ld_preload'):
         if original[key]!=r[key]:raise ValueError('Audit/timing environment differs: '+key)
+        if direct[key]!=r[key]:raise ValueError('Native audit/timing environment differs: '+key)
+    if original['fc_out_paths']!=r['fc_out_paths'] or direct['native_library_version']!=r['native_library_version']:
+        raise ValueError('Audit/timing model or native version differs')
     if r['profiler_used'] is not False or r['blas_logging'] is not False:raise ValueError('Timing must be unprofiled and without BLAS logging')
     load=next(x for x in json.loads((ROOT/'public_test_data/public_cases.json').read_text())['loads'] if x['id']==LOAD)
     for row in r['e2e_samples']:
@@ -388,7 +416,7 @@ def worker(config,role):
     report=dict(status='running',role=role,numerical_acceptance='not_assessed',full_workload_tested=False)
     path=Path(config['run'])/role/'result.json';rc=1
     try:
-        (audit if role=='audit' else measure)(config,report);report['status']='completed';rc=0
+        {'audit':audit,'native_audit':native_audit,'measure':measure}[role](config,report);report['status']='completed';rc=0
     except BaseException as error:report.update(status='failed',error=str(error),traceback=traceback.format_exc())
     finally:write_json(path,report)
     return rc
@@ -398,7 +426,7 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--run',required=True,type=Path);parser.add_argument('--proof',type=Path)
     parser.add_argument('--blocks',type=int,default=12);parser.add_argument('--micro-inner',type=int,default=16);parser.add_argument('--warmup',type=int,default=3)
-    mode=parser.add_mutually_exclusive_group();mode.add_argument('--worker',choices=['audit','measure']);mode.add_argument('--summarize',action='store_true')
+    mode=parser.add_mutually_exclusive_group();mode.add_argument('--worker',choices=['audit','native_audit','measure']);mode.add_argument('--summarize',action='store_true')
     args=parser.parse_args();run=args.run.resolve()
     if args.summarize:summarize(run);return 0
     if args.worker:return worker(json.loads((run/'config.json').read_text()),args.worker)
@@ -420,19 +448,19 @@ def main():
               source_sha256={name:hashlib.sha256((ROOT/'tools'/name).read_bytes()).hexdigest() for name in ('fc_out_perf_screen.py','fc_out_perf_native.py')})
     write_json(run/'metadata.json',meta);print('Performance screen output: '+str(run),flush=True)
     try:
-        for role in ('audit','measure'):
+        for role in ('audit','native_audit','measure'):
             folder=run/role;folder.mkdir();env=dict(os.environ)
             for key in list(env):
                 if key.startswith('ROCBLAS_LOG_'):del env[key]
             env.update(PYTORCH_TUNABLEOP_TUNING='0',PYTORCH_TUNABLEOP_ROCBLAS_ENABLED='1',PYTORCH_TUNABLEOP_HIPBLASLT_ENABLED='0',
-                       PYTORCH_TUNABLEOP_FILENAME=str(folder/'bootstrap.csv'),ROCBLAS_LAYER='3' if role=='audit' else '0')
-            if role=='audit':env.update(ROCBLAS_LOG_TRACE_PATH=str(folder/'rocblas-trace.log'),ROCBLAS_LOG_BENCH_PATH=str(folder/'rocblas-bench.log'))
+                       PYTORCH_TUNABLEOP_FILENAME=str(folder/'bootstrap.csv'),ROCBLAS_LAYER='0' if role=='measure' else '3')
+            if role!='measure':env.update(ROCBLAS_LOG_TRACE_PATH=str(folder/'rocblas-trace.log'),ROCBLAS_LOG_BENCH_PATH=str(folder/'rocblas-bench.log'))
             print('BEGIN '+role,flush=True)
             with (folder/'stdout.log').open('w') as stdout,(folder/'stderr.log').open('w') as stderr:
                 p=subprocess.run([sys.executable,'-B',str(Path(__file__).resolve()),'--run',str(run),'--worker',role],env=env,stdout=stdout,stderr=stderr)
             meta[role+'_exit']=p.returncode;write_json(run/'metadata.json',meta)
             if p.returncode:raise RuntimeError(role+' worker failed; inspect this run logs/result.json')
-            if role=='audit':review_audit(run)
+            if role=='native_audit':review_audit(run)
             print('END '+role,flush=True)
         summarize(run);meta['status']='completed';return 0
     except BaseException as error:meta.update(status='failed',error=str(error));raise

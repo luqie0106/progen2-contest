@@ -83,7 +83,7 @@ class ScreenChecks(unittest.TestCase):
         self.assertTrue(all('forward' not in m.fc_out.__dict__ for p,m in modules))
 
     def fixture(self,root,saving):
-        (root/'audit').mkdir();(root/'measure').mkdir()
+        (root/'audit').mkdir();(root/'native_audit').mkdir();(root/'measure').mkdir()
         paths=[TARGET,'transformer.h.1.mlp.fc_out'];expected=[dict(phase='setup',a='0x10',b='0x20',c='0x30',selected=False)]
         for phase in ('A','B','C'):
             expected.extend(dict(phase=phase,a='0x10',b='0x20',c='0x30',selected=phase=='B') for _ in range(14))
@@ -92,9 +92,11 @@ class ScreenChecks(unittest.TestCase):
         for event in expected:
             if event['selected']:native.append('rocblas_gemm_ex,T,N,1536,8,6144,1,0x10,f32_r,6144,0x20,f32_r,6144,1,0x30,f32_r,1536,0x30,f32_r,1536,f32_r,1,8880,none,atomics_allowed')
             else:native.append('rocblas_sgemm,T,N,1536,8,6144,1,0x10,6144,0x20,6144,1,0x30,1536,atomics_allowed')
-        (root/'audit/rocblas-trace.log').write_text('\n'.join(native)+'\n')
+        (root/'audit/rocblas-trace.log').write_text('\n'.join(native[:-2])+'\n')
+        (root/'native_audit/rocblas-trace.log').write_text('\n'.join(native[-2:])+'\n')
         common=dict(proof_sha256='fake',torch='fake',torch_git='fake',hip='fake',device='fake',loaded_libraries=['fake'],fc_out_paths=paths,native_library_version='fake',ld_preload=dict(raw='',libraries=[]))
-        (root/'audit/result.json').write_text(json.dumps(dict(status='completed',expected_native=expected,**common)))
+        (root/'audit/result.json').write_text(json.dumps(dict(status='completed',expected_native=expected[:-2],**common)))
+        (root/'native_audit/result.json').write_text(json.dumps(dict(status='completed',expected_native=expected[-2:],**common)))
         e2e=rows(savings=[saving]*8)+rows('C',[-1]*8,'route_control')
         load=next(x for x in json.loads((ROOT/'public_test_data/public_cases.json').read_text())['loads'] if x['id']==LOAD)
         for row in e2e:row['outputs']=[s[:8] for s in load['reference_outputs']]
@@ -125,6 +127,18 @@ class ScreenChecks(unittest.TestCase):
     def test_audit_pointer_or_extra_fixed_call_rejected(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);self.fixture(root,5);path=root/'audit/rocblas-trace.log'
+            path.write_text(path.read_text().replace('0x10','0x99',1))
+            with self.assertRaisesRegex(ValueError,'pointer'):review_audit(root)
+
+    def test_private_log_truncation_cannot_pass_model_audit(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);self.fixture(root,5)
+            (root/'audit/rocblas-trace.log').write_bytes((root/'native_audit/rocblas-trace.log').read_bytes())
+            with self.assertRaisesRegex(ValueError,'expected 43, captured 2'):review_audit(root)
+
+    def test_native_audit_pointer_mismatch_rejected(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);self.fixture(root,5);path=root/'native_audit/rocblas-trace.log'
             path.write_text(path.read_text().replace('0x10','0x99',1))
             with self.assertRaisesRegex(ValueError,'pointer'):review_audit(root)
 

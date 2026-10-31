@@ -6,16 +6,18 @@ already passed `model-all-check.Sp0NZ4` evidence. It never runs 256 tokens,
 other workloads, candidate search, a Profiler, new precision tolerances or
 an automatic follow-on experiment.
 
-## One experiment, two independent processes
+## One experiment, separate model/native audit and measurement processes
 
 1. **Untimed route audit.** Reuse the existing P0 log review offline. Load the
    saved real layer-0 activation, checkpoint weight and bias; one real Default
-   call initializes this fresh process's Tunable validators. Adopt the same
-   private LF table for 8880. Run A/B/C once each at B8/8 tokens and one native
-   SGEMM/fixed-gemm_ex pair. Native logs must match pointers, FP32, T/N,
+   call initializes the model-audit process's Tunable validators. Adopt the same
+   private LF table for 8880. Run A/B/C once each at B8/8 tokens. A second audit
+   process runs only the native SGEMM/fixed-gemm_ex pair, without a Torch GEMM or
+   model load. Native logs must match pointers, FP32, T/N,
    m/n/k=1536/8/6144, LD, alpha=beta=1, C=D and atomics_allowed. For 27 layers,
-   expected M8 calls are 570, including 190 fixed requests. The audit has Hooks
-   and BLAS logs, and produces **no performance measurement**. No synthetic
+   expected M8 calls are 568 in `audit/` and 2 in `native_audit/`, totaling 570,
+   including 190 fixed requests. Model audit has Hooks; both audits have separate
+   BLAS logs and produce **no performance measurement**. No synthetic
    inputs or replay of the earlier synthetic/isolation probes are used.
 2. **Measurement process.** BLAS logging is explicitly off. No audit Hooks,
    logits capture, tensor snapshots or CUDA events run in the model timing
@@ -34,7 +36,7 @@ timing. No global precision or BLAS preference is changed. No compilation or
 dependency installation is required.
 
 The target environment preloads `/usr/lib/x86_64-linux-gnu/libffi.so.8`.
-This specific system FFI runtime is preserved, not unset. Both processes record
+This specific system FFI runtime is preserved, not unset. All processes record
 its original environment value, resolved loaded path and SHA256; the offline
 summary requires the same preload identity in audit and measurement. An empty
 preload is also supported. Other/additional preloads or explicit profiler/tool
@@ -42,6 +44,13 @@ injection variables stop the run and report their values. The earlier
 `screen.NxuQxj` stopped before inference because the initial blanket guard
 incorrectly rejected this system runtime; its measurement phase never started
 and provides no performance evidence.
+
+`screen.MUH1Qc` completed audit computation but its final shared trace retained
+only the two native calls after private-handle initialization; the model log
+was lost and timing correctly remained blocked. The two audits now use separate
+processes/files so native logger reopening cannot overwrite model evidence.
+Review still requires all 568 model calls and both native calls; missing logs
+are never treated as passing or replaced by the Python expected-call list.
 
 ## Measurements and boundaries
 
@@ -158,7 +167,7 @@ there is no lookup of a possibly old "latest" result.
 
 The runner automatically performs the offline summary/recheck on **that same
 directory**. Return the complete printed directory, including `REPORT.md`,
-`summary.json`, both worker results and audit native logs. A later offline
+`summary.json`, all three worker results and both audit native logs. A later offline
 recheck uses no Torch/HIP inference:
 
 ```bash
