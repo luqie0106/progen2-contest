@@ -131,14 +131,18 @@ def build_module_scopes(events):
             continue
         start = event.get("ts", 0)
         entry = {"start": start, "end": start + event.get("dur", 0),
-                 "name": name, "dur": event.get("dur", 0)}
+                 "name": name, "dur": event.get("dur", 0),
+                 "pid": event.get("pid"), "tid": event.get("tid")}
         (gpu if event.get("cat") == "gpu_user_annotation" else cpu).append(entry)
     return gpu, cpu
 
 
-def innermost(scope_list, start, end):
-    """Smallest annotation covering the interval; ties are reported as ambiguous."""
-    candidates = [s for s in scope_list if s["start"] <= start and s["end"] >= end]
+def innermost(scope_list, start, end, pid=None, tid=None):
+    """Smallest annotation covering the interval on the same thread."""
+    candidates = [s for s in scope_list
+                  if s["start"] <= start and s["end"] >= end
+                  and (pid is None or s["pid"] == pid)
+                  and (tid is None or s["tid"] == tid)]
     if not candidates:
         return None, None
     candidates.sort(key=lambda s: s["dur"])
@@ -186,11 +190,7 @@ def attribute(events):
             "input_dims": shapes_of(event) or "Unknown",
         }
         start, end = event["ts"], event["ts"] + event.get("dur", 0)
-        # Module scope: the device-side annotation is authoritative; the CPU range
-        # around the launching call is only a fallback and is graded lower.
-        name, grade = innermost(module_gpu, start, end)
-        if name:
-            row["module_path"], row["module_evidence"] = name, "gpu-" + grade
+        direct_aten_op = None
         if len(links) == 1:
             runtime_event = links[0]
             row["runtime_name"] = runtime_event.get("name")
@@ -199,20 +199,37 @@ def attribute(events):
             ops = containing_ops(runtime_event, cpu)
             row["containing_ops"] = "|".join(op.get("name", "?") for op in ops)
             if len(ops) == 1:
+                direct_aten_op = ops[0]
                 row["direct_aten"] = ops[0].get("name")
                 row["evidence"] = "A"
             else:
                 row["evidence"] = "B"
-            if not name:
-                cpu_name, cpu_grade = innermost(
-                    module_cpu, runtime_event["ts"],
-                    runtime_event["ts"] + runtime_event.get("dur", 0))
-                if cpu_name:
-                    row["module_path"] = cpu_name
-                    row["module_evidence"] = "cpu-" + cpu_grade
         elif len(links) > 1:
             row["evidence"] = "B"
             row["runtime_name"] = "|".join(link.get("name", "?") for link in links)
+
+        # Module attribution follows the native parent chain, not device-interval
+        # containment: the innermost module annotation on the SAME thread that fully
+        # contains the ATen op's CPU range. The GPU annotation is read only as a
+        # corroboration flag, never as the primary assignment.
+        if direct_aten_op is not None:
+            op_start = direct_aten_op["ts"]
+            op_end = op_start + direct_aten_op.get("dur", 0)
+            pid = direct_aten_op.get("pid")
+            tid = direct_aten_op.get("tid")
+            cpu_name, cpu_grade = innermost(module_cpu, op_start, op_end, pid, tid)
+            gpu_name, _ = innermost(module_gpu, start, end, pid, tid)
+            row["module_path"] = cpu_name
+            if cpu_name and gpu_name == cpu_name:
+                row["module_evidence"] = "cpu-" + cpu_grade + "+gpu-agree"
+            elif cpu_name:
+                row["module_evidence"] = "cpu-" + cpu_grade
+            elif gpu_name:
+                row["module_evidence"] = "gpu-only"
+            else:
+                row["module_evidence"] = "none"
+        else:
+            row["module_evidence"] = "none"
         rows.append(row)
     return rows
 

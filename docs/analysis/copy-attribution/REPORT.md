@@ -121,9 +121,15 @@ rocblas_sgemm,T,N,1536,8,6144,1,...,1,...
 
 因此 `_merge_heads().contiguous()` 的归属仍无法确认：`aten::contiguous`、`aten::clone` 在本采集中都**没有**直接关联的设备活动，756 次 `copy_` 也没有模块作用域可回溯。**v1 报告已声明这一点，v2 维持该结论。**
 
-## 7. `fc_out` / `fc_in` 的计数问题（P0-2）—— 已解决
+## 7. `fc_out` / `fc_in` 的计数问题（P0-2）—— 已解决，但先纠正一个口径
 
-在 `profiles-manual` 采集（**同一提交、同时带模块作用域**，`module coverage = 99.5%`）上按模块 × 符号拆分 `aten::addmm`：
+**重要更正**：下面表格里的 432 / 648 / 24 是**设备内核数**，不是**调用数**。
+
+profiler 自带的 `module_ops.csv`（可靠报表）显示：`fc_in` 与 `fc_out` 在 8 token 窗口内各自有 **216 次 `aten::addmm` 调用**（27 层 × 8 次前向），`lm_head` 8 次。即**调用数完全相同**；差异只在于每次调用派发的**内核个数**。
+
+本结论已用修正后的归因工具重跑验证：模块归属改为「同一线程上完全包含 ATen 算子 CPU 区间的最近模块注解（原生父链）」，GPU 注解只作旁证、不再作为主归属；`module coverage` 由 99.5% 降至 88.1%（拿不到父链的即不归属），但 `fc_in` / `fc_out` 的拆分**不变**。
+
+在 `profiles-manual` 采集上按模块 × 符号拆分 `aten::addmm` 的**内核**：
 
 | 模块 | Kernel 符号 | 次数 | 设备时间 |
 |---|---|---:|---:|
@@ -147,7 +153,7 @@ lm_head =   8 GEMM +   8 copy +   8 Cijk_S    =  24
 合计                                            = 1104  ✓
 ```
 
-结论：`fc_out 648 / fc_in 432` **不是统计错误，也不是重复归属**；差异全部来自 `Cijk_S`——`fc_out` 每次调用多一个 rocBLAS 辅助内核，`fc_in` 没有。`Cijk_S` 在 `fc_out`（K=6144, N=1536）与 `lm_head`（K=1536, N=32）上出现，在 `fc_in`（K=1536, N=6144）上不出现；具体的触发条件仍取决于 rocBLAS 选中的 solution，trace 无法判定。
+结论：`fc_out 648 / fc_in 432` **不是统计错误，也不是重复归属**；差异全部来自 `Cijk_S`——`fc_out` 的**每次调用**多派发一个 rocBLAS 辅助内核，`fc_in` 没有。`Cijk_S` 在 `fc_out`（K=6144, N=1536）与 `lm_head`（K=1536, N=32）上出现，在 `fc_in`（K=1536, N=6144）上不出现；具体的触发条件仍取决于 rocBLAS 选中的 solution，trace 无法判定。
 
 **同时确定了 copy 内核的真实符号**：`216 + 216 + 8 = 440`，即 `direct_copy_kernel_cuda(at::TensorIteratorBase&)`。另一份采集里同一位置显示为 `at::native::elementwise_kernel<128, 2, gpu_kernel_impl>`，两者是同一族 TensorIterator 逐元素内核的不同符号形式。`direct_copy_kernel_cuda` 正是 PyTorch `aten::copy_` 的实现内核。
 
@@ -166,9 +172,8 @@ lm_head =   8 GEMM +   8 copy +   8 Cijk_S    =  24
 - 不能把任何数字外推到其他采集、其他分支或其他 batch；
 - 不能给出 tensor 形状或 stride（`record_shapes` 关闭，全部 `Unknown`，未用源码推导值代替）；
 - 不能证明 440 个逐元素内核就是 bias 广播（只是与 `beta=1` 和计数结构相符的最可能解释）；
-- 不能证明 `Cijk_S` 的语义；
+- 不能证明 `Cijk_S` 的语义，也不能确定它在 `fc_out`/`lm_head` 出现而 `fc_in` 不出现的触发条件（缺形状/数值）；
 - 不能把 811 次 cat 全部归为 KV cache，也不能把 756 次 copy_ 归为 `_merge_heads`；
-- 不能解释 `fc_out 648 / fc_in 432` 的分配差异；
 - 不能把 8 token 的短窗口当作完整 Benchmark。
 
 ## 9. 复现
