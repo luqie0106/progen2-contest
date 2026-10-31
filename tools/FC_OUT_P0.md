@@ -207,3 +207,50 @@ Return this exact directory, including CPU outputs and library logs. No adaptive
 retries or other solutions are attempted. Any future change to numerical
 acceptance must be stated separately; the observed default spread is not an
 automatic tolerance for a new solution.
+
+## Separate API control from acceptance after `reference.CqfOIj`
+
+Eight finite default calls had eight distinct bit patterns with identical logged
+parameters and output addresses. This evidence does not permit a new numerical
+tolerance or establish an error bound. Do not repeat the reference-only run.
+
+The **explicit** `--api-control-only --reference-run ...` mode now allows the
+already authorized fixed solution 8880 to be requested while retaining all
+numerical differences. The original strict mode is unchanged. API-only mode:
+
+- requires the completed, finite eight-call default-instability evidence and
+  matching software/input configuration;
+- uses the same finite-input/default/specified wrapper and one fixed index,
+  fresh-buffer support check and fixed maximum of six GEMMs;
+- stops on API errors or nonfinite outputs, never searches/retries another index;
+- records default and candidate repeatability, and candidate versus native
+  default differences, without introducing an allclose tolerance;
+- always reports `numerical_acceptance=not_assessed`. Exit 0 means the finite API
+  request sequence completed, not that the candidate is numerically accepted.
+
+This validates only explicit native API request/return evidence. Library logs
+must be reviewed, and internal kernel selection/fallback, Tunable adoption,
+module isolation, logits/Token correctness and performance remain separate.
+
+```bash
+cd /root/progen2-contest
+git status
+git fetch origin codex/fc-out-p0-diagnostics
+git switch codex/fc-out-p0-diagnostics
+git pull --ff-only origin codex/fc-out-p0-diagnostics
+git rev-parse --short HEAD
+ls -lh tools/fc_out_solution_check.py
+task_problem=data/fc-out-p0/problem.Enu5Jp
+task_reference=data/fc-out-p0/reference.CqfOIj
+ls -lh "$task_problem/problem-solutions.json" "$task_reference/check/result.json"
+task_api=$(mktemp -d data/fc-out-p0/api-control.XXXXXX)
+task_api_abs="$(pwd -P)/$task_api"
+task_api_rc=0
+PYTORCH_TUNABLEOP_TUNING=0 ROCBLAS_LAYER=3 ROCBLAS_LOG_TRACE_PATH="$task_api_abs/rocblas-trace.log" ROCBLAS_LOG_BENCH_PATH="$task_api_abs/rocblas-bench.log" python -B tools/fc_out_solution_check.py --problem-run "$task_problem" --solution 8880 --api-control-only --reference-run "$task_reference" --out "$task_api/check" > "$task_api/check.stdout" 2> "$task_api/check.stderr" || task_api_rc=$?
+printf 'api_control_exit=%s\n' "$task_api_rc" > "$task_api/exit-codes.txt"
+printf 'Output: %s\n' "$task_api"
+cat "$task_api/exit-codes.txt"
+```
+
+Return the entire new directory. No full model or performance test starts from
+this mode, even when native API requests complete successfully.

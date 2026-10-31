@@ -35,16 +35,39 @@ def make_synthetic_inputs(torch, seed):
     return x,weight,bias
 
 
+def load_reference_characterization(run):
+    path=run/'check/result.json'
+    evidence=json.loads(path.read_text())
+    if (evidence.get('diagnostic_exit_code')!=0 or evidence.get('completed_repeats')!=8
+            or evidence.get('requested_repeats')!=8 or evidence.get('candidate_executed') is not False
+            or evidence.get('bitwise_stable_against_first') is not False
+            or evidence.get('same_output_address') is not True
+            or evidence.get('precision_policy_changed') is not False
+            or evidence.get('tuning') is not False):
+        raise ValueError('API-only mode requires the completed eight-call default-instability evidence')
+    comparisons=evidence.get('comparisons',[])
+    if len(comparisons)!=8 or any(x['against_first'].get('finite') is not True
+            or x['against_first'].get('elements')!=12288 for x in comparisons):
+        raise ValueError('Reference characterization is incomplete or nonfinite')
+    return evidence,hashlib.sha256(path.read_bytes()).hexdigest()
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--problem-run',type=Path,required=True)
     parser.add_argument('--solution',type=int,required=True)
     parser.add_argument('--out',type=Path,required=True)
+    parser.add_argument('--api-control-only',action='store_true',help='Execute one fixed candidate for API evidence only; never accept numerics')
+    parser.add_argument('--reference-run',type=Path,help='Required completed eight-repeat evidence for API-only mode')
     args=parser.parse_args()
+    if bool(args.reference_run)!=args.api_control_only:raise SystemExit('Use --api-control-only together with --reference-run, or neither')
     if args.out.exists():raise SystemExit('Output directory must be new; do not overwrite evidence')
     args.out.mkdir(parents=True)
     report=dict(purpose='single-solution API control and synthetic FP32 numerics; not performance',
                 solution_requested=args.solution, calls=[], comparisons={},
+                mode='api_control_only' if args.api_control_only else 'strict_numerics',
+                selected_request_count=0,
+                numerical_acceptance='not_assessed' if args.api_control_only else 'pending',
                 adoption='API request/status and library logs only; internal kernel identity not captured',
                 full_model_tested=False, tuning=False, performance_measured=False,
                 script_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
@@ -55,6 +78,10 @@ def main():
     torch=None
     saved_outputs={}
     try:
+        reference_evidence=None
+        if args.api_control_only:
+            reference_evidence,digest=load_reference_characterization(args.reference_run)
+            report.update(reference_characterization_sha256=digest,reference_characterization=str(args.reference_run))
         proof_path=args.problem_run/'problem-solutions.json'
         proof=json.loads(proof_path.read_text())
         if not proof.get('calls') or any(x['status'] != 0 for x in proof['calls']):
@@ -83,6 +110,8 @@ def main():
             raise ValueError('Require original BLAS preference')
         props=torch.cuda.get_device_properties(0)
         if 'gfx936' not in getattr(props,'gcnArchName',''):raise ValueError('Require gfx936')
+        if reference_evidence is not None and any(reference_evidence.get(k)!=v for k,v in (('torch',torch.__version__),('torch_git',getattr(torch.version,'git_version',None)),('hip',torch.version.hip),('seed',20261031))):
+            raise ValueError('Reference characterization comes from another software/input configuration')
         report.update(torch=torch.__version__,torch_git=getattr(torch.version,'git_version',None),
                       hip=torch.version.hip,device=str(props),input_kind='synthetic, fixed CPU generator seed; not checkpoint weights',seed=20261031)
         root=Path('/opt/dtk-25.04')
@@ -150,7 +179,9 @@ def main():
             reference_repeat=capture('reference_repeat',torch.nn.functional.linear(x,weight,bias))
             report['calls'] += [dict(label='reference',api='torch.nn.functional.linear'),dict(label='reference_repeat',api='torch.nn.functional.linear')]
             report['comparisons']['reference_repeat']=compare_values(*reference,*reference_repeat)
-            if not report['comparisons']['reference_repeat']['finite'] or not report['comparisons']['reference_repeat']['bitwise_equal']:
+            if not report['comparisons']['reference_repeat']['finite']:
+                raise ValueError('Nonfinite reference; candidate not executed')
+            if not report['comparisons']['reference_repeat']['bitwise_equal'] and not args.api_control_only:
                 raise ValueError('Reference is not bitwise stable; candidate not executed')
             candidate_output=torch.empty((8,1536),device='cuda:0',dtype=torch.float32)
             size=C.c_int32(0);rc=query(*prefix(candidate_output),standard,flags,None,C.byref(size))
@@ -165,6 +196,7 @@ def main():
             def execute(label,algo,index,output):
                 output.copy_(bias.expand(8,-1))
                 torch.cuda.synchronize()
+                if algo==specified:report['selected_request_count']+=1
                 rc=gemm(*prefix(output),algo,index,flags)
                 report['calls'].append(dict(label=label,api='rocblas_gemm_ex',algo=algo,solution_index=index,
                                             flags=flags,status=rc,c_equals_d=True,initialization='bias.expand copy',
@@ -173,27 +205,35 @@ def main():
                 torch.cuda.synchronize()
                 values=capture(label,output)
                 report['comparisons'][label]=compare_values(*reference,*values)
-                if not report['comparisons'][label]['finite'] or not report['comparisons'][label]['bitwise_equal']:
+                if not report['comparisons'][label]['finite']:
+                    raise ValueError(label+' produced nonfinite output; stop')
+                if not report['comparisons'][label]['bitwise_equal'] and not args.api_control_only:
                     raise ValueError(label+' differs from reference; stop without alternate candidate or looser tolerance')
                 return values
             # Same C/D address and identical bias reset for default and selected calls.
-            execute('native_default',standard,0,candidate_output)
-            execute('native_default_repeat',standard,0,candidate_output)
-            execute('native_candidate',specified,args.solution,candidate_output)
-            execute('native_candidate_repeat',specified,args.solution,candidate_output)
-        report['strict_synthetic_check']='passed'
-        report['next_gate']='Review native call logs, then separately verify Tunable adoption and local isolation; no performance claim'
+            native_default=execute('native_default',standard,0,candidate_output)
+            native_default_repeat=execute('native_default_repeat',standard,0,candidate_output)
+            native_candidate=execute('native_candidate',specified,args.solution,candidate_output)
+            native_candidate_repeat=execute('native_candidate_repeat',specified,args.solution,candidate_output)
+            report['comparisons']['native_default_repeatability']=compare_values(*native_default,*native_default_repeat)
+            report['comparisons']['native_candidate_repeatability']=compare_values(*native_candidate,*native_candidate_repeat)
+            report['comparisons']['candidate_vs_native_default']=compare_values(*native_default,*native_candidate)
+        report['api_requests_completed']=True
+        report['strict_synthetic_check']='not_assessed' if args.api_control_only else 'passed'
+        report['numerical_acceptance']='not_assessed' if args.api_control_only else 'synthetic_only_passed'
+        report['next_gate']='Review API logs and retained differences; kernel adoption, numerical acceptance, Tunable adoption and isolation remain separate gates'
         exit_code=0
     except Exception as error:
         report['error']=str(error)
-        report['strict_synthetic_check']='not_passed'
+        report['strict_synthetic_check']='not_assessed' if args.api_control_only else 'not_passed'
+        if not args.api_control_only:report['numerical_acceptance']='not_passed'
     finally:
         if handle is not None and destroy is not None:
             report['destroy_status']=destroy(handle)
             if report['destroy_status']!=success:exit_code=1
         if saved_outputs and torch is not None:torch.save(saved_outputs,args.out/'outputs.pt')
         (args.out/'result.json').write_text(json.dumps(report,indent=2)+'\n')
-    print(json.dumps(dict(output=str(args.out),exit_code=exit_code,result=report.get('strict_synthetic_check'),error=report.get('error')),indent=2))
+    print(json.dumps(dict(output=str(args.out),exit_code=exit_code,mode=report['mode'],api_requests_completed=report.get('api_requests_completed',False),numerical_acceptance=report['numerical_acceptance'],result=report.get('strict_synthetic_check'),error=report.get('error')),indent=2))
     raise SystemExit(exit_code)
 
 
