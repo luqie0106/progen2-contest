@@ -2,12 +2,27 @@
 """Micro-benchmark: interleaved vs grouped qkv layout, full attention-core path.
 
 Runs the real projection -> split/heads -> RoPE -> KV cat -> SDPA(math) -> merge
-pipeline at prefill and decode shapes for both layouts and reports device time,
-kernel-symbol counts (copy / cat / other) and whether the outputs are bit-equal.
+pipeline at prefill and decode shapes for both layouts.
 
 Only the layout differs between the two runs: the grouped run reorders the
 projection weight rows so the split becomes a view, while the interleaved run
 uses the upstream two-step _split_heads that materializes a copy.
+
+What it reports, per layout and per stage:
+
+  * device ms/call measured with CUDA events and no profiler attached;
+  * peak allocated device memory for one call;
+  * profiler event *occurrences* and cumulative device time for copy / cat /
+    gemm / softmax / other.  Counting occurrences matters: a name-counting
+    profile shows 1-3 copy entries either way while the copies themselves go
+    from 648 to 0;
+  * the top kernels by cumulative device time, so nothing hides in "other";
+  * bitwise equality of the q/k/v tuple and of the merged output, with the
+    first divergence reported instead of assumed away.
+
+The GEMM is identical work in both layouts (the weight is a row permutation of
+the same tensor), so any difference in `gemm` device time is noise or a
+different repack, not a different amount of arithmetic.
 
 Usage (on the DCU):
     python tools/bench_qkv_layout.py --device cuda:0
@@ -20,7 +35,17 @@ from torch.nn import functional as F
 from torch.nn.attention import SDPBackend, sdpa_kernel
 
 
+# --------------------------------------------------------------------------
+# layout construction
+# --------------------------------------------------------------------------
+
 def group_perm(n_head=16, dim_head=96, mp_num=8):
+    """Row permutation that turns interleaved qkv columns into grouped ones.
+
+    Interleaved column: group*576 + role*192 + head*96 + d
+    Grouped     column: role*1536 + group*192 + head*96 + d
+    role order is q=0, v=1, k=2, matching the upstream split order.
+    """
     perm = []
     for role in range(3):
         for group in range(mp_num):
@@ -33,22 +58,32 @@ def group_perm(n_head=16, dim_head=96, mp_num=8):
 
 
 def split_heads_interleaved(qkv, n_head, dim_head, mp_num):
+    """Upstream: 8 groups of [q v k], two-step reshape; second step copies."""
     local_dim = dim_head * n_head // mp_num
     qkv = qkv.reshape(qkv.shape[:-1] + (mp_num, -1))
     query, value, key = torch.split(qkv, local_dim, dim=-1)
+
     def heads(x):
         orig = x.shape
         x = x.reshape(orig[:-1] + (n_head // mp_num, dim_head))
         return x.reshape(orig[:-2] + (-1,) + x.shape[-1:])
+
     return heads(query), heads(value), heads(key)
 
 
 def split_heads_grouped(qkv, n_head, dim_head):
+    """Candidate: [q v k] blocks of 1536, one reshape that stays a view."""
     query, value, key = torch.split(qkv, n_head * dim_head, dim=-1)
+
     def heads(x):
         return x.reshape(x.shape[:-1] + (n_head, dim_head))
+
     return heads(query), heads(value), heads(key)
 
+
+# --------------------------------------------------------------------------
+# attention-core pieces (kept identical to the upstream math)
+# --------------------------------------------------------------------------
 
 def fixed_pos_embedding(rotary, seq_len, offset, device):
     inv_freq = 1.0 / (10000 ** (torch.arange(0, rotary, 2, device=device) / rotary))
@@ -76,8 +111,9 @@ def merge_heads(t):
     return t.view(t.shape[0], t.shape[1], -1)
 
 
-def forward(x, weight, layout, kv=None, offset=0, rotary=48, n_head=16, dim_head=96, mp_num=8):
-    """Full attention-core path for one sequence chunk; returns merged output."""
+def attention_inputs(x, weight, layout, kv=None, offset=0, rotary=48,
+                     n_head=16, dim_head=96, mp_num=8):
+    """Projection through to the exact (q, k, v) handed to SDPA."""
     qkv = x @ weight.t()
     if layout == "interleaved":
         q, v, k = split_heads_interleaved(qkv, n_head, dim_head, mp_num)
@@ -95,7 +131,14 @@ def forward(x, weight, layout, kv=None, offset=0, rotary=48, n_head=16, dim_head
     if kv is not None:
         k = torch.cat((kv[0], k), dim=-2)
         v = torch.cat((kv[1], v), dim=-2)
+    return q, k, v
 
+
+def forward(x, weight, layout, kv=None, offset=0, rotary=48,
+            n_head=16, dim_head=96, mp_num=8):
+    """Full attention-core path for one sequence chunk; returns merged output."""
+    q, k, v = attention_inputs(x, weight, layout, kv, offset, rotary,
+                               n_head, dim_head, mp_num)
     q_len, k_len = q.shape[-2], k.shape[-2]
     causal = q_len == k_len and q_len > 1
     scale = 1.0 / (dim_head ** 0.5)
@@ -105,7 +148,12 @@ def forward(x, weight, layout, kv=None, offset=0, rotary=48, n_head=16, dim_head
     return merge_heads(out)
 
 
+# --------------------------------------------------------------------------
+# measurement
+# --------------------------------------------------------------------------
+
 def timeit(fn, warmup, iters, device):
+    """Device ms/call from CUDA events; no profiler attached."""
     for _ in range(warmup):
         fn()
     torch.cuda.synchronize(device)
@@ -119,25 +167,76 @@ def timeit(fn, warmup, iters, device):
     return start.elapsed_time(end) / iters
 
 
-def kernel_counts(fn, device):
+def peak_memory_mb(fn, device):
+    """Peak allocated device memory for one call, in MiB."""
+    torch.cuda.synchronize(device)
+    torch.cuda.empty_cache()
+    torch.cuda.reset_peak_memory_stats(device)
+    fn()
+    torch.cuda.synchronize(device)
+    return torch.cuda.max_memory_allocated(device) / (1024 ** 2)
+
+
+BUCKET_RULES = (
+    ("cat", ("cat",)),
+    ("copy", ("copy", "memcpy")),
+    ("softmax", ("softmax",)),
+    ("gemm", ("gemm", "cijk", "blas")),
+)
+
+
+def bucket_of(name):
+    n = name.lower()
+    for label, needles in BUCKET_RULES:
+        if any(k in n for k in needles):
+            return label
+    return "other"
+
+
+def profile_breakdown(fn, device, iters=5):
+    """Per-bucket occurrence count and cumulative device time, per call."""
     from torch.profiler import ProfilerActivity, profile
+
     for _ in range(3):
         fn()
     torch.cuda.synchronize(device)
     with profile(activities=[ProfilerActivity.CUDA]) as prof:
-        for _ in range(5):
+        for _ in range(iters):
             fn()
         torch.cuda.synchronize(device)
-    buckets = collections.Counter()
+
+    stats = collections.defaultdict(lambda: {"count": 0, "us": 0.0})
+    per_kernel = []
     for e in prof.key_averages():
-        n = e.key
-        if "copy" in n.lower() or "Copy" in n or "Cat" in n:
-            buckets["copy/cat"] += 1
-        elif "elementwise" in n or "Cijk" in n or "gemm" in n.lower():
-            buckets["gemm/elementwise"] += 1
-        else:
-            buckets["other"] += 1
-    return dict(buckets)
+        label = bucket_of(e.key)
+        stats[label]["count"] += e.count
+        stats[label]["us"] += e.self_device_time_total
+        per_kernel.append((e.self_device_time_total, e.count, e.key))
+
+    for s in stats.values():
+        s["count"] /= iters
+        s["us"] /= iters
+    per_kernel.sort(key=lambda r: r[0], reverse=True)
+    top = [(us / iters, cnt / iters, key) for us, cnt, key in per_kernel[:8]]
+    return stats, top
+
+
+def describe(name, t):
+    return (f"    {name:<6} shape={tuple(t.shape)} stride={t.stride()} "
+            f"contiguous={t.is_contiguous()}")
+
+
+def compare(tag, a, b):
+    """Report equality or the first divergence; never assume bitwise match."""
+    if torch.equal(a, b):
+        print(f"  {tag}: bitwise equal", flush=True)
+        return True
+    diff = (a - b).abs()
+    bad = int((a != b).sum())
+    print(f"  {tag}: NOT equal -- {bad}/{a.numel()} elements differ, "
+          f"max|d|={diff.max().item():.3e}, first at flat idx "
+          f"{int(diff.reshape(-1).argmax())}", flush=True)
+    return False
 
 
 def main():
@@ -151,56 +250,79 @@ def main():
     parser.add_argument("--rotary", type=int, default=48)
     parser.add_argument("--warmup", type=int, default=10)
     parser.add_argument("--iters", type=int, default=50)
+    parser.add_argument("--profile-iters", type=int, default=5)
     args = parser.parse_args()
 
     device = torch.device(args.device)
-    assert device.type == "cuda" and torch.cuda.is_available()
+    assert device.type == "cuda" and torch.cuda.is_available(), \
+        "this benchmark needs the DCU (torch reports it as cuda)"
     torch.cuda.set_device(device)
 
     B, Lp, E = args.batch, args.prefill_seq, args.hidden
     H, D, R = args.heads, args.head_dim, args.rotary
+    mp_num = 8
     torch.manual_seed(0)
     W = torch.randn(3 * E, E, device=device)
-    perm = group_perm(H, D).to(device)
-    W_g = W[perm]
+    perm = group_perm(H, D, mp_num).to(device)
+    W_g = W[perm].contiguous()
 
-    # decode KV cache from a prefill of length Lp
+    # Build the decode KV cache in the interleaved layout: both runs consume the
+    # same cache, so KV cat cost is not part of the comparison.
     xp = torch.randn(B, Lp, E, device=device)
     with torch.inference_mode():
         qkv_p = xp @ W.t()
-        _, v_p, k_p = split_heads_interleaved(qkv_p, H, D, 8)
+        _, v_p, k_p = split_heads_interleaved(qkv_p, H, D, mp_num)
         sin, cos = fixed_pos_embedding(R, Lp, 0, device)
         k_p = rotary_cat(apply_rotary(k_p[..., :R], sin, cos, 0), k_p, R)
         k_p = k_p.permute(0, 2, 1, 3).contiguous()
         v_p = v_p.permute(0, 2, 1, 3).contiguous()
     kv = (k_p, v_p)
 
+    # The whole comparison rests on the permutation reproducing the upstream
+    # column order; check it before timing anything.
+    with torch.inference_mode():
+        q_ref, k_ref, v_ref = attention_inputs(xp, W, "interleaved", None, 0, R, H, D, mp_num)
+        q_new, k_new, v_new = attention_inputs(xp, W_g, "grouped", None, 0, R, H, D, mp_num)
+    print("===== permutation check (projection -> heads -> RoPE) =====")
+    same = all([compare("q", q_ref, q_new), compare("k", k_ref, k_new),
+                compare("v", v_ref, v_new)])
+
     for L, offset, causal_kv in ((Lp, 0, None), (1, Lp, kv)):
         label = "prefill" if causal_kv is None else "decode"
-        x = torch.randn(B, L, E, device=device)
         print(f"\n===== {label} (B={B}, L={L}) =====", flush=True)
+        x = torch.randn(B, L, E, device=device)
         results = {}
         for layout, weight in (("interleaved", W), ("grouped", W_g)):
             def run(weight=weight, layout=layout):
-                return forward(x, weight, layout, causal_kv, offset, R, H, D)
+                return forward(x, weight, layout, causal_kv, offset, R, H, D, mp_num)
+
             with torch.inference_mode():
                 out = run()
                 ms = timeit(run, args.warmup, args.iters, device)
-            results[layout] = (out, ms)
-            print(f"  {layout:<12} device={ms:.4f} ms/call", flush=True)
-        with torch.inference_mode():
-            equal = torch.equal(results["interleaved"][0], results["grouped"][0])
-        print(f"  output bitwise equal: {equal}", flush=True)
+                mib = peak_memory_mb(run, device)
+                q, k, v = attention_inputs(x, weight, layout, causal_kv, offset, R, H, D, mp_num)
+            results[layout] = out
+            print(f"  {layout:<12} device={ms:.4f} ms/call  peak={mib:.1f} MiB", flush=True)
+            if label == "decode":
+                print(describe("q", q), describe("k", k), describe("v", v), flush=True)
 
-    # Kernel-count comparison for decode only (the competition regime).
-    print(f"\n===== kernel family counts (decode, B={B}) =====", flush=True)
-    x = torch.randn(B, 1, E, device=device)
-    for layout, weight in (("interleaved", W), ("grouped", W_g)):
-        def run(weight=weight, layout=layout):
-            return forward(x, weight, layout, kv, Lp, R, H, D)
-        with torch.inference_mode():
-            counts = kernel_counts(run, device)
-        print(f"  {layout:<12} {counts}", flush=True)
+        if same:
+            compare("merged output", results["interleaved"], results["grouped"])
+
+        # Profiler pass: occurrences matter, not the number of distinct names.
+        print(f"  --- kernel occurrences and device time per call ---", flush=True)
+        for layout, weight in (("interleaved", W), ("grouped", W_g)):
+            def run(weight=weight, layout=layout):
+                return forward(x, weight, layout, causal_kv, offset, R, H, D, mp_num)
+
+            with torch.inference_mode():
+                stats, top = profile_breakdown(run, device, args.profile_iters)
+            parts = [f"{name}={stats[name]['count']:.0f}x/{stats[name]['us'] / 1000:.3f}ms"
+                     for name in ("copy", "cat", "gemm", "softmax", "other")
+                     if name in stats]
+            print(f"  {layout:<12} " + "  ".join(parts), flush=True)
+            for us, cnt, key in top:
+                print(f"      {us / 1000:>8.3f} ms  {cnt:>6.1f}x  {key[:88]}", flush=True)
 
 
 if __name__ == "__main__":
