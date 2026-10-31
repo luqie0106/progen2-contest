@@ -29,6 +29,7 @@ Usage (on the DCU):
 """
 import argparse
 import collections
+import time
 
 import torch
 from torch.nn import functional as F
@@ -170,6 +171,23 @@ def timeit(fn, warmup, iters, device):
     return start.elapsed_time(end) / iters
 
 
+def timeit_host(fn, warmup, iters, device):
+    """Host wall-clock ms/call, synchronised before and after.
+
+    This is a different quantity from timeit(): it includes CPU dispatch of
+    every op, so it cannot be replaced by (or subtracted from) an event
+    interval or a profiler total.
+    """
+    for _ in range(warmup):
+        fn()
+    torch.cuda.synchronize(device)
+    start = time.perf_counter()
+    for _ in range(iters):
+        fn()
+    torch.cuda.synchronize(device)
+    return (time.perf_counter() - start) * 1000.0 / iters
+
+
 def peak_memory_mb(fn, device):
     """Peak allocated device memory for one call, in MiB."""
     torch.cuda.synchronize(device)
@@ -212,11 +230,13 @@ def profile_breakdown(fn, device, iters=5):
     stats = collections.defaultdict(lambda: {"count": 0, "us": 0.0})
     per_kernel = []
     total_us = 0.0
+    total_count = 0
     for e in prof.key_averages():
         label = bucket_of(e.key)
         stats[label]["count"] += e.count
         stats[label]["us"] += e.self_device_time_total
         total_us += e.self_device_time_total
+        total_count += e.count
         per_kernel.append((e.self_device_time_total, e.count, e.key))
 
     for s in stats.values():
@@ -224,7 +244,7 @@ def profile_breakdown(fn, device, iters=5):
         s["us"] /= iters
     per_kernel.sort(key=lambda r: r[0], reverse=True)
     top = [(us / iters, cnt / iters, key) for us, cnt, key in per_kernel[:8]]
-    return stats, top, total_us / iters
+    return stats, top, total_us / iters, total_count / iters
 
 
 def describe(name, t):
@@ -233,15 +253,18 @@ def describe(name, t):
 
 
 def compare(tag, a, b):
-    """Report equality or the first divergence; never assume bitwise match."""
+    """Report equality, the first mismatch and the largest error separately."""
     if torch.equal(a, b):
         print(f"  {tag}: bitwise equal", flush=True)
         return True
     diff = (a - b).abs()
-    bad = int((a != b).sum())
+    neq = a != b
+    bad = int(neq.sum())
+    first = int(neq.reshape(-1).nonzero()[0])
+    worst = int(diff.reshape(-1).argmax())
     print(f"  {tag}: NOT equal -- {bad}/{a.numel()} elements differ, "
-          f"max|d|={diff.max().item():.3e}, first at flat idx "
-          f"{int(diff.reshape(-1).argmax())}", flush=True)
+          f"max|d|={diff.max().item():.3e} at flat idx {worst}, "
+          f"first mismatch at flat idx {first}", flush=True)
     return False
 
 
@@ -346,10 +369,12 @@ def main():
             with torch.inference_mode():
                 out = run()
                 ms = timeit(run, args.warmup, args.iters, device)
+                host = timeit_host(run, args.warmup, args.iters, device)
                 mib = peak_memory_mb(run, device)
                 q, k, v = attention_inputs(x, weight, layout, causal_kv, offset, R, H, D, mp_num)
             results[layout] = out
-            print(f"  {layout:<12} device={ms:.4f} ms/call  peak={mib:.1f} MiB", flush=True)
+            print(f"  {layout:<12} device={ms:.4f} ms/call  host={host:.4f} ms/call  "
+                  f"peak={mib:.1f} MiB", flush=True)
             if label == "decode":
                 print(describe("q", q), describe("k", k), describe("v", v), flush=True)
 
@@ -363,12 +388,13 @@ def main():
                 return forward(x, weight, layout, causal_kv, offset, R, H, D, mp_num)
 
             with torch.inference_mode():
-                stats, top, total_us = profile_breakdown(run, device, args.profile_iters)
+                stats, top, total_us, total_count = profile_breakdown(
+                    run, device, args.profile_iters)
             parts = [f"{name}={stats[name]['count']:.0f}x/{stats[name]['us'] / 1000:.3f}ms"
                      for name in ("copy", "cat", "gemm", "softmax", "elementwise", "other")
                      if name in stats]
             print(f"  {layout:<12} " + "  ".join(parts)
-                  + f"  | total={total_us / 1000:.3f}ms", flush=True)
+                  + f"  | kernels={total_count:.0f} total={total_us / 1000:.3f}ms", flush=True)
             for us, cnt, key in top:
                 print(f"      {us / 1000:>8.3f} ms  {cnt:>6.1f}x  {key[:88]}", flush=True)
 
