@@ -46,20 +46,32 @@ def sha256_bytes(raw):
 
 
 def direction_of(runtime_name, event):
-    """Direction only from what the trace records: runtime API name or args."""
+    """Direction only from what the trace records: event name, then runtime name.
+
+    torch writes the direction into the gpu_memcpy event name
+    ("Memcpy HtoD (Pageable -> Device)"); the runtime API name alone is often
+    just "hipMemcpyAsync" and carries no direction.
+    """
     args = event.get("args") or {}
     for key in ("direction", "Direction", "copy_type"):
         value = args.get(key)
         if isinstance(value, str) and value:
             return value
-    name = runtime_name or ""
-    for token, label in DIRECTION_TOKENS:
-        if token in name:
-            return label
-    if "Memset" in name:
+    for text in (event.get("name") or "", runtime_name or ""):
+        for token, label in DIRECTION_TOKENS:
+            if token in text:
+                return label
+        lowered = text.lower()
+        if "host -> device" in lowered or "pageable -> device" in lowered \
+                or "pinned -> device" in lowered:
+            return "HtoD"
+        if "device -> host" in lowered:
+            return "DtoH"
+        if "device -> device" in lowered:
+            return "DtoD"
+    combined = f"{event.get('name') or ''} {runtime_name or ''}"
+    if "Memset" in combined:
         return "memset"
-    if "Memcpy" in name or "MemcpyWithStream" in name:
-        return "unknown"
     return "unknown"
 
 
@@ -162,6 +174,31 @@ def summarise(rows):
     return out
 
 
+FOCUS_TARGETS = ("aten::contiguous", "aten::cat", "aten::addmm")
+
+
+def focus_summary(rows, targets=FOCUS_TARGETS):
+    """Per-target split for the three sites under review, still category-separated.
+
+    Nothing here implies cause: a target with zero gpu_memcpy means only that no
+    direct link exists in this capture.
+    """
+    report = {}
+    for target in targets:
+        matched = [r for r in rows if r["direct_aten"] == target]
+        buckets = collections.defaultdict(int)
+        for row in matched:
+            buckets[(row["category"], row["direction"] or "n/a")] += 1
+        report[target] = {
+            "device_events": len(matched),
+            "dur_us": round(sum(r["dur_us"] for r in matched), 3),
+            "by_category_direction": {f"{c}/{d}": n for (c, d), n in sorted(buckets.items())},
+            "gpu_memcpy_events": sum(1 for r in matched if r["category"] == "gpu_memcpy"),
+            "grades": "".join(sorted({r["evidence"] for r in matched})) or "-",
+        }
+    return report
+
+
 def scoped_conclusion(summary, target_aten="aten::addmm"):
     """State only what this capture shows; never generalise beyond it."""
     copy_rows = [r for r in summary if r["category"] == "gpu_memcpy"]
@@ -186,35 +223,60 @@ def scoped_conclusion(summary, target_aten="aten::addmm"):
     return lines
 
 
+def iter_traces(source, trace_filter=None):
+    """Yield (member name, raw bytes). Accepts a tarball or a directory of traces.
+
+    The traces are read-only inputs; nothing is extracted to disk and no
+    profiler is re-run here.
+    """
+    if source.is_dir():
+        for file in sorted(source.rglob("*.trace.json")):
+            name = file.relative_to(source).as_posix()
+            if trace_filter and not any(token in name for token in trace_filter):
+                continue
+            yield name, file.read_bytes()
+        return
+    with tarfile.open(source) as archive:
+        members = [m for m in archive.getmembers() if m.name.endswith(".trace.json")]
+        if trace_filter:
+            members = [m for m in members
+                       if any(token in m.name for token in trace_filter)]
+        for member in sorted(members, key=lambda m: m.name):
+            yield member.name, archive.extractfile(member).read()
+
+
 def analyse_archive(path, out_dir, trace_patterns=None):
     out_dir.mkdir(parents=True, exist_ok=True)
-    archive_hash = sha256_bytes(path.read_bytes())
-    report = {"archive": path.name, "archive_sha256": archive_hash, "traces": [],
-              "note": "One archive per run; rows are never merged across archives."}
-    with tarfile.open(path) as archive:
-        members = [m for m in archive.getmembers() if m.name.endswith(".trace.json")]
-        if trace_patterns:
-            members = [m for m in members
-                       if any(token in m.name for token in trace_patterns)]
-        for member in sorted(members, key=lambda m: m.name):
-            raw = archive.extractfile(member).read()
-            events = json.loads(raw).get("traceEvents", [])
-            rows = attribute(events)
-            summary = summarise(rows)
-            entry = {"trace": member.name, "trace_sha256": sha256_bytes(raw),
-                     "device_events": len(rows), "summary": summary,
-                     "conclusion": scoped_conclusion(summary),
-                     "shape_available": any(r["input_dims"] != "Unknown" for r in rows)}
-            report["traces"].append(entry)
+    if path.is_dir():
+        source_kind, source_hash = "directory", None
+    else:
+        source_kind, source_hash = "archive", sha256_bytes(path.read_bytes())
+    report = {"source": path.name, "source_kind": source_kind,
+              "archive_sha256": source_hash, "traces": [],
+              "note": "One source per run; rows are never merged across sources."}
+    for member_name, raw in iter_traces(path, trace_patterns):
+        events = json.loads(raw).get("traceEvents", [])
+        rows = attribute(events)
+        summary = summarise(rows)
+        entry = {"trace": member_name, "trace_sha256": sha256_bytes(raw),
+                 "device_events": len(rows), "summary": summary,
+                 "focus": focus_summary(rows),
+                 "conclusion": scoped_conclusion(summary),
+                 "shape_available": any(r["input_dims"] != "Unknown" for r in rows)}
+        report["traces"].append(entry)
 
-            stem = Path(member.name).name.replace(".trace.json", "")
-            with (out_dir / f"{stem}-events.csv").open("w", encoding="utf-8-sig", newline="") as fh:
-                writer = csv.DictWriter(fh, fieldnames=list(rows[0]) if rows else ["category"])
-                writer.writeheader()
-                writer.writerows(rows)
-            print(f"{stem}: {len(rows)} device events, shapes recorded={entry['shape_available']}")
-            for line in entry["conclusion"]:
-                print("  " + line)
+        stem = Path(member_name).name.replace(".trace.json", "")
+        with (out_dir / f"{stem}-events.csv").open("w", encoding="utf-8-sig", newline="") as fh:
+            writer = csv.DictWriter(fh, fieldnames=list(rows[0]) if rows else ["category"])
+            writer.writeheader()
+            writer.writerows(rows)
+        print(f"{stem}: {len(rows)} device events, shapes recorded={entry['shape_available']}")
+        for target, data in entry["focus"].items():
+            print(f"  {target:<20} events={data['device_events']:<5} "
+                  f"gpu_memcpy={data['gpu_memcpy_events']:<4} "
+                  f"grades={data['grades']}  {data['by_category_direction']}")
+        for line in entry["conclusion"]:
+            print("  " + line)
     (out_dir / "attribution.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"saved: {out_dir / 'attribution.json'}")
@@ -223,16 +285,17 @@ def analyse_archive(path, out_dir, trace_patterns=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("archive", type=Path)
+    parser.add_argument("source", type=Path,
+                        help="a .tar.gz archive or a directory containing *.trace.json")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--trace-filter", nargs="*", default=None,
                         help="only traces whose member name contains one of these tokens")
     args = parser.parse_args()
-    if not args.archive.is_file():
-        print(f"missing archive: {args.archive}", file=sys.stderr)
+    source = args.source.expanduser().resolve()
+    if not source.exists():
+        print(f"missing source: {source}", file=sys.stderr)
         return 2
-    analyse_archive(args.archive.expanduser().resolve(), args.output.expanduser().resolve(),
-                    args.trace_filter)
+    analyse_archive(source, args.output.expanduser().resolve(), args.trace_filter)
     return 0
 
 
