@@ -293,6 +293,36 @@ def main():
     same = all([compare("q", q_ref, q_new), compare("k", k_ref, k_new),
                 compare("v", v_ref, v_new)])
 
+    # Decode is a small-M GEMM (M=B*L=8).  If hipBLASLt picks a split-K
+    # solution there, two identical calls already disagree, so a cross-layout
+    # mismatch would say nothing about the layout.  Separate the two first.
+    print("\n===== decode numerics (B=%d, L=1) =====" % B, flush=True)
+    xd = torch.randn(B, 1, E, device=device)
+    with torch.inference_mode():
+        p1 = xd @ W.t()
+        p2 = xd @ W.t()
+        p3 = xd @ W.t()
+        g1 = xd @ W_g.t()
+        g2 = xd @ W_g.t()
+    compare("projection, interleaved run1 vs run2", p1, p2)
+    compare("projection, interleaved run1 vs run3", p1, p3)
+    compare("projection, grouped run1 vs run2", g1, g2)
+    compare("projection, permuted(interleaved) vs grouped", p1[..., perm], g1)
+
+    with torch.inference_mode():
+        qa, ka, va = attention_inputs(xd, W, "interleaved", kv, Lp, R, H, D, mp_num)
+        qb, kb, vb = attention_inputs(xd, W_g, "grouped", kv, Lp, R, H, D, mp_num)
+        qb2, kb2, vb2 = attention_inputs(xd, W_g, "grouped", kv, Lp, R, H, D, mp_num)
+        outa = forward(xd, W, "interleaved", kv, Lp, R, H, D, mp_num)
+        outa2 = forward(xd, W, "interleaved", kv, Lp, R, H, D, mp_num)
+        outb = forward(xd, W_g, "grouped", kv, Lp, R, H, D, mp_num)
+    compare("decode q, interleaved vs grouped", qa, qb)
+    compare("decode k, interleaved vs grouped", ka, kb)
+    compare("decode v, interleaved vs grouped", va, vb)
+    compare("decode q, grouped run1 vs run2", qb, qb2)
+    compare("decode out, interleaved run1 vs run2", outa, outa2)
+    compare("decode out, interleaved vs grouped", outa, outb)
+
     for L, offset, causal_kv in ((Lp, 0, None), (1, Lp, kv)):
         label = "prefill" if causal_kv is None else "decode"
         print(f"\n===== {label} (B={B}, L={L}) =====", flush=True)
