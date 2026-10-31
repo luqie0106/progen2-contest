@@ -2,6 +2,12 @@
 
 Base: integration/fp32-optimized, 40c8d8c. Entry: attention_rope_layout.
 
+Accepted into `integration/fp32-optimized` after the full-load ABBA run
+`repeat.qmV3Vn` at `de13eef`. This is now the integration entry; the old
+`rope_fp32_fused_mlp` entry remains the control. See
+[integration evidence](../docs/analysis/attention-rope-layout-qmV3Vn/REPORT.md)
+for the full archived data and measurement boundaries.
+
 Only the partial-RoPE result assembly changes: the existing FP32 arithmetic
 writes a full head, copying unrotated lanes directly. Output stays contiguous
 [B,S,H,D], followed by the original permute. Dynamic KV cat, ExpandedRopeTables,

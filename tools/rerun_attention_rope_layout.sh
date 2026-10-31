@@ -3,8 +3,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 case "$(git branch --show-current)" in
-    codex/attention-rope-layout|exp/fp32-attention-rope) ;;
-    *) echo "Run on codex/attention-rope-layout or exp/fp32-attention-rope"; exit 1 ;;
+    codex/attention-rope-layout|exp/fp32-attention-rope|integration/fp32-optimized) ;;
+    *) echo "Run on codex/attention-rope-layout, exp/fp32-attention-rope or integration/fp32-optimized"; exit 1 ;;
 esac
 # Verify all runtime code and fixed inputs still match the validated candidate.
 git diff --exit-code 4605031 -- attention_rope_layout/__init__.py attention_rope_layout/core.py attention_rope_layout/kernel.py attention_rope_layout/solution.py attention_core rope_cache rope_expanded rope_fp32_fused rope_fp32_fused_mlp mlp_fusion baseline progen2/models public_test.py public_test_data
