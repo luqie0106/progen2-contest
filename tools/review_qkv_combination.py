@@ -7,6 +7,7 @@ import math
 from pathlib import Path
 import statistics
 import sys
+from qkv_combination_status import validate_workspace_status, validate_benchmark_status
 
 
 def read(path):
@@ -56,8 +57,11 @@ def smoke(root):
 def review(root):
     manifest=read(root/'manifest.json')
     assert manifest['status']=='completed' and (root/'exit-code.txt').read_text().strip()=='0'
-    assert manifest['git_branch']=='exp/qkv-fp32-optimized' and not manifest['git_status']
-    assert manifest['git_commit']==manifest['git_commit_after'] and not manifest['git_status_after']
+    assert manifest['git_branch']=='exp/qkv-fp32-optimized'
+    validate_workspace_status(manifest['git_status'])
+    validate_workspace_status(manifest['git_status_after'])
+    assert manifest['git_commit']==manifest['git_commit_after']
+    assert manifest['git_status']==manifest['git_status_after']
     assert manifest['source_sha256']==manifest['source_sha256_after']
     required={'environment','identity-check','static','smoke-A','smoke-B','smoke-review','A1','B1','B2','A2',
               'processes-before','processes-after','processes-A1','processes-B1','processes-B2','processes-A2'}
@@ -80,8 +84,7 @@ def review(root):
         d=read(files[0]); records[stage]=d
         assert d['status']=='completed' and d['git_commit']==manifest['git_commit']
         assert d['git_branch']==manifest['git_branch']
-        assert d['git_status'].split('...')[0]=='## '+manifest['git_branch']
-        assert '\n' not in d['git_status'], 'Dirty benchmark source'
+        validate_benchmark_status(d['git_status'],manifest['git_branch'],manifest['git_status'])
         assert d['solution_metadata']==observed[stage]['metadata']
         assert Path(d['submission']).name==observed[stage]['entry']
         assert d['warmup_per_load']==3 and d['repeat_per_load']==5 and len(d['loads'])==4

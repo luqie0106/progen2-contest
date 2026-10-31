@@ -76,7 +76,7 @@ A=`attention_rope_layout`，B=`qkv_fp32_optimized`。四负载完整生成，war
 
 ## 审核与收益口径
 
-离线审核只接受显式提供的本轮目录，核对命令、退出状态、同 SHA/干净工作区/源哈希、最终 metadata 与安装身份、阶段顺序及四负载完整性。
+离线审核只接受显式提供的本轮目录，核对命令、退出状态、同 SHA/已提交源码与允许的服务器文件/源哈希、最终 metadata 与安装身份、阶段顺序及四负载完整性。
 每负载展示所有样本、四阶段均值、两个 AB 对增量、A/B 漂移、变异系数和样本范围分离情况。
 总体增量为 `1 - sum(B全部耗时)/sum(A全部耗时)`，只相对当前集成入口。
 独立实验相对原始 baseline 的既有收益不进入本轮增量计算。
@@ -104,7 +104,7 @@ bash tools/run_qkv_combination.sh
 ```
 
 脚本打印 `SESSION=...`、`EXIT=...`、`ARTIFACT=...tar.gz`。
-无自动重试、stash、reset 或覆盖。拉取失败、工作区不干净或任意正确性检查失败时，根据实际输出处理，不继续采集。
+无自动重试、stash、reset 或覆盖。拉取失败、存在未提交源码、未知未跟踪文件或任意正确性检查失败时，根据实际输出处理，不继续采集。
 
 离线重审使用本轮 `runner.stdout` 中的 EXACT_RUN，不选择最新/旧目录：
 
@@ -117,3 +117,23 @@ printf '%s\n' "$rc" > "$RUN/offline-review-exit-code.txt"
 ```
 
 首次自动 review 已包含在 session 包中。若额外离线检查，再打包包含这些输出的实际 session，并回传整个包；需保留 raw JSON、capture.pt、全部日志和 manifest，不只回传 review.json。
+
+
+## 2026-10-31 启动检查修复
+
+回传 `session.AB5y1n/abba-sj2he81p` 在 `f9e9ae6` 启动即失败：
+`Commit changes first; dirty source is not accepted`。manifest 中 processes 为空，尚未执行静态检查、加载模型或采集 DCU。
+完整状态只有六个未跟踪的服务器文件：`checkpoints`、`fixed-attention-results.tar.gz`、
+`low-precision-evidence.tar.gz`、`precision-point-results.tar.gz`、`precision-review-results.tar.gz`、`tunableop_results0.csv`。
+根因为启动条件把这些非源码文件也当作未提交源码；不涉及 QKV 数值或性能失败。
+
+新增采集/审核共用的精确路径规则，仅允许上述未跟踪根路径（checkpoints 兼容目录末尾斜线）。
+不使用通用压缩包/CSV 扩展名豁免，不修改或删除服务器文件，不改 .gitignore。
+已跟踪修改、暂存修改和其他未跟踪路径仍拒绝。
+保留原始 git_status；要求采集前后完全一致，Benchmark 的分支及工作区状态也必须与 manifest 一致。
+原有 tracked 源文件 SHA256 前后对照、最终 runtime 身份、数值及 ABBA 门槛全部保留。
+
+本地真实临时 Git 仓库回归通过：六个实际路径通过；已跟踪/暂存源码修改、未知 .py/.tar.gz/.csv、错误分支与阶段间工作区变化均被拒绝。
+已用原失败 manifest 重放采集和 Benchmark 状态规则，两者通过。
+新证据见 `local/status-fix.json` 与 `local/status-fix.stdout/stderr`。
+这是启动规则修复证据，不能将旧失败目录改判为成功；需在更新后的提交重新产生本轮运行目录。

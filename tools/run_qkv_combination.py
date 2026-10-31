@@ -11,6 +11,7 @@ import shlex
 import subprocess
 import sys
 import tempfile
+from qkv_combination_status import ALLOWED_UNTRACKED, validate_workspace_status
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -40,7 +41,8 @@ def main():
                PROGEN_MLP_VARIANT='custom-gelu',PROGEN_MLP_DTYPE='float32',PROGEN_QKV_GROUPED='1')
     manifest = dict(started_utc=now(), git_commit=git('rev-parse','HEAD'),
                     git_branch=git('branch','--show-current'),git_status=git('status','--porcelain'),
-                    source_sha256=hashes(),argv=sys.argv,python=sys.executable,
+                    source_sha256=hashes(),allowed_untracked_paths=sorted(ALLOWED_UNTRACKED),
+                    argv=sys.argv,python=sys.executable,
                     platform=platform.platform(),hostname=platform.node(),
                     environment={k:v for k,v in env.items() if k.startswith(('PROGEN_','HIP_','ROCR_','CUDA_','OMP_','MKL_','HSA_','PYTORCH_'))},
                     processes=[],status='running')
@@ -59,7 +61,7 @@ def main():
     save()
     try:
         assert manifest['git_branch']=='exp/qkv-fp32-optimized', 'Wrong branch'
-        assert not manifest['git_status'], 'Commit changes first; dirty source is not accepted'
+        validate_workspace_status(manifest['git_status'])
         execute('environment',[sys.executable,'-m','pip','freeze'])
         execute('processes-before',['ps','-eo','pid,ppid,stat,etime,args'])
         execute('static',[sys.executable,'tools/check_qkv_fp32_optimized.py'])
