@@ -54,7 +54,7 @@ class FullHeadTables(FusedRopeTables):
         return output
 
 
-def transform(function, globals_copy):
+def transform(function, globals_copy, *, split_transform=None):
     tree = ast.parse(textwrap.dedent(inspect.getsource(function)))
     matches = [n for n in ast.walk(tree) if isinstance(n, ast.If)
                and ast.unparse(n.test) == 'self.rotary_dim is not None']
@@ -72,17 +72,20 @@ def transform(function, globals_copy):
 key = apply_full_head(key, sincos, offset=offset)
 query = apply_full_head(query, sincos, offset=offset)
 """).body
+    if split_transform is not None:
+        split_transform(tree)
     ast.fix_missing_locations(tree)
     exec(compile(tree, inspect.getsourcefile(function), 'exec'), globals_copy)
     return globals_copy[function.__name__]
 
 
-def install_full_head(model, attention_type, max_positions):
+def install_full_head(model, attention_type, max_positions, *, split_transform=None):
     tables, count = install_rope_cache(model, attention_type, max_positions,
                                        table_type=FullHeadTables)
     for module in model.modules():
         if isinstance(module, attention_type):
             original = module.forward.__func__
             namespace = dict(original.__globals__, apply_full_head=tables.apply_full_head)
-            module.forward = MethodType(transform(attention_type.forward, namespace), module)
+            module.forward = MethodType(transform(attention_type.forward, namespace,
+                                                   split_transform=split_transform), module)
     return tables, count
