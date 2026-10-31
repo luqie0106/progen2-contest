@@ -258,6 +258,28 @@ def module_summary(rows, top=15):
     return out[:top]
 
 
+def pair_summary(rows, top=None):
+    """Raw (operator, module, kernel symbol) counts, with no name-based bucketing.
+
+    A kernel's *symbol* is evidence, not an interpretation: the list is reported
+    verbatim so a copy-family or Cijk_S symbol under aten::addmm is visible even
+    though its category is ``kernel`` and its parent is the GEMM operator itself.
+    """
+    buckets = collections.defaultdict(lambda: {"count": 0, "dur_us": 0.0})
+    for row in rows:
+        key = (row["direct_aten"] or "unresolved",
+               module_group(row["module_path"]) or "no-module-scope",
+               row["kernel_name"] or "?")
+        bucket = buckets[key]
+        bucket["count"] += 1
+        bucket["dur_us"] += row["dur_us"]
+    out = [{"direct_aten": aten, "module_group": module, "kernel_name": name,
+            "count": value["count"], "dur_us": round(value["dur_us"], 3)}
+           for (aten, module, name), value in buckets.items()]
+    out.sort(key=lambda r: -r["dur_us"])
+    return out[:top] if top else out
+
+
 def focus_summary(rows, targets=FOCUS_TARGETS):
     """Per-target split for the three sites under review, still category-separated.
 
@@ -341,10 +363,13 @@ def analyse_archive(path, out_dir, trace_patterns=None):
         summary = summarise(rows)
         covered = sum(1 for r in rows if r["module_path"])
         modules = module_summary(rows)
+        pairs = pair_summary(rows)
         entry = {"trace": member_name, "trace_sha256": sha256_bytes(raw),
                  "device_events": len(rows), "summary": summary,
                  "focus": focus_summary(rows),
                  "modules": modules,
+                 "pairs": pairs[:400],
+                 "pairs_truncated": max(0, len(pairs) - 400),
                  "module_coverage": round(covered / len(rows), 4) if rows else 0.0,
                  "conclusion": scoped_conclusion(summary),
                  "shape_available": any(r["input_dims"] != "Unknown" for r in rows)}
@@ -362,10 +387,18 @@ def analyse_archive(path, out_dir, trace_patterns=None):
                   f"gpu_memcpy={data['gpu_memcpy_events']:<4} "
                   f"grades={data['grades']}  {data['by_category_direction']}")
         print("  --- top module groups by device time ---")
-        for row in modules[:8]:
-            print(f"  {row['module_group'][:44]:<44} {row['category']:<10} "
-                  f"{row['direct_aten']:<20} n={row['count']:<5} "
-                  f"{row['dur_us']:>10.1f}us  {row['module_evidence'] or '-'}")
+        for row in modules[:6]:
+            print(f"    {row['module_group'][:40]:<40} {row['category']:<10} "
+                  f"{row['direct_aten']:<18} n={row['count']:<5} {row['dur_us']:>10.1f}us")
+        for target in FOCUS_TARGETS:
+            symbols = [p for p in pairs if p["direct_aten"] == target]
+            if not symbols:
+                continue
+            distinct = len({p["kernel_name"] for p in symbols})
+            print(f"  --- {target}: {distinct} distinct kernel symbols (top 8 by device time) ---")
+            for p in symbols[:8]:
+                print(f"    {p['kernel_name'][:58]:<58} {p['module_group'][:26]:<26} "
+                      f"n={p['count']:<5} {p['dur_us']:>10.1f}us")
         for line in entry["conclusion"]:
             print("  " + line)
     (out_dir / "attribution.json").write_text(
