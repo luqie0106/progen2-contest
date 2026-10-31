@@ -1,0 +1,145 @@
+{
+  "purpose": "diagnostic_benchmark_not_contest_record",
+  "submission": "/public/home/xdzs2026_b0651/qkv-bench/qkv_grouped",
+  "git_commit": "22bd38af1e0b72cd8ccaf8eb2fb40b53ee9c420b",
+  "git_status": "## feat/qkv-grouped...origin/feat/qkv-grouped",
+  "git_branch": "feat/qkv-grouped",
+  "device": "BW",
+  "torch": "2.4.1",
+  "hip": "6.1.25065",
+  "warmup_per_load": 2,
+  "repeat_per_load": 3,
+  "started_utc": "2026-10-31T07:29:26.094004+00:00",
+  "status": "completed",
+  "loads": [
+    {
+      "load_id": "load1_b1_l32_g256",
+      "batch_size": 1,
+      "prefix_tokens": 32,
+      "new_tokens": 256,
+      "runs": [
+        {
+          "iteration": 1,
+          "time_s": 8.928271177923307,
+          "same": 256,
+          "total": 256,
+          "consistency_rate": 1.0,
+          "exact_match": true
+        },
+        {
+          "iteration": 2,
+          "time_s": 8.915991574060172,
+          "same": 256,
+          "total": 256,
+          "consistency_rate": 1.0,
+          "exact_match": true
+        },
+        {
+          "iteration": 3,
+          "time_s": 8.917363977991045,
+          "same": 256,
+          "total": 256,
+          "consistency_rate": 1.0,
+          "exact_match": true
+        }
+      ]
+    },
+    {
+      "load_id": "load2_b8_l32_g256",
+      "batch_size": 8,
+      "prefix_tokens": 32,
+      "new_tokens": 256,
+      "runs": [
+        {
+          "iteration": 1,
+          "time_s": 8.952529506990686,
+          "same": 2048,
+          "total": 2048,
+          "consistency_rate": 1.0,
+          "exact_match": true
+        },
+        {
+          "iteration": 2,
+          "time_s": 8.953353218967095,
+          "same": 2048,
+          "total": 2048,
+          "consistency_rate": 1.0,
+          "exact_match": true
+        },
+        {
+          "iteration": 3,
+          "time_s": 8.95929516502656,
+          "same": 2048,
+          "total": 2048,
+          "consistency_rate": 1.0,
+          "exact_match": true
+        }
+      ]
+    },
+    {
+      "load_id": "load3_b4_l32_g512",
+      "batch_size": 4,
+      "prefix_tokens": 32,
+      "new_tokens": 512,
+      "runs": [
+        {
+          "iteration": 1,
+          "time_s": 17.994961148127913,
+          "same": 2048,
+          "total": 2048,
+          "consistency_rate": 1.0,
+          "exact_match": true
+        },
+        {
+          "iteration": 2,
+          "time_s": 18.00330272107385,
+          "same": 2048,
+          "total": 2048,
+          "consistency_rate": 1.0,
+          "exact_match": true
+        },
+        {
+          "iteration": 3,
+          "time_s": 18.0022383579053,
+          "same": 2048,
+          "total": 2048,
+          "consistency_rate": 1.0,
+          "exact_match": true
+        }
+      ]
+    },
+    {
+      "load_id": "load4_b4_l512_g64",
+      "batch_size": 4,
+      "prefix_tokens": 512,
+      "new_tokens": 64,
+      "runs": [
+        {
+          "iteration": 1,
+          "time_s": 2.3696169548202306,
+          "same": 256,
+          "total": 256,
+          "consistency_rate": 1.0,
+          "exact_match": true
+        },
+        {
+          "iteration": 2,
+          "time_s": 2.3697167760692537,
+          "same": 256,
+          "total": 256,
+          "consistency_rate": 1.0,
+          "exact_match": true
+        },
+        {
+          "iteration": 3,
+          "time_s": 2.367627019993961,
+          "same": 256,
+          "total": 256,
+          "consistency_rate": 1.0,
+          "exact_match": true
+        }
+      ]
+    }
+  ],
+  "finished_utc": "2026-10-31T07:32:48.655452+00:00"
+}
