@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import hashlib
+import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 
@@ -16,6 +19,22 @@ from run_storage import create_run_dir, set_run_permissions
 
 def write_json(path, value):
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8")
+
+
+def reuse_reference(source, run, config):
+    """Use the exact saved FP32 history across candidate runs."""
+    old = json.loads((source / "config.json").read_text(encoding="utf-8"))
+    meta = json.loads((source / "metadata.json").read_text(encoding="utf-8"))
+    refmeta = json.loads((source / "reference_metadata.json").read_text(encoding="utf-8"))
+    if meta["status"] != "completed" or refmeta["parameter_dtypes"] != ["torch.float32"]:
+        raise ValueError("Reuse requires a completed run with FP32 reference parameters")
+    for key in ("loads", "assets", "device", "reference"):
+        if old[key] != config[key]:
+            raise ValueError(f"Reference reuse config mismatch: {key}")
+    for name in ("reference_capture.pt", "reference_metadata.json"):
+        shutil.copyfile(source / name, run / name)
+    return {"source_run": str(source), "capture_sha256": hashlib.sha256((run / "reference_capture.pt").read_bytes()).hexdigest(),
+            "source_metadata": meta}
 
 
 def capture(solution, prefixes, steps, forced=None):
@@ -84,15 +103,32 @@ def worker(config_path, role):
         print(f"[{role}] {key}: free generation, {steps} tokens", flush=True)
         if hasattr(solution, "reset"):
             solution.reset()
-        native = contest.validate_outputs(solution.generate(load["prefixes"], steps), len(load["prefixes"]), steps)
+        for _ in range(config.get("native_warmup", 0)):
+            if hasattr(solution, "reset"):
+                solution.reset()
+            contest.validate_outputs(solution.generate(load["prefixes"], steps), len(load["prefixes"]), steps)
+        native_runs = []
+        for _ in range(config.get("native_repeats", 1)):
+            if hasattr(solution, "reset"):
+                solution.reset()
+            native_runs.append(contest.validate_outputs(solution.generate(load["prefixes"], steps), len(load["prefixes"]), steps))
+        native = native_runs[-1]
+        # Persist native outputs before diagnostic hooks, even if a later stage fails.
+        public = [output[:steps] for output in load["reference_outputs"]]
+        native_counts = [sum(a == b for actual, expected in zip(output, public) for a, b in zip(actual, expected)) for output in native_runs]
+        write_json(run / f"{role}_{key}_native.json", {"outputs_by_repeat": native_runs,
+                   "public_reference_same_by_repeat": native_counts, "total_per_repeat": len(native) * steps,
+                   "all_repeats_equal": all(output == native_runs[0] for output in native_runs)})
         free = capture(solution, load["prefixes"], steps)
-        if free["outputs"] != native:
+        if role == "reference" and (free["outputs"] != native or any(output != native for output in native_runs)):
             raise ValueError("Instrumented free generation differs from uninstrumented generate()")
         shared = None
         if reference is not None:
             print(f"[{role}] {key}: shared FP32 history", flush=True)
             shared = capture(solution, load["prefixes"], steps, reference[key]["free"]["tokens"])
         records[key] = {"free": free, "shared": shared}
+        write_json(run / f"{role}_{key}_observation.json", {"native_last_matches_hooked": free["outputs"] == native,
+                   "note": "Candidate native/hooked mismatch may reflect instability or instrumentation; no causal attribution."})
     torch.save(records, run / f"{role}_capture.pt")
     metadata = {"solution_metadata": getattr(solution, "metadata", None), "torch": torch.__version__,
                 "hip": torch.version.hip, "device": config["device"],
@@ -155,8 +191,22 @@ def build_reports(reference, candidate, loads, k, cosine):
                "public_reference_total": equal.numel(),
                "public_reference_same": sum(a == b for actual, expected in zip(ref["outputs"], load["reference_outputs"])
                                             for a, b in zip(actual, expected)),
-               "first_divergence_by_sample": []}
+               "first_divergence_by_sample": [],
+               "first_shared_logits_difference_by_sample": [],
+               "first_shared_allowed_logits_difference_by_sample": [],
+               "first_shared_token_divergence_by_sample": []}
         for sample in range(equal.shape[1]):
+            a = ref["logits"][:, sample]
+            b = shared["logits"][:, sample]
+            allowed = ref["allowed_ids"]
+            shared_picks = torch.tensor(allowed)[b[:, allowed].argmax(-1)]
+            for field, mask in (
+                ("first_shared_logits_difference_by_sample", (a != b).any(-1)),
+                ("first_shared_allowed_logits_difference_by_sample", (a[:, allowed] != b[:, allowed]).any(-1)),
+                ("first_shared_token_divergence_by_sample", ref["tokens"][:, sample] != shared_picks),
+            ):
+                indices = mask.nonzero().flatten().tolist()
+                row[field].append(indices[0] + 1 if indices else None)
             positions = (~equal[:, sample]).nonzero().flatten().tolist()
             first = positions[0] if positions else None
             row["first_divergence_by_sample"].append(None if first is None else first + 1)
@@ -184,6 +234,9 @@ def main():
     parser.add_argument("--max-new-tokens", type=int, help="Default: full workload; short runs are not full consistency checks")
     parser.add_argument("--top-k", type=int, default=10)
     parser.add_argument("--cosine", action="store_true")
+    parser.add_argument("--reference-run", type=Path, help="Reuse FP32 capture from a trusted completed run with identical inputs/settings")
+    parser.add_argument("--native-repeats", type=int, default=1, help="Untimed native repeats in the same model process before hooks")
+    parser.add_argument("--native-warmup", type=int, default=0, help="Untimed native warmups before repeat observations")
     parser.add_argument("--output-root", default=str(ROOT / "data/precision-diagnostics"))
     parser.add_argument("--worker", nargs=2, metavar=("CONFIG", "ROLE"), help=argparse.SUPPRESS)
     args = parser.parse_args()
@@ -193,6 +246,8 @@ def main():
         return
     if args.top_k < 2 or args.top_k > 20 or (args.max_new_tokens is not None and args.max_new_tokens < 1):
         parser.error("top-k must be 2..20 and max-new-tokens must be positive")
+    if args.native_repeats < 1 or args.native_warmup < 0:
+        parser.error("native-repeats must be positive; native-warmup must be nonnegative")
     loads = json.loads(Path(args.cases).read_text())["loads"]
     unknown = set(args.load or []) - {str(load["id"]) for load in loads}
     if unknown:
@@ -202,9 +257,11 @@ def main():
     run = create_run_dir(Path(args.output_root).expanduser().resolve(), ROOT)
     config = {"run": str(run), "reference": str(ROOT / "baseline"),
               "candidate": str(Path(args.submission).expanduser().resolve()), "assets": str(Path(args.assets).expanduser().resolve()),
-              "device": args.device, "loads": loads}
+              "device": args.device, "loads": loads,
+              "native_repeats": args.native_repeats, "native_warmup": args.native_warmup}
     write_json(run / "config.json", config)
     metadata = {"status": "running", "purpose": "untimed_precision_diagnostic", "top_k": args.top_k, "cosine": args.cosine,
+                "environment": {k: v for k, v in os.environ.items() if k.startswith(("PROGEN_", "QUANT_")) or k in ("HIP_VISIBLE_DEVICES", "CUDA_VISIBLE_DEVICES", "ROCR_VISIBLE_DEVICES")},
                 "positions": "generated_position is 1-based; sample_index/input_position are 0-based",
                 "rank": "competition rank: 1 + count(strictly greater); argmax ties use allowed_ids order",
                 "statistics": "full vocabulary; selection and top-k restricted to 20 amino acids",
@@ -213,8 +270,18 @@ def main():
                 "git_status": subprocess.check_output(["git", "-C", str(ROOT), "status", "--short", "--branch"], text=True).strip()}
     print(f"Precision diagnostic output: {run}", flush=True)
     try:
-        for role in ("reference", "candidate"):
+        roles = ("reference", "candidate")
+        if args.reference_run:
+            metadata["reused_reference"] = reuse_reference(args.reference_run.expanduser().resolve(), run, config)
+            roles = ("candidate",)
+        for role in roles:
             subprocess.run([sys.executable, str(Path(__file__).resolve()), "--worker", str(run / "config.json"), role], check=True)
+        if args.reference_run:
+            reference_metadata = json.loads((run / "reference_metadata.json").read_text(encoding="utf-8"))
+            candidate_metadata = json.loads((run / "candidate_metadata.json").read_text(encoding="utf-8"))
+            for key in ("torch", "hip", "device", "device_name"):
+                if reference_metadata[key] != candidate_metadata[key]:
+                    raise ValueError(f"Reused reference environment differs: {key}")
         import torch
         ref = torch.load(run / "reference_capture.pt", map_location="cpu", weights_only=False)
         cand = torch.load(run / "candidate_capture.pt", map_location="cpu", weights_only=False)

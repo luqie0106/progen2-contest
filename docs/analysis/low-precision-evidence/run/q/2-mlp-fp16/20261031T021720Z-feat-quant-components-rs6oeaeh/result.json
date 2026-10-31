@@ -1,0 +1,145 @@
+{
+  "purpose": "diagnostic_benchmark_not_contest_record",
+  "submission": "/public/home/xdzs2026_b0651/progen2-contest/quant_components",
+  "git_commit": "3bc676e9e4013d0db008a7fb2bc7151fecbe824f",
+  "git_status": "## feat/quant-components...origin/feat/quant-components\n?? checkpoints",
+  "git_branch": "feat/quant-components",
+  "device": "BW",
+  "torch": "2.4.1",
+  "hip": "6.1.25065",
+  "warmup_per_load": 2,
+  "repeat_per_load": 3,
+  "started_utc": "2026-10-31T02:17:20.060247+00:00",
+  "status": "completed",
+  "loads": [
+    {
+      "load_id": "load1_b1_l32_g256",
+      "batch_size": 1,
+      "prefix_tokens": 32,
+      "new_tokens": 256,
+      "runs": [
+        {
+          "iteration": 1,
+          "time_s": 9.931475025834516,
+          "same": 256,
+          "total": 256,
+          "consistency_rate": 1.0,
+          "exact_match": true
+        },
+        {
+          "iteration": 2,
+          "time_s": 9.93617934989743,
+          "same": 256,
+          "total": 256,
+          "consistency_rate": 1.0,
+          "exact_match": true
+        },
+        {
+          "iteration": 3,
+          "time_s": 9.928280416876078,
+          "same": 256,
+          "total": 256,
+          "consistency_rate": 1.0,
+          "exact_match": true
+        }
+      ]
+    },
+    {
+      "load_id": "load2_b8_l32_g256",
+      "batch_size": 8,
+      "prefix_tokens": 32,
+      "new_tokens": 256,
+      "runs": [
+        {
+          "iteration": 1,
+          "time_s": 9.888719872105867,
+          "same": 2048,
+          "total": 2048,
+          "consistency_rate": 1.0,
+          "exact_match": true
+        },
+        {
+          "iteration": 2,
+          "time_s": 9.903261834057048,
+          "same": 2048,
+          "total": 2048,
+          "consistency_rate": 1.0,
+          "exact_match": true
+        },
+        {
+          "iteration": 3,
+          "time_s": 9.914477197919041,
+          "same": 2048,
+          "total": 2048,
+          "consistency_rate": 1.0,
+          "exact_match": true
+        }
+      ]
+    },
+    {
+      "load_id": "load3_b4_l32_g512",
+      "batch_size": 4,
+      "prefix_tokens": 32,
+      "new_tokens": 512,
+      "runs": [
+        {
+          "iteration": 1,
+          "time_s": 19.922809523064643,
+          "same": 2048,
+          "total": 2048,
+          "consistency_rate": 1.0,
+          "exact_match": true
+        },
+        {
+          "iteration": 2,
+          "time_s": 19.899734745034948,
+          "same": 2048,
+          "total": 2048,
+          "consistency_rate": 1.0,
+          "exact_match": true
+        },
+        {
+          "iteration": 3,
+          "time_s": 19.91403028718196,
+          "same": 2048,
+          "total": 2048,
+          "consistency_rate": 1.0,
+          "exact_match": true
+        }
+      ]
+    },
+    {
+      "load_id": "load4_b4_l512_g64",
+      "batch_size": 4,
+      "prefix_tokens": 512,
+      "new_tokens": 64,
+      "runs": [
+        {
+          "iteration": 1,
+          "time_s": 2.584452822105959,
+          "same": 256,
+          "total": 256,
+          "consistency_rate": 1.0,
+          "exact_match": true
+        },
+        {
+          "iteration": 2,
+          "time_s": 2.5847573219798505,
+          "same": 256,
+          "total": 256,
+          "consistency_rate": 1.0,
+          "exact_match": true
+        },
+        {
+          "iteration": 3,
+          "time_s": 2.582997638033703,
+          "same": 256,
+          "total": 256,
+          "consistency_rate": 1.0,
+          "exact_match": true
+        }
+      ]
+    }
+  ],
+  "finished_utc": "2026-10-31T02:21:01.662551+00:00"
+}

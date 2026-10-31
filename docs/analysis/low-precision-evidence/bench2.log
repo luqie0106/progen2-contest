@@ -1,0 +1,188 @@
+Benchmark output: /root/run/q/0-baseline/20261031T014655Z-feat-quant-components-7252kdod
+ProGenForCausalLM has generative capabilities, as `prepare_inputs_for_generation` is explicitly overwritten. However, it doesn't directly inherit from `GenerationMixin`. From 👉v4.50👈 onwards, `PreTrainedModel` will NOT inherit from `GenerationMixin`, and this model will lose the ability to call `generate` and other related functions.
+  - If you're using `trust_remote_code=True`, you can get rid of this warning by loading the model with an auto class. See https://huggingface.co/docs/transformers/en/model_doc/auto#auto-classes
+  - If you are the owner of the model architecture code, please modify your model class such that it inherits from `GenerationMixin` (after `PreTrainedModel`, otherwise you'll get an exception).
+  - If you are not the owner of the model architecture class, please contact the model code owner to update it.
+
+[load1_b1_l32_g256] warmup=2, repeat=3
+[load1_b1_l32_g256] run 1: 9.565942s, same=256/256, consistency=100.00%
+[load1_b1_l32_g256] run 2: 9.564839s, same=256/256, consistency=100.00%
+[load1_b1_l32_g256] run 3: 9.571117s, same=256/256, consistency=100.00%
+
+[load2_b8_l32_g256] warmup=2, repeat=3
+[load2_b8_l32_g256] run 1: 9.526496s, same=2048/2048, consistency=100.00%
+[load2_b8_l32_g256] run 2: 9.517618s, same=2048/2048, consistency=100.00%
+[load2_b8_l32_g256] run 3: 9.519148s, same=2048/2048, consistency=100.00%
+
+[load3_b4_l32_g512] warmup=2, repeat=3
+[load3_b4_l32_g512] run 1: 19.358982s, same=2048/2048, consistency=100.00%
+[load3_b4_l32_g512] run 2: 19.355121s, same=2048/2048, consistency=100.00%
+[load3_b4_l32_g512] run 3: 19.328411s, same=2048/2048, consistency=100.00%
+
+[load4_b4_l512_g64] warmup=2, repeat=3
+[load4_b4_l512_g64] run 1: 2.484033s, same=256/256, consistency=100.00%
+[load4_b4_l512_g64] run 2: 2.482836s, same=256/256, consistency=100.00%
+[load4_b4_l512_g64] run 3: 2.482899s, same=256/256, consistency=100.00%
+Saved benchmark: /root/run/q/0-baseline/20261031T014655Z-feat-quant-components-7252kdod
+Benchmark output: /root/run/q/3-linear-bf16/20261031T020552Z-feat-quant-components-t11ojcem
+ProGenForCausalLM has generative capabilities, as `prepare_inputs_for_generation` is explicitly overwritten. However, it doesn't directly inherit from `GenerationMixin`. From 👉v4.50👈 onwards, `PreTrainedModel` will NOT inherit from `GenerationMixin`, and this model will lose the ability to call `generate` and other related functions.
+  - If you're using `trust_remote_code=True`, you can get rid of this warning by loading the model with an auto class. See https://huggingface.co/docs/transformers/en/model_doc/auto#auto-classes
+  - If you are the owner of the model architecture code, please modify your model class such that it inherits from `GenerationMixin` (after `PreTrainedModel`, otherwise you'll get an exception).
+  - If you are not the owner of the model architecture class, please contact the model code owner to update it.
+Quant experiment: {'team_name': 'quant_components_experiment', 'precision': 'fp32', 'description': 'Component-isolated mixed-precision experiment', 'quant_scope': 'linear', 'quant_dtype': 'bf16', 'quantized_modules': 54}
+
+[load1_b1_l32_g256] warmup=2, repeat=3
+[load1_b1_l32_g256] run 1: 10.158727s, same=256/256, consistency=100.00%
+[load1_b1_l32_g256] run 2: 10.159296s, same=256/256, consistency=100.00%
+[load1_b1_l32_g256] run 3: 10.179985s, same=256/256, consistency=100.00%
+
+[load2_b8_l32_g256] warmup=2, repeat=3
+[load2_b8_l32_g256] run 1: 10.122865s, same=1768/2048, consistency=86.33%
+[load2_b8_l32_g256] run 2: 10.124177s, same=1570/2048, consistency=76.66%
+[load2_b8_l32_g256] run 3: 10.122892s, same=1382/2048, consistency=67.48%
+
+[load3_b4_l32_g512] warmup=2, repeat=3
+[load3_b4_l32_g512] run 1: 20.326036s, same=1748/2048, consistency=85.35%
+[load3_b4_l32_g512] run 2: 20.347715s, same=1441/2048, consistency=70.36%
+[load3_b4_l32_g512] run 3: 20.319446s, same=1657/2048, consistency=80.91%
+
+[load4_b4_l512_g64] warmup=2, repeat=3
+[load4_b4_l512_g64] run 1: 2.647860s, same=256/256, consistency=100.00%
+[load4_b4_l512_g64] run 2: 2.643252s, same=256/256, consistency=100.00%
+[load4_b4_l512_g64] run 3: 2.642714s, same=256/256, consistency=100.00%
+Saved benchmark: /root/run/q/3-linear-bf16/20261031T020552Z-feat-quant-components-t11ojcem
+Benchmark output: /root/run/q/1-linear-fp16/20261031T020943Z-feat-quant-components-r7f7sy7m
+ProGenForCausalLM has generative capabilities, as `prepare_inputs_for_generation` is explicitly overwritten. However, it doesn't directly inherit from `GenerationMixin`. From 👉v4.50👈 onwards, `PreTrainedModel` will NOT inherit from `GenerationMixin`, and this model will lose the ability to call `generate` and other related functions.
+  - If you're using `trust_remote_code=True`, you can get rid of this warning by loading the model with an auto class. See https://huggingface.co/docs/transformers/en/model_doc/auto#auto-classes
+  - If you are the owner of the model architecture code, please modify your model class such that it inherits from `GenerationMixin` (after `PreTrainedModel`, otherwise you'll get an exception).
+  - If you are not the owner of the model architecture class, please contact the model code owner to update it.
+Quant experiment: {'team_name': 'quant_components_experiment', 'precision': 'fp32', 'description': 'Component-isolated mixed-precision experiment', 'quant_scope': 'linear', 'quant_dtype': 'fp16', 'quantized_modules': 54}
+
+[load1_b1_l32_g256] warmup=2, repeat=3
+[load1_b1_l32_g256] run 1: 10.148894s, same=256/256, consistency=100.00%
+[load1_b1_l32_g256] run 2: 10.152409s, same=256/256, consistency=100.00%
+[load1_b1_l32_g256] run 3: 10.138582s, same=256/256, consistency=100.00%
+
+[load2_b8_l32_g256] warmup=2, repeat=3
+[load2_b8_l32_g256] run 1: 10.102618s, same=2048/2048, consistency=100.00%
+[load2_b8_l32_g256] run 2: 10.101101s, same=2048/2048, consistency=100.00%
+[load2_b8_l32_g256] run 3: 10.100344s, same=1971/2048, consistency=96.24%
+
+[load3_b4_l32_g512] warmup=2, repeat=3
+[load3_b4_l32_g512] run 1: 20.288556s, same=2048/2048, consistency=100.00%
+[load3_b4_l32_g512] run 2: 20.282775s, same=2048/2048, consistency=100.00%
+[load3_b4_l32_g512] run 3: 20.294653s, same=2048/2048, consistency=100.00%
+
+[load4_b4_l512_g64] warmup=2, repeat=3
+[load4_b4_l512_g64] run 1: 2.642892s, same=256/256, consistency=100.00%
+[load4_b4_l512_g64] run 2: 2.635244s, same=256/256, consistency=100.00%
+[load4_b4_l512_g64] run 3: 2.641047s, same=256/256, consistency=100.00%
+Saved benchmark: /root/run/q/1-linear-fp16/20261031T020943Z-feat-quant-components-r7f7sy7m
+Benchmark output: /root/run/q/4-mlp-bf16/20261031T021334Z-feat-quant-components-yfu3l2_u
+ProGenForCausalLM has generative capabilities, as `prepare_inputs_for_generation` is explicitly overwritten. However, it doesn't directly inherit from `GenerationMixin`. From 👉v4.50👈 onwards, `PreTrainedModel` will NOT inherit from `GenerationMixin`, and this model will lose the ability to call `generate` and other related functions.
+  - If you're using `trust_remote_code=True`, you can get rid of this warning by loading the model with an auto class. See https://huggingface.co/docs/transformers/en/model_doc/auto#auto-classes
+  - If you are the owner of the model architecture code, please modify your model class such that it inherits from `GenerationMixin` (after `PreTrainedModel`, otherwise you'll get an exception).
+  - If you are not the owner of the model architecture class, please contact the model code owner to update it.
+Quant experiment: {'team_name': 'quant_components_experiment', 'precision': 'fp32', 'description': 'Component-isolated mixed-precision experiment', 'quant_scope': 'mlp', 'quant_dtype': 'bf16', 'quantized_modules': 54}
+
+[load1_b1_l32_g256] warmup=2, repeat=3
+[load1_b1_l32_g256] run 1: 9.905272s, same=256/256, consistency=100.00%
+[load1_b1_l32_g256] run 2: 9.895212s, same=256/256, consistency=100.00%
+[load1_b1_l32_g256] run 3: 9.888939s, same=256/256, consistency=100.00%
+
+[load2_b8_l32_g256] warmup=2, repeat=3
+[load2_b8_l32_g256] run 1: 9.837436s, same=1675/2048, consistency=81.79%
+[load2_b8_l32_g256] run 2: 9.833257s, same=1675/2048, consistency=81.79%
+[load2_b8_l32_g256] run 3: 9.818801s, same=1675/2048, consistency=81.79%
+
+[load3_b4_l32_g512] warmup=2, repeat=3
+[load3_b4_l32_g512] run 1: 19.791904s, same=1450/2048, consistency=70.80%
+[load3_b4_l32_g512] run 2: 19.789720s, same=1259/2048, consistency=61.47%
+[load3_b4_l32_g512] run 3: 19.800333s, same=1450/2048, consistency=70.80%
+
+[load4_b4_l512_g64] warmup=2, repeat=3
+[load4_b4_l512_g64] run 1: 2.579838s, same=256/256, consistency=100.00%
+[load4_b4_l512_g64] run 2: 2.572429s, same=256/256, consistency=100.00%
+[load4_b4_l512_g64] run 3: 2.571670s, same=256/256, consistency=100.00%
+Saved benchmark: /root/run/q/4-mlp-bf16/20261031T021334Z-feat-quant-components-yfu3l2_u
+Benchmark output: /root/run/q/2-mlp-fp16/20261031T021720Z-feat-quant-components-rs6oeaeh
+ProGenForCausalLM has generative capabilities, as `prepare_inputs_for_generation` is explicitly overwritten. However, it doesn't directly inherit from `GenerationMixin`. From 👉v4.50👈 onwards, `PreTrainedModel` will NOT inherit from `GenerationMixin`, and this model will lose the ability to call `generate` and other related functions.
+  - If you're using `trust_remote_code=True`, you can get rid of this warning by loading the model with an auto class. See https://huggingface.co/docs/transformers/en/model_doc/auto#auto-classes
+  - If you are the owner of the model architecture code, please modify your model class such that it inherits from `GenerationMixin` (after `PreTrainedModel`, otherwise you'll get an exception).
+  - If you are not the owner of the model architecture class, please contact the model code owner to update it.
+Quant experiment: {'team_name': 'quant_components_experiment', 'precision': 'fp32', 'description': 'Component-isolated mixed-precision experiment', 'quant_scope': 'mlp', 'quant_dtype': 'fp16', 'quantized_modules': 54}
+
+[load1_b1_l32_g256] warmup=2, repeat=3
+[load1_b1_l32_g256] run 1: 9.931475s, same=256/256, consistency=100.00%
+[load1_b1_l32_g256] run 2: 9.936179s, same=256/256, consistency=100.00%
+[load1_b1_l32_g256] run 3: 9.928280s, same=256/256, consistency=100.00%
+
+[load2_b8_l32_g256] warmup=2, repeat=3
+[load2_b8_l32_g256] run 1: 9.888720s, same=2048/2048, consistency=100.00%
+[load2_b8_l32_g256] run 2: 9.903262s, same=2048/2048, consistency=100.00%
+[load2_b8_l32_g256] run 3: 9.914477s, same=2048/2048, consistency=100.00%
+
+[load3_b4_l32_g512] warmup=2, repeat=3
+[load3_b4_l32_g512] run 1: 19.922810s, same=2048/2048, consistency=100.00%
+[load3_b4_l32_g512] run 2: 19.899735s, same=2048/2048, consistency=100.00%
+[load3_b4_l32_g512] run 3: 19.914030s, same=2048/2048, consistency=100.00%
+
+[load4_b4_l512_g64] warmup=2, repeat=3
+[load4_b4_l512_g64] run 1: 2.584453s, same=256/256, consistency=100.00%
+[load4_b4_l512_g64] run 2: 2.584757s, same=256/256, consistency=100.00%
+[load4_b4_l512_g64] run 3: 2.582998s, same=256/256, consistency=100.00%
+Saved benchmark: /root/run/q/2-mlp-fp16/20261031T021720Z-feat-quant-components-rs6oeaeh
+Benchmark output: /root/run/q/5-attn-fp16/20261031T022106Z-feat-quant-components-frb48d5t
+ProGenForCausalLM has generative capabilities, as `prepare_inputs_for_generation` is explicitly overwritten. However, it doesn't directly inherit from `GenerationMixin`. From 👉v4.50👈 onwards, `PreTrainedModel` will NOT inherit from `GenerationMixin`, and this model will lose the ability to call `generate` and other related functions.
+  - If you're using `trust_remote_code=True`, you can get rid of this warning by loading the model with an auto class. See https://huggingface.co/docs/transformers/en/model_doc/auto#auto-classes
+  - If you are the owner of the model architecture code, please modify your model class such that it inherits from `GenerationMixin` (after `PreTrainedModel`, otherwise you'll get an exception).
+  - If you are not the owner of the model architecture class, please contact the model code owner to update it.
+Quant experiment: {'team_name': 'quant_components_experiment', 'precision': 'fp32', 'description': 'Component-isolated mixed-precision experiment', 'quant_scope': 'attn', 'quant_dtype': 'fp16', 'quantized_modules': 27}
+
+[load1_b1_l32_g256] warmup=2, repeat=3
+[load1_b1_l32_g256] run 1: 9.968128s, same=256/256, consistency=100.00%
+[load1_b1_l32_g256] run 2: 9.970494s, same=256/256, consistency=100.00%
+[load1_b1_l32_g256] run 3: 9.974442s, same=256/256, consistency=100.00%
+
+[load2_b8_l32_g256] warmup=2, repeat=3
+[load2_b8_l32_g256] run 1: 9.895438s, same=2048/2048, consistency=100.00%
+[load2_b8_l32_g256] run 2: 9.919892s, same=2048/2048, consistency=100.00%
+[load2_b8_l32_g256] run 3: 9.931951s, same=1971/2048, consistency=96.24%
+
+[load3_b4_l32_g512] warmup=2, repeat=3
+[load3_b4_l32_g512] run 1: 19.966750s, same=2048/2048, consistency=100.00%
+[load3_b4_l32_g512] run 2: 19.968948s, same=2048/2048, consistency=100.00%
+[load3_b4_l32_g512] run 3: 19.952267s, same=2048/2048, consistency=100.00%
+
+[load4_b4_l512_g64] warmup=2, repeat=3
+[load4_b4_l512_g64] run 1: 2.619796s, same=256/256, consistency=100.00%
+[load4_b4_l512_g64] run 2: 2.619583s, same=256/256, consistency=100.00%
+[load4_b4_l512_g64] run 3: 2.619600s, same=256/256, consistency=100.00%
+Saved benchmark: /root/run/q/5-attn-fp16/20261031T022106Z-feat-quant-components-frb48d5t
+Benchmark output: /root/run/q/6-attn-bf16/20261031T022453Z-feat-quant-components-2c7cj95q
+ProGenForCausalLM has generative capabilities, as `prepare_inputs_for_generation` is explicitly overwritten. However, it doesn't directly inherit from `GenerationMixin`. From 👉v4.50👈 onwards, `PreTrainedModel` will NOT inherit from `GenerationMixin`, and this model will lose the ability to call `generate` and other related functions.
+  - If you're using `trust_remote_code=True`, you can get rid of this warning by loading the model with an auto class. See https://huggingface.co/docs/transformers/en/model_doc/auto#auto-classes
+  - If you are the owner of the model architecture code, please modify your model class such that it inherits from `GenerationMixin` (after `PreTrainedModel`, otherwise you'll get an exception).
+  - If you are not the owner of the model architecture class, please contact the model code owner to update it.
+Quant experiment: {'team_name': 'quant_components_experiment', 'precision': 'fp32', 'description': 'Component-isolated mixed-precision experiment', 'quant_scope': 'attn', 'quant_dtype': 'bf16', 'quantized_modules': 27}
+
+[load1_b1_l32_g256] warmup=2, repeat=3
+[load1_b1_l32_g256] run 1: 9.960957s, same=256/256, consistency=100.00%
+[load1_b1_l32_g256] run 2: 9.959702s, same=256/256, consistency=100.00%
+[load1_b1_l32_g256] run 3: 9.948792s, same=256/256, consistency=100.00%
+
+[load2_b8_l32_g256] warmup=2, repeat=3
+[load2_b8_l32_g256] run 1: 9.888640s, same=1592/2048, consistency=77.73%
+[load2_b8_l32_g256] run 2: 9.901889s, same=1344/2048, consistency=65.62%
+[load2_b8_l32_g256] run 3: 9.913871s, same=1787/2048, consistency=87.26%
+
+[load3_b4_l32_g512] warmup=2, repeat=3
+[load3_b4_l32_g512] run 1: 20.229380s, same=1549/2048, consistency=75.63%
+[load3_b4_l32_g512] run 2: 20.218347s, same=1461/2048, consistency=71.34%
+[load3_b4_l32_g512] run 3: 20.209396s, same=1341/2048, consistency=65.48%
+
+[load4_b4_l512_g64] warmup=2, repeat=3
+[load4_b4_l512_g64] run 1: 2.646026s, same=256/256, consistency=100.00%
+[load4_b4_l512_g64] run 2: 2.648028s, same=256/256, consistency=100.00%
+[load4_b4_l512_g64] run 3: 2.647007s, same=256/256, consistency=100.00%
+Saved benchmark: /root/run/q/6-attn-bf16/20261031T022453Z-feat-quant-components-2c7cj95q

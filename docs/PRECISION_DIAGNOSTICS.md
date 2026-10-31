@@ -33,9 +33,14 @@ python tools/check_precision_diagnostics.py data/precision-diagnostics/<本轮�
 
 后续候选放在单独的 solution 目录后，使用 `--submission /path/to/implementation`；不需要改 Benchmark 或基线。`--assets`、`--cases` 可指定其他资源和输入文件；`--top-k` 默认为 10，`--cosine` 可选。每次输出新目录，不覆盖历史结果。
 
+`--native-warmup 2 --native-repeats 3` 可在同一模型进程内先预热、再记录三次无Hook输出及公开参考匹配数（默认0次预热、1次观测）。候选原生/Hook输出不同仅记录为待调查现象；捕获路径仍验证原始Logits选择与实际输出一致。FP32参考原生/Hook或跨次输出不一致则失败。
+
+`--reference-run <可信已完成目录>` 可在相同输入、资源路径、参考路径和设备下复用固定FP32历史，跳过本轮FP32推理，记录源目录与捕获SHA256；候选与源参考的Torch/HIP/设备名须一致。资源内容仍需人工固定。详见 [B8复现步骤](LOW_PRECISION_REVIEW.md)。
+
 ## 输出和口径
 
 - `summary.json`：完整窗口自由生成的 same/total/一致率、每样本首次分歧（无分歧为 null），以及本轮 FP32 对公开参考的匹配数。`all_exact` 仅指本轮候选对 FP32 自由生成一致。
+- 新增 `first_shared_logits_difference_by_sample`、`first_shared_allowed_logits_difference_by_sample`、`first_shared_token_divergence_by_sample`：分别为共享FP32历史下首次全词表Logits精确不等、首次20候选Logits精确不等、首次原始Logits的候选Argmax分歧；均从1开始，无分歧为null。最后一项依据强制选择前的Logits计算，而非强制输出的Token。精确不等不代表超出某个实用误差阈值，需结合每步误差与margin解释。
 - `first_divergence.json`：每条分歧样本首次位置，分歧前的生成 Token ID，及该位置自由生成/共享历史两种比较的 Top-K、Margin、排名和误差。输入前缀保存在 `config.json`。无分歧时为空数组。
 - `topk_comparison.json`：每条样本、每个生成位置的共享历史诊断。不会把首次分歧之后的自由生成 Logits 差异解释为单纯精度误差。
 - `reference_capture.pt`、`candidate_capture.pt`：CPU FP32 格式的完整词表 Logits、Token ID、词表和输出，可用于离线复核。候选低精度 Logits 转 FP32 保存，不增加其原有精度。文件由本地脚本生成；只对可信的本轮文件运行离线检查。

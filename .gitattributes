@@ -1,0 +1,4 @@
+# Preserve archived evidence bytes so recorded SHA256 hashes survive checkout.
+docs/analysis/low-precision-evidence/run/**/result.json -text
+docs/analysis/low-precision-evidence/gemm-probe.json -text
+docs/analysis/low-precision-evidence/bench2.log -text

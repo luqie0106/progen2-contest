@@ -9,7 +9,7 @@ from types import SimpleNamespace
 import unittest
 
 import torch
-from diagnose_precision import ROOT, build_reports, capture, comparison
+from diagnose_precision import ROOT, build_reports, capture, comparison, reuse_reference
 
 
 class Tokenizer:
@@ -76,6 +76,8 @@ class Checks(unittest.TestCase):
         summary, first, details = build_reports({"toy": {"free": ref}}, {"toy": {"free": free, "shared": shared}}, loads, 10, True)
         self.assertEqual(summary["loads"][0]["same"], 6)
         self.assertEqual(summary["loads"][0]["first_divergence_by_sample"], [2, 2])
+        self.assertEqual(summary["loads"][0]["first_shared_logits_difference_by_sample"], [2, 2])
+        self.assertEqual(summary["loads"][0]["first_shared_token_divergence_by_sample"], [2, 2])
         self.assertEqual(first[0]["generated_position"], 2)
         self.assertEqual(len(details), 8)
         self.assertEqual(first[0]["shared_history"]["candidate"]["fp32_chosen_token_allowed_rank"], 2)
@@ -120,13 +122,17 @@ class Checks(unittest.TestCase):
             loads = [{"id": "toy", "prefix_tokens": 2, "batch_size": 1,
                       "prefixes": ["AC"], "diagnostic_tokens": 4, "reference_outputs": ["AAAA"]}]
             config = {"run": str(run), "assets": str(run), "device": "cpu", "loads": loads,
-                      "reference": str(run / "reference"), "candidate": str(run / "candidate")}
+                      "reference": str(run / "reference"), "candidate": str(run / "candidate"),
+                      "native_warmup": 2, "native_repeats": 3}
             (run / "config.json").write_text(json.dumps(config))
             for role in ("reference", "candidate"):
                 result = subprocess.run([sys.executable, str(ROOT / "tools/diagnose_precision.py"),
                                          "--worker", str(run / "config.json"), role],
                                         capture_output=True, text=True)
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                native = json.loads((run / f"{role}_toy_native.json").read_text())
+                self.assertEqual(len(native["outputs_by_repeat"]), 3)
+                self.assertTrue(native["all_repeats_equal"])
             ref = torch.load(run / "reference_capture.pt", weights_only=False)
             cand = torch.load(run / "candidate_capture.pt", weights_only=False)
             reports = build_reports(ref, cand, loads, 10, False)
@@ -134,6 +140,13 @@ class Checks(unittest.TestCase):
                 (run / f"{name}.json").write_text(json.dumps(report))
             (run / "metadata.json").write_text(json.dumps({"status": "completed", "top_k": 10, "cosine": False}))
             check_saved(run)
+            target = run / "reused"
+            target.mkdir()
+            source = reuse_reference(run, target, config)
+            self.assertEqual(len(source["capture_sha256"]), 64)
+            self.assertEqual((target / "reference_capture.pt").read_bytes(), (run / "reference_capture.pt").read_bytes())
+            with self.assertRaisesRegex(ValueError, "config mismatch: device"):
+                reuse_reference(run, target, {**config, "device": "cuda:0"})
             (run / "summary.json").write_text("{}")
             with self.assertRaisesRegex(ValueError, "does not match"):
                 check_saved(run)
@@ -145,6 +158,8 @@ class Checks(unittest.TestCase):
         summary, first, details = build_reports({"x": {"free": ref}}, {"x": {"free": ref, "shared": shared}},
                                                [{"id": "x", "prefix_tokens": 2, "reference_outputs": ["AAA"]}], 10, False)
         self.assertTrue(summary["all_exact"])
+        self.assertEqual(summary["loads"][0]["first_shared_logits_difference_by_sample"], [None])
+        self.assertEqual(summary["loads"][0]["first_shared_token_divergence_by_sample"], [None])
         self.assertEqual(first, [])
         self.assertTrue(all(r["max_absolute_error"] == 0 for r in details))
 
