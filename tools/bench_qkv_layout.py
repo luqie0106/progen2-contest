@@ -293,19 +293,30 @@ def main():
     same = all([compare("q", q_ref, q_new), compare("k", k_ref, k_new),
                 compare("v", v_ref, v_new)])
 
-    # Decode is a small-M GEMM (M=B*L=8).  If hipBLASLt picks a split-K
-    # solution there, two identical calls already disagree, so a cross-layout
-    # mismatch would say nothing about the layout.  Separate the two first.
+    # Decode is a small-M GEMM (M=B*L=8).  Two runs of the same call were
+    # bitwise equal, yet a permuted weight differed by 3e-04, so the spread is
+    # not run-to-run nondeterminism: it depends on which buffer the GEMM reads.
+    # The clone controls below decide whether the permutation or the address is
+    # responsible before any cross-layout number is interpreted.
     print("\n===== decode numerics (B=%d, L=1) =====" % B, flush=True)
     xd = torch.randn(B, 1, E, device=device)
+    # W.clone() holds identical values at a different address.  If a clone
+    # already disagrees with W, the 3e-04 spread is an allocation artifact of
+    # the GEMM and says nothing about the permutation.
+    W_clone = W.clone()
+    W_clone2 = W.clone()
     with torch.inference_mode():
         p1 = xd @ W.t()
         p2 = xd @ W.t()
         p3 = xd @ W.t()
+        c1 = xd @ W_clone.t()
+        c2 = xd @ W_clone2.t()
         g1 = xd @ W_g.t()
         g2 = xd @ W_g.t()
     compare("projection, interleaved run1 vs run2", p1, p2)
     compare("projection, interleaved run1 vs run3", p1, p3)
+    compare("projection, same values re-allocated (clone1)", p1, c1)
+    compare("projection, clone1 vs clone2", c1, c2)
     compare("projection, grouped run1 vs run2", g1, g2)
     compare("projection, permuted(interleaved) vs grouped", p1[..., perm], g1)
 
