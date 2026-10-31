@@ -313,3 +313,60 @@ result file is not evidence that tuning ran. Prior inventory wording calling
 this entirely read-only was too strong. The inventory now skips `get_results`;
 the active diagnostic explicitly confines manager files to the new output
 folder. Its private empty bootstrap file may be created, intentionally.
+
+## Serial module-scope check after `tunable-control.yn2m9D`
+
+The target passed private-table loading and the five-call native-route review
+after changing the CSV writer to LF. Two requests reached `rocblas_gemm_ex`
+with index 8880, and the disabled call returned to `rocblas_sgemm`. This confirms
+API routing, not internal kernel identity, numerical acceptance or model isolation.
+
+`--isolation <native-run> <passed-tunable-run>` adds a bounded **synthetic**
+module-scope probe. Two distinct modules share the same FP32 weights, bias and
+M=8 input, giving the non-target peer the exact same table key as the target.
+Only the target's `forward` enables Tunable; it disables it in `finally` before
+returning. The peer remains an ordinary `nn.Linear`. No model is patched.
+
+The probe performs eight GEMMs, with the exact expected sequence:
+
+|Phase|Module|Expected native API|
+|---|---|---|
+|reference|same-shape peer|sgemm|
+|tunable_default|target scope, table not loaded yet|sgemm|
+|peer_before_candidate|same-shape peer, table loaded|sgemm|
+|tunable_candidate|target scope|gemm_ex, index 8880|
+|peer_between_candidates|same-shape peer|sgemm|
+|tunable_candidate_repeat|target scope|gemm_ex, index 8880|
+|peer_after_exception|same-shape peer|sgemm|
+|restored_default|same-shape peer|sgemm|
+
+Before `peer_after_exception`, the target raises a deliberate exception after
+enabling Tunable but **before Linear/GEMM**. The probe requires propagation and
+restoration to disabled; it does not induce or claim recovery from a device
+fault. Prior native and Tunable proofs are required and rechecked. Search stays
+disabled; the same one fixed index is requested twice. No timing, profiling,
+tolerance changes or full-model generation are performed.
+
+Pull the diagnostic branch and run on the DCU server. If the previous LF fix is
+still an uncommitted server edit, first verify that it is exactly that one-line
+change and remove only that temporary change; this branch now includes the fix.
+Stop for any other tracked edits or pull conflict; do not reset or auto-stash.
+
+```bash
+cd /root/progen2-contest
+git status
+git branch --show-current
+git pull --ff-only origin codex/fc-out-p0-diagnostics
+git rev-parse --short HEAD
+ls -lh tools/fc_out_tunable_check.py tools/check_fc_out_scope.py tools/run_fc_out_p0.sh
+python -B tools/check_fc_out_scope.py
+bash -n tools/run_fc_out_p0.sh
+bash tools/run_fc_out_p0.sh --isolation data/fc-out-p0/api-control.CaB6FO data/fc-out-p0/tunable-control.yn2m9D
+```
+
+Inspect `exit-codes.txt` and `route_review.json` in the newly printed directory.
+Successful review confirms serial same-shape peer isolation at the API level
+for these two synthetic modules only. The Tunable context is process-global;
+this is not a concurrency guarantee, cache rollback or full-model fc_out proof.
+Actual checkpoint activations/weights and short logits/Token comparisons remain
+subsequent gates. Do not start performance R/A0/A1 from this result alone.

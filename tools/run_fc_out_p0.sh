@@ -9,7 +9,13 @@ case "${1:---inventory}" in
     task_p0_mode=tunable-control
     task_native_proof=$2
     ;;
-  *) printf '%s\n' 'usage: bash tools/run_fc_out_p0.sh [--inventory|--verify|--tunable <native-run>]' >&2; exit 2 ;;
+  --isolation)
+    [ "$#" -eq 3 ] || { printf '%s\n' 'usage: --isolation <native-api-control-run> <passed-tunable-run>' >&2; exit 2; }
+    task_p0_mode=module-isolation
+    task_native_proof=$2
+    task_route_proof=$3
+    ;;
+  *) printf '%s\n' 'usage: bash tools/run_fc_out_p0.sh [--inventory|--verify|--tunable <native-run>|--isolation <native-run> <passed-tunable-run>]' >&2; exit 2 ;;
 esac
 task_p0_repo=$(git rev-parse --show-toplevel)
 cd "$task_p0_repo"
@@ -17,9 +23,12 @@ task_p0_base=40c8d8ce371e37bb5c37b641512bd47479d904ed
 git merge-base --is-ancestor "$task_p0_base" HEAD || { printf '%s\n' 'HEAD does not descend from the validated baseline' >&2; exit 2; }
 # Permit a diagnostics-only commit without weakening the runtime baseline check.
 git diff --quiet "$task_p0_base" -- baseline progen2/models/progen rope_fp32_fused_mlp rope_fp32_fused rope_expanded rope_sdpa rope_cache attention_core mlp_fusion || { printf '%s\n' 'Runtime differs from baseline; stop without modifying it' >&2; exit 2; }
-if [ "$task_p0_mode" = tunable-control ]; then
+if [ "$task_p0_mode" = tunable-control ] || [ "$task_p0_mode" = module-isolation ]; then
   [ -f "$task_native_proof/check/result.json" ] || { printf 'Missing native proof: %s\n' "$task_native_proof/check/result.json" >&2; exit 2; }
   [ -f tools/fc_out_tunable_check.py ] || { printf '%s\n' 'Missing tools/fc_out_tunable_check.py' >&2; exit 2; }
+fi
+if [ "$task_p0_mode" = module-isolation ]; then
+  [ -f "$task_route_proof/check/result.json" ] || { printf 'Missing Tunable proof: %s\n' "$task_route_proof/check/result.json" >&2; exit 2; }
 fi
 mkdir -p data/fc-out-p0
 task_p0_run=$(mktemp -d "data/fc-out-p0/$task_p0_mode.XXXXXX")
@@ -40,7 +49,9 @@ elif [ "$task_p0_mode" = verify ]; then
   printf 'enumeration_exit=%s\ndispatch_exit=%s\n' "$task_first_rc" "$task_second_rc" > "$task_p0_run/exit-codes.txt"
 else
   task_log_root="$(pwd -P)/$task_p0_run"
-  PYTORCH_TUNABLEOP_TUNING=0 PYTORCH_TUNABLEOP_ROCBLAS_ENABLED=1 PYTORCH_TUNABLEOP_HIPBLASLT_ENABLED=0 PYTORCH_TUNABLEOP_FILENAME="$task_log_root/check/bootstrap.csv" ROCBLAS_LAYER=3 ROCBLAS_LOG_TRACE_PATH="$task_log_root/rocblas-trace.log" ROCBLAS_LOG_BENCH_PATH="$task_log_root/rocblas-bench.log" python -B tools/fc_out_tunable_check.py --api-control-run "$task_native_proof" --out "$task_p0_run/check" > "$task_p0_run/check.stdout" 2> "$task_p0_run/check.stderr" || task_first_rc=$?
+  task_probe_args=(--api-control-run "$task_native_proof")
+  if [ "$task_p0_mode" = module-isolation ]; then task_probe_args+=(--isolation-proof "$task_route_proof"); fi
+  PYTORCH_TUNABLEOP_TUNING=0 PYTORCH_TUNABLEOP_ROCBLAS_ENABLED=1 PYTORCH_TUNABLEOP_HIPBLASLT_ENABLED=0 PYTORCH_TUNABLEOP_FILENAME="$task_log_root/check/bootstrap.csv" ROCBLAS_LAYER=3 ROCBLAS_LOG_TRACE_PATH="$task_log_root/rocblas-trace.log" ROCBLAS_LOG_BENCH_PATH="$task_log_root/rocblas-bench.log" python -B tools/fc_out_tunable_check.py "${task_probe_args[@]}" --out "$task_p0_run/check" > "$task_p0_run/check.stdout" 2> "$task_p0_run/check.stderr" || task_first_rc=$?
   printf 'probe_exit=%s\n' "$task_first_rc" > "$task_p0_run/exit-codes.txt"
   if [ "$task_first_rc" -eq 0 ]; then
     python -B tools/fc_out_tunable_check.py --review-run "$task_p0_run" > "$task_p0_run/review.stdout" 2> "$task_p0_run/review.stderr" || task_second_rc=$?

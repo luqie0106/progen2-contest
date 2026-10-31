@@ -14,6 +14,44 @@ import subprocess
 from fc_out_solution_check import compare_values, make_synthetic_inputs
 
 
+def scoped_linear_call(tunable, operation, entry):
+    """Serial diagnostic scope only: the Tunable context is process-global."""
+    entry['enabled_before']=tunable.is_enabled()
+    if entry['enabled_before'] or tunable.tuning_is_enabled():
+        raise ValueError('Module probe requires disabled route/search on entry')
+    try:
+        tunable.enable(True)
+        entry['enabled_during']=tunable.is_enabled()
+        if not entry['enabled_during'] or tunable.tuning_is_enabled():
+            raise ValueError('Module scope route/search state mismatch')
+        return operation()
+    finally:
+        tunable.enable(False)
+        entry['enabled_after']=tunable.is_enabled()
+
+
+class InjectedScopeError(RuntimeError):
+    pass
+
+
+def probe_linears(torch,tunable,weight,bias):
+    """Distinct modules sharing parameters, hence identical shape/table keys."""
+    peer=torch.nn.Linear(6144,1536,device='meta')
+    peer.weight=torch.nn.Parameter(weight,requires_grad=False)
+    peer.bias=torch.nn.Parameter(bias,requires_grad=False)
+
+    class ScopedLinear(torch.nn.Module):
+        def forward(self,x,entry,inject_error=False):
+            if tuple(x.shape)!=(8,6144) or x.dtype!=torch.float32 or not x.is_contiguous():
+                raise ValueError('Module scope probe only supports the proven M=8 FP32 layout')
+            def operation():
+                if inject_error:raise InjectedScopeError('Injected before Linear, no GEMM requested')
+                return torch.nn.functional.linear(x,weight,bias)
+            return scoped_linear_call(tunable,operation,entry)
+
+    return ScopedLinear().eval(),peer.eval()
+
+
 def native_control_evidence(run):
     path=run/'check/result.json';r=json.loads(path.read_text())
     index=r['solution_requested']
@@ -56,12 +94,22 @@ def review(run):
     exit_code=1
     try:
         if r.get('probe_exit_code')!=0:raise ValueError('Probe did not complete; inspect result.json/error first')
+        isolation=r.get('module_isolation_probe',False)
         rows=[x for x in csv.reader((run/'rocblas-trace.log').read_text().splitlines())
               if x and x[0] in ('rocblas_sgemm','rocblas_gemm_ex')]
-        if [x[0] for x in rows]!=['rocblas_sgemm','rocblas_sgemm','rocblas_gemm_ex','rocblas_gemm_ex','rocblas_sgemm']:
+        labels=['reference','tunable_default','tunable_candidate','tunable_candidate_repeat','restored_default']
+        expected=[False,True,True,True,False]
+        sequence=['rocblas_sgemm','rocblas_sgemm','rocblas_gemm_ex','rocblas_gemm_ex','rocblas_sgemm']
+        if isolation:
+            labels=['reference','tunable_default','peer_before_candidate','tunable_candidate',
+                    'peer_between_candidates','tunable_candidate_repeat','peer_after_exception','restored_default']
+            expected=[False,True,False,True,False,True,False,False]
+            sequence=['rocblas_sgemm','rocblas_sgemm','rocblas_sgemm','rocblas_gemm_ex',
+                      'rocblas_sgemm','rocblas_gemm_ex','rocblas_sgemm','rocblas_sgemm']
+        if [x[0] for x in rows]!=sequence:
             raise ValueError('Unexpected native call sequence; table readback alone does not prove dispatch')
         params=r['observed_problem'];index=r['solution_requested'];phases=r['calls']
-        if [x['label'] for x in phases]!=['reference','tunable_default','tunable_candidate','tunable_candidate_repeat','restored_default']:
+        if [x['label'] for x in phases]!=labels:
             raise ValueError('Unexpected probe phases')
         for row,phase in zip(rows,phases):
             if row[1:6]!=[params['transA'],params['transB'],str(params['m']),str(params['n']),str(params['k'])]:
@@ -79,8 +127,18 @@ def review(run):
             if (a!=r['input_addresses']['weight'] or b!=r['input_addresses']['x'] or c!=phase['output_address']
                     or float(alpha)!=params['alpha'] or float(beta)!=params['beta'] or row[-1]!='atomics_allowed'):
                 raise ValueError('Native pointers/scalars/mode differ from recorded phase')
-        expected=[False,True,True,True,False]
         if [x['enabled_during'] for x in phases]!=expected or any(x['enabled_after'] for x in phases):raise ValueError('Scoped enable states did not restore')
+        if isolation:
+            if any(x['enabled_before'] for x in phases):raise ValueError('Module entered with Tunable enabled')
+            if [x['module_path'] for x in phases]!=['probe.fc_out' if enabled else 'probe.same_shape_peer' for enabled in expected]:
+                raise ValueError('Module route labels differ')
+            fault=r['injected_exception']
+            if (fault.get('caught')!='InjectedScopeError' or fault.get('enabled_before') is not False
+                    or fault.get('enabled_during') is not True or fault.get('enabled_after') is not False):
+                raise ValueError('Injected exception did not restore the module scope')
+            if r.get('tuning') is not False:raise ValueError('Search must remain disabled')
+            result['serial_same_shape_peer_isolation']='confirmed_at_API_level'
+            result['injected_exception_restoration']='confirmed_before_GEMM_only'
         if any(not v['finite'] for v in r['comparisons'].values()):raise ValueError('Nonfinite output')
         result.update(Tunable_to_rocblas_fixed_request='confirmed',selected_requests=2,
                       disabled_call_route_restored='confirmed_at_API_level',native_sequence=[x[0] for x in rows],
@@ -103,9 +161,25 @@ def probe(args):
            cache_state='validators/results persist until isolated process exit; no full in-process rollback claimed',
            git_head=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
            script_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest())
+    isolation=args.isolation_proof is not None
+    if isolation:r['module_isolation_probe']=True
     t=None;torch=None;old=None;outputs={};exit_code=1
     try:
         proof,digest=native_control_evidence(args.api_control_run)
+        if isolation:
+            # Recheck the prior native route without changing its original files.
+            import tempfile
+            import shutil
+            with tempfile.TemporaryDirectory() as temporary:
+                copy=Path(temporary)/'proof';copy.mkdir();(copy/'check').mkdir()
+                for name in ('check/result.json','rocblas-trace.log'):
+                    shutil.copyfile(args.isolation_proof/name,copy/name)
+                if review(copy)!=0:raise ValueError('Prior Tunable route proof did not pass native review')
+            prior_path=args.isolation_proof/'check/result.json'
+            prior=json.loads(prior_path.read_text())
+            if prior['native_control_sha256']!=digest or prior['solution_requested']!=proof['solution_requested']:
+                raise ValueError('Prior route proof is for a different native control')
+            r['prior_route_sha256']=hashlib.sha256(prior_path.read_bytes()).hexdigest()
         params=proof['observed_problem'];index=proof['solution_requested']
         r.update(solution_requested=index,native_control_sha256=digest,observed_problem=params)
         required={'PYTORCH_TUNABLEOP_TUNING':'0','PYTORCH_TUNABLEOP_ROCBLAS_ENABLED':'1','PYTORCH_TUNABLEOP_HIPBLASLT_ENABLED':'0'}
@@ -149,15 +223,26 @@ def probe(args):
         r['private_bootstrap_file']=str(private_initial)
         x,weight,bias=make_synthetic_inputs(torch,proof['seed'])
         r['input_addresses']=dict(x=hex(x.data_ptr()),weight=hex(weight.data_ptr()),bias=hex(bias.data_ptr()))
+        if isolation:target,peer=probe_linears(torch,t,weight,bias)
         reference=None
         def perform(label,enabled):
             nonlocal reference
             entry=dict(label=label);r['calls'].append(entry);before=t.is_enabled()
             try:
-                t.enable(enabled);entry['enabled_during']=t.is_enabled()
-                if entry['enabled_during']!=enabled or t.tuning_is_enabled():raise ValueError('Route/search state mismatch')
+                if isolation:
+                    entry.update(enabled_before=before,module_path='probe.fc_out' if enabled else 'probe.same_shape_peer')
+                    if before or t.tuning_is_enabled():raise ValueError('Non-target scope is not disabled')
+                else:
+                    t.enable(enabled);entry['enabled_during']=t.is_enabled()
+                    if entry['enabled_during']!=enabled or t.tuning_is_enabled():raise ValueError('Route/search state mismatch')
                 with torch.inference_mode():
-                    gpu=torch.nn.functional.linear(x,weight,bias)
+                    if isolation:
+                        if enabled:gpu=target(x,entry)
+                        else:
+                            entry['enabled_during']=t.is_enabled()
+                            gpu=peer(x)
+                        if t.is_enabled() or t.tuning_is_enabled():raise ValueError('Module returned with route/search enabled')
+                    else:gpu=torch.nn.functional.linear(x,weight,bias)
                     torch.cuda.synchronize()
                     entry['output_address']=hex(gpu.data_ptr())
                     cpu=gpu.detach().cpu().contiguous()
@@ -180,7 +265,8 @@ def probe(args):
         if any(',' in str(v) or '\n' in str(v) for pair in validators.items() for v in pair):raise ValueError('Validator cannot be represented by target simple CSV reader')
         table=args.out/'fixed_candidate.csv'
         with table.open('w',newline='') as f:
-            writer=csv.writer(f)
+            # Tunable's C++ getline reader retains CR in the final field.
+            writer=csv.writer(f,lineterminator='\n')
             writer.writerows(['Validator',name,value] for name,value in sorted(validators.items()))
             writer.writerow([op,key,solution])  # No timing value: none was measured.
         r['private_table_sha256']=hashlib.sha256(table.read_bytes()).hexdigest()
@@ -188,9 +274,18 @@ def probe(args):
         if not r['table_read_success']:raise ValueError('Target rejected private fixed table')
         loaded=list(t.get_results());r['table_readback']=loaded
         if len(loaded)!=1 or list(loaded[0][:3])!=[op,key,solution]:raise ValueError('Private table readback mismatch')
+        if isolation:perform('peer_before_candidate',False)
         first=perform('tunable_candidate',True)
+        if isolation:perform('peer_between_candidates',False)
         second=perform('tunable_candidate_repeat',True)
         r['comparisons']['candidate_repeatability']=compare_values(*first,*second)
+        if isolation:
+            fault={};r['injected_exception']=fault
+            try:target(x,fault,inject_error=True)
+            except InjectedScopeError:fault['caught']='InjectedScopeError'
+            else:raise ValueError('Expected injected exception was not raised')
+            if t.is_enabled() or t.tuning_is_enabled():raise ValueError('Exception left route/search enabled')
+            perform('peer_after_exception',False)
         perform('restored_default',False)
         r['probe_complete']=True
         r['restoration_scope']='enable/tuning/filename only; results/validators retained until process exit, write-on-exit disabled'
@@ -215,7 +310,9 @@ def main():
     group.add_argument('--api-control-run',type=Path)
     group.add_argument('--review-run',type=Path)
     parser.add_argument('--out',type=Path)
+    parser.add_argument('--isolation-proof',type=Path,help='Completed prior Tunable run; add serial same-shape module/exception checks')
     args=parser.parse_args()
+    if args.review_run and args.isolation_proof:parser.error('--isolation-proof is only for an active probe')
     if args.review_run:return review(args.review_run)
     if args.out is None:parser.error('--out required for a probe')
     return probe(args)
