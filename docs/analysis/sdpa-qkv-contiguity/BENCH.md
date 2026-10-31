@@ -33,7 +33,8 @@ python tools/bench_qkv_layout.py --device cuda:0
 
 - **`copy` / `cat` 是"次数 + 累计设备时间"**，不是内核名字条数。名字计数在两种布局下永远是 1~3 条，看不出差别。
 - **`device=` 是 CUDA Event 区间**（设备时间），**`host=` 是 `perf_counter` 墙钟**（含主机派发）。两者不可互相替代，
-  也不能拿一次运行的 Event 与另一次 Profiler 采集的累计设备时间相减——那是两种口径。
+  也**不能相减来分解成本**：那是两次独立轮次，且 Event 区间本身可能包含主机提交不及时造成的设备等待。
+  同理不能拿一次运行的 Event 与另一次 Profiler 采集的累计设备时间相减。
 - **`first mismatch at flat idx` 是首个不相等的元素**；**`max|d| … at flat idx` 是误差最大的元素**。两者通常不同，
   定位分歧要看前者。
 - **`kernels=` 是每次调用的设备活动条数**（含 copy/cat 等），用于对照两边的派发次数。
@@ -58,11 +59,12 @@ python tools/bench_qkv_layout.py --device cuda:0
 
 `368ddaf` 一轮：decode 的 device 区间 −6.7%、host 墙钟 −6.6%，prefill −6.3% / −6.1%。
 
-**主机余量（host − device）**：decode 14.9 µs（交错）vs 14.6 µs（分组），prefill 19.8 vs 20.9 µs。
-两个布局的余量基本一致，**说明缩短发生在设备区间内部，不是主机派发余量变小**。
+**不要把 `host − device` 当作"主机派发余量"**：两者来自同一进程内两次独立的计时轮次，
+相减不能分解成本；而且 Event 区间本身就可能包含主机提交不及时造成的设备等待。
+本轮差值为 decode 14.9 / 14.6 µs、prefill 19.8 / 20.9 µs，**只作为两个口径各自的记录，不作分解**。
 
-`device` 区间和 Profiler 的累计设备时间来自**不同的 pass**（后者带采集开销），不能相减，所以
-"这段区间里是内核执行还是队列间隙变短"**仍未测**，不作结论。
+结论只到这里：**Event 区间与同步墙钟都缩短约 6~7%，机制未确定**。
+`device` 区间与 Profiler 累计设备时间同样来自不同 pass，也不能相减。
 
 decode 的 `copy` 计数 12x/0.043 ms → 9x/0.032 ms，`kernels` 80 → 74（每次调用）。
 
