@@ -1,8 +1,82 @@
 # Grouped QKV + FP32 integration：组合审查（等待真实 DCU）
 
-状态：本地结构、CPU 模拟及配置身份检查通过；真实 B8/8 Token、四负载 ABBA 尚未执行。
-没有组合性能结论，不满足集成准入条件，不修改或合并 `integration/fp32-optimized`。
-本地没有 DCU；下一阶段由用户在服务器执行，并回传本轮完整压缩包后补充实测审核和结果提交。
+状态：真实 DCU 冒烟、四负载 ABBA 及本地离线复核全部完成；正确性和本轮预设稳定增量筛选通过。
+相对当前集成入口累计耗时下降 **8.4504%**。完整实验产物与审核保存在独立组合分支，集成分支未修改。
+
+## 真实 DCU 结果与最终审核
+
+回传：`session.Rg7mkN.tar.gz`；采集目录 `session.Rg7mkN/abba-0pl0erlo`。
+实际运行提交 `4c379c6b91f77a712f48b3098dd7883dbdcd6702`，分支 `exp/qkv-fp32-optimized`。
+2026-10-31 16:30:40–16:46:52（Asia/Shanghai），依次静态检查、安装身份检查、smoke-A/B、smoke-review、A1/B1/B2/A2、review；17 个子进程退出码均为 0，驱动与采集退出码均为 0。
+
+结论：本轮真实 DCU 正确性及预设稳定增量筛选通过，可进入后续集成审阅。
+本次交付仅在独立实验分支保存结果和审核，不合并或改动集成分支。
+
+### 数值正确性
+
+- B8/L32/8 Token：A、B 各自与 public reference 前 8 Token 均为 64/64；A/B 自由生成及共享 A 历史的 token 选择一致。
+- 原始 capture 重新检查：A free、B free/shared 的 logits shape 均为 `[8,8,32]`，全部有限。
+- 共享历史 logits 最大绝对误差 `7.62939453125e-05`；64 个 step/sample logits 向量均非位相同。最低 cosine 为 `0.9999999999999876`。通过的是预设 Token 正确性要求，不宣称 logits 位等价。
+- 四负载 ABBA：warmup=3、repeat=5、无 Profiler，80 次完整生成全部一致，共 92,160/92,160 Token positions（A、B 各 46,080）。
+
+### 相对当前集成入口的独立增量
+
+A=`attention_rope_layout`；B=`qkv_fp32_optimized`。每负载每方案合计 10 次 measured call；所有样本保留，不剔除任何测量。
+
+| 负载 | A 均值 (s) | B 均值 (s) | 耗时下降 | A1→B1 | A2→B2 |
+|---|---:|---:|---:|---:|---:|
+| load1_b1_l32_g256 | 6.513538 | 5.931116 | 8.9417% | 8.9046% | 8.9782% |
+| load2_b8_l32_g256 | 6.468042 | 5.949052 | 8.0239% | 7.5239% | 8.5240% |
+| load3_b4_l32_g512 | 13.123046 | 12.024703 | 8.3696% | 8.2315% | 8.5093% |
+| load4_b4_l512_g64 | 1.667587 | 1.520484 | 8.8213% | 9.1381% | 8.5009% |
+
+A 累计耗时 `277.7221255262848 s`，B 累计 `254.2535344583448 s`。
+本轮独立耗时降幅 `100 × (1 - 254.2535344583448 / 277.7221255262848) = 8.450385803243766%`。
+这完全来自当前 A/B 原始测量，不引用或叠加独立 QKV 相对原始 baseline 的旧收益。
+
+四负载两个 AB 对的降幅均为正；每个负载均满足 `max(B)<min(A)`。
+A1→A2 漂移依负载为 `+1.6386%、-0.0088%、-1.1898%、-1.1447%`；B1→B2 为 `+1.5565%、-1.0902%、-1.4890%、-0.4515%`。
+收益与阶段内范围分离在本轮所有负载成立，符合预先写入的保守稳定性筛选。
+这是一轮 ABBA 的观测结论，不外推跨机器/跨日稳定性或正式赛事成绩。
+
+### 配置身份与原始证据审核
+
+- 所有阶段均固定 FP32、Math SDPA、native SDPA layout、27 层 RoPE cache/expanded/fused/full-head output、27 个 custom GELU；compile/KV optimization 关闭。
+- A 的 27 层 grouped 标记均关闭，B 的 27 层均开启，权重 shape/stride 均为 `[4608,1536]` / `[1536,1]`。同类 A、B 各自 forward code SHA256 在两次重复间一致，全部阶段 SDPA code SHA256 相同。
+- `PROGEN_QKV_GROUPED=1` 在 A/B 环境中都存在；A 入口不使用该开关。身份结论以同进程实际安装对象、forward 拆分和 grouped 标记为准，不能仅凭环境变量判定。
+- 每个进程的 `OBSERVED_RUNTIME=` stdout JSON 与 `runtime.json` 完全一致；后者最终 metadata 与本进程 Benchmark JSON 完全一致。
+- 80 条 `MEASURE_END` 的 PID/负载/iteration/耗时，以及 80 条可读输出的 time/same/total，与原始 JSON 逐项核对通过。
+- Git SHA 和原始工作区前后完全一致；仅含修复规则允许的六个服务器文件，未提交源码为零。
+- 315 个已记录文件哈希均与实际运行 Git 提交逐个匹配，全部 tracked 运行代码都在其中。原采集器对三个中文文档路径使用 Git 引号表示，导致它们未进入哈希：`docs/DCU平台使用.pdf`、`docs/报告模板.docx`、`docs/赛题说明.docx`。不将这三份文档表述为已做内容核对。
+- 6 份进程快照未见额外 Python 推理/Profiler 工作；这只能说明快照时点，不证明其他时段或其他容器没有竞争。
+- stderr 仅有 Transformers GenerationMixin 提示及未编译 memory-efficient attention 提示；A/B 均相同，未出现 traceback；源码与实际 metadata 确认本轮使用 Math SDPA。
+- 环境来自实际进程与 pip freeze：设备 `BW`，Torch `2.4.1`，`torch.version.hip=6.1.25065`，torch build config 另报 HIP Runtime `6.1.25085`；两种记录均原样保留。Transformers `4.46.3`、tokenizers `0.20.3`，Triton wheel 标识 `3.0.0+das.opt4.dtk2504`；相关环境开关及完整构建信息见原始文件。
+
+### 产物与重算
+
+- `artifacts/session.Rg7mkN.tar.gz`：用户回传原包，SHA256 `aecbabc95270e1fa6c3fb980f0737354068d88b7ae461ffba9abae2eb9dea83f`。
+- `original/session.Rg7mkN/`：原包 56 个文件的原样展开，逐文件与 tar 内容核对通过。包含原始 JSON、完整 stdout/stderr、capture.pt、命令、退出码、Git/工作区、配置身份、环境和进程快照。
+- `audit/offline-review.*`：本地离线重审输出和退出码；重算 review.json、smoke-report.json 与服务器原始 JSON 完全相等（按解析内容比较）。本地仅重算保存的数据，不再执行推理。
+- `audit/provenance-review.json`、`audit/provenance.*`：源码/原包/stdout/JSON 身份交叉核对。
+- `audit/capture-review.json`：原 capture 有限性、形状及 token/logit 核对。
+
+原始数据保持不改，重审在本地 `data/` 副本执行，报告和审核输出单独保存。原 metadata 的 `numerical_acceptance=requires_combined_dcu_validation` 为采集前构造期的固定描述，不回写原始证据；实测审核结论以上述结果为准。
+
+复核原包、源码及 stdout/JSON：
+
+```bash
+python docs/analysis/qkv-fp32-optimized/audit_run.py
+```
+
+重算数值和性能审核时，先把原包展开到独立工作目录，然后显式传该目录，避免重写保存的原始展开：
+
+```bash
+mkdir -p data/qkv-replay-Rg7mkN
+tar -xzf docs/analysis/qkv-fp32-optimized/artifacts/session.Rg7mkN.tar.gz -C data/qkv-replay-Rg7mkN
+python tools/review_qkv_combination.py data/qkv-replay-Rg7mkN/session.Rg7mkN/abba-0pl0erlo
+```
+
+以下为实现审查、本地准备及历史启动修复记录。
 
 ## 分支与真实合并
 
@@ -84,7 +158,7 @@ A=`attention_rope_layout`，B=`qkv_fp32_optimized`。四负载完整生成，war
 预先采用保守的稳定性筛选：每个负载两个 AB 对都为正，且该负载 `max(B)<min(A)`。
 这是本轮样本筛选，不能宣称统计显著性或排除竞争负载；仍需人工审阅完整进程快照与漂移。
 不满足则标记 hold；满足仅为 eligible_for_manual_review，不自动合入。
-硬件结果回传前，收益与最终准入结论均为 pending。
+上述为预设检查口径；本轮实测收益与审核结论见上文。
 
 ## 运行命令
 

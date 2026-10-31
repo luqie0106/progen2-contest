@@ -1,0 +1,33 @@
+{
+  "smoke-A": {
+    "free": {
+      "logits_shape": [
+        8,
+        8,
+        32
+      ],
+      "all_finite": true
+    }
+  },
+  "smoke-B": {
+    "free": {
+      "logits_shape": [
+        8,
+        8,
+        32
+      ],
+      "all_finite": true
+    },
+    "shared": {
+      "logits_shape": [
+        8,
+        8,
+        32
+      ],
+      "all_finite": true
+    }
+  },
+  "free_and_forced_tokens_match": true,
+  "shared_history_max_abs_logits": 7.62939453125e-05,
+  "logits_bitwise_equal": false
+}
