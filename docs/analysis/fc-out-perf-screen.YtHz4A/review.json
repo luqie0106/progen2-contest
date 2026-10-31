@@ -1,0 +1,175 @@
+{
+  "source": "data/fc-out-perf/screen.YtHz4A",
+  "source_hashes_match": true,
+  "zip_files_matched": 23,
+  "audit_and_decision_recomputed": true,
+  "all_raw_tokens_exact": true,
+  "summary_numeric_recompute": {
+    "relative_tolerance": 1e-12,
+    "absolute_tolerance": 1e-10,
+    "roundoff_differences": [
+      {
+        "field": ".end_to_end.other.stdev",
+        "absolute_difference": 2.220446049250313e-16
+      },
+      {
+        "field": ".end_to_end.other.cv",
+        "absolute_difference": 8.673617379884035e-19
+      },
+      {
+        "field": ".route_control.other.stdev",
+        "absolute_difference": 2.220446049250313e-16
+      },
+      {
+        "field": ".route_control.other.cv",
+        "absolute_difference": 8.673617379884035e-19
+      },
+      {
+        "field": ".native_micro.bias_event_us.A.stdev",
+        "absolute_difference": 2.220446049250313e-16
+      },
+      {
+        "field": ".saved_input_linear.linear_wrap.host_submit_us.paired_saving.stdev",
+        "absolute_difference": 1.1102230246251565e-16
+      },
+      {
+        "field": ".saved_input_linear.linear_wrap.host_submit_us.paired_saving.cv",
+        "absolute_difference": 1.3877787807814457e-17
+      },
+      {
+        "field": ".saved_input_linear.linear_wrap.linear_event_us.other.stdev",
+        "absolute_difference": 5.551115123125783e-17
+      },
+      {
+        "field": ".saved_input_linear.linear_wrap.linear_event_us.other.cv",
+        "absolute_difference": 8.673617379884035e-19
+      }
+    ],
+    "note": "Only offline statistics comparison; no inference/numerical acceptance tolerance changed"
+  },
+  "difference_of_paired_contrasts": {
+    "mean_ms": 1.995788166666652,
+    "ci95_ms": [
+      1.554816166666645,
+      2.386605083333317
+    ],
+    "note": "Descriptive difference of paired contrasts, not additive CPU/kernel attribution"
+  },
+  "blocks": [
+    {
+      "block": 1,
+      "end_to_end_extra_ms": 4.935209000000043,
+      "route_control_extra_ms": 2.1824715000000197,
+      "difference_of_contrasts_ms": 2.7527375000000234
+    },
+    {
+      "block": 2,
+      "end_to_end_extra_ms": 3.9912370000000124,
+      "route_control_extra_ms": 1.684434499999952,
+      "difference_of_contrasts_ms": 2.3068025000000603
+    },
+    {
+      "block": 3,
+      "end_to_end_extra_ms": 4.167651499999977,
+      "route_control_extra_ms": 1.4645795000000135,
+      "difference_of_contrasts_ms": 2.7030719999999633
+    },
+    {
+      "block": 4,
+      "end_to_end_extra_ms": 4.217646999999943,
+      "route_control_extra_ms": 1.6904650000000174,
+      "difference_of_contrasts_ms": 2.527181999999925
+    },
+    {
+      "block": 5,
+      "end_to_end_extra_ms": 3.7735705000000053,
+      "route_control_extra_ms": 1.5133395000000291,
+      "difference_of_contrasts_ms": 2.260230999999976
+    },
+    {
+      "block": 6,
+      "end_to_end_extra_ms": 2.582367999999974,
+      "route_control_extra_ms": 2.1331259999999475,
+      "difference_of_contrasts_ms": 0.44924200000002656
+    },
+    {
+      "block": 7,
+      "end_to_end_extra_ms": 3.709235500000034,
+      "route_control_extra_ms": 1.9929705000000695,
+      "difference_of_contrasts_ms": 1.7162649999999644
+    },
+    {
+      "block": 8,
+      "end_to_end_extra_ms": 3.0641784999999686,
+      "route_control_extra_ms": 2.0133460000000127,
+      "difference_of_contrasts_ms": 1.0508324999999559
+    },
+    {
+      "block": 9,
+      "end_to_end_extra_ms": 3.6255104999999617,
+      "route_control_extra_ms": 1.6260545000000093,
+      "difference_of_contrasts_ms": 1.9994559999999524
+    },
+    {
+      "block": 10,
+      "end_to_end_extra_ms": 4.134772500000054,
+      "route_control_extra_ms": 1.066338499999972,
+      "difference_of_contrasts_ms": 3.0684340000000816
+    },
+    {
+      "block": 11,
+      "end_to_end_extra_ms": 3.4129100000000108,
+      "route_control_extra_ms": 1.78254000000004,
+      "difference_of_contrasts_ms": 1.6303699999999708
+    },
+    {
+      "block": 12,
+      "end_to_end_extra_ms": 3.2757289999999557,
+      "route_control_extra_ms": 1.7908955000000333,
+      "difference_of_contrasts_ms": 1.4848334999999224
+    }
+  ],
+  "raw_counts": {
+    "native_legs": 48,
+    "linear_legs": 96,
+    "e2e_calls": 96
+  },
+  "evidence_boundaries": [
+    "event brackets may include host launch gaps",
+    "no target kernel symbols/default solution identity",
+    "one saved layer-0 input and one model workload/window",
+    "no clock/temperature/external-device-load telemetry"
+  ],
+  "artifact_sha256": {
+    "REPORT.md": "a6004d565baee779656f908ebb67f913bc4f67278497f70c3675baeac3af5617",
+    "audit/bootstrap.csv": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "audit/fixed.csv": "9e34a35c24e048a816b45f5b92c102560df62089dfe1fa3cba9892c327c1c8e8",
+    "audit/result.json": "ec1af17f4347142766d86e8216d2d406cd6f5282aa96a8b529178a71fb3c32eb",
+    "audit/rocblas-bench.log": "21fe2c1655ff55ef8ad9021b93d9ecd77b07a85be04c5b1d81386aeafffc2d03",
+    "audit/rocblas-trace.log": "2f65b726933a0f6d70e8263dad43bfaf77b77b15d73ede5e320a0c38fa96d6ac",
+    "audit/stderr.log": "0edd98ba6085dd728b49106a617c0a2036aa3b9589a25fc00df40c19b16905ca",
+    "audit/stdout.log": "87f4749a64a401d7e1fa4031da3bf367319de687a275da278d9bce73f3939c14",
+    "audit_review.json": "b843ff98b14b7d9a73800a1fc99e28aa94f639e41354d80e11170e2cbace850d",
+    "config.json": "a6e71adb4cec47f797bb81179ba5b2ba78f4b1767c22adb59ac346867e4e588e",
+    "measure/bootstrap.csv": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "measure/fixed.csv": "9e34a35c24e048a816b45f5b92c102560df62089dfe1fa3cba9892c327c1c8e8",
+    "measure/result.json": "6ecdaca600b26ef61b83fc033a833061ba19ba734924725e4718f0bd8754f7a5",
+    "measure/stderr.log": "0edd98ba6085dd728b49106a617c0a2036aa3b9589a25fc00df40c19b16905ca",
+    "measure/stdout.log": "c5a50a577005ff30891ba1831d959ff3fd8e9cd578a07e7d51a08225ea204540",
+    "metadata.json": "0f4d3e30461616f1bcae8e858f5b0aa6e6e46d49e4ade7e6b69095a9483d11aa",
+    "native_audit/native_outputs.pt": "d40042cd66515bfe158b1e59f5b1a76ebc72d00fc47acd3dd8fc10c61fec5bce",
+    "native_audit/result.json": "85f0c25403a180970785f3fb8a8659a77130198319d94bff9f5181ff02777f87",
+    "native_audit/rocblas-bench.log": "cc80bd22a5c2f54f3b2fee7d169e3b756d59de06cc16c08da6bfb03f4eb8d065",
+    "native_audit/rocblas-trace.log": "f84448c4016272ab7064aa8fcc542fcc44cb68b6968c2bafc71c4dbb57a43846",
+    "native_audit/stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native_audit/stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary.json": "c7a581f5a98828d82169355450ae1b26f6447c3c88c68169f8f8b9227778cf82"
+  },
+  "decision": "stop fixed-8880 + Python per-module Tunable scope direction; keep Default",
+  "remedies": [
+    "Default is the measured immediate remedy",
+    "Do not widen precision validation for this fixed candidate",
+    "A common native C++ entry can remove ctypes arity asymmetry if a separate kernel/API investigation is later justified",
+    "Any new candidate must first win a bounded native performance screen; only then consider a local compiled adapter and model ABBA"
+  ]
+}

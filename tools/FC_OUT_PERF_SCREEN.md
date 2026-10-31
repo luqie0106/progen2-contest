@@ -77,6 +77,11 @@ gaps. It is not a sum of pure kernel durations. The micro wall time includes
 event/timer instrumentation. CPU submission, device brackets and wall time
 overlap: **do not add them or subtract one from another to invent overhead**.
 This hot, single-layer-weight microbenchmark is not a model-wide speed estimate.
+The Python ctypes calls also marshal different arities (14 SGEMM arguments vs
+24 gemm_ex arguments). Native API submission therefore includes unequal FFI
+work, which may also contribute to event-bracket host gaps. Do not interpret
+its difference as pure library or GPU-kernel cost. A common compiled entry
+would be needed to remove that confound if a later native-only study is justified.
 
 ### Routing and preparation
 
