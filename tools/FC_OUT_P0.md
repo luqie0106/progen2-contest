@@ -78,3 +78,38 @@ cat "$task_p0_run/exit-codes.txt"
 
 Return that exact directory. No GEMM/algorithm is executed by this query; any
 indices remain type-level candidates until actual problem support is checked.
+
+## Continue after successful type enumeration (`enumerate.TGhpRH`)
+
+The target reported 589 f32 type-level candidates. To query only the captured
+M=8 problem, use the exact prior default-call directory, not a guessed parameter
+set or the latest directory. This mode reads the prior trace/bench/dispatch JSON,
+checks their agreement, and validates the target problem-query declaration.
+It allocates new contiguous FP32 buffers on gfx936, checks host scalar mode and
+atomics_allowed without changing either, and calls
+`rocblas_gemm_ex_get_solutions` twice (count/list). It does not run a GEMM,
+initialize matrix data, enable TunableOp, execute a candidate or measure time.
+
+```bash
+cd /root/progen2-contest
+git status
+git branch --show-current
+git pull --ff-only origin codex/fc-out-p0-diagnostics
+git rev-parse --short HEAD
+ls -lh tools/fc_out_p0_enumerate_types.py
+task_p0_observed=data/fc-out-p0/verify.OqHeTr
+ls -lh "$task_p0_observed/rocblas-trace.log" "$task_p0_observed/rocblas-bench.log" "$task_p0_observed/dispatch.json"
+task_p0_run=$(mktemp -d data/fc-out-p0/problem.XXXXXX)
+task_problem_rc=0
+python -B tools/fc_out_p0_enumerate_types.py --problem-run "$task_p0_observed" > "$task_p0_run/problem-solutions.json" 2> "$task_p0_run/problem-solutions.stderr" || task_problem_rc=$?
+printf 'problem_query_exit=%s\n' "$task_problem_rc" > "$task_p0_run/exit-codes.txt"
+printf 'P0 output: %s\n' "$task_p0_run"
+cat "$task_p0_run/exit-codes.txt"
+```
+
+If the original server capture was moved, replace `task_p0_observed` with its
+actual `verify.OqHeTr` location. Return the new printed directory. Indices from
+this query establish metadata support for the new buffers and the captured
+layout/scalars, not execution success, numerical agreement, the default
+selected solution or PyTorch Tunable backend adoption. Those remain separate
+verification gates, and R/A0/A1 must not start automatically.
