@@ -1,5 +1,9 @@
 # SDPA Math Q/K/V 连续化开销：可行性评审
 
+> **⚠️ 更正（依据 lcr 评审，2026-10-31）**：上一版「方案 B 让 SDPA 输入的形状/stride 逐项不变」**不成立**。
+> 重排 `qkv_proj` 输出后，Q/K/V 仍是完整 `(B,L,4608)` 投影输出的**子视图**，L 维步长是 **4608**；原路径在 `_split_heads` 复制后得到的是**独立连续**张量，L 维步长是 **1536**。两者 stride 不同（B8 decode 示例：`(1536,1536,96,1)` vs `(4608,4608,96,1)`）。
+> 因此「不会产生新复制、不会影响 BLAS」的推论作废。第 3、6.5、7 节已据此更正。方案 B 仍需按下方第 10 节的微基准流程验证。
+
 **范围**：仅做源码、Trace 与布局可行性分析。不实现新 Kernel、不修改集成方案、不运行服务器、不新增 Benchmark。
 **数据源**：
 - `profiles-rs` 采集（提交 `40c8d8c`，`load2_b8_l32_g256`，8 token，1 prefill + 7 decode，`record_shapes` 开启）
@@ -75,16 +79,18 @@ v3 报告写「648 次 copy_ 由 **SDPA Math 内部**对 Q/K/V 做连续化」�
 
 → **路线 A 的风险不可控，不建议优先。**
 
-### 路线 B：重排 `qkv_proj` 的输出布局（推荐）
-见 6.5。改后 SDPA 收到的张量**形状与 strides 完全不变**。
+### 路线 B：重排 `qkv_proj` 的输出布局
+见 6.5。
+
+**先纠正**：上一版写「改后 SDPA 收到的张量形状与 strides 完全不变」，**这是错的**。重排后 Q/K/V 是 `(B,L,4608)` 全投影输出的**子视图**，L 维步长为 **4608**；原路径复制后是独立连续张量，L 维步长 **1536**。
 
 | 问题 | 结论 | 等级 |
 |---|---|---|
-| 去掉复制后 bmm 入参是否变化？ | **不变**。`_split_heads` 仍输出连续 `(B,L,H,D)`，permute 后仍是同一非连续视图 | Inferred |
-| 是否产生新复制？ | **不会**（下游张量与现状逐项同形同 strides） | Inferred |
-| 是否导致 BLAS 降速？ | **不应**（bmm 看到的东西没变） | Inferred |
+| 去掉复制后 bmm 入参是否变化？ | **会**。`value`（不进 RoPE）会以 L-stride 4608 到达 SDPA，而非原来的 1536；`query`/`key` 因 RoPE 的 cat 重新分配而恢复连续 | Inferred |
+| 是否产生新复制？ | **Unknown**。更不规则的 stride 可能触发 SDPA/rocBLAS 内部 repack | Unknown |
+| 是否导致 BLAS 降速？ | **Unknown**。需要实测完整 QKV→split→RoPE→SDPA 路径 | Unknown |
 
-→ **路线 B 把第 3 项的不确定性基本消掉**，这是它优于路线 A 的核心原因。
+→ **路线 B 的不确定性并未消除**，必须按第 10 节微基准实测；它相对路线 A 的优势仅是「保留了 `_split_heads` 后 `(B,L,H,D)` 的连续语义」，而非「bmm 入参不变」。
 
 ---
 
@@ -181,13 +187,13 @@ qkv_proj 输出 (B, L, 4608) = [ q×8 = 1536 连续 ][ v×8 = 1536 连续 ][ k×
 | 项 | 结论 | 等级 |
 |---|---|---|
 | 可消除的复制 | 648 次（decode 567 + prefill 81） | Inferred |
-| 对 SDPA 输入的影响 | **形状、strides 逐项不变**（`_split_heads` 仍输出连续 `(B,L,H,D)`） | Inferred |
-| 数值一致性 | 仅置换 GEMM 输出列，每列 K 维求和顺序不变，**预期逐位一致** | Inferred |
+| 对 SDPA 输入的影响 | **会变**：`value`（不进 RoPE）以 L-stride 4608 到达 SDPA，而非 1536；`query`/`key` 经 RoPE cat 重新分配后恢复连续 | Inferred |
+| 数值一致性 | 仅置换 GEMM 输出列，每列 K 维求和顺序不变，**预期逐位一致**（但**不能提前宣称**，需按第 10 节记录首次分歧位置） | Inferred |
 | 实现风险 | 中：权重置换 + split 索引必须同时改对，错一处即全错 | — |
 | 需要验收 | 四负载完整一致率 + `same/total` 必须 100% | — |
 | 不涉及 | 不改 SDPA、不改 RoPE、不改 KV、不改 `_merge_heads` | Confirmed |
 
-**为什么它优于路线 A**：路线 A 靠改 reshape 绕开复制，会让 bmm 吃到更不规则的 strides（代价 Unknown）；方案 B 让 bmm 看到的东西**完全不变**，把不确定性去掉。
+**相对路线 A 的真实优势**：路线 B 保留了 `_split_heads` 后 `(B,L,H,D)` 的**连续语义**（靠 view），而路线 A 让张量 stride 更不规则。但两者最终到 SDPA 的 `value` 都非连续，代价仍需实测，**不能提前断定方案 B 无下游影响**。
 
 ---
 
@@ -199,21 +205,27 @@ qkv_proj 输出 (B, L, 4608) = [ q×8 = 1536 连续 ][ v×8 = 1536 连续 ][ k×
 | 2 | decode 阶段 SDPA Math 不产生额外 copy | **Inferred**（无匹配形状） |
 | 3 | 10.3 ms 是**全部 810 次 cat** 的总量，不是 KV 专属 | **Confirmed**（模块表实测） |
 | 4 | KV 专属时间未知 | **Unknown** |
-| 5 | 消除 648 次复制有两条路线；**路线 B（重排 qkv 输出）不改变 bmm 入参**，路线 A 会 | Inferred |
+| 5 | 消除 648 次复制有两条路线；**两条路线的下游 stride 都会变**，代价都需实测，不能提前断定无影响 | Inferred |
 | 6 | 81 次未归属 copy 只在 prefill，不影响 decode 评估 | **Confirmed**（形状 L=32） |
 | 7 | 不建议重复做 KV 预分配 | **Inferred** |
-| 8 | 方案 B 的数值影响应只有列置换，预期逐位一致 | **Inferred**（需四负载验收） |
+| 8 | 方案 B 的数值影响应只有列置换，预期逐位一致 | **Inferred**（需记录首次分歧位置，不提前宣称） |
 
-## 8. 建议的下一步（若要进入实现实验）
+## 8. 进入独立实验的执行计划（依据 lcr 指示）
 
-1. **先做单点微基准**（不碰模型）：构造 `_split_heads` 那两步 reshape，测「当前路径」vs「可 view 的替代路径」的耗时与 bmm 后续耗时。这一步能把第 3 项的 Unknown 变成 Confirmed。
-2. 若微基准显示有收益，再考虑在独立分支改 `_split_heads`，并用完整四负载一致率验收（预期逐位一致，因为只改布局）。
-3. **不要**先动 `qkv_proj` 的权重布局——风险最高、收益未证。
+1. **独立分支**构造真实形状的 QKV **交错布局**与**分组布局**，不修改 `main` / `integration/fp32-optimized`。
+2. 用 PyTorch 验证 `reshape` / `permute` 前后的 shape、stride、`storage alias`、数值一致性，明确哪些复制真正消失。
+3. 在 gfx936 上做小规模微基准，比较**完整** QKV 投影 → split → RoPE → SDPA 路径，不能只比较 reshape。
+4. 分别统计原路径与候选路径的 GPU copy kernel、cat kernel、其它新增 kernel、设备累计时间、无 Profiler 的 wall 时间。
+5. 验证权重行置换对 QKV 投影结果与最终 Attention 输出的影响；任何数值差异都记录首次出现的位置，**不提前宣称逐位一致**。
+6. 暂不做完整四负载 Benchmark，不合并集成分支，不修改现有 FP32 优化实现。
+
+**触发条件**：微基准证明「复制减少 + 整段 Attention 不退化」，才提交模型级方案 B 的实现与正式验收计划。
 
 ## 9. 本评审不能支持的结论
 
 - 不能给出 KV cat 的专属设备时间（缺按形状的时长数据）；
 - 不能断言消除 648 次复制会带来端到端收益；
 - 不能断言 rocBLAS `bmm` 对非连续 strides 的代价（无实测）；
+- 不能断言方案 B 让 SDPA 输入不变（已更正：`value` 的 L-stride 由 1536 → 4608）；
 - 不能把 8 token 短窗口当作完整 Benchmark；
 - 不能把本评审的 Inferred 结论当作实测事实引用。
