@@ -235,7 +235,7 @@ def summarise(rows):
     return out
 
 
-FOCUS_TARGETS = ("aten::contiguous", "aten::cat", "aten::addmm")
+FOCUS_TARGETS = ("aten::contiguous", "aten::clone", "aten::copy_", "aten::cat", "aten::addmm")
 
 
 def module_summary(rows, top=15):
