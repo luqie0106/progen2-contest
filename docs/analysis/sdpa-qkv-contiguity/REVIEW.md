@@ -1,0 +1,169 @@
+# SDPA Math Q/K/V 连续化开销：可行性评审
+
+**范围**：仅做源码、Trace 与布局可行性分析。不实现新 Kernel、不修改集成方案、不运行服务器、不新增 Benchmark。
+**数据源**：
+- `profiles-rs` 采集（提交 `40c8d8c`，`load2_b8_l32_g256`，8 token，1 prefill + 7 decode，`record_shapes` 开启）
+- `profiles-manual` / `short.MAyMLL` 采集（同提交，无形状）
+- `progen2/models/progen/modeling_progen.py`、`attention_core/core.py`（`40c8d8c`）
+
+**证据等级**：**Confirmed**（源码或实测直接支持）/ **Inferred**（由源码或形状唯一匹配推出，未直接实测）/ **Unknown**（缺数据）。
+
+---
+
+## 0. 先更正 v3 的一处归因
+
+v3 报告写「648 次 copy_ 由 **SDPA Math 内部**对 Q/K/V 做连续化」。**该归因作废**，正确来源是 `_split_heads` 的 reshape：
+
+- 实测形状 `[8, 1, 8, 2, 96]` 唯一对应 `(B, L, mp_num, n_head//mp_num, head_dim)` = `(8, 1, 8, 2, 96)`
+- 计数 `3 × 27 × 7 = 567`（decode）、`3 × 27 × 1 = 81`（prefill），恰为 Q/K/V 三份
+- SDPA Math 若复制，应出现 `[8,16,1,96]` 或三维 `[128,1,96]`，分类表中**不存在**
+
+**等级：Inferred**（形状唯一匹配 + 计数吻合；未直接看到 `_split_heads` 符号标注）。
+
+> 该更正把 648 次的优化位置从「SDPA 内部（不可控）」移到「上游 split/reshape（可控）」，是本轮最重要的结论。
+
+---
+
+## 1. Q/K/V 从投影到 QK/AV 的完整布局链路
+
+设 `B=batch, L=序列长, E=1536, H=16, D=96, mp_num=8`。
+
+| # | 步骤 | 形状 | 是否连续 | 是否复制 | 等级 |
+|---|---|---|---|---|---|
+| 1 | `qkv_proj(hidden)` | `(B, L, 4608)` | 连续 | 否（Linear 输出） | Confirmed |
+| 2 | `reshape(B,L,8,576)` | `(B, L, 8, 576)` | 连续 | 否（view） | Confirmed |
+| 3 | `split(...,192)` → q,v,k | 各 `(B, L, 8, 192)` | **非连续**（末维 192 < 步长 576） | 否（view） | Confirmed |
+| 4 | `_split_heads` 第一步 reshape | `(B, L, 8, 2, 96)` | 非连续 | 否（末维 view） | Inferred |
+| 5 | **`_split_heads` 第二步 reshape** | `(B, L, 16, 96)` | 新分配 | **是 → 648 次** | Inferred |
+| 6 | `value.permute(0,2,1,3)` | `(B, H, L, D)` | 非连续 | 否 | Confirmed |
+| 7 | RoPE：`k_rot/q_rot` 切片 | `(B, L, H, 48)` | 非连续 | 否 | Confirmed |
+| 8 | **RoPE `cat([rot, pass], -1)`** | `(B, L, H, 96)` | 新分配 | **是 → 432 次** | Confirmed |
+| 9 | `key/query.permute(0,2,1,3)` | `(B, H, L, D)` | 非连续 | 否 | Confirmed |
+| 10 | **KV `cat((past, new), -2)`** | `(B, H, past+L, D)` | 新分配 | **是 → 378 次** | Confirmed |
+| 11 | `F.scaled_dot_product_attention` | 入参 4D 非连续 | 非连续 | **否（decode 无额外 copy）** | Inferred |
+| 12 | `_merge_heads`：permute + contiguous | `(B, L, H, D)` | 新分配 | **是 → 27 次（仅 prefill）** | Confirmed |
+
+**关键观察**：进入 SDPA 时 Q/K/V 全是**非连续 4D 视图**（第 9、6 步），而 decode 阶段**没有**任何与之形状匹配的 copy。说明 SDPA Math 的 `bmm` 直接接受这些步长，不额外连续化。
+
+---
+
+## 2. 648 次 copy_ 的触发条件与可规避性
+
+| 问题 | 结论 | 等级 |
+|---|---|---|
+| 由 SDPA Math 内部完成？ | **否**。decode 无对应形状 copy；SDPA 直接吃非连续视图 | Inferred |
+| 由上游什么触发？ | `_split_heads` 第二步 reshape 合并 `(8, 2)` → `16`，跨步长不可 view | Inferred |
+| 能否通过上游布局调整避免？ | **可能**。把 `qkv_proj` 输出的分组顺序或 reshape 路径改成可直接 view 的布局 | Inferred |
+| 具体改法 | 见第 5 节三个候选 | — |
+
+**为什么第二步 reshape 必须复制**：合并 `shape=(8,2)`、`stride=(576,96)` 两维为 16 时，要求合并维步长 = 96，而 8 维实际步长是 576 ≠ 2×96=192，**无法 view**，PyTorch 回退到复制。
+
+---
+
+## 3. 即使去掉连续化，bmm 是否仍需要相同布局？
+
+| 问题 | 结论 | 等级 |
+|---|---|---|
+| QK/AV 的 `bmm` 是否必须连续输入？ | **不必**。decode 阶段当前就是非连续输入且无额外 copy | Inferred |
+| 去掉第 5 步复制后，bmm 入参布局会不会更差？ | **会变**：Q/K/V 将从连续 `(B,L,H,D)` 的 permute 变成直接非连续视图，strides 更不规则 | Inferred |
+| 是否会导致新的复制？ | **Unknown**。取决于 rocBLAS bmm 对 strides 的处理，需实测 | Unknown |
+| 是否会导致 BLAS 降速？ | **Unknown**。非连续 strides 可能触发内部 repack 或降速；本报告无数据 | Unknown |
+
+**结论**：这一步是本次评审最大的不确定项。**不能只看 copy 次数减少就判定收益**——必须实测端到端与 kernel 时间。
+
+---
+
+## 4. KV cache 378 次 cat 的时间复核
+
+| 问题 | 结论 | 等级 |
+|---|---|---|
+| 报告中的 **10.3 ms** 是 KV 专属吗？ | **不是**。模块表显示 `transformer.h.*.attn` 下 `aten::cat` **n=810，10351.0 µs**，是**全部 cat（RoPE + KV）**的总量 | **Confirmed**（模块表实测） |
+| KV 专属时间是多少？ | **Unknown**。需要按形状拆分后的逐事件时长；当前数据包只有计数，无按形状的时长 | Unknown |
+| 378 次 KV cat 占 cat 总数的比例 | 378 / 811 ≈ **46.6%** | Confirmed |
+
+**因此 v3 报告里把 10.3 ms 与「KV 最大搬运」并列是不严谨的**，已在报告 v4 中改为「全部 cat 合计 10.3 ms」。
+
+### 4.1 结合此前 KV 预分配实验的判断
+
+| 事实 | 含义 |
+|---|---|
+| KV 预分配实验（`feat/kv-cache-opt`、`exp/kv-rope`）此前**没有收益** | Confirmed（既有分支结论） |
+| KV cat 占全部 cat 的 46.6%，而全部 cat 合计 10.35 ms 设备时间 | Confirmed |
+| 全部 cat 占设备忙碌的比例 | 约 12.8%（10.35 / 80.9 ms） |
+
+**判断（Inferred）**：KV cat 即使全部消除，按设备时间估算上限约占总设备时间的 6%，而此前预分配实验已证明端到端无收益。**不建议重复做 KV 预分配**；若要做，应先解释此前无收益的原因（可能是 launch-bound 而非搬运-bound）。
+
+---
+
+## 5. 未归属的 81 次 copy_ 核对
+
+| 形状 | 次数 | 候选解释 | 等级 |
+|---|---:|---|---|
+| `[[8,16,32,96],…]` | 54 = 2×27 | prefill 阶段 `key`/`value` 的转置或 bmm 前置准备 | **Unknown**（候选，未证实） |
+| `[[8,16,96,32],…]` | 27 | prefill 阶段 `K^T` 布局 `(B,H,D,L)` | **Unknown**（候选，未证实） |
+
+- 两者**只出现在 prefill**（L=32 是 prefill 特征；decode 为 1）。
+- 与 decode 无关，**不影响本次 Q/K/V 连续化评估**。
+- **不强行归属**：若要坐实，需要 prefill 单步的 e2e 对照或调用点标记。
+
+---
+
+## 6. 候选优化方案评审
+
+### 6.1 可消除的复制
+
+| 目标 | 现状 | 候选手段 | 风险 |
+|---|---|---|---|
+| `_split_heads` reshape（648 次） | 5 步合并跨步长 | 改 `qkv_proj` 分组顺序 / 改 reshape 路径 | 见 6.4 |
+
+### 6.2 仅可迁移的复制
+
+| 目标 | 说明 |
+|---|---|
+| RoPE cat（432 次） | `cat([rot, pass], -1)` 是为「rotary 只作用于前 48 维」服务的；可考虑融合进旋转 kernel（`rope_fp32_fused` 已经做了旋转融合，但 cat 仍在 forward 里）。迁移到 kernel 内不等于消除。 |
+| KV cat（378 次） | 可迁移为预分配 + 直接写入；但见 4.1，端到端收益未被证明。 |
+
+### 6.3 必须保留的复制
+
+| 目标 | 理由 |
+|---|---|
+| `_merge_heads`（prefill 27 次） | permute + contiguous 是 attention 输出回到 `(B,L,E)` 的必要重排 |
+| 第 5 步之后的 K/V 视图 | bmm 需要 `(B,H,·,D)` 的语义布局，permute 本身是 view，无成本 |
+
+### 6.4 数值一致性风险
+
+| 改动 | 风险 | 等级 |
+|---|---|---|
+| 改 `_split_heads` 的 reshape 路径 | **若只改布局、不改数值顺序，则结果应逐位一致**（reshape/copy 不改数值） | Inferred |
+| 改 `qkv_proj` 的分组顺序 | **会改变权重解释**，必须同步改权重布局，属高危；需要完整四负载一致率验收 | Inferred |
+| 让 bmm 直接吃更不规则的 strides | 若 rocBLAS 内部 repack，可能引入不同的累加顺序 → **数值可能变化** | Unknown |
+
+> 关键：`_split_heads` 的 reshape 复制**本身不改数值**，消除它的风险主要在「新布局是否让 bmm 变慢或改变归约顺序」，而不是 copy 本身。
+
+---
+
+## 7. 结论汇总
+
+| # | 结论 | 等级 |
+|---|---|---|
+| 1 | 648 次 copy 来自 `_split_heads` 第二步 reshape，不是 SDPA Math | **Inferred**（形状唯一匹配 + 计数吻合） |
+| 2 | decode 阶段 SDPA Math 不产生额外 copy | **Inferred**（无匹配形状） |
+| 3 | 10.3 ms 是**全部 810 次 cat** 的总量，不是 KV 专属 | **Confirmed**（模块表实测） |
+| 4 | KV 专属时间未知 | **Unknown** |
+| 5 | 消除 648 次复制后 bmm 是否降速 / 产生新复制 | **Unknown**（需实测） |
+| 6 | 81 次未归属 copy 只在 prefill，不影响 decode 评估 | **Confirmed**（形状 L=32） |
+| 7 | 不建议重复做 KV 预分配 | **Inferred** |
+
+## 8. 建议的下一步（若要进入实现实验）
+
+1. **先做单点微基准**（不碰模型）：构造 `_split_heads` 那两步 reshape，测「当前路径」vs「可 view 的替代路径」的耗时与 bmm 后续耗时。这一步能把第 3 项的 Unknown 变成 Confirmed。
+2. 若微基准显示有收益，再考虑在独立分支改 `_split_heads`，并用完整四负载一致率验收（预期逐位一致，因为只改布局）。
+3. **不要**先动 `qkv_proj` 的权重布局——风险最高、收益未证。
+
+## 9. 本评审不能支持的结论
+
+- 不能给出 KV cat 的专属设备时间（缺按形状的时长数据）；
+- 不能断言消除 648 次复制会带来端到端收益；
+- 不能断言 rocBLAS `bmm` 对非连续 strides 的代价（无实测）；
+- 不能把 8 token 短窗口当作完整 Benchmark；
+- 不能把本评审的 Inferred 结论当作实测事实引用。

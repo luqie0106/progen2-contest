@@ -1,5 +1,11 @@
 # GPU Copy 归因（v3）：addmm / KV cat / RoPE / `_merge_heads`
 
+> **v4 更正（2026-10-31）**：本报告第 6 节把 648 次 `copy_` 归因为「**SDPA Math 内部**对 Q/K/V 连续化」，**该归因不成立**。
+> 实测形状 `[8,1,8,2,96]` 与计数 `3 × 27 × 7 = 567`（decode）/ `3 × 27 × 1 = 81`（prefill）唯一对应 **`_split_heads` 的第二步 reshape**（`(B,L,mp_num,H/mp_num,D)` → `(B,L,H,D)`，跨步长不可 view）。
+> 修正依据与后续可行性评审见 [`docs/analysis/sdpa-qkv-contiguity/REVIEW.md`](../sdpa-qkv-contiguity/REVIEW.md)。
+> 另：第 5 节引用的 **10.3 ms 是全部 810 次 cat 的总量**（模块表实测），**不是 KV 专属**；KV 专属时间目前 Unknown。
+> 第 5、6 节的形状判定本身（RoPE 432 / KV 378 / merge_heads 27）不受影响。
+
 > **v3 补充**：本轮用带 `--record-shapes` 的新采集，把 `aten::cat` 与 `aten::copy_` 的**调用点级归属**做实（第 5、6 节）。
 > 采样：`data/profiles-rs/20261031T053459Z-integration-fp32-optimized-7wplqy2t`，提交 `40c8d8c`，B8，8 token。
 
