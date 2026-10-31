@@ -112,8 +112,54 @@ def containing_ops(runtime_event, cpu):
             and op["ts"] + op.get("dur", 0) >= end]
 
 
+MODULE_PREFIX = "module::"
+
+
+def build_module_scopes(events):
+    """Collect module annotations recorded by the profiler's module scopes.
+
+    The trace stores them as ``module::<path> [ClassName]`` in user_annotation
+    (CPU range) and gpu_user_annotation (device range). Nothing is inferred if
+    the capture has no such events.
+    """
+    gpu, cpu = [], []
+    for event in events:
+        if event.get("cat") not in ("user_annotation", "gpu_user_annotation"):
+            continue
+        name = event.get("name") or ""
+        if not name.startswith(MODULE_PREFIX):
+            continue
+        start = event.get("ts", 0)
+        entry = {"start": start, "end": start + event.get("dur", 0),
+                 "name": name, "dur": event.get("dur", 0)}
+        (gpu if event.get("cat") == "gpu_user_annotation" else cpu).append(entry)
+    return gpu, cpu
+
+
+def innermost(scope_list, start, end):
+    """Smallest annotation covering the interval; ties are reported as ambiguous."""
+    candidates = [s for s in scope_list if s["start"] <= start and s["end"] >= end]
+    if not candidates:
+        return None, None
+    candidates.sort(key=lambda s: s["dur"])
+    best = candidates[0]
+    ambiguous = len(candidates) > 1 and candidates[1]["dur"] == best["dur"]
+    return best["name"], ("B" if ambiguous else "A")
+
+
+def module_group(name):
+    """Collapse per-layer indices so layers can be summed; keep the module path."""
+    if not name:
+        return None
+    path = name[len(MODULE_PREFIX):] if name.startswith(MODULE_PREFIX) else name
+    path = path.split(" [")[0]
+    parts = ["*" if p.isdigit() else p for p in path.split(".")]
+    return ".".join(parts)
+
+
 def attribute(events):
     runtime, cpu = build_index(events)
+    module_gpu, module_cpu = build_module_scopes(events)
     devices = [e for e in events
                if e.get("cat") in DEVICE_CATEGORIES and e.get("ph") == "X"]
     devices.sort(key=lambda e: e["ts"])
@@ -135,8 +181,16 @@ def attribute(events):
             "direct_aten": None,
             "containing_ops": "",
             "evidence": "C",
+            "module_path": None,
+            "module_evidence": "none",
             "input_dims": shapes_of(event) or "Unknown",
         }
+        start, end = event["ts"], event["ts"] + event.get("dur", 0)
+        # Module scope: the device-side annotation is authoritative; the CPU range
+        # around the launching call is only a fallback and is graded lower.
+        name, grade = innermost(module_gpu, start, end)
+        if name:
+            row["module_path"], row["module_evidence"] = name, "gpu-" + grade
         if len(links) == 1:
             runtime_event = links[0]
             row["runtime_name"] = runtime_event.get("name")
@@ -149,6 +203,13 @@ def attribute(events):
                 row["evidence"] = "A"
             else:
                 row["evidence"] = "B"
+            if not name:
+                cpu_name, cpu_grade = innermost(
+                    module_cpu, runtime_event["ts"],
+                    runtime_event["ts"] + runtime_event.get("dur", 0))
+                if cpu_name:
+                    row["module_path"] = cpu_name
+                    row["module_evidence"] = "cpu-" + cpu_grade
         elif len(links) > 1:
             row["evidence"] = "B"
             row["runtime_name"] = "|".join(link.get("name", "?") for link in links)
@@ -175,6 +236,26 @@ def summarise(rows):
 
 
 FOCUS_TARGETS = ("aten::contiguous", "aten::cat", "aten::addmm")
+
+
+def module_summary(rows, top=15):
+    """Device work grouped by module path, keeping category and operator separate."""
+    buckets = collections.defaultdict(lambda: {"count": 0, "dur_us": 0.0, "grades": set()})
+    for row in rows:
+        group = module_group(row["module_path"]) or "no-module-scope"
+        key = (group, row["category"], row["direct_aten"] or "unresolved")
+        bucket = buckets[key]
+        bucket["count"] += 1
+        bucket["dur_us"] += row["dur_us"]
+        bucket["grades"].add(row["module_evidence"])
+    out = []
+    for (group, category, aten), bucket in buckets.items():
+        grades = sorted(g for g in bucket["grades"] if g != "none")
+        out.append({"module_group": group, "category": category, "direct_aten": aten,
+                    "count": bucket["count"], "dur_us": round(bucket["dur_us"], 3),
+                    "module_evidence": "".join(grades) or "none"})
+    out.sort(key=lambda r: -r["dur_us"])
+    return out[:top]
 
 
 def focus_summary(rows, targets=FOCUS_TARGETS):
@@ -258,9 +339,13 @@ def analyse_archive(path, out_dir, trace_patterns=None):
         events = json.loads(raw).get("traceEvents", [])
         rows = attribute(events)
         summary = summarise(rows)
+        covered = sum(1 for r in rows if r["module_path"])
+        modules = module_summary(rows)
         entry = {"trace": member_name, "trace_sha256": sha256_bytes(raw),
                  "device_events": len(rows), "summary": summary,
                  "focus": focus_summary(rows),
+                 "modules": modules,
+                 "module_coverage": round(covered / len(rows), 4) if rows else 0.0,
                  "conclusion": scoped_conclusion(summary),
                  "shape_available": any(r["input_dims"] != "Unknown" for r in rows)}
         report["traces"].append(entry)
@@ -270,11 +355,17 @@ def analyse_archive(path, out_dir, trace_patterns=None):
             writer = csv.DictWriter(fh, fieldnames=list(rows[0]) if rows else ["category"])
             writer.writeheader()
             writer.writerows(rows)
-        print(f"{stem}: {len(rows)} device events, shapes recorded={entry['shape_available']}")
+        print(f"{stem}: {len(rows)} device events, shapes recorded={entry['shape_available']}, "
+              f"module coverage={entry['module_coverage']:.1%}")
         for target, data in entry["focus"].items():
             print(f"  {target:<20} events={data['device_events']:<5} "
                   f"gpu_memcpy={data['gpu_memcpy_events']:<4} "
                   f"grades={data['grades']}  {data['by_category_direction']}")
+        print("  --- top module groups by device time ---")
+        for row in modules[:8]:
+            print(f"  {row['module_group'][:44]:<44} {row['category']:<10} "
+                  f"{row['direct_aten']:<20} n={row['count']:<5} "
+                  f"{row['dur_us']:>10.1f}us  {row['module_evidence'] or '-'}")
         for line in entry["conclusion"]:
             print("  " + line)
     (out_dir / "attribution.json").write_text(
