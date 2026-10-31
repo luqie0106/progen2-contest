@@ -76,7 +76,12 @@ def direction_of(runtime_name, event):
 
 
 def shapes_of(event):
-    """Return the recorded shapes, or None. Never infer from source."""
+    """Return the recorded shapes, or None. Never infer from source.
+
+    ``torch.profiler`` with ``record_shapes=True`` stores ``Input Dims`` on the
+    CPU operator (``cpu_op``), not on the device kernel. This helper therefore
+    works on whichever event carries the field.
+    """
     args = event.get("args") or {}
     dims = args.get("Input Dims")
     if dims is None:
@@ -202,6 +207,10 @@ def attribute(events):
                 direct_aten_op = ops[0]
                 row["direct_aten"] = ops[0].get("name")
                 row["evidence"] = "A"
+                # Input Dims live on the operator, not the device event; prefer it.
+                op_dims = shapes_of(direct_aten_op)
+                if op_dims is not None:
+                    row["input_dims"] = op_dims
             else:
                 row["evidence"] = "B"
         elif len(links) > 1:
