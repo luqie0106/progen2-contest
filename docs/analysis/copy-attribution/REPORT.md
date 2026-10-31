@@ -1,10 +1,13 @@
-# GPU Copy 归因（v2）：addmm / KV cat / `_merge_heads`
+# GPU Copy 归因（v3）：addmm / KV cat / RoPE / `_merge_heads`
+
+> **v3 补充**：本轮用带 `--record-shapes` 的新采集，把 `aten::cat` 与 `aten::copy_` 的**调用点级归属**做实（第 5、6 节）。
+> 采样：`data/profiles-rs/20261031T053459Z-integration-fp32-optimized-7wplqy2t`，提交 `40c8d8c`，B8，8 token。
 
 > **v2 更正说明**：v1 断言「`aten::addmm` 下 1104 条设备活动全部是 GEMM kernel、不存在 copy」，该结论已作废。
 > 原因：v1 只按事件类别（`kernel` / `gpu_memcpy`）分类，**从未读取 kernel 符号名**。lcr 指出的 copy 是**符号分类**而非 `gpu_memcpy`，v1 的口径看不见它。
 > v2 补上符号枚举后确认：`aten::addmm` 名下确有 **440 个 copy 符号内核，合计 2.348 ms**，与 lcr 的数字完全一致。
 
-分析对象：`fp32-integrated-profile/short.MAyMLL`，提交 `40c8d8c`，负载 `load1_b1_l32_g256` 与 `load2_b8_l32_g256`，`--profile-tokens 8`。
+分析对象（v2 部分）：`fp32-integrated-profile/short.MAyMLL`，提交 `40c8d8c`，负载 `load1_b1_l32_g256` 与 `load2_b8_l32_g256`，`--profile-tokens 8`。
 采集特点：**`module coverage = 0.0%`**（`main/` 那次未启用 module scopes，`modules/` 那次未导出 trace）；**`record_shapes` 关闭**，全部事件 `input_dims = Unknown`。
 方法：`tools/attribute_copies.py`，`correlation → cuda_runtime → cpu_op`，并逐条枚举 kernel 符号名（不做名称归类）。
 
@@ -15,9 +18,10 @@
 1. **`aten::addmm` 下确实存在 copy 符号内核**：B8 为 **440 个 `elementwise_kernel<128,2,gpu_kernel_impl>`，合计 2348.3 µs**；另有 **224 个 `Cijk_S`**。两个数字与 lcr 引用的 440 / 2.348 ms / 224 完全吻合。
 2. **B1 与 B8 的机制不同**：B1 下 `addmm` 关联 **385 个 `Memcpy DtoD`（966.1 µs）**，而 `elementwise_kernel` 只有 55 个；B8 下 `DtoD` 为 0、`elementwise_kernel` 为 440。**只按 memcpy 统计会在两个 batch 上得出相反结论。**
 3. **计数自洽**：`440 = 432 + 8`（432 = 27 层 × 8 次前向 × 2 个投影，8 = `lm_head`）；`Cijk_S 224 = 216 + 8`。即**每个 `addmm` 调用配 1 个 GEMM 内核 + 1 个逐元素内核**。
-4. **「这 440 个在复制什么」只能推断到「bias 广播写输出」这一层**：库层旁证是 `rocblas_sgemm(..., beta=1, ...)`，beta=1 要求 C 预装 bias。但**trace 没有形状、没有数据值，不能证明**。
-5. `aten::cat` 的 811 次全部是 `CatArrayBatchedCopy`（3 个模板实例），合计 10.31 ms；`aten::copy_` 的 756 次全部是 `elementwise_kernel`（3432.2 µs）。
-6. **`aten::copy_` 与 `aten::addmm` 下的逐元素内核是同一个符号**，因此符号无法区分用途，只能靠 ATen 父算子区分。
+4. **「这 440 个在复制什么」只能推断到「bias 广播写输出」这一层**：库层旁证是 `rocblas_sgemm(..., beta=1, ...)`，beta=1 要求 C 预装 bias。**trace 有形状后仍无数据值，此条维持在推断级。**
+5. **【v3】`aten::cat` 已按形状确定调用点**：811 次 = **RoPE 432**（decode 378 + prefill 54，inner 维 48）+ **KV cache 378**（past 从 32 递增到 38，inner 维 96）+ 其它 1。
+6. **【v3】内核符号变体与调用点不对应**：RoPE/KV 是 432/378，而模板变体是 486/324。按符号名映射会得出错误结论，本轮改用 `Input Dims` 判定。
+7. **【v3】`aten::copy_` 的主力是 SDPA Math 的 Q/K/V 连续化（648/758 = 85%）**，`_merge_heads().contiguous()` 只在 prefill 出现 27 次。**v2 关于「每层每步 4 次 copy（含 `_merge_heads`）」的假设不成立。**
 
 ---
 
@@ -95,31 +99,71 @@ rocblas_sgemm,T,N,1536,8,6144,1,...,1,...
 
 `Cijk_S` 的作用同理：只能记录它是 Tensile 家族辅助内核、216+8 次，**trace 无法证明其语义**。
 
-## 5. KV cat 的细分
+## 5. `aten::cat` 调用点归因 —— 已确定（v3）
 
-`aten::cat` 811 次，全部 `kernel`，无 memcpy：
+判定依据是 `record_shapes` 记录的 `Input Dims`，不是内核符号名。采样：`data/profiles-rs/20261031T053459Z-integration-fp32-optimized-7wplqy2t`，提交 `40c8d8c`，B8，8 token（1 prefill + 7 decode）。
 
-| 符号 | 次数 | B8 时间 |
-|---|---:|---:|
-| `at::native::(anonymous namespace)::CatArrayBatchedCopy`（实例 A） | 486 | 5905.9 µs |
-| `CatArrayBatchedCopy`（实例 B） | 324 | 4391.5 µs |
-| `CatArrayBatchedCopy`（实例 C） | 1 | 7.5 µs |
-| 合计 | **811** | **10305.0 µs** |
+`aten::cat` 的参数是 `(Tensor[] tensors, int dim)`，`Input Dims` 按参数记录，第二项 `[]` 是整数 `dim`。
 
-**能说的**：KV 拼接走的是专用 `CatArrayBatchedCopy` 内核，是 kernel 而非 memcpy，B8 下占设备时间约 12.7%。
-**不能说的**：811 次里有多少属于 KV cache、多少属于 RoPE 或其他拼接路径。原因有二——该采集 `module coverage = 0%`，且无形状；仅凭模块作用域或计数都定不了。三个模板实例化（486/324/1）提示存在不同形状/参数的 cat，但**无法映射到具体调用点**。
+| Input Dims（arg0） | 次数 | 判定 |
+|---|---:|---|
+| `[[8,1,16,48],[8,1,16,48]]` | **378** | **RoPE 拼接，decode**（seq=1，沿 dim=-1 拼成 96） |
+| `[[8,32,16,48],[8,32,16,48]]` | **54** | **RoPE 拼接，prefill**（seq=32） |
+| `[[8,16,32,96],[8,16,1,96]]` | 54 | **KV cache，decode 第 1 步**（past=32） |
+| `[[8,16,33,96],[8,16,1,96]]` … `[[8,16,38,96],[8,16,1,96]]` | 54 × 6 | **KV cache**，past=33…38 |
+| `[[8,1],…]`（8 个 (8,1)） | 1 | 其它 |
+| 合计 | **811** | |
 
-## 6. `aten::copy_` 的细分
+```
+RoPE = 378（decode）+ 54（prefill）= 432
+KV   = 378（7 个 decode 步 × 2 × 27 层）
+其它 = 1
+```
 
-| 符号 | 次数 | B8 时间 |
-|---|---:|---:|
-| `at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl...>` | 756 | 3432.2 µs |
-| `Memcpy DtoH` | 1 | 26.5 µs |
-| `Memcpy HtoD` | 1 | 2.2 µs |
+KV 的形状 `[[8,16,N,96],[8,16,1,96]]` 中 `N` 从 32 递增到 38，**历史长度逐步增长**，与 `torch.cat((past_key, key), dim=-2)` 完全一致。RoPE 的 `[8,T,16,48]` 两半各 48 拼成 96，与 `torch.cat([k_rot, k_pass], dim=-1)` 一致。
 
-**关键限制**：`aten::copy_` 下的这个符号与 `aten::addmm` 下的 440 个是**完全相同的符号**。说明它是 PyTorch 的通用逐元素包装（`gpu_kernel_impl`），**符号本身不能区分「bias 广播」「contiguous 复制」或其他用途**，只能靠 ATen 父算子区分。
+### 5.1 内核符号变体与调用点**不对应**（重要）
 
-因此 `_merge_heads().contiguous()` 的归属仍无法确认：`aten::contiguous`、`aten::clone` 在本采集中都**没有**直接关联的设备活动，756 次 `copy_` 也没有模块作用域可回溯。**v1 报告已声明这一点，v2 维持该结论。**
+| 项 | 次数 |
+|---|---:|
+| RoPE cat | **432** |
+| KV cat | **378** |
+| `CatArrayBatchedCopy<4u,4,64,64>`（非 contig） | **486** |
+| `CatArrayBatchedCopy_contig<4u,4,128,1>` | **324** |
+
+**432/378 与 486/324 对不上。** 两个模板变体是按连续性/尺寸等其它因素实例化的，**不是按「RoPE vs KV」区分的**。
+
+> 因此如果按内核符号名去映射调用点，会得出错误结论。本报告改用 `Input Dims` 判定，符号名只用于确认「是 kernel 而非 memcpy」。
+
+## 6. `aten::copy_` 调用点归因 —— 已确定（v3）
+
+同一采样、同一依据：
+
+| Input Dims | 次数 | 判定 |
+|---|---:|---|
+| `[[8,1,8,2,96],…]` | **567 = 3 × 189** | **SDPA Math 内部对 Q/K/V 做 contiguous，decode**（3 份/层/步） |
+| `[[8,32,8,2,96],…]` | **81 = 3 × 27** | 同上，prefill |
+| `[[8,16,32,96],…]` | 54 = 2 × 27 | prefill 阶段 KV 相关（**待定**） |
+| `[[8,16,96,32],…]` | 27 | prefill 的 permute 源布局 |
+| `[[8,32,16,96],…]` | 27 | **prefill 的 `_merge_heads().contiguous()`** |
+| `[[8,32]]` / `[[8,8]]` | 各 1 | 杂项 |
+| 合计 | **758** | |
+
+```
+SDPA Q/K/V 连续化 = 567 + 81 = 648（占 85%）
+其余                        = 110
+```
+
+### 6.1 修正 v2 的假设
+
+v2 曾推测「756 = Q/K/V(3) + `_merge_heads`(1) = 每层每步 4 次」。**该假设不成立**：
+
+- 实际是 `3 × 189` 的**五维**形状 `[8,1,8,2,96]`，即 Q/K/V 三份，**decode 阶段没有 `_merge_heads` 的 copy**；
+- `_merge_heads().contiguous()` 只在 **prefill 出现 27 次**（`[8,32,16,96]`）。
+
+**结论：`_merge_heads` 不是 decode 阶段的主要搬运来源，其调查优先级应下调。**
+
+（`aten::contiguous`、`aten::clone` 在本采集仍**没有**直接关联的设备活动；实际搬运统一显示为 `aten::copy_` 下的 `direct_copy_kernel_cuda`。）
 
 ## 7. `fc_out` / `fc_in` 的计数问题（P0-2）—— 已解决，但先纠正一个口径
 
@@ -170,29 +214,50 @@ lm_head =   8 GEMM +   8 copy +   8 Cijk_S    =  24
 ## 8. 本报告不能支持的结论
 
 - 不能把任何数字外推到其他采集、其他分支或其他 batch；
-- 不能给出 tensor 形状或 stride（`record_shapes` 关闭，全部 `Unknown`，未用源码推导值代替）；
+- 不能给出 stride（`record_shapes` 只记录 `Input Dims`，不记录 stride）；v2 部分（`short.MAyMLL` 采集）完全没有形状，全部 `Unknown`；
 - 不能证明 440 个逐元素内核就是 bias 广播（只是与 `beta=1` 和计数结构相符的最可能解释）；
-- 不能证明 `Cijk_S` 的语义，也不能确定它在 `fc_out`/`lm_head` 出现而 `fc_in` 不出现的触发条件（缺形状/数值）；
-- 不能把 811 次 cat 全部归为 KV cache，也不能把 756 次 copy_ 归为 `_merge_heads`；
+- 不能证明 `Cijk_S` 的语义，也不能确定它在 `fc_out`/`lm_head` 出现而 `fc_in` 不出现的触发条件；
+- **【v3】cat 与 copy_ 的调用点归属只对本次 `profiles-rs` 采集成立**；`short.MAyMLL` 采集没有形状，无法用同一方法复核；
+- **【v3】`[[8,16,32,96]] × 54` 与 `[[8,16,96,32]] × 27` 这两组 copy_ 的语义仍是待定项**，未并入任何结论；
 - 不能把 8 token 的短窗口当作完整 Benchmark。
 
 ## 9. 复现
 
 ```bash
-# 归因（纯 CPU，不需要 torch）
+# v2 部分：归因（纯 CPU，不需要 torch）
 python tools/attribute_copies.py <short.MAyMLL 目录> --output out/attr-fp32-integrated
+
+# v3 部分：带形状的采集 + 归因
+#   采集（约 2 分钟，占 DCU）：
+#   python -u tools/profile_inference.py --submission rope_fp32_fused_mlp \
+#     --load load2_b8_l32_g256 --profile-tokens 8 --activities cpu+cuda \
+#     --trace --module-scopes --record-shapes --output-root data/profiles-rs
+python tools/attribute_copies.py data/profiles-rs --output out/attr-rs
 ```
 
 产物：`attribution.json`（含 `pairs`：`direct_aten × module_group × kernel_name` 的完整枚举）与 `<trace>-events.csv`（逐事件：category、correlation、External id、ts、dur、direction、direct_aten、module_path、evidence、input_dims）。
 
+按 `input_dims` 聚合 cat / copy_ 的调用点：
+
+```bash
+python -c "import csv,glob,collections; f=glob.glob('out/attr-rs/*-events.csv')[0]; c=collections.Counter(); [c.update([(r['direct_aten'], r['input_dims'])]) for r in csv.DictReader(open(f)) if r['direct_aten'] in ('aten::cat','aten::copy_')]; [print(k[0],'|',k[1],'| x',v) for k,v in c.most_common()]"
+```
+
 ## 10. 建议的下一步（按优先级）
 
-| 优先级 | 工作 | 需要的条件 |
+| 优先级 | 工作 | 状态 |
 |---|---|---|
-| P0 | 确认 440 个逐元素内核是否为 bias 广播 | 一次开 `record_shapes` 的采集，或对比 `bias=None` 的同一形状调用 |
-| P0 | 解释 `fc_out` / `fc_in` 拆分 | 一次 **同时**导出 trace 与 module scopes 的采集 |
-| P1 | 把 cat 拆到 KV / RoPE | 同上（模块作用域），或在源码中为调用点加 `record_function` |
-| P1 | 把 copy_ 拆到 `_merge_heads` | 同上 |
+| ~~P0~~ | ~~确认 440 个逐元素内核是否为 bias 广播~~ | 仍为强旁证；要坐实需固定输入/固定历史下的对照，或 `bias=None` 的同一形状微基准 |
+| ~~P0~~ | ~~解释 `fc_out` / `fc_in` 拆分~~ | **已完成**（第 7 节）：差异全部来自 `Cijk_S` |
+| ~~P1~~ | ~~把 cat 拆到 KV / RoPE~~ | **已完成**（第 5 节）：RoPE 432 / KV 378 |
+| ~~P1~~ | ~~把 copy_ 拆到 `_merge_heads`~~ | **已完成**（第 6 节）：`_merge_heads` 仅在 prefill 27 次，不是 decode 主力 |
+| **新 P1** | SDPA Math 的 Q/K/V 连续化占 copy_ 的 85%（648/758） | 值得单独立项：`qkv_layout` 或让 Q/K/V 天然连续 |
 | P2 | 单变量消融验证端到端收益 | 归因确认后再做 |
 
-前三项都只需要**一次带 `--module-scopes --trace` 且开启 `record_shapes` 的短采集**，不必重跑完整 Benchmark。
+**对优化方向的直接含义**：
+
+| 发现 | 含义 |
+|---|---|
+| KV cat = 378 次 / 10.3 ms | 仍是单项最大搬运，KV 预分配/直接写入仍值得做 |
+| SDPA Math Q/K/V 连续化 = 648 次 | **新的优化靶点**，比 `_merge_heads` 重要得多 |
+| `_merge_heads` 仅 prefill 27 次 | 调查优先级下调 |
