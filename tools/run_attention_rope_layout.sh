@@ -2,7 +2,10 @@
 # Run on HIP only after this feature branch is explicitly synchronized.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-test "$(git branch --show-current)" = codex/attention-rope-layout
+case "$(git branch --show-current)" in
+    codex/attention-rope-layout|exp/fp32-attention-rope) ;;
+    *) echo "Run on codex/attention-rope-layout or exp/fp32-attention-rope"; exit 1 ;;
+esac
 mkdir -p data/attention-rope-layout
 run=$(mktemp -d "$PWD/data/attention-rope-layout/pair.XXXXXX")
 echo "Results: $run"
