@@ -120,7 +120,10 @@ def attention_inputs(x, weight, layout, kv=None, offset=0, rotary=48,
     else:
         q, v, k = split_heads_grouped(qkv, n_head, dim_head)
 
-    sin, cos = fixed_pos_embedding(rotary, x.shape[1], offset, x.device)
+    # The table is indexed absolutely: apply_rotary slices [offset:offset+L],
+    # so it needs offset + L rows or the decode slice (offset=prefill len)
+    # comes back empty and the cat below sees mismatched last dims.
+    sin, cos = fixed_pos_embedding(rotary, offset + x.shape[1], 0, x.device)
     q = rotary_cat(apply_rotary(q[..., :rotary], sin, cos, offset), q, rotary)
     k = rotary_cat(apply_rotary(k[..., :rotary], sin, cos, offset), k, rotary)
 
@@ -182,6 +185,7 @@ BUCKET_RULES = (
     ("copy", ("copy", "memcpy")),
     ("softmax", ("softmax",)),
     ("gemm", ("gemm", "cijk", "blas")),
+    ("elementwise", ("elementwise",)),
 )
 
 
@@ -207,10 +211,12 @@ def profile_breakdown(fn, device, iters=5):
 
     stats = collections.defaultdict(lambda: {"count": 0, "us": 0.0})
     per_kernel = []
+    total_us = 0.0
     for e in prof.key_averages():
         label = bucket_of(e.key)
         stats[label]["count"] += e.count
         stats[label]["us"] += e.self_device_time_total
+        total_us += e.self_device_time_total
         per_kernel.append((e.self_device_time_total, e.count, e.key))
 
     for s in stats.values():
@@ -218,7 +224,7 @@ def profile_breakdown(fn, device, iters=5):
         s["us"] /= iters
     per_kernel.sort(key=lambda r: r[0], reverse=True)
     top = [(us / iters, cnt / iters, key) for us, cnt, key in per_kernel[:8]]
-    return stats, top
+    return stats, top, total_us / iters
 
 
 def describe(name, t):
@@ -316,11 +322,12 @@ def main():
                 return forward(x, weight, layout, causal_kv, offset, R, H, D, mp_num)
 
             with torch.inference_mode():
-                stats, top = profile_breakdown(run, device, args.profile_iters)
+                stats, top, total_us = profile_breakdown(run, device, args.profile_iters)
             parts = [f"{name}={stats[name]['count']:.0f}x/{stats[name]['us'] / 1000:.3f}ms"
-                     for name in ("copy", "cat", "gemm", "softmax", "other")
+                     for name in ("copy", "cat", "gemm", "softmax", "elementwise", "other")
                      if name in stats]
-            print(f"  {layout:<12} " + "  ".join(parts), flush=True)
+            print(f"  {layout:<12} " + "  ".join(parts)
+                  + f"  | total={total_us / 1000:.3f}ms", flush=True)
             for us, cnt, key in top:
                 print(f"      {us / 1000:>8.3f} ms  {cnt:>6.1f}x  {key[:88]}", flush=True)
 
