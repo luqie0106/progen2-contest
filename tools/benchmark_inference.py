@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 from datetime import datetime, timezone
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -45,6 +46,8 @@ def main():
     parser.add_argument("--repeat", type=positive, default=1, help="Measured calls per workload (default: 1)")
     parser.add_argument("--load", action="append", help="Load ID; repeat to select several (default: all)")
     parser.add_argument("--output-root", default=str(ROOT / "data" / "benchmarks"))
+    parser.add_argument("--measurement-timestamps", action="store_true",
+                        help="Record UTC measurement boundaries outside the existing timed interval")
     args = parser.parse_args()
     contest.configure_runtime()
     import torch
@@ -112,10 +115,16 @@ def main():
                     solution.reset()
                 contest.synchronize(device, torch)
                 ticket = recorder.begin(load_id, 'measured', index + 1)
+                if args.measurement_timestamps:
+                    print(f"MEASURE_BEGIN pid={os.getpid()} load={load_id} iteration={index + 1} utc={datetime.now(timezone.utc).isoformat()}", flush=True)
+                    measurement_started_utc = datetime.now(timezone.utc).isoformat()
                 start = time.perf_counter()
                 outputs = solution.generate(load["prefixes"], tokens)
                 contest.synchronize(device, torch)
                 elapsed = time.perf_counter() - start
+                if args.measurement_timestamps:
+                    measurement_finished_utc = datetime.now(timezone.utc).isoformat()
+                    print(f"MEASURE_END pid={os.getpid()} load={load_id} iteration={index + 1} utc={measurement_finished_utc} time_s={elapsed:.9f}", flush=True)
                 outputs = contest.validate_outputs(outputs, batch, tokens)
                 same = sum(a == b for actual, expected in zip(outputs, reference) for a, b in zip(actual, expected))
                 total = batch * tokens
@@ -123,6 +132,9 @@ def main():
                 row["runs"].append({"iteration": index + 1, "time_s": elapsed, "same": same,
                                     "total": total, "consistency_rate": same / total, "exact_match": same == total,
                                     "compile": compile_record})
+                if args.measurement_timestamps:
+                    row['runs'][-1].update(pid=os.getpid(), started_utc=measurement_started_utc,
+                                           finished_utc=measurement_finished_utc)
                 result['compile_recording'] = recorder.summary()
                 save()
                 print(f"[{load_id}] run {index + 1}: {elapsed:.6f}s, same={same}/{total}, consistency={100 * same / total:.2f}%", flush=True)
