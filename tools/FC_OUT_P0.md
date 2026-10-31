@@ -1,8 +1,10 @@
 # fc_out P0 diagnostics
 
 Diagnostic scripts live in `tools/`; generated logs live in the ignored
-`data/fc-out-p0/`. They do not modify model/runtime code, select a GEMM solution,
-run tuning, compile dependencies, profile, benchmark or run the full model.
+`data/fc-out-p0/`. Inventory and metadata modes inspect capabilities; opt-in
+control modes request one fixed, previously supported solution. All modes
+preserve model/runtime code and avoid automatic tuning/search, dependency
+compilation, profiling, performance timing and full-model tests.
 
 `run_fc_out_p0.sh --inventory` reads DTK ELF exports, target declarations and
 PyTorch introspection. `--verify` performs metadata-only f32 solution enumeration
