@@ -62,14 +62,29 @@ v3 报告写「648 次 copy_ 由 **SDPA Math 内部**对 Q/K/V 做连续化」�
 
 ## 3. 即使去掉连续化，bmm 是否仍需要相同布局？
 
+**这里要分两个方向**：消除 648 次复制有两条路，它们对 bmm 的影响完全不同。
+
+### 路线 A：改 reshape 路径（保留交错的 qkv 布局）
+让 `_split_heads` 用别的 reshape/permute 组合绕开复制。
+
 | 问题 | 结论 | 等级 |
 |---|---|---|
-| QK/AV 的 `bmm` 是否必须连续输入？ | **不必**。decode 阶段当前就是非连续输入且无额外 copy | Inferred |
-| 去掉第 5 步复制后，bmm 入参布局会不会更差？ | **会变**：Q/K/V 将从连续 `(B,L,H,D)` 的 permute 变成直接非连续视图，strides 更不规则 | Inferred |
-| 是否会导致新的复制？ | **Unknown**。取决于 rocBLAS bmm 对 strides 的处理，需实测 | Unknown |
-| 是否会导致 BLAS 降速？ | **Unknown**。非连续 strides 可能触发内部 repack 或降速；本报告无数据 | Unknown |
+| QK/AV 的 `bmm` 是否必须连续输入？ | **不必**。decode 当前就是非连续输入且无额外 copy | Inferred |
+| 去掉复制后 bmm 入参布局会不会变差？ | **会**：strides 将更不规则 | Inferred |
+| 是否导致新复制或 BLAS 降速？ | **Unknown**，取决于 rocBLAS 对 strides 的处理 | Unknown |
 
-**结论**：这一步是本次评审最大的不确定项。**不能只看 copy 次数减少就判定收益**——必须实测端到端与 kernel 时间。
+→ **路线 A 的风险不可控，不建议优先。**
+
+### 路线 B：重排 `qkv_proj` 的输出布局（推荐）
+见 6.5。改后 SDPA 收到的张量**形状与 strides 完全不变**。
+
+| 问题 | 结论 | 等级 |
+|---|---|---|
+| 去掉复制后 bmm 入参是否变化？ | **不变**。`_split_heads` 仍输出连续 `(B,L,H,D)`，permute 后仍是同一非连续视图 | Inferred |
+| 是否产生新复制？ | **不会**（下游张量与现状逐项同形同 strides） | Inferred |
+| 是否导致 BLAS 降速？ | **不应**（bmm 看到的东西没变） | Inferred |
+
+→ **路线 B 把第 3 项的不确定性基本消掉**，这是它优于路线 A 的核心原因。
 
 ---
 
@@ -140,6 +155,40 @@ v3 报告写「648 次 copy_ 由 **SDPA Math 内部**对 Q/K/V 做连续化」�
 
 > 关键：`_split_heads` 的 reshape 复制**本身不改数值**，消除它的风险主要在「新布局是否让 bmm 变慢或改变归约顺序」，而不是 copy 本身。
 
+### 6.5 推荐方案 B：重排 `qkv_proj` 输出布局
+
+**现状（交错布局）**
+
+```
+qkv_proj 输出 (B, L, 4608) = [g0: q(192) v(192) k(192)] [g1: q v k] … [g7: q v k]
+```
+
+`query` 取自每个组的第 0 段，因此 `query` 的 8 个组之间**跨步长为 576**（中间隔着 v 和 k）。
+`_split_heads` 要把 `(8, 2)` 合并成 16，要求合并维步长 = 96，而 8 维实际步长 576 ≠ 2×96 = 192 → **无法 view，只能复制**。
+
+**方案（按 q/v/k 分组）**
+
+```
+qkv_proj 输出 (B, L, 4608) = [ q×8 = 1536 连续 ][ v×8 = 1536 连续 ][ k×8 = 1536 连续 ]
+```
+
+此时 `query` 是 `(B, L, 1536)` **连续**张量，两步 reshape 全部退化为 view，**648 次复制归零**。
+
+**实施方式**：把 checkpoint 里 `qkv_proj.weight` 的行按目标顺序重排一次（纯置换），并把 `torch.split(qkv_split, 192, dim=-1)` 改为 `torch.split(qkv, 1536, dim=-1)`。顺序保持 `query, value, key`（与上游一致）。
+
+**评估**
+
+| 项 | 结论 | 等级 |
+|---|---|---|
+| 可消除的复制 | 648 次（decode 567 + prefill 81） | Inferred |
+| 对 SDPA 输入的影响 | **形状、strides 逐项不变**（`_split_heads` 仍输出连续 `(B,L,H,D)`） | Inferred |
+| 数值一致性 | 仅置换 GEMM 输出列，每列 K 维求和顺序不变，**预期逐位一致** | Inferred |
+| 实现风险 | 中：权重置换 + split 索引必须同时改对，错一处即全错 | — |
+| 需要验收 | 四负载完整一致率 + `same/total` 必须 100% | — |
+| 不涉及 | 不改 SDPA、不改 RoPE、不改 KV、不改 `_merge_heads` | Confirmed |
+
+**为什么它优于路线 A**：路线 A 靠改 reshape 绕开复制，会让 bmm 吃到更不规则的 strides（代价 Unknown）；方案 B 让 bmm 看到的东西**完全不变**，把不确定性去掉。
+
 ---
 
 ## 7. 结论汇总
@@ -150,9 +199,10 @@ v3 报告写「648 次 copy_ 由 **SDPA Math 内部**对 Q/K/V 做连续化」�
 | 2 | decode 阶段 SDPA Math 不产生额外 copy | **Inferred**（无匹配形状） |
 | 3 | 10.3 ms 是**全部 810 次 cat** 的总量，不是 KV 专属 | **Confirmed**（模块表实测） |
 | 4 | KV 专属时间未知 | **Unknown** |
-| 5 | 消除 648 次复制后 bmm 是否降速 / 产生新复制 | **Unknown**（需实测） |
+| 5 | 消除 648 次复制有两条路线；**路线 B（重排 qkv 输出）不改变 bmm 入参**，路线 A 会 | Inferred |
 | 6 | 81 次未归属 copy 只在 prefill，不影响 decode 评估 | **Confirmed**（形状 L=32） |
 | 7 | 不建议重复做 KV 预分配 | **Inferred** |
+| 8 | 方案 B 的数值影响应只有列置换，预期逐位一致 | **Inferred**（需四负载验收） |
 
 ## 8. 建议的下一步（若要进入实现实验）
 
