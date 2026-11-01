@@ -280,7 +280,7 @@ def load_real_mlp(model_dir, device, layer_index=0):
     return mlp, config, load_s, weight
 
 
-def capture_graph(mlp, static_in, device, warmup=10):
+def capture_graph(mlp, static_in, device, warmup=10, debug_dump=None):
     import torch
 
     def run():
@@ -291,6 +291,8 @@ def capture_graph(mlp, static_in, device, warmup=10):
     torch.cuda.synchronize(device)
 
     graph = torch.cuda.CUDAGraph()
+    if debug_dump and hasattr(graph, "enable_debug_mode"):
+        graph.enable_debug_mode()
     allocated_before = torch.cuda.memory_allocated(device)
     started = time.perf_counter()
     with torch.cuda.graph(graph):
@@ -298,6 +300,8 @@ def capture_graph(mlp, static_in, device, warmup=10):
     torch.cuda.synchronize(device)
     capture_s = time.perf_counter() - started
     allocated_after = torch.cuda.memory_allocated(device)
+    if debug_dump and hasattr(graph, "debug_dump"):
+        graph.debug_dump(str(debug_dump))
     return {
         "graph": graph,
         "static_out": static_out,
@@ -904,6 +908,100 @@ def run_experiment(args):
     return 0
 
 
+def _frames(event, limit=14):
+    stack = getattr(event, "stack", None) or []
+    frames = []
+    for frame in stack:
+        if isinstance(frame, (list, tuple)) and len(frame) >= 3:
+            frames.append(f"{frame[2]} ({frame[0]}:{frame[1]})")
+        else:
+            frames.append(str(frame))
+    return frames[-limit:]
+
+
+def _summarize_dot(path):
+    import re
+
+    text = Path(path).read_text(encoding="utf-8", errors="replace")
+    labels = re.findall(r'label="([^"]*)"', text)
+    fill = [label for label in labels if "fill" in label.lower()]
+    return {
+        "dot_path": str(path),
+        "node_count": len(labels),
+        "fill_node_count": len(fill),
+        "fill_nodes": fill[:20],
+        "first_labels": labels[:30],
+    }
+
+
+def run_fill_trace(args):
+    """Locate the extra int64 fill kernels seen during graph replay.
+
+    Two independent observations: the captured graph's DOT dump (are the fills
+    inside the graph?) and a with_stack profile of replay (which Python frame
+    issued ``aten::fill_``, and on which tensor).
+    """
+    import torch
+    from torch.profiler import ProfilerActivity, profile
+
+    device = torch.device(args.device)
+    output_root = Path(args.output_root).expanduser().resolve()
+    output_root.mkdir(parents=True, exist_ok=True)
+    torch.manual_seed(args.seed)
+    torch.cuda.manual_seed_all(args.seed)
+
+    result = {
+        "purpose": "phase2a_fill_origin_trace_not_benchmark",
+        "git_commit": _git("rev-parse", "HEAD"),
+        "env": report_env(device),
+        "fill_events": [],
+        "dot": None,
+    }
+    mlp, config, load_s, weight = load_real_mlp(Path(args.model_dir), device, args.layer)
+    del weight
+    batch = args.batches[0]
+    source = torch.randn(batch, 1, config.n_embd, device=device, dtype=torch.float32)
+    static_in = torch.empty_like(source)
+    static_in.copy_(source)
+    dot_path = output_root / "graph.dot"
+
+    with torch.inference_mode():
+        captured = capture_graph(mlp, static_in, device, warmup=args.warmup, debug_dump=dot_path)
+        graph = captured["graph"]
+        if dot_path.exists():
+            result["dot"] = _summarize_dot(dot_path)
+        for _ in range(5):
+            graph.replay()
+        torch.cuda.synchronize(device)
+        with profile(activities=[ProfilerActivity.CPU, ProfilerActivity.CUDA],
+                     with_stack=True, record_shapes=True) as prof:
+            for _ in range(3):
+                graph.replay()
+            torch.cuda.synchronize(device)
+        for event in prof.events():
+            if "fill" not in event.key.lower():
+                continue
+            result["fill_events"].append({
+                "key": event.key,
+                "count": int(getattr(event, "count", 1)),
+                "duration_us": float(event.time_range.elapsed_us()),
+                "input_shapes": [str(shape) for shape in (getattr(event, "input_shapes", None) or [])],
+                "stack": _frames(event),
+            })
+        result["cpu_ops_seen"] = sorted({
+            event.key for event in prof.events()
+            if str(getattr(event, "device_type", "")).endswith("CPU") and event.key.startswith("aten::")})
+        prof.export_chrome_trace(str(output_root / "fill.trace.json"))
+
+    print("BEGIN_PHASE2A_FILL", flush=True)
+    print(json.dumps(result, ensure_ascii=False, indent=2), flush=True)
+    print("END_PHASE2A_FILL", flush=True)
+    (output_root / "fill_trace.json").write_text(json.dumps(result, ensure_ascii=False, indent=2),
+                                                 encoding="utf-8")
+    print(f"Saved fill trace: {output_root / 'fill_trace.json'}", flush=True)
+    return 0
+
+
 def run_diagnose(args):
     """Print exact profiler names/counts and near-zero-aware ULP evidence.
 
@@ -1143,6 +1241,8 @@ def main():
     parser.add_argument("--print-plan", action="store_true", help="print call-count plan and exit")
     parser.add_argument("--diagnose", action="store_true",
                         help="print exact profiler names/counts and near-zero-aware ULP; no timing/gates")
+    parser.add_argument("--fill-trace", action="store_true",
+                        help="locate the extra fill kernels in graph replay (stack + graph DOT dump)")
     args = parser.parse_args()
 
     if args.check:
@@ -1157,6 +1257,8 @@ def main():
     if not args.batches or any(batch <= 0 for batch in args.batches):
         parser.error("--batches must be positive integers")
     try:
+        if args.fill_trace:
+            return run_fill_trace(args)
         if args.diagnose:
             return run_diagnose(args)
         return run_experiment(args)
