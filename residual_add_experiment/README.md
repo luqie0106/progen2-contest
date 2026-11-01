@@ -1,5 +1,7 @@
 # FP32 双 Add：独立最小实验
 
+**当前版本已停止扩大实验：NO-GO。** real-input.VH7Vr1真实数值/Kernel消除通过，但同步host调用约慢2.34倍。下面命令作为历史复现资料保留，不建议继续运行或集成；详见reports/fp32-residual-layernorm/real_input_VH7Vr1_review.md。
+
 用户已确认进入实现与验证脚本准备阶段。本目录不被任何集成入口导入，不替换 Block.forward，不改 Attention、QKV、MLP GEMM 或 LayerNorm。已获得目标 DCU 编译产物和单个真实输入的逐位通过证据；合成NaN输入仍有严格位差异，尚无加速成绩。当前候选 **NO-GO for timing**，详见 reports/fp32-residual-layernorm/diagnostic_9THfbp_review.md。
 
 ## 实验内容

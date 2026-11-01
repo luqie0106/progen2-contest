@@ -1,0 +1,177 @@
+{
+  "archive_sha256": "4eab824bb2e6852a2cc90bd68a9551dfd494cb57156f416fb406ed3e74a91bf1",
+  "provenance": {
+    "capture": {
+      "commit": "5da0b5ee94f28a44184132211b89d1157df4ead4",
+      "verified_sources": 45
+    },
+    "replay": {
+      "commit": "5da0b5ee94f28a44184132211b89d1157df4ead4",
+      "verified_sources": 45
+    }
+  },
+  "independent_review": {
+    "status": "offline_checks_passed",
+    "variant": "nan-right",
+    "pairs": [
+      {
+        "block": 0,
+        "A_host_mean_us": 37.727645,
+        "A_host_median_us": 37.2805,
+        "A_host_stdev_us": 2.1910133836220753,
+        "A_event_mean_us": 14.4599848985672,
+        "B_host_mean_us": 89.95785,
+        "B_host_median_us": 87.8905,
+        "B_host_stdev_us": 4.624264866470819,
+        "B_event_mean_us": 60.897579193115234,
+        "host_B_over_A": 2.384401411749925,
+        "event_B_over_A": 4.21145524150232
+      },
+      {
+        "block": 1,
+        "A_host_mean_us": 37.703645,
+        "A_host_median_us": 37.095,
+        "A_host_stdev_us": 2.6203456001635517,
+        "A_event_mean_us": 14.369595050811768,
+        "B_host_mean_us": 88.156005,
+        "B_host_median_us": 86.4105,
+        "B_host_stdev_us": 3.964542898867384,
+        "B_event_mean_us": 60.3487753868103,
+        "host_B_over_A": 2.3381295097595998,
+        "event_B_over_A": 4.199754772031733
+      },
+      {
+        "block": 2,
+        "A_host_mean_us": 37.74316,
+        "A_host_median_us": 37.11,
+        "A_host_stdev_us": 2.544598678884927,
+        "A_event_mean_us": 14.309599995613098,
+        "B_host_mean_us": 88.02608,
+        "B_host_median_us": 86.3155,
+        "B_host_stdev_us": 4.551320131378527,
+        "B_event_mean_us": 60.35197973251343,
+        "host_B_over_A": 2.3322392719634495,
+        "event_B_over_A": 4.217586777479145
+      },
+      {
+        "block": 3,
+        "A_host_mean_us": 37.251205,
+        "A_host_median_us": 36.815,
+        "A_host_stdev_us": 2.0537714426557647,
+        "A_event_mean_us": 14.34319019317627,
+        "B_host_mean_us": 87.1435,
+        "B_host_median_us": 85.791,
+        "B_host_stdev_us": 3.694221645738003,
+        "B_event_mean_us": 59.6711802482605,
+        "host_B_over_A": 2.339347143266909,
+        "event_B_over_A": 4.160244648826374
+      },
+      {
+        "block": 4,
+        "A_host_mean_us": 37.154035,
+        "A_host_median_us": 36.64,
+        "A_host_stdev_us": 2.190426991662589,
+        "A_event_mean_us": 14.32799518108368,
+        "B_host_mean_us": 87.064645,
+        "B_host_median_us": 85.845,
+        "B_host_stdev_us": 3.536497681070367,
+        "B_event_mean_us": 59.99678611755371,
+        "host_B_over_A": 2.3433429235882453,
+        "event_B_over_A": 4.187381790633457
+      }
+    ],
+    "median_host_B_over_A": 2.339347143266909,
+    "median_event_B_over_A": 4.199754772031733,
+    "decision": "NEED MORE EVIDENCE",
+    "limits": "Same-process fixed-input microbenchmark; inspect ISA, timing dispersion, other shapes and full tokens before integration."
+  },
+  "mean_A_host_us": 37.515938,
+  "mean_B_host_us": 88.069616,
+  "mean_A_event_us": 14.362073063850403,
+  "mean_B_event_us": 60.253260135650635,
+  "all_five_blocks_host_slower": true,
+  "all_five_blocks_event_slower": true,
+  "diagnostic_traces": {
+    "reference": {
+      "kernels": 2,
+      "kernel_names": [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, at::detail::Array<char*, 3> >(int, at::native::CUDAFunctor_add<float>, at::detail::Array<char*, 3>)",
+        "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, at::detail::Array<char*, 3> >(int, at::native::CUDAFunctor_add<float>, at::detail::Array<char*, 3>)"
+      ],
+      "profiled_kernel_us": 7.2,
+      "positive_allocation_events": 2,
+      "positive_allocation_bytes": 12288,
+      "raw_memory_events": [
+        {
+          "Total Reserved": 2097152,
+          "Total Allocated": 98816,
+          "Bytes": 6144,
+          "Addr": 140071758025728,
+          "Device Id": 0,
+          "Device Type": 6,
+          "Ev Idx": 2
+        },
+        {
+          "Total Reserved": 2097152,
+          "Total Allocated": 104960,
+          "Bytes": 6144,
+          "Addr": 140071758038016,
+          "Device Id": 0,
+          "Device Type": 6,
+          "Ev Idx": 3
+        },
+        {
+          "Total Reserved": 2097152,
+          "Total Allocated": 98816,
+          "Bytes": -6144,
+          "Addr": 140071758025728,
+          "Device Id": 0,
+          "Device Type": 6,
+          "Ev Idx": 4
+        },
+        {
+          "Total Reserved": 2097152,
+          "Total Allocated": 92672,
+          "Bytes": -6144,
+          "Addr": 140071758038016,
+          "Device Id": 0,
+          "Device Type": 6,
+          "Ev Idx": 5
+        }
+      ],
+      "scope": "One post-timing profiled invocation; allocator events are not HBM traffic or reserved-memory savings"
+    },
+    "candidate": {
+      "kernels": 1,
+      "kernel_names": [
+        "_double_add_right_nan"
+      ],
+      "profiled_kernel_us": 2.08,
+      "positive_allocation_events": 1,
+      "positive_allocation_bytes": 6144,
+      "raw_memory_events": [
+        {
+          "Total Reserved": 2097152,
+          "Total Allocated": 98816,
+          "Bytes": 6144,
+          "Addr": 140071758025728,
+          "Device Id": 0,
+          "Device Type": 6,
+          "Ev Idx": 1
+        },
+        {
+          "Total Reserved": 2097152,
+          "Total Allocated": 92672,
+          "Bytes": -6144,
+          "Addr": 140071758025728,
+          "Device Id": 0,
+          "Device Type": 6,
+          "Ev Idx": 2
+        }
+      ],
+      "scope": "One post-timing profiled invocation; allocator events are not HBM traffic or reserved-memory savings"
+    }
+  },
+  "decision": "NO-GO: current real-input candidate call path is slower; stop broader experiments",
+  "limits": "One shape, one process, same-process blocks; no full-model latency or token acceptance."
+}

@@ -58,3 +58,8 @@ LN/Add 是前向依赖链上的必要结果；它们对完整生成延迟的贡�
 正间隙内未观察到其他已捕获Kernel、memcpy或memset，因此它们是捕获窗口内的设备空闲证据，不证明物理设备完全空闲。B8双Add间隙有3条为 -0.00048828125 us；单独保留原始有符号gap与timestamp_overlap，计算非负idle时截零。该亚纳秒量级重叠仅能说明时间戳分辨率/表示存在限制，本轮不据此认定Kernel并发。
 
 较长的Add→LN间隙穿过Block退出/下层进入和模块Hook，且LN仍需调度、归约及双输出处理。双Add间隙也受Python和Profiler扰动。以上累计及中位值不是可消除延迟，不能加到设备/host时间上推导加速；纯decode和无Hook时间仍Unknown。补充证据强化双Add作为较小验证边界的选择，仍不足以批准Triton LN融合。
+
+
+## 后续真实Block0微实验（独立身份，不能与上文相加）
+
+real-input.VH7Vr1的capture/replay均运行5da0b5ee94f28a44184132211b89d1157df4ead4，候选nan-right。该次计时后单次Profiler显示原生Kernel2个、候选1个，设备累计7.20/2.08 us；正分配12288/6144字节，各有对应释放，Reserved同为2097152字节。候选同步host调用却慢约2.34倍，故当前版本NO-GO。上文8步集成画像是11e27f8运行，这里是单真实Tensor回放，不能拼接或叠加为同一性能数据。完整口径与限制见real_input_VH7Vr1_review.md。

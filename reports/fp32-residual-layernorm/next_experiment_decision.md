@@ -1,5 +1,7 @@
 # 唯一下一项最小实验
 
+**当前决定：NO-GO，停止当前候选扩大实验；无新的服务器任务。** 真实B1微计时五个区块均慢，历史有限GO已完成验证并被本结论覆盖。详见real_input_VH7Vr1_review.md。
+
 最终决策 **NEED MORE EVIDENCE**，不是批准开始Triton Residual+LayerNorm实现。本轮已完成离线审查，以下仅为下一阶段方案，不执行DCU。
 
 下一项仅做 **Block0 双Add边界的固定真实输入验证与微计时**：在确认的FP32集成身份下，从B1/P32/G256的首个decode步骤提取 transformer.h.0 的 Attention输出a、MLP输出m、原输入x，shape=[1,1,1536]。完整记录dtype、stride、storage_offset、对齐、别名和权重/源码SHA；参考为原独立执行的 `(a+m)+x`，不改Attention/QKV/MLP GEMM/LN。

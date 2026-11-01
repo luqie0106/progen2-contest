@@ -70,3 +70,8 @@ runner源码变化会触发原有严格source_sha256检查，因此更新后应�
 ## nan-right真实回放/微计时准备
 
 显式variant与扩展证据门已准备。19项CPU测试通过；实际60组原包完整复核及当前Kernel源码关联通过（环境关联正例使用记录的服务器环境，非本机伪装GPU）。新增检查拒绝Kernel变更、运行环境变更、60组不完整、variant混用或证据缺失。CLI/语法检查通过。保存真实output_bits.pt以供独立核验；本机未加载模型或运行新GPU/性能实验。
+
+
+## real-input.VH7Vr1最终离线审查
+
+两阶段各45项源码身份、扩展证据关联、真实Tensor位模式、编译/Trace与计时样本均独立复核通过。确认A/B实际Kernel为2/1、正分配为12288/6144字节；但五区块host/event均更慢，当前候选NO-GO停止。新增audit_real_archive.py在实际原包上完整运行通过，语法检查通过。未修改Kernel或进行新GPU运行。

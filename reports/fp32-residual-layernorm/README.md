@@ -1,5 +1,7 @@
 # FP32 Residual / LayerNorm 融合可行性审查
 
+**最新结论：NO-GO（real-input.VH7Vr1，当前nan-right调用路径）**。真实数值通过、Kernel 2→1且临时分配减少，但同步host约慢2.34倍，停止扩大实验和集成。详见real_input_VH7Vr1_review.md。下文初始审查及阶段记录按历史保留。
+
 结论：**NEED MORE EVIDENCE**。存在真实的跨层 Add → LayerNorm，但不能据此批准 Triton LayerNorm 实现。优先的局部候选是保持两次 FP32 舍入的双 Add 融合，其验证成本和数值风险低于跨层归约融合。本轮仅离线审查，没有导入 Torch、运行 DCU 或修改运行时代码。
 
 ## 版本身份与分支保护
