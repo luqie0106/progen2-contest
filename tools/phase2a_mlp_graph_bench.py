@@ -152,8 +152,8 @@ def pure_ulp(a, b):
     return abs(_ordered_bits(ba) - _ordered_bits(bb))
 
 
-def torch_ulp_stats(got, expected):
-    """ULP distance summary between two float32 tensors (same shape)."""
+def ulp_distance_tensor(got, expected):
+    """Elementwise ULP distance between two float32 tensors."""
     import torch
 
     if got.shape != expected.shape:
@@ -162,8 +162,28 @@ def torch_ulp_stats(got, expected):
     b = expected.detach().contiguous().view(torch.int32).to(torch.int64) & 0xFFFFFFFF
     ordered_a = torch.where(a >= 0x80000000, (~a) & 0xFFFFFFFF, a | 0x80000000)
     ordered_b = torch.where(b >= 0x80000000, (~b) & 0xFFFFFFFF, b | 0x80000000)
-    distance = (ordered_a - ordered_b).abs().to(torch.float64)
+    return (ordered_a - ordered_b).abs().to(torch.float64)
+
+
+def torch_ulp_stats(got, expected):
+    """ULP distance summary plus near-zero diagnostics.
+
+    ``max_ulp`` alone is dominated by elements whose reference is close to
+    zero (a 1e-38 difference is hundreds of thousands of ULPs). The extra
+    fields report the reference magnitude at the worst element and the ULP
+    distance over elements with |ref| >= 1e-3, so a near-zero artifact is
+    visible instead of being mistaken for a numerical regression.
+    """
+    import torch
+
+    distance = ulp_distance_tensor(got, expected)
     flat = distance.flatten()
+    reference_abs = expected.detach().abs().flatten()
+    worst = int(torch.argmax(flat).item())
+    mask = reference_abs >= 1e-3
+    filtered = flat[mask] if bool(mask.any()) else flat[:1]
+    relative = ((got.float() - expected.float()).abs()
+                / expected.float().abs().clamp_min(1e-12)).flatten()
     return {
         "max": float(flat.max().item()),
         "p50": float(torch.quantile(flat, 0.50).item()),
@@ -171,6 +191,13 @@ def torch_ulp_stats(got, expected):
         "mean": float(flat.mean().item()),
         "fraction_gt_1": float((flat > 1).float().mean().item()),
         "elements": int(flat.numel()),
+        "max_ulp_reference_abs": float(reference_abs[worst].item()),
+        "max_abs_reference": float(reference_abs.max().item()),
+        "fraction_reference_lt_1e-3": float((reference_abs < 1e-3).float().mean().item()),
+        "max_ulp_absref_ge_1e-3": float(filtered.max().item()),
+        "p99_ulp_absref_ge_1e-3": float(torch.quantile(filtered, 0.99).item()),
+        "max_relative_error": float(relative.max().item()),
+        "p99_relative_error": float(torch.quantile(relative, 0.99).item()),
         "bitwise_equal": bool(torch.equal(got, expected)),
         "max_abs_diff": float((got.float() - expected.float()).abs().max().item()),
     }
@@ -321,6 +348,10 @@ def profiler_probe(call, n, device, iterations_expected):
     kernel_events = [event for event in device_events
                      if "memcpy" not in event.key.lower() and "memset" not in event.key.lower()]
     kernel_time_us = sum(event.time_range.elapsed_us() for event in kernel_events)
+    keyavg_kernel_us = sum(
+        getattr(event, "self_device_time_total", 0.0) or 0.0
+        for event in events
+        if "memcpy" not in event.key.lower() and "memset" not in event.key.lower())
     return {
         **counts,
         "profiled_calls": n,
@@ -330,8 +361,59 @@ def profiler_probe(call, n, device, iterations_expected):
         "device_activity_us_per_call": device_time_us / n,
         "kernel_activity_us_total": kernel_time_us,
         "kernel_activity_us_per_call": kernel_time_us / n,
+        "kernel_activity_us_per_call_keyavg": keyavg_kernel_us / n,
         "expected_kernel_launch_apis": iterations_expected,
         "observed_launch_apis_match": counts["kernel_launch_api_count"] == iterations_expected,
+    }
+
+
+def profiler_details(call, n, device, top=30):
+    """Raw profiler evidence: exact names, counts and device time per activity.
+
+    The compact gate only stores totals. This helper is for the diagnostic run:
+    it shows whether graph replay is reported as ``hipGraphLaunch`` plus some
+    ``hipLaunchKernel`` records (ROCm roctracer does this for graph nodes on
+    some builds) and whether device activities are duplicated, which would
+    otherwise be misread as a device-time regression.
+    """
+    import torch
+    from torch.profiler import ProfilerActivity, profile
+
+    for _ in range(3):
+        call()
+    torch.cuda.synchronize(device)
+    with profile(activities=[ProfilerActivity.CPU, ProfilerActivity.CUDA]) as prof:
+        for _ in range(n):
+            call()
+        torch.cuda.synchronize(device)
+
+    rows = []
+    for event in prof.key_averages():
+        device_us = float(getattr(event, "self_device_time_total", 0.0) or 0.0)
+        cpu_us = float(getattr(event, "self_cpu_time_total", 0.0) or 0.0)
+        if device_us <= 0 and cpu_us <= 0:
+            continue
+        rows.append({"name": event.key, "count": int(event.count),
+                     "self_cpu_us": cpu_us, "self_device_us": device_us})
+    rows.sort(key=lambda row: row["self_device_us"], reverse=True)
+
+    device_by_name = {}
+    cpu_runtime = {}
+    for event in prof.events():
+        kind = str(getattr(event, "device_type", "")).split(".")[-1].upper()
+        if kind in {"CUDA", "HIP"}:
+            row = device_by_name.setdefault(event.key, {"name": event.key, "count": 0, "total_us": 0.0})
+            row["count"] += 1
+            row["total_us"] += event.time_range.elapsed_us()
+        elif kind == "CPU" and ("hip" in event.key.lower() or "cuda" in event.key.lower()):
+            cpu_runtime[event.key] = cpu_runtime.get(event.key, 0) + 1
+    return {
+        "profiled_calls": n,
+        "key_averages_top": rows[:top],
+        "device_by_name": sorted(device_by_name.values(), key=lambda row: row["total_us"], reverse=True),
+        "cpu_runtime_by_name": dict(sorted(cpu_runtime.items())),
+        "graph_launch_api_count": sum(count for name, count in cpu_runtime.items() if name in GRAPH_LAUNCH_APIS),
+        "kernel_launch_api_count": sum(count for name, count in cpu_runtime.items() if name in KERNEL_LAUNCH_APIS),
     }
 
 
@@ -582,7 +664,7 @@ def evaluate_gates(result):
             for group in ("G0_eager", "G2_graph_copy"):
                 row = summary.get(shape, {}).get(group, {})
                 median = row.get("host_us_median")
-                p25, p75 = row.get("p25"), row.get("p75")
+                p25, p75 = row.get("host_us_p25"), row.get("host_us_p75")
                 if not median or p25 is None or p75 is None:
                     stable = False
                     continue
@@ -822,20 +904,134 @@ def run_experiment(args):
     return 0
 
 
+def run_diagnose(args):
+    """Print exact profiler names/counts and near-zero-aware ULP evidence.
+
+    No timing gates and no decision: this run exists only to explain the pilot
+    failures (P4/P5 runtime-record semantics, N2 near-zero ULP) before the v2
+    decision run.
+    """
+    import torch
+
+    device = torch.device(args.device)
+    output_root = Path(args.output_root).expanduser().resolve()
+    output_root.mkdir(parents=True, exist_ok=True)
+    torch.manual_seed(args.seed)
+    torch.cuda.manual_seed_all(args.seed)
+
+    diag = {
+        "purpose": "phase2a_diagnostic_not_benchmark",
+        "git_commit": _git("rev-parse", "HEAD"),
+        "git_branch": _git("branch", "--show-current"),
+        "started_utc": datetime.now(timezone.utc).isoformat(),
+        "env": report_env(device),
+        "groups": {},
+        "ulp": {},
+    }
+    mlp, config, load_s, weight = load_real_mlp(Path(args.model_dir), device, args.layer)
+    diag["model"] = {"load_s": load_s, "n_embd": config.n_embd}
+    del weight
+
+    batch = args.batches[0]
+    source = torch.randn(batch, 1, config.n_embd, device=device, dtype=torch.float32)
+    static_in = torch.empty_like(source)
+    static_in.copy_(source)
+    with torch.inference_mode():
+        captured = capture_graph(mlp, static_in, device, warmup=args.warmup)
+        graph, static_out = captured["graph"], captured["static_out"]
+        diag["capture_s"] = captured["capture_s"]
+        calls = {group: _make_call(group, mlp, graph, static_in, static_out, source) for group in GROUPS}
+        for group in GROUPS:
+            diag["groups"][group] = profiler_details(calls[group], args.prof_iters, device)
+        diag["copy_only"] = profiler_details(lambda: static_in.copy_(source), args.prof_iters, device)
+
+        source.copy_(torch.randn_like(source))
+        static_in.copy_(source)
+        reference = mlp(static_in).detach().clone()
+        control = [torch_ulp_stats(mlp(static_in).detach().clone(), reference) for _ in range(16)]
+        graph_rows = []
+        for _ in range(16):
+            static_out.fill_(float("nan"))
+            graph.replay()
+            torch.cuda.synchronize(device)
+            graph_rows.append(torch_ulp_stats(static_out.detach().clone(), reference))
+
+    keys = ("max", "p99", "max_ulp_reference_abs", "max_ulp_absref_ge_1e-3",
+            "p99_ulp_absref_ge_1e-3", "max_relative_error", "p99_relative_error",
+            "fraction_reference_lt_1e-3", "bitwise_equal")
+
+    def slim(rows):
+        return [{key: row[key] for key in keys} for row in rows]
+
+    def aggregate(rows):
+        return {
+            "runs": len(rows),
+            "max_max": max(row["max"] for row in rows),
+            "max_p99": max(row["p99"] for row in rows),
+            "max_ulp_reference_abs_at_worst": min(row["max_ulp_reference_abs"] for row in rows),
+            "max_ulp_absref_ge_1e-3": max(row["max_ulp_absref_ge_1e-3"] for row in rows),
+            "p99_ulp_absref_ge_1e-3": max(row["p99_ulp_absref_ge_1e-3"] for row in rows),
+            "max_relative_error": max(row["max_relative_error"] for row in rows),
+            "p99_relative_error": max(row["p99_relative_error"] for row in rows),
+            "fraction_reference_lt_1e-3": max(row["fraction_reference_lt_1e-3"] for row in rows),
+            "bitwise_all": all(row["bitwise_equal"] for row in rows),
+        }
+
+    diag["ulp"] = {"control": slim(control), "graph": slim(graph_rows)}
+    compact = {
+        "purpose": diag["purpose"],
+        "git_commit": diag["git_commit"],
+        "env": {key: diag["env"][key] for key in ("torch", "hip", "device_name")},
+        "model": diag["model"],
+        "capture_s": diag["capture_s"],
+        "groups": {
+            group: {
+                "profiled_calls": details["profiled_calls"],
+                "graph_launch_api_count": details["graph_launch_api_count"],
+                "kernel_launch_api_count": details["kernel_launch_api_count"],
+                "cpu_runtime_by_name": details["cpu_runtime_by_name"],
+                "device_by_name": details["device_by_name"],
+                "key_averages_top": details["key_averages_top"][:15],
+            }
+            for group, details in diag["groups"].items()
+        },
+        "copy_only": {
+            "cpu_runtime_by_name": diag["copy_only"]["cpu_runtime_by_name"],
+            "device_by_name": diag["copy_only"]["device_by_name"],
+        },
+        "ulp": {
+            "control": aggregate(control),
+            "graph": aggregate(graph_rows),
+        },
+        "ul_detail": {
+            "worst_graph_reference_abs": sorted(row["max_ulp_reference_abs"] for row in graph_rows),
+            "graph_max_ulp": sorted(row["max"] for row in graph_rows),
+        },
+    }
+    diag["finished_utc"] = datetime.now(timezone.utc).isoformat()
+    (output_root / "diagnose.json").write_text(json.dumps(diag, ensure_ascii=False, indent=2),
+                                               encoding="utf-8")
+    print("BEGIN_PHASE2A_DIAG", flush=True)
+    print(json.dumps(compact, ensure_ascii=False, indent=2), flush=True)
+    print("END_PHASE2A_DIAG", flush=True)
+    print(f"Saved diagnostic: {output_root / 'diagnose.json'}", flush=True)
+    return 0
+
+
 def _synthetic_result():
     return {
         "summary": {
             "B1": {
-                "G0_eager": {"host_us_median": 10.0, "p25": 9.0, "p75": 10.0},
-                "G1_eager_copy": {"host_us_median": 11.0, "p25": 10.0, "p75": 11.0},
-                "G2_graph_copy": {"host_us_median": 8.0, "p25": 7.5, "p75": 8.5},
-                "G3_graph_no_update": {"host_us_median": 5.0, "p25": 4.5, "p75": 5.5},
+                "G0_eager": {"host_us_median": 10.0, "host_us_p25": 9.0, "host_us_p75": 10.0},
+                "G1_eager_copy": {"host_us_median": 11.0, "host_us_p25": 10.0, "host_us_p75": 11.0},
+                "G2_graph_copy": {"host_us_median": 8.0, "host_us_p25": 7.5, "host_us_p75": 8.5},
+                "G3_graph_no_update": {"host_us_median": 5.0, "host_us_p25": 4.5, "host_us_p75": 5.5},
             },
             "B8": {
-                "G0_eager": {"host_us_median": 12.0, "p25": 11.0, "p75": 12.0},
-                "G1_eager_copy": {"host_us_median": 13.0, "p25": 12.0, "p75": 13.0},
-                "G2_graph_copy": {"host_us_median": 11.0, "p25": 10.5, "p75": 11.5},
-                "G3_graph_no_update": {"host_us_median": 7.0, "p25": 6.5, "p75": 7.5},
+                "G0_eager": {"host_us_median": 12.0, "host_us_p25": 11.0, "host_us_p75": 12.0},
+                "G1_eager_copy": {"host_us_median": 13.0, "host_us_p25": 12.0, "host_us_p75": 13.0},
+                "G2_graph_copy": {"host_us_median": 11.0, "host_us_p25": 10.5, "host_us_p75": 11.5},
+                "G3_graph_no_update": {"host_us_median": 7.0, "host_us_p25": 6.5, "host_us_p75": 7.5},
             },
         },
         "profiler": {
@@ -945,6 +1141,8 @@ def main():
     parser.add_argument("--seed", type=int, default=20261101)
     parser.add_argument("--check", action="store_true", help="run pure-python self-tests and exit")
     parser.add_argument("--print-plan", action="store_true", help="print call-count plan and exit")
+    parser.add_argument("--diagnose", action="store_true",
+                        help="print exact profiler names/counts and near-zero-aware ULP; no timing/gates")
     args = parser.parse_args()
 
     if args.check:
@@ -959,6 +1157,8 @@ def main():
     if not args.batches or any(batch <= 0 for batch in args.batches):
         parser.error("--batches must be positive integers")
     try:
+        if args.diagnose:
+            return run_diagnose(args)
         return run_experiment(args)
     except BaseException as exc:
         result = {
