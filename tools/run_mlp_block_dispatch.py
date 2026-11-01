@@ -27,6 +27,7 @@ SERVER_UNTRACKED = frozenset({
     'reports/._fp32_integration_current_state.md', 'tools/probe_hip_graph.py',
     'tunableop_results0.csv',
     'capture.IUOXOjWi.tar.gz',
+    'native-api-20261101T094546Z.tar.gz',
 })
 
 

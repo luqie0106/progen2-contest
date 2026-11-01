@@ -2,6 +2,8 @@
 
 当前结论：**INCONCLUSIVE（等待服务器实际执行与回传）**。本机Darwin arm64、无Torch/HIP/DCU，不伪造完整生成结果。已完成只读实现复核、验收工具和本地依赖无关测试；没有运行Gate2、Benchmark、Profiler或合并分支。
 
+首次回传 `20261101-175013@b194704` 仅完成前置检查，因新增未跟踪归档 `native-api-20261101T094546Z.tar.gz` 停止；A/C尚未启动。判定INCONCLUSIVE、不允许Gate2，见[启动阻塞审查](20261101-175013/REVIEW.md)。已精确补充该路径，不改变计算候选；需新目录重跑。
+
 ## 只读复核与候选追溯
 
 - 开始时分支 `feat/mlp-block-dispatch`、HEAD `b2e0fac`，工作区干净。

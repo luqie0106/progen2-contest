@@ -84,6 +84,7 @@ class Tests(unittest.TestCase):
                        '?? tools/new_probe.py', '?? reports/new-file.md',
                        '?? fixed-mlp-results.tar.gz.extra', '?? checkpoints/new.py',
                        '?? capture.other.tar.gz',
+                       '?? native-api-other.tar.gz',
                        ' M tools/probe_hip_graph.py'):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 validate_checkout(dict(identity, worktree=change))
