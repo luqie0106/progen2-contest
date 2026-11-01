@@ -1,6 +1,6 @@
 # Block-local MLP dispatch — 实现与独立诊断
 
-下一阶段完整模型 A1/C1/C2/A2 工具及冻结协议已准备，真实DCU尚未运行，见 [FULL_MODEL_ABBA.md](FULL_MODEL_ABBA.md)。直接复用原Benchmark计时/一致率规则，保留每次完整输出；不改候选、不自动重跑或合并。
+最新完整模型状态：`full-model01@f4c29c5` **PERFORMANCE_CANDIDATE**，真实DCU四进程ABBA与本地完整复核完成。四负载均满足原保守规则，均值和耗时减少 **2.389456%**；80次正式输出与公开参考92160/92160，A/C配对46080/46080。相对入口为qk_joint_rope；只保留本轮证据，不宣称跨会话稳定，不自动合并。详见[完整模型实测审查](full-model01/REVIEW.md)；[FULL_MODEL_ABBA.md](FULL_MODEL_ABBA.md)保留原冻结协议。
 
 当前状态：预注册独立复测 `stability-repeat01@c4673e1` **GATE2_PASS**，24/24案例、48/48scope通过，原检查器本地完整复核通过。完整Block decode改善3.122%～3.361%，隔离MLP改善21.432%～22.414%。独立复核接受R1作为新轮Gate2证据，可准备完整模型ABBA，尚未运行。原轮 `20261101-181601@6e64094` 的 **GATE2_FAILURE** 永久保留；不宣称跨会话整体稳定通过，不自动重跑或合并。详见[两轮对照审查](stability-repeat01/REVIEW.md)。以下为历史记录。
 

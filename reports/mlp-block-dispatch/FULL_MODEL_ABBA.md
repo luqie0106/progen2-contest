@@ -1,5 +1,7 @@
 # Block-local MLP dispatch：完整模型 A/C ABBA 冻结协议
 
+后续实测：`full-model01@f4c29c5` 已完成，原只读检查器复算为 **PERFORMANCE_CANDIDATE**，四负载均值和减少2.389456%，公开参考92160/92160、A/C配对46080/46080。详见[独立实测审查](full-model01/REVIEW.md)。以下保留启动前的冻结协议及历史未测状态，不修改原规则。
+
 2026-11-01。用户已授权继续。工具与本地离线测试完成，真实 DCU 完整模型 ABBA **NOT_RUN**，没有端到端成绩，没有合并 integration/main。
 
 ## 问题与比较对象
