@@ -74,6 +74,22 @@ def investigate(out, archive):
     torch.set_num_interop_threads(1)
     write(out/'environment.json', environment(torch))
     require_runtime(torch, environment(torch))
+    if archive is None:
+        from mlp_native_capture import capture
+        with torch.inference_mode():
+            solution, calls, weights = capture(out, torch, contest)
+        saved = dict(calls=calls, weights=weights)
+        del solution
+        import gc
+        gc.collect()
+        torch.cuda.empty_cache()
+        target = out/'real-calls.pt'
+    else:
+        saved, target = load_archive(torch, out, archive)
+    return run_comparisons(torch, out, saved, target)
+
+
+def load_archive(torch, out, archive):
     if sha(archive) != ARCHIVE_SHA:
         raise ValueError('Original archive hash mismatch')
     # Extract only the named tensor member, never extract arbitrary archive paths.
@@ -87,6 +103,10 @@ def investigate(out, archive):
     if sha(target) != original['sha256']:
         raise ValueError('Tensor member hash mismatch')
     saved = torch.load(target, map_location='cpu', weights_only=True)
+    return saved, target
+
+
+def run_comparisons(torch, out, saved, target):
     if len(saved['calls']) != 48:
         raise ValueError('Expected all 48 original captures')
     from mlp_native.runtime import load_native
@@ -184,6 +204,7 @@ def main():
     p.add_argument('--out', type=Path, required=True)
     p.add_argument('--archive', type=Path, default=ROOT/'data/session-7css55by.all.tar.gz')
     p.add_argument('--preflight-only', action='store_true')
+    p.add_argument('--fresh-capture', action='store_true', help='Capture real inputs on this server; no original archive required')
     p.add_argument('--report', type=Path, help='Publish generated report to a new path; never overwrite')
     args = p.parse_args(); out = args.out.resolve(); out.mkdir(parents=True, exist_ok=False)
     write(out/'manifest.json', manifest())
@@ -197,7 +218,7 @@ def main():
         manifest_sha256=sha(out/'manifest.json'), platform=platform.platform(), python=sys.version))
     try:
         if not args.preflight_only:
-            result = investigate(out, args.archive)
+            result = investigate(out, None if args.fresh_capture else args.archive)
             write(out/'phase1.json', result)
             state['phases']['Phase 1'] = result['status']; state['reason'] = result['reason']
     except Exception as exc:
