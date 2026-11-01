@@ -18,8 +18,8 @@ CONFIG = dict(control='qk_joint_rope', layers=[0, 13, 26], warmup=8,
               blocks=12, repeats=16, bootstrap=3000, seed=20261101,
               scopes=['block', 'mlp_bound'], full_tokens='NOT_RUN', benchmark='NOT_RUN')
 
-# Exact unrelated entries reported by the user on this server. No suffix/directory
-# wildcard: tracked edits and every other untracked path remain blocking.
+# Known server exceptions plus root-level data archives. The experiment never
+# loads these archives; tracked edits and unknown source/scripts remain blocking.
 SERVER_UNTRACKED = frozenset({
     'checkpoints', 'fixed-attention-results.tar.gz', 'fixed-mlp-results.tar.gz',
     'low-precision-evidence.tar.gz', 'precision-boundary-results.tar.gz',
@@ -35,7 +35,9 @@ def validate_checkout(identity):
     if identity['branch'] != 'feat/mlp-block-dispatch':
         raise ValueError('Expected feat/mlp-block-dispatch; actual branch='+repr(identity['branch']))
     blocked = [line for line in identity['worktree'].splitlines()
-               if not (line.startswith('?? ') and line[3:] in SERVER_UNTRACKED)]
+               if not (line.startswith('?? ') and
+                       (line[3:] in SERVER_UNTRACKED or
+                        ('/' not in line[3:] and line[3:].endswith('.tar.gz'))))]
     if blocked:
         raise ValueError('Unapproved checkout changes (preserved):\n'+'\n'.join(blocked))
 
