@@ -37,6 +37,48 @@ def policy():
     print('PASS: per-load policy and invalid device-progression evidence rejection')
 
 
+def dynamic_loader_metadata():
+    sys.path.insert(0,str(ROOT))
+    import public_test
+    from full_step_graph_worker import installed_metadata
+    source='''class Parent:
+    @property
+    def metadata(self):
+        return dict(kv_cache_optimization=False)
+
+class Solution(Parent):
+    def __init__(self, model_dir, tokenizer_path, device):
+        pass
+
+    @property
+    def metadata(self):
+        return dict(super().metadata, native=True)
+'''
+    with tempfile.TemporaryDirectory() as tmp:
+        folder=Path(tmp);path=folder/'solution.py';path.write_text(source)
+        canonical=types.ModuleType('mlp_block_dispatch.solution');exec(source,canonical.__dict__)
+        old_path=list(sys.path)
+        try:
+            loaded=public_test.load_solution(folder,folder/'model',folder/'tokenizer.json','cpu')
+            assert not isinstance(loaded,canonical.Solution)
+            try:canonical.Solution.metadata.fget(loaded)
+            except TypeError as exc:assert 'super(type, obj)' in str(exc)
+            else:raise AssertionError('Did not reproduce original dynamic-class failure')
+            with patch.dict(sys.modules,{'mlp_block_dispatch.solution':canonical}):
+                assert installed_metadata(loaded,'A')==dict(kv_cache_optimization=False,native=True)
+                class StaticSolution(canonical.Solution):
+                    @property
+                    def metadata(self):return dict(super().metadata,kv_cache_optimization=True)
+                for side in ('B','C'):
+                    actual=StaticSolution('model','tokenizer','cpu')
+                    assert actual.metadata['kv_cache_optimization'] is True
+                    assert installed_metadata(actual,side)==dict(kv_cache_optimization=False,native=True)
+        finally:
+            sys.path[:]=old_path
+            if 'loaded' in locals():sys.modules.pop(type(loaded).__module__,None)
+    print('PASS: actual public_test dynamic loader reproduces old super() failure; A/B/C installed metadata regression fixed')
+
+
 def cpu_tensors():
     sys.path.insert(0,str(ROOT))
     import torch
@@ -208,5 +250,6 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--cpu-tensors',action='store_true');args=parser.parse_args()
     policy()
+    dynamic_loader_metadata()
     evidence()
     if args.cpu_tensors:cpu_tensors()

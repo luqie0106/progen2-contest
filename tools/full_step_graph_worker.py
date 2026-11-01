@@ -14,6 +14,15 @@ from mlp_dispatch_tokens_common import compare_tokens,validate_cases
 sys.path.insert(0,str(ROOT))
 
 
+def installed_metadata(solution,side):
+    # public_test loads A's solution.py under contest_solution_<hash>. That
+    # Solution is distinct from mlp_block_dispatch.solution.Solution, even
+    # though the file is identical; zero-argument super() binds to its own class.
+    if side=='A':return solution.metadata
+    from mlp_block_dispatch.solution import Solution as CurrentCombination
+    return CurrentCombination.metadata.fget(solution)
+
+
 def run(out,side,mode):
     import public_test as contest
     contest.configure_runtime()
@@ -30,7 +39,6 @@ def run(out,side,mode):
     def load(*args,**kwargs):
         solution=original_load(*args,**kwargs);holder['solution']=solution
         from qk_joint_rope_worker import identity as optimized_identity
-        from mlp_block_dispatch.solution import Solution as CurrentCombination
         from types import SimpleNamespace
         from mlp_native.runtime import load_native
         native=load_native()
@@ -50,7 +58,7 @@ def run(out,side,mode):
         # Existing checker describes installed modules; direct decode is audited
         # separately through actual class/mode/device progression, never mislabeled.
         installed=SimpleNamespace(model=solution.model,rope_tables=solution.rope_tables,
-                                  device=solution.device,metadata=CurrentCombination.metadata.fget(solution))
+                                  device=solution.device,metadata=installed_metadata(solution,side))
         runtime=dict(entry=ENTRIES[side],installed_model=optimized_identity(installed,'qk_joint_rope'),
                      native=dict(path=native.library(),sha256=sha(native.library()),version=native.version()),
                      plans=plans,metadata=solution.metadata,
