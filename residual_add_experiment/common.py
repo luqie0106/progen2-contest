@@ -84,10 +84,18 @@ def compare(actual, reference):
     finite = torch.isfinite(a) & torch.isfinite(b)
     err = (a.to(torch.float64) - b.to(torch.float64)).abs()[finite]
     rel = err / b.to(torch.float64)[finite].abs().clamp_min(torch.finfo(torch.float32).tiny)
+    mismatch = ai != bi
+    nan_pair = torch.isnan(a) & torch.isnan(b)
+    indices = mismatch.flatten().nonzero().flatten()[:16].tolist()
     return {'bitwise_equal': bool(torch.equal(ai, bi)), 'unequal_elements': int((ai != bi).sum()),
             'allclose_rtol_1e-5_atol_1e-8_equal_nan_false': bool(torch.allclose(a, b, rtol=1e-5, atol=1e-8)),
             'finite_pair_count': int(finite.sum()), 'nonfinite_actual': int((~torch.isfinite(a)).sum()),
             'nonfinite_reference': int((~torch.isfinite(b)).sum()),
             'max_abs_finite': float(err.max()) if err.numel() else None,
             'max_rel_finite': float(rel.max()) if rel.numel() else None,
-            'max_ulp_finite': int((ao - bo).abs()[finite].max()) if finite.any() else None}
+            'max_ulp_finite': int((ao - bo).abs()[finite].max()) if finite.any() else None,
+            'finite_pair_bitwise_mismatches': int((mismatch & finite).sum()),
+            'nan_pair_bitwise_mismatches': int((mismatch & nan_pair).sum()),
+            'mismatch_examples': [{'flat_index': i, 'actual_bits': f'{int(ai.flatten()[i]):08x}',
+                                   'reference_bits': f'{int(bi.flatten()[i]):08x}',
+                                   'both_nan': bool(nan_pair.flatten()[i])} for i in indices]}

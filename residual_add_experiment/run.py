@@ -110,11 +110,12 @@ def artifacts(compiled, out):
     llvm, machine = assembly.get('llir', ''), assembly.get('amdgcn', '')
     # Conservative gate only: exact dependence and denorm mode still need human ISA review.
     relaxed = re.findall(r'\bfadd\s+(?:fast|reassoc|nnan|ninf|nsz|arcp|contract|afn)\b[^\n]*', llvm)
-    adds = re.findall(r'(%[\w.]+)\s*=\s*fadd\s+float\s+([^\n]+)', llvm)
+    fp32_type = r'(?:float|<1\s+x\s+float>)'
+    adds = re.findall(r'(%[\w.]+)\s*=\s*fadd\s+' + fp32_type + r'\s+([^\n]+)', llvm)
     dependent = len(adds) == 2 and bool(re.search(re.escape(adds[0][0]) + r'(?=[,\s]|$)', adds[1][1]))
     checks = {'llvm_present': bool(llvm), 'machine_present': bool(machine),
-              'at_least_two_fp32_fadds': len(re.findall(r'\bfadd\s+float\b', llvm)) >= 2,
-              'exact_two_dependent_scalar_fadds': dependent,
+              'at_least_two_fp32_fadds': len(adds) >= 2,
+              'exact_two_dependent_scalar_or_v1_fadds': dependent,
               'relaxed_add_absent': not relaxed,
               'at_least_two_machine_adds': len(re.findall(r'\bv_add_f32(?:_e(?:32|64))?\b', machine)) >= 2,
               'no_fp64_add': not re.search(r'\bfadd\s+double\b|\bv_add_f64\b', llvm + machine),
@@ -126,6 +127,37 @@ def artifacts(compiled, out):
               'files_sha256': {p.name: sha(p) for p in folder.iterdir()}}
     write(folder / 'gate.json', result)
     return result
+
+
+def edge_inputs(torch, device):
+    bits = [0, -2147483648, 1, -2147483647, 8388607, 8388608, 1065353216,
+            -1082130432, 2139095039, -8388609, 2139095040, -8388608, 2143289345]
+    z = torch.tensor(bits, dtype=torch.int32, device=device).view(torch.float32)
+    z = z.repeat((1536 + len(bits) - 1) // len(bits))[:1536].reshape(1, 1, 1536)
+    return [(z, -z, torch.ones_like(z)), (z, z.roll(1, -1), z.roll(2, -1)),
+            (torch.full_like(z, 2**24), torch.ones_like(z), torch.full_like(z, -(2**24)))]
+
+
+def diagnose(args, torch, result):
+    """No model, capture, timing or changed acceptance; expose edge mismatch bits."""
+    from residual_add_experiment.kernel import launch
+    result['numeric'] = {}
+    with torch.inference_mode():
+        for i, operands in enumerate(edge_inputs(torch, args.device)):
+            reference = (operands[0] + operands[1]) + operands[2]
+            y, compiled = launch(*operands)
+            metrics = compare(y, reference)
+            for sample in metrics['mismatch_examples']:
+                index = sample['flat_index']
+                sample['input_bits_a_m_x'] = [f'{int(t.cpu().contiguous().view(torch.int32).flatten()[index]) & 0xffffffff:08x}'
+                                              for t in operands]
+            result['numeric'][f'edge_{i}'] = metrics
+        result['artifact_gate'] = artifacts(compiled, args.out)
+    result['decision'] = ('NO-GO for timing: strict edge/artifact gate failed' if
+                          not result['artifact_gate']['passed'] or
+                          not all(m['bitwise_equal'] for m in result['numeric'].values()) else
+                          'NEED MORE EVIDENCE: diagnostic only')
+    result['scope'] = 'Synthetic bit diagnostics only; completed does not mean numerical acceptance'
 
 
 def replay(args, torch, result):
@@ -159,12 +191,7 @@ def replay(args, torch, result):
         result['numeric'] = {'live_anchor': compare(expected, data['y']), 'candidate': compare(y, expected),
                              'reference_repeat': compare(reference(), expected)}
         # Cancellation, denormals, signed zeros, overflow, infinities and NaN payloads.
-        bits = [0, -2147483648, 1, -2147483647, 8388607, 8388608, 1065353216,
-                -1082130432, 2139095039, -8388609, 2139095040, -8388608, 2143289345]
-        z = torch.tensor(bits, dtype=torch.int32, device=args.device).view(torch.float32)
-        z = z.repeat((1536 + len(bits) - 1) // len(bits))[:1536].reshape(1, 1, 1536)
-        fixtures = [(z, -z, torch.ones_like(z)), (z, z.roll(1, -1), z.roll(2, -1)),
-                    (torch.full_like(z, 2**24), torch.ones_like(z), torch.full_like(z, -(2**24)))]
+        fixtures = edge_inputs(torch, args.device)
         for i, operands in enumerate(fixtures):
             r = (operands[0] + operands[1]) + operands[2]
             result['numeric'][f'edge_{i}'] = compare(launch(*operands)[0], r)
@@ -222,13 +249,13 @@ def replay(args, torch, result):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     sub = p.add_subparsers(dest='mode', required=True)
-    for mode in ('capture', 'replay'):
+    for mode in ('capture', 'replay', 'diagnose'):
         c = sub.add_parser(mode)
         c.add_argument('--out', type=Path, required=True)
         c.add_argument('--device', default='cuda:0')
         if mode == 'capture':
             c.add_argument('--assets', type=Path, default=ROOT / 'progen2')
-        else:
+        elif mode == 'replay':
             c.add_argument('--capture', type=Path, required=True)
             c.add_argument('--warmup', type=positive, default=20)
             c.add_argument('--blocks', type=positive, default=5)
@@ -246,7 +273,7 @@ def main():
             raise RuntimeError('Real HIP/DCU required; CPU simulation is not hardware validation')
         torch.cuda.set_device(args.device)
         result['environment'] = environment(torch, args.device)
-        (capture if args.mode == 'capture' else replay)(args, torch, result)
+        {'capture': capture, 'replay': replay, 'diagnose': diagnose}[args.mode](args, torch, result)
         result['status'] = 'completed'
     except Exception:
         result['status'] = 'failed'

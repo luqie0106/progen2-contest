@@ -2,7 +2,7 @@
 
 - 日期：2026-11-01（Asia/Shanghai）。
 - Python：3.13.7；Torch：2.11.0+cpu；HIP：None。
-- `python residual_add_experiment/check_offline.py`：8项CPU工具测试通过。
+- `python residual_add_experiment/check_offline.py`：9项CPU工具测试通过。
 - `python -m py_compile`：common/kernel/run/review/check_offline通过。
 - capture/replay/review CLI帮助可用。
 - CPU-only环境执行capture：返回非零，result.json记录failed，未产生capture.pt，符合预期。
@@ -25,3 +25,8 @@ runner源码变化会触发原有严格source_sha256检查，因此更新后应�
 用户回传 session.9Vr3mF 的replay日志：外层metadata已能读取，但内部GPUTarget对象在json.dumps时失败，仍未进入计时。元数据转换现递归处理dataclass、namedtuple、mapping、list/tuple及属性对象，保留bool/int等原始类型，拒绝不支持对象，不用default=str掩盖结构。新增嵌套GPUTarget贯穿metadata.json的CPU回归，8项测试通过。
 
 同时先记录局部数值结果，再记录编译产物；编译汇编先于metadata写入。故后续记录器失败仍可保留已完成的数值与汇编证据。数值和编译门仍均须通过才计时，Kernel未改动。仍需新目录采集，不能修改旧源码身份清单。
+
+
+## 原始gfx936编译证据回归
+
+已读取并归档session.URElbB原包；39项源码哈希与记录提交一致，6项编译产物哈希通过。实际<1 x float>依赖Add通过修正后的检查器，reassoc反例仍被拒绝。9项CPU测试通过。新增非有限值位模式诊断入口，未在本地运行任何GPU。原包edge_0仍不通过，未启动计时。

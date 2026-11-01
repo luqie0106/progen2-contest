@@ -5,6 +5,7 @@ from dataclasses import make_dataclass
 import json
 from pathlib import Path
 import tempfile
+import tarfile
 from types import SimpleNamespace
 import unittest
 import sys
@@ -58,6 +59,26 @@ class Offline(unittest.TestCase):
         self.assertFalse(compare(nan, nan)['allclose_rtol_1e-5_atol_1e-8_equal_nan_false'])
         adjacent = torch.tensor([1065353216, 1065353217], dtype=torch.int32).view(torch.float32)
         self.assertEqual(compare(adjacent[:1], adjacent[1:])['max_ulp_finite'], 1)
+        negative_nan = torch.tensor([-4194303], dtype=torch.int32).view(torch.float32)
+        difference = compare(nan, negative_nan)
+        self.assertEqual(difference['nan_pair_bitwise_mismatches'], 1)
+        self.assertEqual(difference['finite_pair_bitwise_mismatches'], 0)
+        self.assertEqual(difference['mismatch_examples'][0]['actual_bits'], '7fc00001')
+
+    def test_actual_target_v1_llvm_artifact(self):
+        path = ROOT / 'reports/fp32-residual-layernorm/artifacts/URElbB-gate-evidence.tar.gz'
+        with tarfile.open(path) as archive:
+            def read(suffix):
+                member = next(m for m in archive.getmembers() if m.name.endswith('/compiled/' + suffix))
+                return archive.extractfile(member).read()
+            md = json.loads(read('metadata.json'))
+            asm = {name: read('kernel.' + name).decode() for name in ('llir', 'amdgcn')}
+            with tempfile.TemporaryDirectory() as d:
+                self.assertTrue(artifacts(SimpleNamespace(metadata=md, asm=asm), Path(d))['passed'])
+            # Same vector type with reassociation remains rejected.
+            asm['llir'] = asm['llir'].replace('fadd <1 x float>', 'fadd reassoc <1 x float>')
+            with tempfile.TemporaryDirectory() as d:
+                self.assertFalse(artifacts(SimpleNamespace(metadata=md, asm=asm), Path(d))['passed'])
 
     def test_real_kernel_body_order_and_mask(self):
         tree = ast.parse((ROOT / 'residual_add_experiment/kernel.py').read_text())

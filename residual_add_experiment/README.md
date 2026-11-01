@@ -14,7 +14,7 @@
 
 回放先检查原参考可重复、live anchor、候选输出，以及相消、denormal、signed zero、溢出、Inf/NaN边界输入。bitwise按int32位模式比较，allclose、有限值ULP、绝对/相对误差及非有限计数分别报告；NaN payload不同也会阻止计时。ULP只用于有限值，+0/-0位模式不同且距离1。
 
-保存实际编译metadata、LLVM IR、AMDGPU ISA和二进制。保守静态门要求恰好两个有依赖的scalar FP32 fadd、至少两个机器FP32 Add，且无relaxed-add/FP64 Add并确认编译选项。若编译器合法向量化导致门拒绝，保留产物人工审查，不自动放宽。仍须人工核对寄存器依赖、输入角色和denorm模式；计数与正则不是形式化等价证明。任何数值/静态门失败均停止，不进入计时。
+保存实际编译metadata、LLVM IR、AMDGPU ISA和二进制。保守静态门要求恰好两个有依赖的scalar或单元素向量FP32 fadd、至少两个机器FP32 Add，且无relaxed-add/FP64 Add并确认编译选项。若编译器合法向量化导致门拒绝，保留产物人工审查，不自动放宽。仍须人工核对寄存器依赖、输入角色和denorm模式；计数与正则不是形式化等价证明。任何数值/静态门失败均停止，不进入计时。
 
 ## 服务器步骤（由用户执行）
 
@@ -66,3 +66,26 @@ printf 'RESULT_ARCHIVE=%s.tar.gz\n' "$run_dir"
 `review.py` 仅依赖标准库，可在本地对回传目录复核完成状态、哈希、位一致、Kernel数及ABBA完整性，输出每区块B/A及中位比值；不自动宣布GO，也不更新原result.json。若差异在噪声内、候选更慢、目标编译或位一致失败，应先停下分析。通过这个最小shape之后才考虑B8、prefill、偏移/对齐覆盖和四负载完整生成，不在本轮自动扩展或集成。
 
 本地 `check_offline.py` 是CPU工具测试，覆盖真实Kernel函数体的计算顺序/尾部mask、采集调用选择与Hook清理、位模式/ULP、序列化stride/offset/alias以及静态门拒绝重结合。它不导入Triton、不编译Kernel，不能冒充DCU验收。
+
+
+## 非有限值诊断（session.URElbB之后）
+
+实际原包LLVM为<1 x float> Add，旧scalar匹配误拒绝，已修正识别。但edge_0的118个非有限位差异仍阻止计时。下一步只运行diagnose，无需模型或新capture：
+
+```bash
+set -euo pipefail
+cd /root/progen2-contest
+git status --short --branch
+git branch --show-current
+git pull --ff-only origin feat/fp32-residual-layernorm
+git log -1 --oneline
+ls -lh residual_add_experiment/{run.py,common.py}
+python residual_add_experiment/check_offline.py
+mkdir -p data/residual-add
+diag_parent=$(mktemp -d data/residual-add/diagnostic.XXXXXX)
+python residual_add_experiment/run.py diagnose --out "$diag_parent/result" > "$diag_parent/diagnose.log" 2>&1
+tar -czf "$diag_parent.tar.gz" "$diag_parent"
+printf 'DIAGNOSTIC_ARCHIVE=%s.tar.gz\n' "$diag_parent"
+```
+
+回传该新诊断原包。diagnose不做计时，不宣告GO；严格逐位验收规则未变。旧session目录及失败状态保留。
