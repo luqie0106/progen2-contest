@@ -61,6 +61,8 @@ tracked 改动、其他未知条目或错误分支仍报错并列出具体原因
 
 第二次启动 `results/mlp-block-dispatch/20261101-172741` 仍在DCU前阻塞，新增条目仅为用户回传的 `capture.IUOXOjWi.tar.gz`。补充允许该精确文件（共11项），不允许其他 `capture.*.tar.gz`，不读取或覆盖归档；其他前后身份核对规则不变。
 
+第三次启动 `results/mlp-block-dispatch/20261101-172928@19dd557` 已通过工作区检查与6项本地结构检查，但进程中的TunableOp enabled/tuning至少一项开启，因此在 require_runtime 停止，hardware仍为NOT_RUN。此前命令遗漏进程启动环境设置。下方命令明确在Torch导入前仅对本次Python进程设置 `PYTORCH_TUNABLEOP_ENABLED=0`、`PYTORCH_TUNABLEOP_TUNING=0`；不改变父shell环境、不逐模块切换、不读取旧调优表作为本轮solution来源。原运行时检查与固定solution保持不变。
+
 ```bash
 cd /root/progen2-contest
 git status
@@ -74,7 +76,8 @@ ls -lh mlp_block_dispatch/core.py mlp_block_dispatch/solution.py tools/run_mlp_b
 python tools/check_mlp_block_dispatch.py
 git diff --check
 RUN="results/mlp-block-dispatch/$(date +%Y%m%d-%H%M%S)"
-if python tools/run_mlp_block_dispatch.py --out "$RUN"; then
+if PYTORCH_TUNABLEOP_ENABLED=0 PYTORCH_TUNABLEOP_TUNING=0 \
+  python tools/run_mlp_block_dispatch.py --out "$RUN"; then
   if python tools/review_mlp_block_dispatch.py "$RUN"; then
     tar -czf "${RUN}.raw-results.tar.gz" "$RUN"
   fi
