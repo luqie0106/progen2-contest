@@ -132,3 +132,6 @@ BASH
 ```
 
 回传此次原包。diagnostic completed仅表示矩阵观察完成；候选即使某些对照相符也不自动进入计时，需先审查原生传播规则。此矩阵不代替真实输入、不同对齐/shape与完整Token验收。
+
+
+最新回传矩阵nan-propagation.hQ4K4b已离线复核，原包和报告在reports/fp32-residual-layernorm。1552组NaN位差异，当前Kernel仍NO-GO for timing，不需重复运行同一矩阵。离线重算工具analyze_nan_probe.py不导入Torch。下一候选修正方案已记录，尚未实施。

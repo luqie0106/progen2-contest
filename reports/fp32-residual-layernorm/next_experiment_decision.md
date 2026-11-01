@@ -30,3 +30,8 @@
 ## 下一诊断工具已准备
 
 用户继续授权后，新增nan-propagation工具，记录4096组NaN槽位/符号/payload/quiet-signaling组合的原生t、y及候选y；交换操作数仅作对照。原候选Kernel和验收门未变。11项CPU检查通过，目标DCU矩阵尚未运行。服务器步骤见residual_add_experiment/README.md的“原生Add NaN传播矩阵”。本阶段仍不计时、不自动修Kernel或集成。
+
+
+## 4096组矩阵后的决定
+
+原生右NaN优先与候选左NaN优先的两阶段经验模型在已测域均为0例外；1552个差异均为NaN对。当前候选继续NO-GO for timing。唯一后续实现方向是独立NaN传播修正版，逐次Add处理右输入NaN并保留原中间舍入，不硬编码payload；需重新检查带选择路径的数据依赖和开销。此修正版尚未实施。详见nan_propagation_hQ4K4b_review.md。

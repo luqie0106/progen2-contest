@@ -31,3 +31,5 @@
 共享工作区其他任务转为idle后，按用户授权备份并校验冲突文件，已切换到本审查分支。初始分支及保护记录仍保留。补充审查新增 boundary_samples.csv（432行），复算两次Add及下一LN的时序；详细限制见 trace_evidence.md。结论和唯一下一实验不变。
 
 最新硬件诊断：diagnostic.9THfbp 的编译检查通过，但合成 NaN 输入仍有118个位差异，当前候选 NO-GO for timing。真实输入通过不等于全位模式验收通过；详见 diagnostic_9THfbp_review.md。
+
+4096组传播矩阵已审查：1552组NaN位模式差异，原生右NaN优先与候选左NaN优先的分阶段经验模型均无例外（限已测域）。当前候选仍NO-GO for timing。详见nan_propagation_hQ4K4b_review.md。

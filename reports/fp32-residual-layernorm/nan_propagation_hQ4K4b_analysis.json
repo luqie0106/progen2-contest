@@ -1,0 +1,106 @@
+{
+  "archive_sha256": "3177ab31d49bb6848857567761084b8e6e4f6984371faec3b37eb16f56d66ac0",
+  "run_commit": "0b57f5c85417a69683a8de371569630936f7a605",
+  "verified_source_files": 41,
+  "verified_artifacts": 6,
+  "matrix_rows": 4096,
+  "all_paths_repeated_three_times": true,
+  "artifact_gate_passed": true,
+  "identity_kernel_names": [
+    "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, at::detail::Array<char*, 3> >(int, at::native::CUDAFunctor_add<float>, at::detail::Array<char*, 3>)",
+    "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, at::detail::Array<char*, 3> >(int, at::native::CUDAFunctor_add<float>, at::detail::Array<char*, 3>)",
+    "_double_add"
+  ],
+  "candidate_mismatches": 1552,
+  "mismatch_types": {
+    "NaN sign only": 512,
+    "NaN payload differs (sign may also differ)": 1040
+  },
+  "all_finite_input_cases": 216,
+  "finite_input_mismatches": 0,
+  "native_right_preference_checks": {
+    "native_first": {
+      "applicable_rows": 3072,
+      "right_nan_preference_exceptions": 0
+    },
+    "native_final": {
+      "applicable_rows": 3600,
+      "right_nan_preference_exceptions": 0
+    },
+    "swapped_first": {
+      "applicable_rows": 3072,
+      "right_nan_preference_exceptions": 0
+    },
+    "swapped_final": {
+      "applicable_rows": 3600,
+      "right_nan_preference_exceptions": 0
+    }
+  },
+  "candidate_two_stage_left_preference_exceptions": 0,
+  "swapped_first_y_mismatches": 384,
+  "swapped_final_y_mismatches": 1168,
+  "examples": [
+    {
+      "case_index": 137,
+      "a": "00000000",
+      "m": "7fc00001",
+      "x": "ffc00001",
+      "native_t": "7fc00001",
+      "native_y": "ffc00001",
+      "swapped_t": "7fc00001",
+      "swapped_first_y": "ffc00001",
+      "swapped_final_y": "7fc00001",
+      "candidate_y": "7fc00001",
+      "first_add_nan_source": "right",
+      "final_add_nan_source": "right",
+      "candidate_equal": false
+    },
+    {
+      "case_index": 138,
+      "a": "00000000",
+      "m": "7fc00001",
+      "x": "7fc00123",
+      "native_t": "7fc00001",
+      "native_y": "7fc00123",
+      "swapped_t": "7fc00001",
+      "swapped_first_y": "7fc00123",
+      "swapped_final_y": "7fc00001",
+      "candidate_y": "7fc00001",
+      "first_add_nan_source": "right",
+      "final_add_nan_source": "right",
+      "candidate_equal": false
+    },
+    {
+      "case_index": 139,
+      "a": "00000000",
+      "m": "7fc00001",
+      "x": "ffc00123",
+      "native_t": "7fc00001",
+      "native_y": "ffc00123",
+      "swapped_t": "7fc00001",
+      "swapped_first_y": "ffc00123",
+      "swapped_final_y": "7fc00001",
+      "candidate_y": "7fc00001",
+      "first_add_nan_source": "right",
+      "final_add_nan_source": "right",
+      "candidate_equal": false
+    },
+    {
+      "case_index": 141,
+      "a": "00000000",
+      "m": "7fc00001",
+      "x": "ff800001",
+      "native_t": "7fc00001",
+      "native_y": "ffc00001",
+      "swapped_t": "7fc00001",
+      "swapped_first_y": "ffc00001",
+      "swapped_final_y": "7fc00001",
+      "candidate_y": "7fc00001",
+      "first_add_nan_source": "right",
+      "final_add_nan_source": "right",
+      "candidate_equal": false
+    }
+  ],
+  "decision": "NO-GO for current candidate timing",
+  "limit": "Observed 16-value domain, one shape/alignment/build; propagation rule is empirical, not universal."
+}
