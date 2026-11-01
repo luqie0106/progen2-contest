@@ -94,7 +94,7 @@ def metadata_dict(metadata):
 
 
 def selected_add_dependencies(llvm, adds):
-    """Only permit bitcasts/selects between the two rounded fadds and the store."""
+    """Permit bitcast/select and exact single-float-vector lane 0 conversions."""
     definitions = dict(re.findall(r'(?m)^\s*(%[\w.]+)\s*=\s*([^\n]+)', llvm))
     def depends(value, target, seen=None):
         if value == target:
@@ -104,6 +104,10 @@ def selected_add_dependencies(llvm, adds):
             return False
         seen = seen | {value}
         expression = definitions.get(value, '')
+        extracted = re.match(r'extractelement\s+<1\s+x\s+float>\s+(%[\w.]+),\s+i(?:32|64)\s+0(?:,|\s|$)', expression)
+        inserted = re.match(r'insertelement\s+<1\s+x\s+float>\s+poison,\s+float\s+(%[\w.]+),\s+i(?:32|64)\s+0(?:,|\s|$)', expression)
+        if extracted or inserted:
+            return depends((extracted or inserted).group(1), target, seen)
         if not re.match(r'(?:bitcast|select)\b', expression):
             return False
         return any(depends(v, target, seen) for v in re.findall(r'%[\w.]+', expression))
@@ -147,7 +151,7 @@ def artifacts(compiled, out, variant='original'):
     if variant == 'nan-right':
         del checks['exact_two_dependent_scalar_or_v1_fadds']
         checks.update({
-            'two_fadds_connected_via_only_select_bitcast_and_stored': selected_add_dependencies(llvm, adds),
+            'two_fadds_connected_via_select_bitcast_v1_lane0_and_stored': selected_add_dependencies(llvm, adds),
             'two_selects_present': len(re.findall(r'\bselect\b', llvm)) >= 2,
             'two_nan_unsigned_checks': len(re.findall(r'\bicmp\s+ugt[^\n]*\b2139095040\b', llvm)) >= 2,
             'two_quiet_bit_ors': len(re.findall(r'\bor\b[^\n]*\b4194304\b', llvm)) >= 2})

@@ -2,7 +2,7 @@
 
 - 日期：2026-11-01（Asia/Shanghai）。
 - Python：3.13.7；Torch：2.11.0+cpu；HIP：None。
-- `python residual_add_experiment/check_offline.py`：13项CPU工具测试通过。
+- `python residual_add_experiment/check_offline.py`：14项CPU工具测试通过。
 - `python -m py_compile`：common/kernel/run/review/check_offline通过。
 - capture/replay/review CLI帮助可用。
 - CPU-only环境执行capture：返回非零，result.json记录failed，未产生capture.pt，符合预期。
@@ -50,3 +50,8 @@ runner源码变化会触发原有严格source_sha256检查，因此更新后应�
 ## nan-right准备
 
 新增隔离候选，原Kernel及replay默认均保留。13项CPU检查通过；执行新Kernel实际AST，用整数位模拟tl.cast/where，4096组结果与归档目标原生y一致。新的select/bitcast编译依赖门对正例通过、丢失第一Add依赖的反例拒绝。CLI/语法检查通过。目标Kernel尚未在本机编译/运行，不能冒充目标数值验收或性能成绩。
+
+
+## nan-right.ANvHcx目标原包复核
+
+42项源码、6项原编译产物、矩阵和Trace哈希核验通过；4096组矩阵及3组edge零位差异。原依赖门未识别单元素向量lane0转换；修复后对实际IR通过，并拒绝多元素/错误lane反例。14项CPU检查通过。只改离线依赖识别，未改Kernel或重跑GPU。

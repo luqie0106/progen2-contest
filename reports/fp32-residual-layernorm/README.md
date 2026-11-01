@@ -33,3 +33,5 @@
 最新硬件诊断：diagnostic.9THfbp 的编译检查通过，但合成 NaN 输入仍有118个位差异，当前候选 NO-GO for timing。真实输入通过不等于全位模式验收通过；详见 diagnostic_9THfbp_review.md。
 
 4096组传播矩阵已审查：1552组NaN位模式差异，原生右NaN优先与候选左NaN优先的分阶段经验模型均无例外（限已测域）。当前候选仍NO-GO for timing。详见nan_propagation_hQ4K4b_review.md。
+
+修正版nan-right.ANvHcx矩阵与edge全部逐位通过，原依赖门误判已对真实产物离线复核通过。整体状态NEED MORE EVIDENCE，尚无性能或完整Token验收，详见nan_right_ANvHcx_review.md。

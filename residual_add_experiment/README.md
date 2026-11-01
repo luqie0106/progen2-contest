@@ -173,3 +173,6 @@ BASH
 ```
 
 回传nan-right原包。即使矩阵与edge全部通过，仍需其他payload/随机位模式、真实输入与不同shape等后续验收；本轮不自动进入计时或宣布GO。
+
+
+最新nan-right.ANvHcx已回传：矩阵4096组和3组edge零位差异。原依赖门误拒绝<1 x float>的lane0 extractelement/insertelement，已用真实产物离线重评通过，14项CPU检查通过；原包判定不回写。此项不需要服务器重跑。仍未做扩展数值、真实输入或性能验收，状态NEED MORE EVIDENCE。详见reports/fp32-residual-layernorm/nan_right_ANvHcx_review.md。

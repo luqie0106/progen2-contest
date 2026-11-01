@@ -1,0 +1,114 @@
+{
+  "archive_sha256": "200235e2680d2da256dc67a7b891e5f95cf0cf182888eac943f67fe6b905fec3",
+  "run_commit": "ef1233dee779c81aaa1675bab3ac5a45521d0ca2",
+  "variant": "nan-right",
+  "edge_checks": {
+    "edge_0": {
+      "bitwise_equal": true,
+      "unequal_elements": 0,
+      "allclose_rtol_1e-5_atol_1e-8_equal_nan_false": false,
+      "finite_pair_count": 1182,
+      "nonfinite_actual": 354,
+      "nonfinite_reference": 354,
+      "max_abs_finite": 0.0,
+      "max_rel_finite": 0.0,
+      "max_ulp_finite": 0,
+      "finite_pair_bitwise_mismatches": 0,
+      "nan_pair_bitwise_mismatches": 0,
+      "mismatch_examples": []
+    },
+    "edge_1": {
+      "bitwise_equal": true,
+      "unequal_elements": 0,
+      "allclose_rtol_1e-5_atol_1e-8_equal_nan_false": false,
+      "finite_pair_count": 946,
+      "nonfinite_actual": 590,
+      "nonfinite_reference": 590,
+      "max_abs_finite": 0.0,
+      "max_rel_finite": 0.0,
+      "max_ulp_finite": 0,
+      "finite_pair_bitwise_mismatches": 0,
+      "nan_pair_bitwise_mismatches": 0,
+      "mismatch_examples": []
+    },
+    "edge_2": {
+      "bitwise_equal": true,
+      "unequal_elements": 0,
+      "allclose_rtol_1e-5_atol_1e-8_equal_nan_false": true,
+      "finite_pair_count": 1536,
+      "nonfinite_actual": 0,
+      "nonfinite_reference": 0,
+      "max_abs_finite": 0.0,
+      "max_rel_finite": 0.0,
+      "max_ulp_finite": 0,
+      "finite_pair_bitwise_mismatches": 0,
+      "nan_pair_bitwise_mismatches": 0,
+      "mismatch_examples": []
+    }
+  },
+  "verified_source_files": 42,
+  "verified_artifacts": 6,
+  "matrix_rows": 4096,
+  "all_paths_repeated_three_times": true,
+  "artifact_gate_passed": false,
+  "identity_kernel_names": [
+    "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, at::detail::Array<char*, 3> >(int, at::native::CUDAFunctor_add<float>, at::detail::Array<char*, 3>)",
+    "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, at::detail::Array<char*, 3> >(int, at::native::CUDAFunctor_add<float>, at::detail::Array<char*, 3>)",
+    "_double_add_right_nan"
+  ],
+  "candidate_mismatches": 0,
+  "mismatch_types": {},
+  "all_finite_input_cases": 216,
+  "finite_input_mismatches": 0,
+  "native_right_preference_checks": {
+    "native_first": {
+      "applicable_rows": 3072,
+      "right_nan_preference_exceptions": 0
+    },
+    "native_final": {
+      "applicable_rows": 3600,
+      "right_nan_preference_exceptions": 0
+    },
+    "swapped_first": {
+      "applicable_rows": 3072,
+      "right_nan_preference_exceptions": 0
+    },
+    "swapped_final": {
+      "applicable_rows": 3600,
+      "right_nan_preference_exceptions": 0
+    }
+  },
+  "candidate_two_stage_left_preference_exceptions": 1552,
+  "candidate_two_stage_right_preference_exceptions": 0,
+  "swapped_first_y_mismatches": 384,
+  "swapped_final_y_mismatches": 1168,
+  "examples": [],
+  "decision": "NEED MORE EVIDENCE: matrix/edge and reassessed artifacts pass; no timing/token acceptance",
+  "limit": "Observed 16-value domain, one shape/alignment/build; propagation rule is empirical, not universal.",
+  "offline_artifact_reassessment": {
+    "checks": {
+      "llvm_present": true,
+      "machine_present": true,
+      "at_least_two_fp32_fadds": true,
+      "relaxed_add_absent": true,
+      "at_least_two_machine_adds": true,
+      "no_fp64_add": true,
+      "fusion_disabled": true,
+      "flush_denorm_disabled": true,
+      "reorder_disabled": true,
+      "two_fadds_connected_via_select_bitcast_v1_lane0_and_stored": true,
+      "two_selects_present": true,
+      "two_nan_unsigned_checks": true,
+      "two_quiet_bit_ors": true
+    },
+    "passed": true,
+    "variant": "nan-right",
+    "note": "Not formal equivalence; inspect dependent adds and denorm mode in target ISA.",
+    "files_sha256": {
+      "kernel.amdgcn": "10185473eeb408cc989e4c457605c8729f054049e578a038c09958c8afcf396d",
+      "kernel.llir": "e7121db4ba90afe3d4876e1ffd4e39b61072841f8fcd50ec8ee5663e0932c365",
+      "metadata.json": "2dabb7326fe9208af1928e4b9c56a739c550dd74edf0bc8905dd56e5166682c3"
+    }
+  },
+  "original_gate_preserved": true
+}

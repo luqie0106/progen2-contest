@@ -101,6 +101,20 @@ store float %yf, ptr %out'''
         with tempfile.TemporaryDirectory() as d:
             self.assertFalse(artifacts(SimpleNamespace(metadata=md, asm=asm), Path(d), 'nan-right')['passed'])
 
+    def test_actual_nan_right_lane_zero_conversions(self):
+        with tarfile.open(ROOT / 'reports/fp32-residual-layernorm/artifacts/nan-right.ANvHcx.tar.gz') as archive:
+            def read(suffix):
+                return archive.extractfile(next(m for m in archive.getmembers() if m.name.endswith('/compiled/' + suffix))).read()
+            md = json.loads(read('metadata.json'))
+            asm = {k: read('kernel.' + k).decode() for k in ('llir', 'amdgcn')}
+        with tempfile.TemporaryDirectory() as d:
+            self.assertTrue(artifacts(SimpleNamespace(metadata=md, asm=asm), Path(d), 'nan-right')['passed'])
+        for bad_ir in [asm['llir'].replace('extractelement <1 x float>', 'extractelement <2 x float>'),
+                       asm['llir'].replace('float %41, i64 0', 'float %41, i64 1')]:
+            with tempfile.TemporaryDirectory() as d:
+                self.assertFalse(artifacts(SimpleNamespace(metadata=md, asm={'llir': bad_ir, 'amdgcn': asm['amdgcn']}),
+                                           Path(d), 'nan-right')['passed'])
+
     def test_nan_matrix_preserves_all_input_bits(self):
         matrix = cases()
         self.assertEqual(len(matrix), 4096)

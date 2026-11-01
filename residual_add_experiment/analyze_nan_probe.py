@@ -8,6 +8,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tarfile
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -119,8 +120,26 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--archive', type=Path, required=True)
     parser.add_argument('--out', type=Path, required=True)
+    parser.add_argument('--artifact-out', type=Path, help='Optionally reassess verified original IR into a new directory')
     args = parser.parse_args()
     result = analyze(args.archive)
+    if args.artifact_out is not None:
+        from residual_add_experiment.run import artifacts
+        args.artifact_out.mkdir(parents=True, exist_ok=False)
+        with tarfile.open(args.archive) as archive:
+            def read(suffix):
+                members = [m for m in archive.getmembers() if m.isfile() and m.name.endswith('/compiled/' + suffix)]
+                if len(members) != 1:
+                    raise ValueError('Ambiguous artifact')
+                return archive.extractfile(members[0]).read()
+            metadata = json.loads(read('metadata.json'))
+            asm = {k: read('kernel.' + k).decode() for k in ('llir', 'amdgcn')}
+        gate = artifacts(SimpleNamespace(metadata=metadata, asm=asm), args.artifact_out, result['variant'])
+        result['offline_artifact_reassessment'] = gate
+        result['original_gate_preserved'] = True
+        if (gate['passed'] and result['candidate_mismatches'] == 0 and len(result['edge_checks']) == 3 and
+                all(v['bitwise_equal'] for v in result['edge_checks'].values())):
+            result['decision'] = 'NEED MORE EVIDENCE: matrix/edge and reassessed artifacts pass; no timing/token acceptance'
     with args.out.open('x', encoding='utf-8') as f:
         json.dump(result, f, indent=2)
         f.write('\n')
