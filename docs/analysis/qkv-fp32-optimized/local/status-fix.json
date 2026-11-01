@@ -1,0 +1,17 @@
+{
+  "scope": "Local real-Git regression only; no DCU execution",
+  "argv": [
+    "python3",
+    "tools/check_qkv_combination_status.py"
+  ],
+  "started_utc": "2026-10-31T08:25:31.823581+00:00",
+  "finished_utc": "2026-10-31T08:25:31.953389+00:00",
+  "exit_code": 0,
+  "original_failed_manifest_sha256": "f8e50232d46999ee7d058555a15542cf00b25dc3c5c66f135ae41168e8dc8292",
+  "source_sha256": {
+    "tools/qkv_combination_status.py": "ecc9a02124b79f5ae25d0045be88b3510802a88bb29ac5a22f0d231b13e18358",
+    "tools/check_qkv_combination_status.py": "8191011d5ccb5efe6c6503b63140f64668792f2890cc7f0383321989b01003d1",
+    "tools/run_qkv_combination.py": "f6b816a8fb649d5dad2039eb1aa723036b8e115a2beeb4083cef68f644457964",
+    "tools/review_qkv_combination.py": "104c27702e52a732264b264e63b6275da691faf88e61f62010fdf9d83a6e21d1"
+  }
+}

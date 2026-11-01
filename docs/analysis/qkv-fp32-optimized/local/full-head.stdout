@@ -1,0 +1,1 @@
+{"device": "cpu", "kernel_cases": 41, "forward_cases": 16, "status": "passed", "scope": "CPU simulation only"}

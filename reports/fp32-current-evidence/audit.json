@@ -1,0 +1,668 @@
+{
+  "archive": "/Users/hualaiwu/Documents/progen2_contest/reports/fp32-current-evidence/artifacts/batch.8ByxOJ.tar.gz",
+  "archive_sha256": "ead39ce86e9b8acbf73b5c4dcc14a33160484e6ad91d8e443084e07af0eb0f75",
+  "original_files_sha256": {
+    "data/fp32-current/batch.8ByxOJ/driver.log": "b12eb8c2e2b6007a420fe87e7d8b2d601af0fd565319e9960960edb17f229aa7",
+    "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/manifest.json": "2b9186486e526ff93edc9c6cc593f4499e29bb70967e2c587c3f1dfda7eca60e",
+    "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/pip-freeze.log": "2acb9907d973059b8eb7ba711701a82bef9d7df2401446f4f2a5c6c8159e8613",
+    "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/processes-A1.log": "32a2b3aa41b0cf911f8611e35d8c41c48b582f4c2c1487e20747cb2a5caf4525",
+    "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/A1.log": "0418c424d0ae6ab86f8f05933c56e7192b3d69285a2d372e0713648240f68037",
+    "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/A1/outputs.json": "5ef1c1b8f7377839198151a78c4e0174b467cfac4a165adfbdb0ef59dd1a68da",
+    "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/A1/command.json": "7e54185c1148c7afe3ca25f542b070b0d33aa4d7af7e4e4226014d0c08e40b75",
+    "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/A1/raw/20261031T130343Z-integration-fp32-optimized-pgs2svyb/result.json": "130dd21c693391c72740681a7352c1d9a863242d35819bb1b79d957988749797",
+    "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/A1/runtime.json": "cb0bec22b600777dc10b8a65dc2f4a7cbaf9299699a6aa3fae3f437e79748cd2",
+    "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/B1.log": "0255387cc94af3eaaa247b1adac7da6a67925809ac0364720b497d961c1a127d",
+    "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/B1/outputs.json": "8d729f77bbbb0eb21c93322d639c36f22b3fcdf7ea077f21d7cf20ef48d23e7b",
+    "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/B1/command.json": "de9f82f1455b260f5b4c8f447bfeee5d9821cbb5499697c3614334b003475da5",
+    "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/B1/raw/20261031T130924Z-integration-fp32-optimized-azmidx5b/result.json": "04470dd8199662849a5127b877c4cdac50fdd3664a8664d0b6195343d8a8b9f9",
+    "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/B1/runtime.json": "863e8d4fb4acdb9248cdfb71e1c81b261b6d54af273a255947b5a9a77c10c16d",
+    "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/profile-B1.log": "063efb571ad9cf07ec670816aa15d7be5b942f4acab31a05e18d8a8f8e4778a5",
+    "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/profile-B1/command.json": "60559952890a62a3e02511e310fe5fd25a3e56880a57c8d8da02e373bcaa0849",
+    "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/profile-B1/raw/20261031T132220Z-integration-fp32-optimized-vxcrxwni/metadata.json": "d486ff8434577c5cdc49a32cfb573aa641032aee2e17c0856b587f90ea956b27",
+    "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/profile-B1/raw/20261031T132220Z-integration-fp32-optimized-vxcrxwni/load1_b1_l32_g256.device.csv": "d7625a9b18aa83d558cae94f53163ee23df9067f13e9c13c6ab0d1cf01e0a21b",
+    "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/profile-B1/raw/20261031T132220Z-integration-fp32-optimized-vxcrxwni/load1_b1_l32_g256.summary.txt": "eaf7e50a9acfa8689724871f777f4bd5fafb64cc5398e1489e4184683e451907",
+    "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/profile-B1/raw/20261031T132220Z-integration-fp32-optimized-vxcrxwni/load1_b1_l32_g256.tree.txt": "8bf8bb7418f49b0c330a68dbed0a3318e2a488ae42f0ffc319d3399d5736fa81",
+    "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/profile-B1/raw/20261031T132220Z-integration-fp32-optimized-vxcrxwni/load1_b1_l32_g256.csv": "e22304293fe8687337af7f6499da8e38a72e4eef2f7e8c67137ce85ee46f141a",
+    "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/profile-B1/raw/20261031T132220Z-integration-fp32-optimized-vxcrxwni/load1_b1_l32_g256.modules.csv": "53eb858b59ed42773e08a08975645b6f7443e3868684d712b7d308564523d1ab",
+    "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/profile-B1/raw/20261031T132220Z-integration-fp32-optimized-vxcrxwni/load1_b1_l32_g256.module_ops.csv": "4f3e1f7987660ef2161da4fdf624f6ef58415d48251802cc3d4c1a1783a683e6",
+    "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/profile-B1/raw/20261031T132220Z-integration-fp32-optimized-vxcrxwni/load1_b1_l32_g256.hierarchy.csv": "040d72216eda2c67313afd7b364846c2e20ea2c12c7cee599c36dd49d79728cf",
+    "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/profile-B1/raw/20261031T132220Z-integration-fp32-optimized-vxcrxwni/load1_b1_l32_g256.trace.json": "7af86d82cf3778311b8b998091a916de115873fa7403acafcc03691a3fc403ab",
+    "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/profile-B1/runtime.json": "3cafcb35946bafdb27a1c425dbd737c5286692ce67fb1fa275ea1e6fa3841afc",
+    "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/profile-B1/outputs.json": "6dc2b4f69fc1cdf4c79f8e4d3fbc548415f69cca6fc9ad9bb85f17bd99b0b93d",
+    "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/profile-B8/command.json": "e87f35f5d2ddf29051081faf80e395505a36138164eab0991db9c7b6ef062725",
+    "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/profile-B8/runtime.json": "8eb6aaecdb549794ecc1be97f66770a672cb2d90dc33c86e29bf8332fe108855",
+    "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/profile-B8/outputs.json": "5bbed5bd1db9bff584c98b675b005a2f4e62adeb7e07fccb07420e07e4ac00f5",
+    "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/profile-B8/raw/20261031T132245Z-integration-fp32-optimized-s7zc3rg7/load2_b8_l32_g256.csv": "efc9b4ff29875d5050dd9488b6e7c0b0e3f663df386418255229295afe914aa9",
+    "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/profile-B8/raw/20261031T132245Z-integration-fp32-optimized-s7zc3rg7/load2_b8_l32_g256.device.csv": "0e2961062e6ee77c9adeec365050b8fb89cca6f39c9dd26aaaf060aa5624e36b",
+    "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/profile-B8/raw/20261031T132245Z-integration-fp32-optimized-s7zc3rg7/load2_b8_l32_g256.module_ops.csv": "ce5dfd9bd7e57c7b70ee5765f3e20ac2d92d5bb6404e00e7f44f95e5fd80f593",
+    "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/profile-B8/raw/20261031T132245Z-integration-fp32-optimized-s7zc3rg7/load2_b8_l32_g256.tree.txt": "61defdaeb0a6164c5b1222c78bb876066f4ca801b1a0083acb5afa4b9a4f382c",
+    "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/profile-B8/raw/20261031T132245Z-integration-fp32-optimized-s7zc3rg7/metadata.json": "8d3a2471971b24b711c239cf9e199f3ef39044f22b325c6f51bf6f2951556f3c",
+    "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/profile-B8/raw/20261031T132245Z-integration-fp32-optimized-s7zc3rg7/load2_b8_l32_g256.modules.csv": "6eeed9ed85604d03fba8816b85f93d4bf48eb34bb754bdba486d8878654bcfcc",
+    "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/profile-B8/raw/20261031T132245Z-integration-fp32-optimized-s7zc3rg7/load2_b8_l32_g256.summary.txt": "ab84647aff17cd773a6fe4d9be100491a6435c8fea1c2997aab1e5fe9a60b4e0",
+    "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/profile-B8/raw/20261031T132245Z-integration-fp32-optimized-s7zc3rg7/load2_b8_l32_g256.hierarchy.csv": "c545003482afbbda0209f9a646fe7afc2a2abf426c34cbbd461bb3c249604b00",
+    "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/profile-B8/raw/20261031T132245Z-integration-fp32-optimized-s7zc3rg7/load2_b8_l32_g256.trace.json": "397599419d00fea754b6c7dc1aa1f8d459d87dbaac11d7bffc3b2d4fc99dce41",
+    "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/processes-B1.log": "6dde880d3806bd76bbac2bf90de9f77d45e5954efadcef56a413494aa1b77058",
+    "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/processes-B2.log": "6d916b4ba3868edc90e4e9da2cdc745296112f332c6762beaa50727a404a37a7",
+    "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/B2.log": "fe7e99e76ce02891d8ab506abe8ae4dbc515d42922a3e83d78dd6823e16a2522",
+    "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/B2/command.json": "92e4e38b9d1f0c87963c2b7852a6265c682b1a36b4194449876f5b38704b0f46",
+    "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/B2/runtime.json": "ecc22f857c3cd58794486d1f90b34df834b004b85c8e26640a240c7e67ec3a4c",
+    "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/B2/raw/20261031T131302Z-integration-fp32-optimized-o_ejy_5n/result.json": "e2e76e8dff9cfa9f415f48e0684583c8865e85ca32a2c1be42a749684fdfe691",
+    "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/B2/outputs.json": "39f604e747275472ad3481d5a12b9be76a1e16d4fb0d8de089078b09e98b328d",
+    "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/processes-A2.log": "f1a84ef26381512632eef0631436f14653c3d5bbdbddde175159c0a9ebe575b7",
+    "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/A2.log": "65875e27d397c4410aa8206968ab6adff6bc14449b6e3aa5f15bc478e235e019",
+    "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/A2/command.json": "965de02c90c87c14a5c9b085f29122250a9325ac1b4f3016ad5777e32b601e02",
+    "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/A2/outputs.json": "9b2510e8acb1b973ae895896ec8494d9b37c58b062ea9b757240058cda3b2403",
+    "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/A2/raw/20261031T131641Z-integration-fp32-optimized-e1uigjk3/result.json": "46f42d5dbabcf80e11b45383323b122aa0f4488f42df7ca6914ce6924b16619b",
+    "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/A2/runtime.json": "af4082f2564ce01d12a72c5a5da985c09043f31f6453c0aa4da854e6d028814b",
+    "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/profile-B1-accounting.log": "8063791230c0b643e1824b3eef6484116b0f9eeb8f572c440bf59b22baf80079",
+    "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/profile-B8.log": "cc1ad4ff98a5c860477863aca1c6f113edb1bb1d765de6574529aed9ae0b06d2",
+    "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/profile-B8-accounting.log": "6b4409e1b47f7b5184c3919dba2fdd5461e109988460afe24e5438002fea56b6",
+    "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/summary.log": "f230b50191ccf5cf47408a298d91faea3ee41729c752a435e6a74113cd541aaa",
+    "data/fp32-current/batch.8ByxOJ/driver-exit-code.txt": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+  },
+  "tracked_source_files_verified": 385,
+  "measurements_verified": 80,
+  "same": 92160,
+  "total": 92160,
+  "profiles": {
+    "profile-B1": {
+      "accounting": {
+        "run": "/Users/hualaiwu/Documents/progen2_contest/data/fp32-current/batch.8ByxOJ/session-4ttwak0u/profile-B1/raw/20261031T132220Z-integration-fp32-optimized-vxcrxwni",
+        "loads": [
+          {
+            "id": "load1_b1_l32_g256",
+            "dcu_attribution": "partial",
+            "coverage": {
+              "cpu_link_event_rate": 0.733630006357279,
+              "module_event_rate": 0.7279084551811824,
+              "cpu_link_duration_rate": 0.8896592771664235,
+              "module_duration_rate": 0.8857225044833469,
+              "durations_us": {
+                "captured_us": 53282.2229999999,
+                "outside_module_us": 209.76,
+                "cpu_linked_us": 47403.0240000001,
+                "owned_us": 47193.264000000105,
+                "function_linked_us": 47193.264000000105,
+                "missing_cpu_links_us": 3037.278999999985,
+                "ambiguous_cpu_links_us": 2841.92
+              }
+            },
+            "checks": {
+              "device_count_balanced": true,
+              "kernel_count_balanced": true,
+              "kernel_duration_balanced": true,
+              "module_self_balanced": true,
+              "hierarchy_module_self_balanced": true,
+              "category_self_balanced": true,
+              "operator_self_balanced": true,
+              "hierarchy_operator_self_balanced": true,
+              "operator_self_not_exceeding_module": true,
+              "run_completed": true,
+              "device_accounting_available": true,
+              "module_csv_self": true,
+              "op_csv_self": true,
+              "hierarchy_kernel_count": true,
+              "hierarchy_kernel_duration": true,
+              "hierarchy_module_self": true,
+              "device_csv_metadata_count": true,
+              "device_csv_metadata_duration": true,
+              "raw_vs_device_csv_count": true
+            },
+            "accounting_available": true,
+            "passed": true
+          }
+        ],
+        "passed": true
+      },
+      "host": {
+        "window_us": 405656.0068359375,
+        "device_busy_union_us": 53282.2744140625,
+        "no_device_activity_us": 352373.732421875,
+        "main_thread_wall_by_scope_us": {
+          "launch_api": 26823.49951171875,
+          "sync_or_blocking_copy_api": 5131.16455078125,
+          "other_runtime": 5117.2763671875,
+          "aten_scope": 119893.9931640625,
+          "unmarked": 248690.0732421875
+        },
+        "no_device_activity_by_main_thread_scope_us": {
+          "launch_api": 26448.93017578125,
+          "sync_or_blocking_copy_api": 5115.32470703125,
+          "other_runtime": 5113.013671875,
+          "aten_scope": 109137.6796875,
+          "unmarked": 206558.7841796875
+        },
+        "idle_inside_launch_share": 0.07505931271890494,
+        "explicit_cpu_phase_windows": {
+          "unmarked": {
+            "window_us": 405656.0068359375,
+            "main_thread_wall_by_scope_us": {
+              "launch_api": 26823.49951171875,
+              "sync_or_blocking_copy_api": 5131.16455078125,
+              "other_runtime": 5117.2763671875,
+              "aten_scope": 119893.9931640625,
+              "unmarked": 248690.0732421875
+            },
+            "no_device_activity_by_main_thread_scope_us": {
+              "launch_api": 26448.93017578125,
+              "sync_or_blocking_copy_api": 5115.32470703125,
+              "other_runtime": 5113.013671875,
+              "aten_scope": 109137.6796875,
+              "unmarked": 206558.7841796875
+            }
+          }
+        },
+        "host_launch_api_count": 4332,
+        "main_thread_launch_api_count": 4332,
+        "launch_api_status": "observed",
+        "operator_link_counts": {
+          "resolved": 3684,
+          "unresolved": 648
+        },
+        "main_thread_api_wall_sum_us": 26823.499,
+        "interlaunch_gap_median_us": 43.78970703125,
+        "overlapping_main_thread_launch_pairs": 0,
+        "kernel_links": {
+          "unique_launch": 4332
+        },
+        "duplicate_device_records_excluded": 0,
+        "device_records_missing_identity": 0,
+        "phase_labels_available": false,
+        "grouped_launches": [
+          {
+            "phase": "unmarked",
+            "api": "hipExtModuleLaunchKernel",
+            "operator": "aten::addmm",
+            "calls": 664,
+            "api_wall_sum_us": 3598.6100000000024,
+            "linked_kernels": 664,
+            "kernel_duration_sum_us": 24023.671999999973
+          },
+          {
+            "phase": "unmarked",
+            "api": "hipExtModuleLaunchKernel",
+            "operator": "aten::bmm",
+            "calls": 432,
+            "api_wall_sum_us": 2570.736999999998,
+            "linked_kernels": 432,
+            "kernel_duration_sum_us": 2107.1989999999964
+          },
+          {
+            "phase": "unmarked",
+            "api": "hipExtModuleLaunchKernel",
+            "operator": "aten::mm",
+            "calls": 621,
+            "api_wall_sum_us": 4448.109999999996,
+            "linked_kernels": 621,
+            "kernel_duration_sum_us": 13701.275000000029
+          },
+          {
+            "phase": "unmarked",
+            "api": "hipLaunchKernel",
+            "operator": "aten::_softmax",
+            "calls": 216,
+            "api_wall_sum_us": 1063.0359999999996,
+            "linked_kernels": 216,
+            "kernel_duration_sum_us": 978.559999999995
+          },
+          {
+            "phase": "unmarked",
+            "api": "hipLaunchKernel",
+            "operator": "aten::add",
+            "calls": 432,
+            "api_wall_sum_us": 2443.8139999999976,
+            "linked_kernels": 432,
+            "kernel_duration_sum_us": 1707.0399999999995
+          },
+          {
+            "phase": "unmarked",
+            "api": "hipLaunchKernel",
+            "operator": "aten::add_",
+            "calls": 27,
+            "api_wall_sum_us": 109.911,
+            "linked_kernels": 27,
+            "kernel_duration_sum_us": 117.11999999999998
+          },
+          {
+            "phase": "unmarked",
+            "api": "hipLaunchKernel",
+            "operator": "aten::addmm",
+            "calls": 55,
+            "api_wall_sum_us": 456.44000000000005,
+            "linked_kernels": 55,
+            "kernel_duration_sum_us": 231.83999999999986
+          },
+          {
+            "phase": "unmarked",
+            "api": "hipLaunchKernel",
+            "operator": "aten::arange",
+            "calls": 8,
+            "api_wall_sum_us": 88.411,
+            "linked_kernels": 8,
+            "kernel_duration_sum_us": 17.76
+          },
+          {
+            "phase": "unmarked",
+            "api": "hipLaunchKernel",
+            "operator": "aten::argmax",
+            "calls": 8,
+            "api_wall_sum_us": 39.07,
+            "linked_kernels": 8,
+            "kernel_duration_sum_us": 111.20000000000002
+          },
+          {
+            "phase": "unmarked",
+            "api": "hipLaunchKernel",
+            "operator": "aten::cat",
+            "calls": 379,
+            "api_wall_sum_us": 2257.8570000000004,
+            "linked_kernels": 379,
+            "kernel_duration_sum_us": 3830.399999999996
+          },
+          {
+            "phase": "unmarked",
+            "api": "hipLaunchKernel",
+            "operator": "aten::copy_",
+            "calls": 27,
+            "api_wall_sum_us": 142.44000000000005,
+            "linked_kernels": 27,
+            "kernel_duration_sum_us": 112.15999999999997
+          },
+          {
+            "phase": "unmarked",
+            "api": "hipLaunchKernel",
+            "operator": "aten::fill_",
+            "calls": 54,
+            "api_wall_sum_us": 229.321,
+            "linked_kernels": 54,
+            "kernel_duration_sum_us": 110.40000000000006
+          },
+          {
+            "phase": "unmarked",
+            "api": "hipLaunchKernel",
+            "operator": "aten::index_select",
+            "calls": 24,
+            "api_wall_sum_us": 165.73000000000002,
+            "linked_kernels": 24,
+            "kernel_duration_sum_us": 128.15999999999997
+          },
+          {
+            "phase": "unmarked",
+            "api": "hipLaunchKernel",
+            "operator": "aten::logical_not",
+            "calls": 27,
+            "api_wall_sum_us": 104.30999999999996,
+            "linked_kernels": 27,
+            "kernel_duration_sum_us": 62.720000000000006
+          },
+          {
+            "phase": "unmarked",
+            "api": "hipLaunchKernel",
+            "operator": "aten::masked_fill_",
+            "calls": 27,
+            "api_wall_sum_us": 98.39,
+            "linked_kernels": 27,
+            "kernel_duration_sum_us": 65.6
+          },
+          {
+            "phase": "unmarked",
+            "api": "hipLaunchKernel",
+            "operator": "aten::mul",
+            "calls": 432,
+            "api_wall_sum_us": 1869.8000000000018,
+            "linked_kernels": 432,
+            "kernel_duration_sum_us": 1442.2389999999968
+          },
+          {
+            "phase": "unmarked",
+            "api": "hipLaunchKernel",
+            "operator": "aten::native_layer_norm",
+            "calls": 224,
+            "api_wall_sum_us": 2085.176000000001,
+            "linked_kernels": 224,
+            "kernel_duration_sum_us": 1596.3200000000013
+          },
+          {
+            "phase": "unmarked",
+            "api": "hipLaunchKernel",
+            "operator": "aten::tril",
+            "calls": 27,
+            "api_wall_sum_us": 104.43999999999998,
+            "linked_kernels": 27,
+            "kernel_duration_sum_us": 268.639
+          },
+          {
+            "phase": "unmarked",
+            "api": "hipModuleLaunchKernel",
+            "operator": "unresolved",
+            "calls": 648,
+            "api_wall_sum_us": 4947.8960000000025,
+            "linked_kernels": 648,
+            "kernel_duration_sum_us": 1697.6000000000079
+          }
+        ],
+        "limitations": [
+          "All durations are instrumented scope wall, not consumed CPU time or normal inference latency.",
+          "Idle is absence of captured kernel/copy/memset activity, not hardware utilization.",
+          "API/device overlap is not a critical-path analysis or causal speedup estimate.",
+          "ATen scope excludes runtime by priority; it is not pure Dispatcher. Unmarked is not Python.",
+          "Kernel links require unique runtime correlation. Operator labels require unique External id and CPU scope containment.",
+          "Kernel durations are cumulative activity time, separate from device union wall time.",
+          "Traces without explicit forward markers retain unmarked phases; no phase is guessed."
+        ]
+      },
+      "source_symbol_counts": {
+        "_rotary_kernel": {
+          "calls": 432,
+          "duration_us": 1092.48
+        },
+        "_gelu": {
+          "calls": 216,
+          "duration_us": 605.12
+        }
+      }
+    },
+    "profile-B8": {
+      "accounting": {
+        "run": "/Users/hualaiwu/Documents/progen2_contest/data/fp32-current/batch.8ByxOJ/session-4ttwak0u/profile-B8/raw/20261031T132245Z-integration-fp32-optimized-s7zc3rg7",
+        "loads": [
+          {
+            "id": "load2_b8_l32_g256",
+            "dcu_attribution": "partial",
+            "coverage": {
+              "cpu_link_event_rate": 0.731728475384949,
+              "module_event_rate": 0.7258729126003036,
+              "cpu_link_duration_rate": 0.9013237779345123,
+              "module_duration_rate": 0.8978204929458073,
+              "durations_us": {
+                "captured_us": 72834.4970000002,
+                "outside_module_us": 255.16000000000003,
+                "cpu_linked_us": 65647.4640000001,
+                "owned_us": 65392.30400000011,
+                "function_linked_us": 65392.30400000011,
+                "missing_cpu_links_us": 3571.997999999977,
+                "ambiguous_cpu_links_us": 3615.0349999999985
+              }
+            },
+            "checks": {
+              "device_count_balanced": true,
+              "kernel_count_balanced": true,
+              "kernel_duration_balanced": true,
+              "module_self_balanced": true,
+              "hierarchy_module_self_balanced": true,
+              "category_self_balanced": true,
+              "operator_self_balanced": true,
+              "hierarchy_operator_self_balanced": true,
+              "operator_self_not_exceeding_module": true,
+              "run_completed": true,
+              "device_accounting_available": true,
+              "module_csv_self": true,
+              "op_csv_self": true,
+              "hierarchy_kernel_count": true,
+              "hierarchy_kernel_duration": true,
+              "hierarchy_module_self": true,
+              "device_csv_metadata_count": true,
+              "device_csv_metadata_duration": true,
+              "raw_vs_device_csv_count": true
+            },
+            "accounting_available": true,
+            "passed": true
+          }
+        ],
+        "passed": true
+      },
+      "host": {
+        "window_us": 402017.2470703125,
+        "device_busy_union_us": 72834.64208984375,
+        "no_device_activity_us": 329182.60498046875,
+        "main_thread_wall_by_scope_us": {
+          "launch_api": 28625.99658203125,
+          "sync_or_blocking_copy_api": 5231.93603515625,
+          "other_runtime": 1553.55224609375,
+          "aten_scope": 120538.96826171875,
+          "unmarked": 246066.7939453125
+        },
+        "no_device_activity_by_main_thread_scope_us": {
+          "launch_api": 26621.84619140625,
+          "sync_or_blocking_copy_api": 5209.255859375,
+          "other_runtime": 1501.35205078125,
+          "aten_scope": 104306.52197265625,
+          "unmarked": 191543.62890625
+        },
+        "idle_inside_launch_share": 0.08087257889275708,
+        "explicit_cpu_phase_windows": {
+          "unmarked": {
+            "window_us": 402017.2470703125,
+            "main_thread_wall_by_scope_us": {
+              "launch_api": 28625.99658203125,
+              "sync_or_blocking_copy_api": 5231.93603515625,
+              "other_runtime": 1553.55224609375,
+              "aten_scope": 120538.96826171875,
+              "unmarked": 246066.7939453125
+            },
+            "no_device_activity_by_main_thread_scope_us": {
+              "launch_api": 26621.84619140625,
+              "sync_or_blocking_copy_api": 5209.255859375,
+              "other_runtime": 1501.35205078125,
+              "aten_scope": 104306.52197265625,
+              "unmarked": 191543.62890625
+            }
+          }
+        },
+        "host_launch_api_count": 4609,
+        "main_thread_launch_api_count": 4609,
+        "launch_api_status": "observed",
+        "operator_link_counts": {
+          "resolved": 3961,
+          "unresolved": 648
+        },
+        "main_thread_api_wall_sum_us": 28625.997,
+        "interlaunch_gap_median_us": 42.309892578125,
+        "overlapping_main_thread_launch_pairs": 0,
+        "kernel_links": {
+          "unique_launch": 4609
+        },
+        "duplicate_device_records_excluded": 0,
+        "device_records_missing_identity": 0,
+        "phase_labels_available": false,
+        "grouped_launches": [
+          {
+            "phase": "unmarked",
+            "api": "hipExtModuleLaunchKernel",
+            "operator": "aten::addmm",
+            "calls": 664,
+            "api_wall_sum_us": 3257.2760000000017,
+            "linked_kernels": 664,
+            "kernel_duration_sum_us": 31357.585999999996
+          },
+          {
+            "phase": "unmarked",
+            "api": "hipExtModuleLaunchKernel",
+            "operator": "aten::bmm",
+            "calls": 432,
+            "api_wall_sum_us": 2469.641999999999,
+            "linked_kernels": 432,
+            "kernel_duration_sum_us": 2778.7180000000008
+          },
+          {
+            "phase": "unmarked",
+            "api": "hipExtModuleLaunchKernel",
+            "operator": "aten::mm",
+            "calls": 432,
+            "api_wall_sum_us": 3704.4589999999966,
+            "linked_kernels": 432,
+            "kernel_duration_sum_us": 20199.196999999906
+          },
+          {
+            "phase": "unmarked",
+            "api": "hipLaunchKernel",
+            "operator": "aten::_softmax",
+            "calls": 216,
+            "api_wall_sum_us": 1074.9540000000002,
+            "linked_kernels": 216,
+            "kernel_duration_sum_us": 1640.3200000000008
+          },
+          {
+            "phase": "unmarked",
+            "api": "hipLaunchKernel",
+            "operator": "aten::add",
+            "calls": 432,
+            "api_wall_sum_us": 2286.6979999999994,
+            "linked_kernels": 432,
+            "kernel_duration_sum_us": 1164.638999999999
+          },
+          {
+            "phase": "unmarked",
+            "api": "hipLaunchKernel",
+            "operator": "aten::add_",
+            "calls": 27,
+            "api_wall_sum_us": 104.08,
+            "linked_kernels": 27,
+            "kernel_duration_sum_us": 133.11999999999995
+          },
+          {
+            "phase": "unmarked",
+            "api": "hipLaunchKernel",
+            "operator": "aten::addmm",
+            "calls": 440,
+            "api_wall_sum_us": 3573.2620000000024,
+            "linked_kernels": 440,
+            "kernel_duration_sum_us": 2339.5200000000013
+          },
+          {
+            "phase": "unmarked",
+            "api": "hipLaunchKernel",
+            "operator": "aten::arange",
+            "calls": 8,
+            "api_wall_sum_us": 85.32999999999998,
+            "linked_kernels": 8,
+            "kernel_duration_sum_us": 17.44
+          },
+          {
+            "phase": "unmarked",
+            "api": "hipLaunchKernel",
+            "operator": "aten::argmax",
+            "calls": 8,
+            "api_wall_sum_us": 38.67,
+            "linked_kernels": 8,
+            "kernel_duration_sum_us": 128.16
+          },
+          {
+            "phase": "unmarked",
+            "api": "hipLaunchKernel",
+            "operator": "aten::cat",
+            "calls": 379,
+            "api_wall_sum_us": 2286.2959999999985,
+            "linked_kernels": 379,
+            "kernel_duration_sum_us": 6061.5999999999985
+          },
+          {
+            "phase": "unmarked",
+            "api": "hipLaunchKernel",
+            "operator": "aten::copy_",
+            "calls": 108,
+            "api_wall_sum_us": 446.18100000000004,
+            "linked_kernels": 108,
+            "kernel_duration_sum_us": 803.9990000000003
+          },
+          {
+            "phase": "unmarked",
+            "api": "hipLaunchKernel",
+            "operator": "aten::fill_",
+            "calls": 54,
+            "api_wall_sum_us": 227.75100000000003,
+            "linked_kernels": 54,
+            "kernel_duration_sum_us": 117.59999999999994
+          },
+          {
+            "phase": "unmarked",
+            "api": "hipLaunchKernel",
+            "operator": "aten::index_select",
+            "calls": 24,
+            "api_wall_sum_us": 162.82000000000005,
+            "linked_kernels": 24,
+            "kernel_duration_sum_us": 176.95999999999998
+          },
+          {
+            "phase": "unmarked",
+            "api": "hipLaunchKernel",
+            "operator": "aten::logical_not",
+            "calls": 27,
+            "api_wall_sum_us": 101.541,
+            "linked_kernels": 27,
+            "kernel_duration_sum_us": 65.28
+          },
+          {
+            "phase": "unmarked",
+            "api": "hipLaunchKernel",
+            "operator": "aten::masked_fill_",
+            "calls": 27,
+            "api_wall_sum_us": 99.05099999999999,
+            "linked_kernels": 27,
+            "kernel_duration_sum_us": 64.96
+          },
+          {
+            "phase": "unmarked",
+            "api": "hipLaunchKernel",
+            "operator": "aten::mul",
+            "calls": 432,
+            "api_wall_sum_us": 1821.3769999999986,
+            "linked_kernels": 432,
+            "kernel_duration_sum_us": 1291.838999999996
+          },
+          {
+            "phase": "unmarked",
+            "api": "hipLaunchKernel",
+            "operator": "aten::native_layer_norm",
+            "calls": 224,
+            "api_wall_sum_us": 2005.4750000000001,
+            "linked_kernels": 224,
+            "kernel_duration_sum_us": 1843.040000000002
+          },
+          {
+            "phase": "unmarked",
+            "api": "hipLaunchKernel",
+            "operator": "aten::tril",
+            "calls": 27,
+            "api_wall_sum_us": 102.46999999999998,
+            "linked_kernels": 27,
+            "kernel_duration_sum_us": 280.32
+          },
+          {
+            "phase": "unmarked",
+            "api": "hipModuleLaunchKernel",
+            "operator": "unresolved",
+            "calls": 648,
+            "api_wall_sum_us": 4778.664000000003,
+            "linked_kernels": 648,
+            "kernel_duration_sum_us": 2347.519000000006
+          }
+        ],
+        "limitations": [
+          "All durations are instrumented scope wall, not consumed CPU time or normal inference latency.",
+          "Idle is absence of captured kernel/copy/memset activity, not hardware utilization.",
+          "API/device overlap is not a critical-path analysis or causal speedup estimate.",
+          "ATen scope excludes runtime by priority; it is not pure Dispatcher. Unmarked is not Python.",
+          "Kernel links require unique runtime correlation. Operator labels require unique External id and CPU scope containment.",
+          "Kernel durations are cumulative activity time, separate from device union wall time.",
+          "Traces without explicit forward markers retain unmarked phases; no phase is guessed."
+        ]
+      },
+      "source_symbol_counts": {
+        "_rotary_kernel": {
+          "calls": 432,
+          "duration_us": 1225.439
+        },
+        "_gelu": {
+          "calls": 216,
+          "duration_us": 1122.08
+        }
+      }
+    }
+  },
+  "limitations": [
+    "Model SHA256 is preserved from server; weights were not independently loaded or recomputed locally.",
+    "Original summary exited 1; acquisition and accounting exited 0. Original manifest is unchanged.",
+    "Source symbols are a separate observation, not native module attribution."
+  ]
+}

@@ -1,0 +1,1 @@
+PASS: actual Git statuses accept the six observed untracked artifacts; reject tracked/staged edits, unknown files, branch mismatch and workspace changes

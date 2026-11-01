@@ -1,0 +1,94 @@
+{
+  "scope": "CPU-only; no HIP device or production weights used",
+  "platform": "macOS-15.8.1-arm64-arm-64bit-Mach-O",
+  "git_commit": "601246a38537e48a7d5f61115bea8f0958f1dbf4",
+  "git_status": "## exp/qkv-fp32-optimized...origin/feat/qkv-grouped [ahead 51]\n M attention_rope_layout/core.py\n?? docs/analysis/qkv-fp32-optimized/\n?? qkv_fp32_optimized/\n?? tools/check_qkv_combination_identity.py\n?? tools/check_qkv_fp32_optimized.py\n?? tools/qkv_combination_worker.py\n?? tools/review_qkv_combination.py\n?? tools/run_qkv_combination.py\n?? tools/run_qkv_combination.sh\n",
+  "source_sha256": {
+    "attention_rope_layout/core.py": "0b77513066c50a81dd703500fe0d8fb0c3dc982e60fcb61d9761ada9f890058e",
+    "qkv_fp32_optimized/solution.py": "fb667240911d984b4af37691651459ba118bceaa3303f35b632eac5f22f4596e",
+    "qkv_fp32_optimized/__init__.py": "dfc71f470bb96728852e533aa6d767f90fe41a9de9ebf2e8e152cdc52c20f4cd",
+    "qkv_fp32_optimized/core.py": "67e506af24400ce210d132a5cb76da3d3545abc77240b21799b7ca36ca61c6b2",
+    "tools/review_qkv_combination.py": "1c0c23ddf77592c8c2a84f0629d0d4c04e7b1263675bd332128f110d3ea6d2de",
+    "tools/check_qkv_combination_identity.py": "dfb6549f4621eb893f8c82f49693230b3c5ed2c668ab1155d85d33419fa34653",
+    "tools/run_qkv_combination.py": "e5a8eaf99ca1d19795e45ce3cdebba4b0fc57797ec3bf114a165e4da0ae12b08",
+    "tools/qkv_combination_worker.py": "156569a456f2a9d1bf1ad825bea184990904900181ba4c276122aa622b13f241",
+    "tools/check_qkv_fp32_optimized.py": "e07477faf488f5600cd52ae9d30bbc2dc3b83f8c9422160e3fb4fe4ff438b612",
+    "tools/run_qkv_combination.sh": "4f2c4efcf160058d175ffcd5e633c35b82119c2e9121a07f1aea958b50ec6f6c"
+  },
+  "processes": [
+    {
+      "argv": [
+        "/private/tmp/progen-attention-venv/bin/python",
+        "tools/check_qkv_fp32_optimized.py"
+      ],
+      "started_utc": "2026-10-31T08:17:36.809047+00:00",
+      "finished_utc": "2026-10-31T08:17:37.741312+00:00",
+      "exit_code": 0
+    },
+    {
+      "argv": [
+        "/private/tmp/progen-attention-venv/bin/python",
+        "tools/check_qkv_combination_identity.py"
+      ],
+      "started_utc": "2026-10-31T08:17:37.741331+00:00",
+      "finished_utc": "2026-10-31T08:17:38.529435+00:00",
+      "exit_code": 0
+    },
+    {
+      "argv": [
+        "/private/tmp/progen-attention-venv/bin/python",
+        "tools/check_attention_rope_layout.py"
+      ],
+      "started_utc": "2026-10-31T08:17:38.529454+00:00",
+      "finished_utc": "2026-10-31T08:17:42.988675+00:00",
+      "exit_code": 0
+    },
+    {
+      "argv": [
+        "/private/tmp/progen-attention-venv/bin/python",
+        "tools/check_rope_fp32_fused_mlp.py"
+      ],
+      "started_utc": "2026-10-31T08:17:42.988714+00:00",
+      "finished_utc": "2026-10-31T08:17:43.652489+00:00",
+      "exit_code": 0
+    }
+  ],
+  "additional_checks": [
+    {
+      "argv": [
+        "python3",
+        "-m",
+        "py_compile",
+        "tools/run_qkv_combination.py",
+        "tools/qkv_combination_worker.py",
+        "tools/review_qkv_combination.py",
+        "tools/check_qkv_combination_identity.py",
+        "qkv_fp32_optimized/core.py",
+        "qkv_fp32_optimized/solution.py"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "bash",
+        "-n",
+        "tools/run_qkv_combination.sh"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ]
+}

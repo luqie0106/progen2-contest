@@ -1,0 +1,24 @@
+{
+  "loads": [
+    {
+      "load_id": "load2_b8_l32_g256",
+      "same": 64,
+      "total": 64,
+      "consistency_rate": 1.0,
+      "exact_match": true,
+      "public_reference_total": 64,
+      "public_reference_same": 64,
+      "first_divergence_by_sample": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    }
+  ],
+  "all_exact": true
+}
