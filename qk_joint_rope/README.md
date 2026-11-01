@@ -1,6 +1,22 @@
 # FP32 Q/K Joint RoPE 独立实验
 
-当前判定：**INCONCLUSIVE**。实现和本地CPU验证完成，真实HIP编译、位模式、完整模型、Launch及性能尚未采集；不建议合并。
+当前判定：**PERFORMANCE_CANDIDATE**。2026-11-01 用户完成会话复核并授权合入
+`integration/fp32-optimized`，用于后续入口验收；不等同于入口验收已通过。
+
+用户回传的本轮审计结论：80次完整测量，92,160/92,160 Token一致；四负载均值和下降
+8.379%，两组配对全部更快，各负载均满足 max(B) < min(A)。RoPE实际提交432→216，
+非RoPE设备活动计数不变；64组HIP位模式检查和192份编译算术检查通过。
+生产形状VGPR保持9、未报告溢出，SGPR从24增至27。
+完整模型logits不逐位一致，候选自身两次诊断也有差异，根因尚未隔离。
+收益仅代表本次会话，不是固定跨环境收益。本次合并保留原`qkv_fp32_optimized`对照入口，
+候选入口为`qk_joint_rope`，未修改公开Benchmark规则。
+
+用户提供的外部审计记录（未随本次合并归档，也未在合并时重新审计）：
+- `/Users/hualaiwu/Documents/Codex/2026-11-01/progen2-cpu-hip-hcu-dcu-bw/outputs/qk-joint-rope-session-947qblrg-audit.md`
+- 同目录 `qk-joint-rope-session-947qblrg-audit.json`
+
+以下实现、本地检查与采集流程保留实验建立时记录；其中“未运行/未测”和“不建议合并”
+描述的是初始状态，以本节的后续复核结论为准。
 
 ## 基点与隔离
 
