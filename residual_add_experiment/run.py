@@ -210,7 +210,15 @@ def extended(args, torch, result):
 
 
 def replay(args, torch, result):
-    from residual_add_experiment.kernel import launch
+    from residual_add_experiment.kernel import launch as base_launch
+    from functools import partial
+    launch = partial(base_launch, variant=args.variant)
+    result['variant'] = args.variant
+    if args.variant == 'nan-right':
+        if args.extended_evidence is None:
+            raise ValueError('--extended-evidence is required before nan-right real-input replay/timing')
+        from residual_add_experiment.replay_evidence import verify
+        result['extended_evidence'] = verify(args.extended_evidence, result['provenance']['source_sha256'], result['environment'])
     manifest = json.loads((args.capture / 'result.json').read_text(encoding='utf-8'))
     if manifest['status'] != 'completed' or manifest['mode'] != 'capture':
         raise RuntimeError('Capture was not completed')
@@ -244,17 +252,24 @@ def replay(args, torch, result):
         for i, operands in enumerate(fixtures):
             r = (operands[0] + operands[1]) + operands[2]
             result['numeric'][f'edge_{i}'] = compare(launch(*operands)[0], r)
-        result['artifact_gate'] = artifacts(compiled, args.out)
+        result['artifact_gate'] = artifacts(compiled, args.out, args.variant)
         if not result['artifact_gate']['passed'] or not all(v['bitwise_equal'] for v in result['numeric'].values()):
             raise RuntimeError('Numeric/artifact gate failed; stop before timing')
+        torch.save({'native_y_bits': expected.cpu().contiguous().view(torch.int32),
+                    'candidate_y_bits': y.cpu().contiguous().view(torch.int32)}, args.out / 'output_bits.pt')
+        result['output_bits_sha256'] = sha(args.out / 'output_bits.pt')
         for fn in (reference, candidate):
             for _ in range(args.warmup):
                 fn()
         torch.cuda.synchronize(args.device)
         samples = []
         result['samples'] = samples
+        result['timing_config'] = {'warmup': args.warmup, 'blocks': args.blocks, 'iterations': args.iterations,
+                                   'event_metric': 'queued stream-event span, including host feeding bubbles',
+                                   'host_metric': 'per-call synchronized wall time, including allocation and wrapper cost'}
         for block in range(args.blocks):
             for stage, fn in [('A1', reference), ('B1', candidate), ('B2', candidate), ('A2', reference)]:
+                stage_started_utc = datetime.now(timezone.utc).isoformat()
                 start, end = torch.cuda.Event(enable_timing=True), torch.cuda.Event(enable_timing=True)
                 start.record()
                 for _ in range(args.iterations):
@@ -271,7 +286,8 @@ def replay(args, torch, result):
                     torch.cuda.synchronize(args.device)
                     host.append((time.perf_counter_ns() - t0) / 1000)
                 samples.append({'block': block, 'stage': stage, 'stream_event_us_per_call': event_us,
-                                'synchronized_host_us': host})
+                                'synchronized_host_us': host, 'started_utc': stage_started_utc,
+                                'finished_utc': datetime.now(timezone.utc).isoformat()})
         result['samples'] = samples
         result['profiles'] = {}
         for name, fn, count in [('reference', reference, 2), ('candidate', candidate, 1)]:
@@ -283,11 +299,14 @@ def replay(args, torch, result):
             prof.export_chrome_trace(str(trace))
             kernels = [e for e in json.loads(trace.read_text())['traceEvents'] if e.get('cat') == 'kernel']
             result['profiles'][name] = {'kernel_count': len(kernels), 'expected_kernel_count': count,
-                                         'names': [e['name'] for e in kernels], 'trace_sha256': sha(trace)}
+                                         'names': [e['name'] for e in kernels], 'trace_sha256': sha(trace),
+                                         'profiled_kernel_duration_us': sum(e['dur'] for e in kernels),
+                                         'scope': 'One diagnostic invocation after timing; not steady-state latency'}
             if len(kernels) != count:
                 raise RuntimeError('Launch-count gate failed; inspect raw trace')
         result['post_timing_candidate'] = compare(candidate(), expected)
-        if not result['post_timing_candidate']['bitwise_equal']:
+        result['post_timing_reference'] = compare(reference(), expected)
+        if not result['post_timing_candidate']['bitwise_equal'] or not result['post_timing_reference']['bitwise_equal']:
             raise RuntimeError('Post-timing mismatch')
         result['inputs_unchanged'] = {k: compare(data[k], v) for k, v in original_inputs.items()}
         if not all(v['bitwise_equal'] for v in result['inputs_unchanged'].values()):
@@ -309,12 +328,13 @@ def main():
             c.add_argument('--warmup', type=positive, default=20)
             c.add_argument('--blocks', type=positive, default=5)
             c.add_argument('--iterations', type=positive, default=100)
+            c.add_argument('--extended-evidence', type=Path)
         elif mode == 'nan-propagation':
             c.add_argument('--repeats', type=positive, default=3)
         elif mode == 'extended':
             c.add_argument('--repeats', type=positive, default=3)
             c.add_argument('--seed', type=int, default=20261101)
-        if mode in ('nan-propagation', 'diagnose'):
+        if mode in ('nan-propagation', 'diagnose', 'replay'):
             c.add_argument('--variant', choices=('original', 'nan-right'), default='original')
     args = p.parse_args()
     args.out.mkdir(parents=True, exist_ok=False)

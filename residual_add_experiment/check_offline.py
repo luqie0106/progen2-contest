@@ -21,6 +21,8 @@ from residual_add_experiment.nan_probe import cases, make_inputs, tensor_bits, p
 from residual_add_experiment.extended_check import generate_bits, guarded_inputs, CANARY
 from residual_add_experiment.review_extended import analyze as analyze_extended
 from residual_add_experiment.review_extended import validate_regeneration
+from residual_add_experiment.replay_evidence import validate_link
+from residual_add_experiment.review import validate_replay_variant
 
 
 class Pointer:
@@ -64,6 +66,31 @@ class Language:
 
 
 class Offline(unittest.TestCase):
+    def test_real_replay_requires_tested_kernel_and_runtime(self):
+        kernel = 'residual_add_experiment/kernel.py'
+        environment = dict(torch='2.4.1', hip='6.1', triton='target-build', device='BW', torch_config='build')
+        evidence = dict(status='completed', variant='nan-right', passed_cases=60, cases=[{}] * 60,
+                        provenance={'source_sha256': {kernel: 'same-kernel'}}, environment=environment)
+        self.assertEqual(validate_link(evidence, {kernel: 'same-kernel'}, environment), 'same-kernel')
+        with self.assertRaisesRegex(ValueError, 'Current Kernel differs'):
+            validate_link(evidence, {kernel: 'changed-kernel'}, environment)
+        with self.assertRaisesRegex(ValueError, 'Runtime differs'):
+            validate_link(evidence, {kernel: 'same-kernel'}, dict(environment, hip='other'))
+        with self.assertRaisesRegex(ValueError, 'all 60'):
+            validate_link(dict(evidence, passed_cases=59), {kernel: 'same-kernel'}, environment)
+
+    def test_reviewer_rejects_mixed_variant_or_missing_proof(self):
+        with self.assertRaisesRegex(ValueError, 'variant mismatch'):
+            validate_replay_variant({'variant': 'nan-right', 'artifact_gate': {'variant': 'original'}})
+        with self.assertRaisesRegex(ValueError, 'Missing completed'):
+            validate_replay_variant({'variant': 'nan-right', 'artifact_gate': {'variant': 'nan-right'}})
+        kernel = 'residual_add_experiment/kernel.py'
+        record = {'variant': 'nan-right', 'artifact_gate': {'variant': 'nan-right'},
+                  'provenance': {'source_sha256': {kernel: 'exact'}},
+                  'extended_evidence': {'status': 'verified', 'variant': 'nan-right', 'verified_cases': 60,
+                                        'kernel_sha256': 'exact'}}
+        self.assertEqual(validate_replay_variant(record), 'nan-right')
+
     def test_cross_version_seed_is_not_input_payload(self):
         validate_regeneration([False, False, False], False, 'random_bits')
         with self.assertRaisesRegex(ValueError, 'Generator mismatch'):

@@ -221,3 +221,60 @@ BASH
 
 
 最新扩展原包extended.vI9djg全部60组通过且CPU完整位模式复核通过；跨Torch版本seed差异已在报告中单列。无需重跑扩展验证。下一步有限GO仅为nan-right真实Block0输入与微计时工具准备，旧replay仍默认original，不能当作修正版成绩。报告见reports/fp32-residual-layernorm/extended_vI9djg_review.md。
+
+
+## nan-right真实Block0输入与微计时
+
+replay现在显式支持`--variant nan-right`，默认仍为original。nan-right强制提供`--extended-evidence`：启动回放前，CPU完整复核60组原包，再核对原包测试的Kernel源码哈希与当前Kernel完全相同，并要求Torch/HIP/Triton/device名称/build一致。曾通过扩展验证不允许覆盖之后的Kernel修改。MLP等模型相关PROGEN设置由同次capture/replay完整身份校验，不作为纯合成原包的环境等价依据。
+
+需在本次新提交下重新capture；旧capture与新的runner等源码哈希不同，不能修改旧manifest来绕过检查。仍只使用公开B1/P32输入正常生成2步，抓Block0首decode的a/m/x/live y；不会把nan-right安装进模型。回放与正常模型的Attention/QKV/MLP GEMM/LN保持独立。
+
+回放先验证真实位一致、参考重复、原3组edge和当前目标编译产物；全部通过才开始默认5个同进程ABBA区块（每阶段100次），预热每路径20次。保存每个区块A1/B1/B2/A2的全部同步host样本、stream-event跨度及阶段UTC时间。候选调用包含包装/输入检查/分配成本，参考包含两个Add与临时Tensor分配，不剔除对候选不利的实际成本。
+
+stream-event跨度可能包含host供给气泡，同步host时间包含同步；两者不可相加，不是全模型端到端速度。计时后单独Profiler采集一次A/B，要求实际Kernel数2→1，并记录单次诊断Kernel累计时长，它不能与未采集计时混称同一口径。再检查原生参考、候选及输入未变。
+
+保存output_bits.pt（真实原生与候选的int32位模式）和哈希。review.py对nan-right需要CPU Torch来独立核验扩展原包、真实输出位模式与原capture live y，不再只依赖numeric布尔摘要；支持旧original结果的标准库审查路径。review还拒绝variant混用、缺少证据、计时区块/样本数不完整；输出各区块B/A和host均值/中位/离散程度，不自动宣告性能GO。
+
+下列命令用子shell运行；与其他DCU任务错开。不要重新跑扩展验证，直接引用已归档原包：
+
+```bash
+bash <<'BASH'
+set -euo pipefail
+cd /root/progen2-contest
+git status --short --branch
+git branch --show-current
+if [ "$(git branch --show-current)" != feat/fp32-residual-layernorm ]; then
+  echo '请先确认工作区空闲并切换至 feat/fp32-residual-layernorm。'
+  exit 1
+fi
+git pull --ff-only origin feat/fp32-residual-layernorm
+git log -1 --oneline
+ls -lh residual_add_experiment/{run.py,replay_evidence.py,review.py}
+evidence=reports/fp32-residual-layernorm/artifacts/extended.vI9djg.tar.gz
+ls -lh "$evidence"
+python residual_add_experiment/check_offline.py
+export PROGEN_ATTENTION_BACKEND=sdpa-math
+export PROGEN_QKV_LAYOUT=native
+export PROGEN_QKV_GROUPED=1
+export PROGEN_MLP_VARIANT=custom-gelu
+export PROGEN_MLP_DTYPE=float32
+mkdir -p data/residual-add
+real_parent=$(mktemp -d data/residual-add/real-input.XXXXXX)
+status=0
+python residual_add_experiment/run.py capture --out "$real_parent/capture" > "$real_parent/capture.log" 2>&1 || status=$?
+if [ "$status" -eq 0 ]; then
+  python residual_add_experiment/run.py replay --variant nan-right --extended-evidence "$evidence"     --capture "$real_parent/capture" --out "$real_parent/replay" --warmup 20 --blocks 5 --iterations 100     > "$real_parent/replay.log" 2>&1 || status=$?
+fi
+if [ "$status" -eq 0 ]; then
+  python residual_add_experiment/review.py --capture "$real_parent/capture" --replay "$real_parent/replay"     --extended-evidence "$evidence" --out "$real_parent/offline-review.json" > "$real_parent/review.log" 2>&1 || status=$?
+fi
+tar -czf "$real_parent.tar.gz" "$real_parent"
+printf 'REAL_INPUT_ARCHIVE=%s.tar.gz\n' "$real_parent"
+if [ "$status" -ne 0 ]; then
+  tail -n 60 "$real_parent/capture.log" "$real_parent/replay.log" "$real_parent/review.log" 2>/dev/null || true
+fi
+exit "$status"
+BASH
+```
+
+无论通过或失败，都回传此次real-input原包。微计时只回答这个真实shape的局部成本：若不快或波动太大就停止，不外推全模型；通过后另议B8/prefill及完整Token/端到端验证，不自动修改集成入口或merge。本地19项CPU工具检查通过，完整扩展原包与当前Kernel的证据关联也已CPU实测通过；尚未运行新的真实候选回放/微计时。

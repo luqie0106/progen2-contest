@@ -2,7 +2,7 @@
 
 - 日期：2026-11-01（Asia/Shanghai）。
 - Python：3.13.7；Torch：2.11.0+cpu；HIP：None。
-- `python residual_add_experiment/check_offline.py`：17项CPU工具测试通过。
+- `python residual_add_experiment/check_offline.py`：19项CPU工具测试通过。
 - `python -m py_compile`：common/kernel/run/review/check_offline通过。
 - capture/replay/review CLI帮助可用。
 - CPU-only环境执行capture：返回非零，result.json记录failed，未产生capture.pt，符合预期。
@@ -64,4 +64,9 @@ runner源码变化会触发原有严格source_sha256检查，因此更新后应�
 
 ## extended.vI9djg离线复核
 
-44项源码、600文件、60组覆盖及完整输入/输出位模式、重复性、存储保护与编译门全部通过。修复跨Torch版本seed重建假设：显式记录不一致并使用完整已哈希原始位模式核验；同版本或固定极值不一致仍拒绝。17项CPU工具测试通过。没有修改Kernel、没有运行新GPU实验，真实输入与性能验收仍待下一阶段。
+44项源码、600文件、60组覆盖及完整输入/输出位模式、重复性、存储保护与编译门全部通过。修复跨Torch版本seed重建假设：显式记录不一致并使用完整已哈希原始位模式核验；同版本或固定极值不一致仍拒绝。19项CPU工具测试通过。没有修改Kernel、没有运行新GPU实验，真实输入与性能验收仍待下一阶段。
+
+
+## nan-right真实回放/微计时准备
+
+显式variant与扩展证据门已准备。19项CPU测试通过；实际60组原包完整复核及当前Kernel源码关联通过（环境关联正例使用记录的服务器环境，非本机伪装GPU）。新增检查拒绝Kernel变更、运行环境变更、60组不完整、variant混用或证据缺失。CLI/语法检查通过。保存真实output_bits.pt以供独立核验；本机未加载模型或运行新GPU/性能实验。

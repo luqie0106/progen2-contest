@@ -55,3 +55,8 @@
 ## 扩展验证已通过：下一阶段有限GO
 
 extended.vI9djg共60组、1,259,520个元素三元组零差异，三次重复、input storage/canary、编译门及44源码/600文件哈希通过。GO仅限准备nan-right真实Block0固定输入复核及微计时，不是集成或完整Token验收。replay仍默认original，下一步须加入显式variant与身份记录，再在同提交下重新capture/replay。尚未运行真实候选回放或计时，详见extended_vI9djg_review.md。
+
+
+## 真实回放与微计时工具已准备
+
+按用户继续指令，replay新增显式nan-right及必需的60组扩展原包证据门。当前Kernel未改；19项CPU工具测试与完整原包/当前Kernel关联正例通过。需在新提交下重新capture Block0首decode，然后严格位一致、edge/编译检查通过才做5区块ABBA微计时，最后核实2→1 Kernel及输出/输入不变。完整服务器命令见实验README末节。目标真实回放及微计时尚未运行，整体仍NEED MORE EVIDENCE。
