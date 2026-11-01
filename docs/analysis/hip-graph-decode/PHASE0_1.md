@@ -1,9 +1,31 @@
 # ProGen2 FP32 Decode HIP Graph 独立实验 — Phase 0 / Phase 1 静态审查与子图选择
 
-日期：2026-11-01
-分支：`feat/hip-graph-decode`（基点 `origin/integration/fp32-optimized`）
-范围：本文件只做 Phase 0（现有实现与 Graph 能力审查）与 Phase 1（最小可行图区域选择）。
-**没有修改任何模型执行路径、权重、精度或生成逻辑。** 未在 DCU 上运行任何推理。
+日期：2026-11-01（v2 修订：同日审查后；v1 原文保留，修正处均带【v2 修订】标记）
+分支：`feat/hip-graph-decode`；v1 基点 `40c8d8c`，v2 基点 `6587f9b`（合并提交 `168999d`）
+范围：Phase 0（现有实现与 Graph 能力审查）与 Phase 1（最小可行图区域选择）。
+**没有修改任何模型执行路径、权重、精度或生成逻辑。** 除 §8 的只读能力探针外，未运行推理；
+完整生成与正式计时仍未进行。
+
+> **v2 修订摘要（相对 v1）**
+>
+> 1. **收益模型修正（重要）**：27 层 MLP 之间存在 Attention/Residual 跨层依赖，**不能**在保持
+>    原始 Eager Attention 的条件下合成一张连续图。每 token 的真实方案是 **27 次独立 replay
+>    （每层一次）+ 27 次输入拷贝**，不是「81 次 kernel launch 合并成 1 次 replay」。v1 的
+>    §4 结论 2、§5.2 第 2 条据此作废，改为 §5.5 的调用账与收益不等式。
+> 2. **数值归因修正**：eager 自身不逐位确定是已测事实，但**根因尚未定位**；不能仅凭
+>    「graph vs eager 的差 ≈ eager 自身的差」就断言根因是 rocBLAS GEMM 非确定性，也不能据此
+>    认定 graph 不引入额外误差。v2 改为逐算子定位 + 正确 ULP 统计（§8.3、§8.4），验收口径
+>    写成可复算的门槛（`PHASE2A_DESIGN.md` §6）。
+> 3. **基线修正**：`integration/fp32-optimized` 已从 `40c8d8c` 前进到 `6587f9b`；grouped QKV
+>    （`11e27f8`）与 Q/K Joint RoPE（`677a2d8`）均已合入。当前入口链是
+>    `qk_joint_rope → qkv_fp32_optimized → attention_rope_layout → rope_fp32_fused_mlp`，
+>    不是 v1 写的 `rope_fp32_fused_mlp`（§1）。
+> 4. **真实性证据边界**：§8 的能力探针只证明「capture/replay 在这台机器上可发生」，**不等于**
+>    目标 feature 分支的完整运行时里 replay 真实发生。v2 要求 Phase 2A 用 Profiler 计数
+>    `hipGraphLaunch` 复核（§8.5、§9），完整运行时复核留到 Phase 4。
+> 5. **下一步收敛为 Phase 2A**：单层真实 MLP 的四组最小性能筛选（Eager / Eager+copy /
+>    Graph+copy / Graph 无输入更新），无稳定收益立即 STOP、不进入 27 层集成。设计、调用次数、
+>    实验命令与 PASS/FAIL 门槛见 `PHASE2A_DESIGN.md`。
 
 ---
 
@@ -11,23 +33,46 @@
 
 | 项 | 值 |
 |---|---|
-| 新分支 | `feat/hip-graph-decode`（本地已创建并切换，tracking `origin/integration/fp32-optimized`） |
-| 基点（integration 实际 HEAD） | `40c8d8c` — "Record original Baseline versus FP32 integration ABBA results" |
-| 当前 HEAD | `40c8d8c`（与基点一致，尚未有新提交） |
-| main / integration / MLP / FP32 Flash Attention 分支 | 未改动 |
-| Worktree | 未使用（按本次要求，仅创建并切换 feature 分支） |
+| 新分支 | `feat/hip-graph-decode`（tracking `origin/feat/hip-graph-decode`） |
+| v1 基点（当时 integration HEAD） | `40c8d8c` — "Record original Baseline versus FP32 integration ABBA results" |
+| v2 基点（2026-11-01 核对的 integration 实际 HEAD） | **`6587f9b`** — "Revert \"Document native MLP session review with original JSON and logs\"" |
+| 当前 HEAD | `168999d` — "Merge remote-tracking branch 'origin/integration/fp32-optimized' into feat/hip-graph-decode" |
+| 相对旧基点新增的 integration 关键提交 | `11e27f8`（grouped QKV 合并）、`677a2d8`（Q/K Joint RoPE 合并）、`8a0d526`/`bf92288`/`b717e71`/`91f387a`/`6587f9b`（证据归档与文档） |
+| main / integration / MLP / 队友分支 | **均未修改**（只在本地分支合并、只读 `git show` 核对其内容） |
+| Worktree | 本地未使用；服务器 Phase 2A 使用 `git worktree add --detach`，避免切换主工作区分支 |
 | 切换前工作区状态 | 干净（`feat/qkv-grouped` 上无未提交修改） |
 | 切换后新出现的未跟踪目录 | `_incoming/`、`out/`（本地遗留产物，非本次改动；未清理、未提交、未强制切换） |
 
-### Q/K Joint RoPE 是否已合入 integration
+**核对方法（可复算）**：`git ls-remote https://github.com/luqie0106/progen2-contest.git refs/heads/integration/fp32-optimized`
+返回 `6587f9b7f9d90c3483c4c3f4627e0d6da8a55e56`；`git log --oneline 40c8d8c..origin/integration/fp32-optimized`
+列出上述 56 个提交；`git diff --stat 40c8d8c..origin/integration/fp32-optimized` 显示 184 个文件变更。
+v1 的「基点 = `40c8d8c`」只对应当时的会话时点，**不是**当前 integration 状态。
 
-**已合入。** `origin/integration/fp32-optimized` 已包含：
+### 当前入口链（v2）
 
-- `rope_fp32_fused/`（FP32 融合 RoPE，单次 launch 的 Triton HIP 旋转 kernel，Q/K 各走同一 `apply_rotary_pos_emb` 替换路径）；
-- `rope_fp32_fused_mlp/`（融合 RoPE + SDPA + 自定义 GELU 的组合入口，`MERGE_REVIEW.md` 记录了双父 merge）；
-- 合并提交 `48777bc` "Merge MLP optimization into FP32 fused RoPE experiment"，后续 `0aeb598`（归档验证结果）、`40c8d8c`（ABBA 记录）。
+integration 现在的 FP32 候选入口不是单一目录，而是继承链（每个子类只替换一段）：
 
-因此本次不需要、也不应把任何 RoPE 实验再并入 integration；基点 `40c8d8c` 就是已验证的 FP32 优化组合。
+```
+qk_joint_rope              # 默认 PROGEN_QK_JOINT_ROPE=1：Q/K 联合单 launch FP32 RoPE
+ └─ qkv_fp32_optimized     # PROGEN_QKV_GROUPED=1：grouped QKV 行布局 + view-only head split
+     └─ attention_rope_layout   # full-head RoPE 输出，无 post-RoPE cat
+         └─ rope_fp32_fused_mlp # + SDPA(math) + custom GELU（本实验关心的 MLP）
+             └─ rope_fp32_fused
+                 └─ rope_expanded
+                     └─ rope_sdpa
+                         └─ baseline.solution.Solution
+```
+
+- `qkv_grouped` 是独立实验入口（只做 grouped QKV），**不是**当前集成入口；
+- `qkv_fp32_optimized` 是 grouped QKV 合入后的对照/候选入口（`docs/analysis/qkv-fp32-optimized/REPORT.md`，
+  相对 `attention_rope_layout` 累计下降 8.4504%，92,160/92,160 Token 一致）；
+- `qk_joint_rope` 是随后合入的候选入口（`qk_joint_rope/README.md`：四负载均值下降 8.379%，
+  92,160/92,160 Token 一致，`PERFORMANCE_CANDIDATE`，但「不等同于入口验收已通过」）。
+
+**与本实验的关系**：不论用 `qkv_fp32_optimized` 还是 `qk_joint_rope` 作为外部对照，二者都继承到
+`rope_fp32_fused_mlp`，因此 **MLP 的 eager 计算路径、custom GELU 与 `ProGenMLP.forward` 完全一致**；
+grouped QKV / joint RoPE 只改变 Attention 侧，不改变本实验要替换的 MLP 子图。Phase 2A 因此可以
+独立于这两个候选的取舍先做筛选。
 
 ---
 
@@ -176,7 +221,8 @@ capture 中固定）；状态变化（跨 token 是否有动态状态）；Captu
 **矩阵结论：**
 
 1. 整个 decode step 无法作为单一固定形状图 capture，因为 **KV cat + SDPA 的 key/value 长度与地址每 token 变化**（`torch.cat` 每次新分配）。
-2. **MLP 是最大、最干净的静态区**：形状/权重/地址（配合预分配）均可稳定，无动态 offset/mask/length，且每 token 重复 27 次（约 2 GEMM + 1 Triton kernel ×27 ≈ 81 个 kernel launch/token 可摊薄 replay 开销）。
+2. **MLP 是最大、最干净的静态区**：形状/权重/地址（配合预分配）均可稳定，无动态 offset/mask/length，且每 token 重复 27 次（每层 2 GEMM + 1 Triton kernel，共 81 个 kernel launch/token）。
+   【v2 修订】这 81 个 launch **不能**靠一次 replay 消掉：27 层之间存在 Attention/Residual 依赖，只能每层一张图、每 token 27 次 replay；真实调用账与收益不等式见 §5.5。
 3. 融合 RoPE 形状静态但带**动态 offset**，若 capture 必须把 offset 处理成静态输入缓冲（否则会把第一个 token 的 offset 固化），风险高于 MLP，留作第二候选。
 4. qkv_proj / out_proj / LayerNorm 形状静态，但单个规模小；建议作为「静态 spine」的扩展项，而非首个原型。
 
@@ -195,8 +241,13 @@ capture 中固定）；状态变化（跨 token 是否有动态状态）；Captu
 ### 5.2 为什么选 A（MLP），而不是整个模型 / 单层 / 完整 decode
 
 1. **Capture/Replay 约束最清晰**：MLP 不触碰动态 KV 长度、不触碰动态 RoPE offset、不触碰 prefill/decode 的 `is_causal` 切换；只需解决「输入/输出静态缓冲 + GEMM/Triton 预热」这一组通用问题。
-2. **每个 token 重复 27 次**：27 层 MLP 每层 2 次 GEMM + 1 次 Triton GELU，每 decode token 约 81 个 kernel launch，足够摊薄一次 `hipGraphLaunch` 与输入拷贝的开销。
-3. **有明确的 host 提交收益路径**：已有证据（`docs/KERNEL_LAUNCH_FINDINGS.md`、`docs/CPU_HCU_B1_FINDINGS.md`）表明 decode 的瓶颈在主机逐算子提交/Dispatcher/Launch，而不是把空档当成可回收设备时间；graph replay 把 81 次 eager 提交合并为 1 次 replay，直接作用在已观察到的提交链上。
+2. **每个 token 重复 27 次**：27 层 MLP 每层 2 次 GEMM + 1 次 Triton GELU，共 81 个 kernel launch/token。
+   【v2 修订】能合并的只是**单个 Block 内**的 3 个 launch（每层 1 次 replay）；27 层因为 §5.3 的
+   跨层依赖必须各自成图，所以每 token 是 **27 次 replay + 27 次输入拷贝**，不是 1 次 replay。
+3. **有明确的 host 提交收益路径**：已有证据（`docs/KERNEL_LAUNCH_FINDINGS.md`、`docs/CPU_HCU_B1_FINDINGS.md`）表明 decode 的瓶颈在主机逐算子提交/Dispatcher/Launch，而不是把空档当成可回收设备时间。
+   【v2 修订】因此收益必须逐层结算：只有当
+   `T_replay + T_copy_in < 3 × T_launch_kernel`（单层）时，graph 才可能赢；
+   原句「把 81 次 eager 提交合并为 1 次 replay」是把最理想情况（整块/整模型图）误写成了本阶段方案，已删除。
 4. **不依赖不断变化的地址**：配合预分配静态 I/O 缓冲，权重地址固定，无需改 KV。
 5. **不引入复杂状态重置与额外 Copy**：MLP 输出直接参与残差相加，语义与原 `ProGenMLP.forward` 完全一致；唯一的额外成本是「ln_1 输出 → 静态输入缓冲」的一次设备内拷贝（见 §5.4，已计入风险）。
 6. **不改变 FP32 数学**：GEMM 与 `fused_gelu`（`enable_fp_fusion=False`，无 FMA 收缩）都保持原运算，不引入低精度。
@@ -209,19 +260,55 @@ capture 中固定）；状态变化（跨 token 是否有动态状态）；Captu
 
 ### 5.4 首版原型（Phase 2 预告，本文件不实现）关键设计约束
 
-以下仅为「选 A 之后」的落地约束清单，供下一阶段实现时逐条落实，**今天不写代码**：
+以下仅为「选 A 之后」的落地约束清单，供下一阶段实现时逐条落实。本文件不实现；
+Phase 2A 的单层筛选实现见 `tools/phase2a_mlp_graph_bench.py` 与 `PHASE2A_DESIGN.md`。
 
 - 开关 `PROGEN_HIP_GRAPH=0/1`，默认 `0`（Eager 原样），`1` 才启用；保留独立 Eager 路径。
-- 27 层 MLP 各持静态输入/输出缓冲（`torch.empty` 预分配，capture 前完成）；捕获一次（可 27 个图或一个含 27 组 I/O 的图）。
+- 27 层 MLP 各持静态输入/输出缓冲（`torch.empty` 预分配，capture 前完成）；**每层一张图（27 张图）**。
+  【v2 修订】不能合并成「一个含 27 组 I/O 的图」：层与层之间隔着 Attention 与残差相加，合并会把
+  Attention 也带进图，超出本阶段边界（见 §5.5）。
 - Replay 前 `static_in.copy_(ln_1_out)`；replay 后把 `static_out` 交给残差相加。
 - **Capture 前预热**：先跑若干 eager decode（或直接 warmup 一次 MLP），确保 rocBLAS workspace、Triton GELU kernel 已编译缓存；capture 期间无 `torch.empty`、无同步、无 `.item()`。
 - GELU 输出缓冲预分配：`fused_gelu` 每步 `torch.empty_like` 在 capture 期间大概率由 graph 内存池处理（探针 `alloc_during_capture` 实测确认）；若实测报错，则改为写预分配输出。
 - **禁止**：capture 时读取动态 CPU 标量；跨 shape 错误 replay；多请求复用错误状态；异步覆写破坏依赖。
 - 形状不匹配（如 batch≠1 或 prefill 长度≠1）**安全退回 Eager**。
 
+### 5.5 每 token 的真实调用账（v2 修正）与收益不等式
+
+v1 写「81 个 kernel launch/token 可摊薄 replay 开销」会让人误读成「一次 replay 吃掉 81 个提交」。
+事实是 **27 张图、27 次 replay**，每层还要一次输入拷贝：
+
+| 方案 | 每 token host 调用（MLP 部分） | 说明 |
+|---|---|---|
+| Eager（现状） | 81 × `hipLaunchKernel` | 27 ×（fc_in + GELU + fc_out）；dropout p=0 不产生 kernel |
+| **每层一张图 + 输入拷贝（本阶段方案）** | **27 × `hipGraphLaunch` + 27 × D2D copy = 54** | 图内 81 个 kernel 仍由设备端 graph 调度执行，但不再逐 kernel 走 host launch API |
+| 每层一张图 + 静态 ln_1 输出（未做） | 27 × `hipGraphLaunch` = 27 | 需要让 ln_1 直接写静态缓冲（改 LayerNorm 输出路径），本阶段不做 |
+| 整个 Block / 整个模型一张图（不可行） | — | 需把 Attention（动态 KV cat、变长 SDPA）纳入图；本阶段明确排除 |
+
+设单次 kernel launch 的 host 成本为 `L`，单次 replay 为 `R`，单次 D2D 拷贝为 `C`，则单层收益为
+
+```
+Δ_layer = 3·L − (R + C)
+Δ_token = 27 · Δ_layer
+```
+
+**只要 `R + C ≥ 3·L`，graph 方案每层都是负收益**，27 层只会放大亏损；因此本阶段不猜，直接测四组：
+
+- G0 Eager：`3·L` 基准；
+- G1 Eager+copy：`3·L + C`（把拷贝成本单独暴露出来）；
+- G2 Graph+copy：`R + C`（真实集成方案的成本）；
+- G3 Graph 无输入更新：`R`（replay 的纯成本，下界）。
+
+即使 `Δ_layer > 0`，graph 内 3 个 kernel 仍要消耗设备时间，且 replay 的 host 返回不等于设备完成；
+所以 Phase 2A 同时用 Profiler 的 kernel activity 时间检查设备侧不退化（`PHASE2A_DESIGN.md` P4），
+并用 `hipGraphLaunch` 计数确认 replay 真的发生（P5）。
+
 ---
 
 ## 6. 最小服务器验证命令与预期产物
+
+> 【v2 注】§6 是 v1 的能力探针（已在服务器执行，结果见 §8）。Phase 2A **不要**再在服务器主工作区
+> `git switch` 分支，改用 `git worktree add --detach`（`PHASE2A_DESIGN.md` §7）。
 
 本地无 HIP 设备，无法实测 `torch.cuda.CUDAGraph` / Triton / rocBLAS 的 capture 行为。以下给出一组
 **最小、只读、不加载模型权重**的设备能力探针，用于在 DCU 上确认「capture 可行、replay 真实发生、
@@ -286,19 +373,26 @@ python -u tools/probe_hip_graph.py --device cuda:0 --scope mlp --output-root "$H
 
 ---
 
-## 7. 结论与下一步
+## 7. 结论与下一步（v2）
 
-1. **基点确认**：`feat/hip-graph-decode` 已从已验证的 `origin/integration/fp32-optimized`
-   （`40c8d8c`）创建；Q/K Joint RoPE（FP32 融合 RoPE）已合入 integration，无需、不应再合并。
+1. **基线（v2）**：v1 基点 `40c8d8c` 已过时；当前 integration HEAD 为 `6587f9b`，本地分支已在
+   `168999d` 合入。integration 已含 grouped QKV（`11e27f8`）与 Q/K Joint RoPE（`677a2d8`），
+   入口链见 §1；main / integration / 队友分支均未修改。
 2. **Phase 0**：decode 的 KV cat + SDPA 因长度/地址每 token 变化而**不可**作为固定形状图 capture；
    其余大部分算子是静态形状，但 MLP 是最干净、规模最大、无动态标量的静态区。
-3. **Phase 1 选定候选 A：27 层 MLP（fc_in → custom GELU → fc_out）**，理由见 §5.2；
-   候选 B/C 因动态 KV 本阶段不做。
-4. **今天不实现**：Phase 2+ 的代码、数值/状态验证、三级性能测试与正式 ABBA 均在服务器
-   capture 能力经 §6 探针确认后另行推进。
+3. **Phase 1 候选 A 仍是 27 层 MLP，但收益单位改为「每层」**【v2 修订】：每 token 27 次 replay +
+   27 次输入拷贝（§5.5）；v1 的「81 次 kernel launch → 1 次 replay」不成立，已删除。
+4. **Phase 2A 先做单层筛选**：真实权重单层 MLP、B1/B8 decode 形状、四组对照（Eager / Eager+copy /
+   Graph+copy / Graph 无输入更新）；任何数值或生命周期失败，或 host 收益不达标，立即 STOP——
+   不写 `PROGEN_HIP_GRAPH`、不做 27 层集成。设计与门槛见 `PHASE2A_DESIGN.md`。
+5. **能力门槛 PASSED 的边界**【v2 修订】：只代表探针能 capture/replay 这台机器上的 GEMM/Triton/
+   真实 MLP 链；**不**代表目标 feature 分支的完整运行时里 replay 真实发生。完整运行时复核留到
+   Phase 4，用 `tools/profile_inference.py` / `tools/analyze_launch_overhead.py` 的
+   `hipGraphLaunch` 计数确认（§8.5）。
 
-最终状态判定（已更新）：**能力门槛 PASSED，数值门槛判为「逐位不可达，需 Token 一致率」**。
-设备实测证据与判读见 §8。
+**状态（v2）**：能力门槛 **PASSED（探针级）**；数值门槛 **未定**——v1 的「根因是 rocBLAS GEMM
+非确定 / graph 不引入额外噪声」两个结论**撤回**，改由 Phase 2A 的逐算子定位 + ULP 分布判定（§8.3、§8.4）；
+Phase 2A 实验尚未运行。
 
 ---
 
@@ -312,6 +406,7 @@ python -u tools/probe_hip_graph.py --device cuda:0 --scope mlp --output-root "$H
   mlp 产物 `$HOME/hip-graph-mlp/result.json`（服务器 `root` 下）。
 - 运行分支为服务器主工作区当前分支 `feat/mlp-native-routing-overhead`（未切分支，仅用
   `git show origin/feat/hip-graph-decode:tools/probe_hip_graph.py > ...` 新增一个未跟踪文件）。
+  **该探针不是 `feat/hip-graph-decode` 的完整运行时**，证据边界见 §8.5。
 
 ### 8.2 primitive 探针（全部 passed）
 
@@ -340,23 +435,67 @@ python -u tools/probe_hip_graph.py --device cuda:0 --scope mlp --output-root "$H
 | `eager_deterministic` | **false** | **eager 自身同输入两次即不同** |
 | `eager_vs_eager_max_abs_diff` | ≈ 5.96e-8 | 与 replay vs eager 同量级 |
 
-判读：
+判读（v2 修订）：
 
 1. **capture 能力对真实 MLP 链成立**：无分配/同步错误，graph 真实写入输出并响应输入。
-2. **逐位一致不可达，根因是 rocBLAS GEMM 自身非确定性**：eager 同输入两次运行已差 ≈1 ULP
-   （`eager_deterministic=false`）；graph replay 与 eager 的差（≈5.96e-8~1.19e-7）与 eager
-   自身差（≈5.96e-8）同量级，说明 **graph 未引入额外数值噪声**。
-3. 因此验收不能走逐位，必须沿用 Token 一致率；与本仓库既有 FP32 结论一致（logits 自比较
-   本就存在 ~1e-4~3.6e-4 的 run-to-run 波动）。
+2. **【撤回 v1 的根因断言】** `eager_deterministic=false` 是事实：eager 同输入两次已差 ≈1 ULP。
+   但探针只测了**整条** MLP 链，没有逐算子隔离，因此：
+   - **不能**断定差异来自 rocBLAS GEMM；Triton GELU、分配地址变化、异步执行顺序都未被排除；
+   - **不能**用「graph vs eager 的差 ≈ eager 自身的差」证明「graph 不引入额外误差」：样本只有 8 次、
+     单层、比较的是 `max_abs_diff` 而不是 ULP 分布，也没有做「graph 分布 vs eager 对照分布」的检验。
+   v2 的处理：Phase 2A 分别对 `fc_in` / `GELU` / `fc_out` 做同输入重复性测试（逐算子定位），
+   并报告 ULP 的 max / p99 / fraction>1 与 eager-vs-eager 对照分布比较（§8.4、`PHASE2A_DESIGN.md` §3）。
+3. **【验收口径修正】** 逐位一致不可达是事实，但「Token 一致率」只在完整生成里成立；Phase 2A 是单层，
+   不做 Token 一致率，改用「graph ULP 不超过 eager 自身对照包络」作为局部数值门槛。Token 一致率
+   留到 Phase 3/5 的完整生成。
 4. 先前出现的 `UserWarning: The CUDA Graph is empty` 已确认来自负对照（`.item()` 抛错导致空图，
    已静音），并非正探针空捕。
 
-### 8.4 状态更新与 Phase 2 入口
+### 8.4 状态更新与 Phase 2 入口（v2）
 
-- **Phase 0 能力门槛：PASSED** —— Graph API 可用、capture/replay 真实发生、rocBLAS GEMM 与
+- **Phase 0 能力门槛：PASSED（探针级）** —— Graph API 可用、capture/replay 真实发生、rocBLAS GEMM 与
   Triton kernel 均可捕获、分配走 graph 池、同步被阻断。
-- **数值门槛：逐位不可达（eager 本身非确定）**；Phase 3 数值验证以 Token 一致率为准，局部比较
-  报告 ULP 级差值而非要求 bitwise。
-- Phase 2 可进入：按 §5.4 实现 `PROGEN_HIP_GRAPH=0/1` 的 MLP 子图原型（默认 `0` 保持 Eager）。
-  由于 §8.3 已排除「分配/同步/Triton/rocBLAS 不可捕获」这三类硬阻断，Phase 2 的主要风险转移到
-  「输入拷贝开销 vs 摊薄收益」与「完整生成 Token 一致性」，而非 capture 本身。
+- **数值门槛：v1 把两件事混在了一起**【v2 修订】：
+  - 「逐位不可达」= **事实**（eager 自身同输入两次即不同）；
+  - 「根因是 rocBLAS GEMM / graph 不引入额外误差」= **未证明，已撤回**（§8.3 第 2 条）。
+  Phase 2A 用逐算子定位 + ULP 分布重新判定；Phase 3/5 完整生成再以 Token 一致率为准。
+- Phase 2A 可进入：先做单层真实 MLP 的四组筛选（`tools/phase2a_mlp_graph_bench.py`），
+  通过后才按 §5.4 实现 `PROGEN_HIP_GRAPH=0/1` 的 27 层原型。§8.3 已排除「分配/同步/Triton/rocBLAS
+  不可捕获」这三类硬阻断，Phase 2A 的主要风险是「输入拷贝 + replay 成本 vs 3 次 kernel launch」
+  与公开运行时证据，而不是 capture 本身。
+- **服务器约束**：主工作区仍在队友分支 `feat/mlp-native-routing-overhead`，Phase 2A **不得切分支**；
+  用 `git worktree add --detach` 在独立目录检出 `origin/feat/hip-graph-decode`，只读引用主工作区的
+  权重目录（命令见 `PHASE2A_DESIGN.md` §7）。
+
+### 8.5 能力探针 ≠ 目标 feature 分支完整运行时（v2 新增）
+
+§8.2/§8.3 的探针是在服务器主工作区当前分支上执行的（只 `git show` 出探针文件），它不是
+`feat/hip-graph-decode` 的完整运行时，也没有 `qk_joint_rope` / `qkv_fp32_optimized` 入口。证据必须分级：
+
+| 级别 | 能证明 | 不能证明 | 工具 | 阶段 |
+|---|---|---|---|---|
+| 能力 | API 存在；GEMM / Triton / 真实 MLP 链可 capture；分配走 graph 池；同步被阻断；replay 写输出 | 目标入口完整 generate 中 replay 真实发生；27 层图互不干扰 | `tools/probe_hip_graph.py` | 已完成（§8.2/8.3） |
+| 子图 | 单层真实 MLP 的 replay 计数、四组 host/device 成本、ULP 分布、缓冲区生命周期 | 完整模型 27 层的叠加效果与 Token 一致率 | `tools/phase2a_mlp_graph_bench.py` | **Phase 2A** |
+| 完整运行时 | 目标入口完整 generate 的 `hipGraphLaunch` 计数、四负载 ABBA、Token 一致率 | 跨机器/跨日稳定性 | `tools/profile_inference.py` + `tools/analyze_launch_overhead.py` | Phase 4/5 |
+
+Phase 2A 的 P5 门槛要求 Profiler 观察到 `hipGraphLaunch == 调用次数`，且 `hipLaunchKernel` 最多只剩
+输入拷贝；若该 Runtime API 计数不可观测，则退化为「0 次 kernel launch + 设备活动 ≥ 3×调用」并标注
+`weak_runtime_api_unobserved`，**不得**写成「已证明 replay」。
+
+### 8.6 Phase 2A 门槛摘要
+
+完整设计见 `PHASE2A_DESIGN.md`。PASS 需同时满足（B1/B8）：
+
+| 组 | 判定 |
+|---|---|
+| P1 | B1：`median(host, G2 Graph+copy) ≤ 0.90 × median(host, G0 Eager)` |
+| P2 | B8：`median(host, G2) ≤ 0.95 × median(host, G0)` |
+| P3 | B1：`median(host, G3 replay-only) ≤ 0.60 × median(host, G0)` |
+| P4 | 两形状：Profiler kernel activity `G2 ≤ 1.10 × G0` |
+| P5 | 两形状：`hipGraphLaunch == profiled_calls`，且 `hipLaunchKernel ≤ 1/call`（只允许输入拷贝） |
+| P6 | 两形状：G0/G2 的 host IQR/median ≤ 0.30（测量稳定） |
+| N1/N2 | replay 覆盖 NaN 哨兵；graph ULP 的 max/p99/fraction>1 不超过 eager-vs-eager 对照包络 |
+| L1–L5 | 指针稳定；1000 次 replay 设备内存增长 ≤ 1 MiB；A→B→A 与 eager/graph 交替正确；capture 后 eager 仍有限 |
+
+任一数值/生命周期门槛失败，或 P1/P2 不成立，或 P3 显示 replay 本身不比 3 次 launch 便宜，
+则 **STOP**：不写 `PROGEN_HIP_GRAPH`、不做 27 层集成、不跑完整生成基准。
