@@ -142,7 +142,7 @@ DTK 25.04，厂商 Triton 3.0.0，gfx936（BW）**。设备名仍是 `cuda:0`，
 | Triton kernel（融合 RoPE、GELU）capture | **理论可 capture，但必须预热**：首次 `_rotary_kernel[grid]` / `_gelu[(...)]` 触发 JIT 编译与模块加载，属主机侧工作；capture 期间不得发生 | `rope_fp32_fused/kernel.py`、`mlp_fusion/triton_gelu.py`（均无 autotune，固定 `num_warps/blocks`） |
 | rocBLAS GEMM（Linear）capture | **理论可 capture，但必须预热 workspace**；capture 期间 Tensile 不得再分配 | 常规 CUDA/HIP graph 实践 |
 | `torch.compile` reduce-overhead（已尝试） | 曾请求 HIP Graph，但被动态输入/存活 KV 输出跳过；compile-mlp 实测无端到端收益 | `torch_compile/README.md`、`torch_compile/evidence/8900jE-timing-review.md` |
-| capture 期间非法操作 | 禁止：内存分配（`torch.empty`/`empty_like`、`torch.cat`）、显式/隐式同步、CPU 读取（`.item()/.cpu()/.tolist()`）、autotune | PyTorch graph capture 通用约束 |
+| capture 期间非法操作 | 禁止：显式/隐式同步、CPU 读取（`.item()/.cpu()/.tolist()`）、autotune；内存分配（`empty`/`empty_like`/`cat`）在 capture 期间改走 graph 私有内存池（通常允许，但要求 shape 固定）——待 `probe_hip_graph.py` 实测确认 | PyTorch graph capture 通用约束 |
 
 ### 3.2 不能仅凭 API 名称断言的点（本次明确保留）
 
@@ -164,7 +164,7 @@ capture 中固定）；状态变化（跨 token 是否有动态状态）；Captu
 | qkv_proj（GEMM）×27 | 稳定 (B,1,1536)→(B,1,4608) | 权重静态；输出可预分配 | 无 | 中（rocBLAS 需预热 workspace） | 中 |
 | split_heads / permute / view ×27 | 稳定 | 纯元数据（无 kernel，仅 dispatch） | 无 | 低（只减 host dispatch，图内地址固定） | 低 |
 | **融合 RoPE（q/k）×27** | 稳定 (B,1,16,48) | 表静态；输出当前 `torch.empty` 每次新地址 | **offset=past_len 每步 +1** | **高**：offset 是运行时标量，直接 capture 会把旧 offset 固化为常量；Triton 需预热、输出需预分配 | 中（可 capture，但必须把 offset 做成静态输入缓冲） |
-| **KV cat ×27** | **动态** (B,16,L+1,96) | **每次 `torch.cat` 新分配、新地址** | 长度/地址每步变 | **高（阻断）**：capture 期间禁止分配；固定长度又需 KV 连续性改造 | **不推荐（本阶段）** |
+| **KV cat ×27** | **动态** (B,16,L+1,96) | **每次 `torch.cat` 新分配、新地址** | 长度/地址每步变 | **高（阻断）**：输出 shape 每步增长，无法作为固定形状图 replay（与分配机制无关） | **不推荐（本阶段）** |
 | **SDPA(math) ×27** | **动态**：k/v (B,16,L+1,96) | 依赖 cat 结果，地址每步变 | q_len=1、k_len 增长；prefill/decode `is_causal` 切换 | **高（阻断）**：k/v 长度每步变，无法作为固定形状图 replay | **不推荐（本阶段）** |
 | merge_heads + out_proj ×27 | 稳定 (B,16,1,96)→(B,1,1536) | 权重静态；输出可预分配 | 无 | 中（merge 的 `contiguous` + GEMM；需预热） | 中 |
 | **MLP（fc_in→GELU→fc_out→dropout）×27** | 稳定 (B,1,1536)→(B,1,6144)→(B,1,1536) | 权重静态；GELU 当前 `torch.empty_like` 每次新地址（需预分配输出） | 无 | **中**：2×rocBLAS GEMM + 1×Triton GELU，均需预热与预分配；无动态标量 | **高（首选）** |
@@ -215,7 +215,7 @@ capture 中固定）；状态变化（跨 token 是否有动态状态）；Captu
 - 27 层 MLP 各持静态输入/输出缓冲（`torch.empty` 预分配，capture 前完成）；捕获一次（可 27 个图或一个含 27 组 I/O 的图）。
 - Replay 前 `static_in.copy_(ln_1_out)`；replay 后把 `static_out` 交给残差相加。
 - **Capture 前预热**：先跑若干 eager decode（或直接 warmup 一次 MLP），确保 rocBLAS workspace、Triton GELU kernel 已编译缓存；capture 期间无 `torch.empty`、无同步、无 `.item()`。
-- GELU 输出缓冲预分配，`fused_gelu` 需改为写预分配输出（或对预分配输入用 `empty_like` 之外的方式），否则 capture 内 `torch.empty_like` 非法。
+- GELU 输出缓冲预分配：`fused_gelu` 每步 `torch.empty_like` 在 capture 期间大概率由 graph 内存池处理（探针 `alloc_during_capture` 实测确认）；若实测报错，则改为写预分配输出。
 - **禁止**：capture 时读取动态 CPU 标量；跨 shape 错误 replay；多请求复用错误状态；异步覆写破坏依赖。
 - 形状不匹配（如 batch≠1 或 prefill 长度≠1）**安全退回 Eager**。
 
@@ -242,39 +242,43 @@ python -c "import torch; print(torch.__version__, torch.version.hip, torch.cuda.
 
 **预期产物**：打印 torch 版本、HIP 版本、`True`、gfx936 设备名、`hasattr(...)==True`。
 
-### 6.2 最小 capture/replay 数值与真实性探针（新文件 `tools/probe_hip_graph.py`，Phase 2 前新增）
+### 6.2 最小 capture/replay 数值与真实性探针（已新增 `tools/probe_hip_graph.py`，不加载模型）
 
-探针内容（一次性脚本，不加载模型）：
+`--scope primitive`（默认）在静态 I/O 缓冲上依次执行：
 
-1. `torch.cuda.graphs.CUDAGraph` 捕获一次「GEMM + Triton 逐元素 kernel」到静态 I/O 缓冲；
-2. 用不同输入数据 replay 多次，`torch.equal` 比对 eager 与 replay 输出；
-3. 用 `torch.cuda.nvtx`/profiler 或 `torch.cuda.graphs` 返回对象计数确认 replay 发生；
-4. 记录 capture 耗时、replay 耗时、是否出现 `RuntimeError`（分配/同步/CPU 读取）。
+1. GEMM（`torch.matmul`）capture/replay，与同输入的直接 eager 调用逐位比对；
+2. Triton 逐元素 kernel（预分配输出缓冲）capture/replay，与同 kernel 的直接 eager 启动逐位比对；
+3. 诊断 `alloc_during_capture`：capture 内 `torch.empty_like` 是否由 graph 内存池处理；
+4. 负对照 `sync_during_capture`：capture 内 `.item()` 必须抛 `RuntimeError`（证明 capture 真的生效）。
 
 ```bash
 python -u tools/probe_hip_graph.py --device cuda:0 --output-root "$HOME/hip-graph-probe.XXXXXX"
 ```
 
-**预期产物**：`result.json` 含 `capture_ok`、`replay_count`、`eager_vs_graph_bitwise`、
-`capture_s`、`replay_s`、`triton_kernel_captured`、`cublas_gemm_captured`；所有 `bitwise` 为 true。
+**预期产物**：`result.json` 含 `env`（torch/hip/CUDAGraph API）、`probes.gemm` 与
+`probes.triton` 的 `matches_eager`/`replay_deterministic`/`responds_to_input`/`replay_count`/`capture_s`、
+`probes.alloc_during_capture.allocation_during_capture`、`probes.sync_during_capture.sync_during_capture`；
+正探针三项布尔全 true，负对照为 `raised`，`status=passed`。
 
 ### 6.3 真实 MLP 子图的 capture 冒烟（不跑完整生成）
 
-在确认 §6.2 通过后，加载模型但只对**单个/全部 MLP 模块**做 capture/replay 冒烟，与 Eager 逐位比对
+在确认 §6.2 通过后，用真实 `ProGenMLP` + `FusedNewGELU` 构造**一个**中等宽度的随机权重 MLP
+（不加载 2.9G 模型权重），capture/replay 其完整 `fc_in → GELU → fc_out` 链，与 Eager 逐位比对
 （仍属本地化数值，**不是**完整生成验收）：
 
 ```bash
-python -u tools/probe_hip_graph.py --device cuda:0 --scope mlp --instances 27 --output-root "$HOME/hip-graph-mlp.XXXXXX"
+python -u tools/probe_hip_graph.py --device cuda:0 --scope mlp --output-root "$HOME/hip-graph-mlp.XXXXXX"
 ```
 
-**预期产物**：27 层 MLP 的 eager 输出与 graph replay 输出逐位一致（FP32），记录每层静态 I/O 缓冲
-地址是否稳定、capture 期间无分配异常、replay 后无 `hipGraphLaunch` 缺失。
+**预期产物**：`result.json` 的 `probes.real_mlp` 中 `matches_eager`/`replay_deterministic`/
+`responds_to_input` 全 true，`status=passed`；若 `FusedNewGELU` 的 `empty_like` 分配在 capture 期间
+被 graph 内存池处理则无需重构，否则记录 `capture_failed` 与异常原因。
 
 ### 6.4 停止条件
 
 出现任一情况即停，不继续 Phase 2 实现：
 
-- capture 抛 `RuntimeError`（分配/同步/CPU 读取）；
+- capture 抛 `RuntimeError`（同步/CPU 读取）；或 `alloc_during_capture=raises` 且无法用预分配输出规避；
 - replay 输出与 eager 非逐位一致；
 - `torch.cuda.CUDAGraph` 不存在或 replay 未真实发生（profiler 计数无 `hipGraphLaunch`）；
 - Triton kernel 或 rocBLAS GEMM 无法在 capture 内稳定执行；
