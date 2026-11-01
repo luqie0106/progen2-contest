@@ -1,0 +1,101 @@
+{
+  "archive": "decode-gemv-20261101T124959Z.tar.gz",
+  "archive_sha256": "9f6cfdc89e69dada4d2251357056838bd1bebcebb483d74838352758734656c4",
+  "comparisons": 42,
+  "groups": [
+    {
+      "m": 1,
+      "variant": -1,
+      "observations": 3,
+      "bitwise_passed": 0,
+      "finite": true,
+      "max_differing_elements": 454,
+      "max_abs": 9.5367431640625e-07,
+      "max_rel": 2.142290941264946e-05
+    },
+    {
+      "m": 1,
+      "variant": 0,
+      "observations": 3,
+      "bitwise_passed": 0,
+      "finite": true,
+      "max_differing_elements": 1427,
+      "max_abs": 2.86102294921875e-06,
+      "max_rel": 0.001277343137189746
+    },
+    {
+      "m": 1,
+      "variant": 1,
+      "observations": 3,
+      "bitwise_passed": 0,
+      "finite": true,
+      "max_differing_elements": 1407,
+      "max_abs": 2.86102294921875e-06,
+      "max_rel": 0.0014370110584422946
+    },
+    {
+      "m": 4,
+      "variant": -1,
+      "observations": 6,
+      "bitwise_passed": 0,
+      "finite": true,
+      "max_differing_elements": 1688,
+      "max_abs": 3.814697265625e-06,
+      "max_rel": 7.30887331883423e-05
+    },
+    {
+      "m": 4,
+      "variant": 0,
+      "observations": 6,
+      "bitwise_passed": 0,
+      "finite": true,
+      "max_differing_elements": 5677,
+      "max_abs": 5.7220458984375e-06,
+      "max_rel": 0.0030560882296413183
+    },
+    {
+      "m": 4,
+      "variant": 1,
+      "observations": 6,
+      "bitwise_passed": 0,
+      "finite": true,
+      "max_differing_elements": 5646,
+      "max_abs": 5.7220458984375e-06,
+      "max_rel": 0.002097315387800336
+    },
+    {
+      "m": 8,
+      "variant": -1,
+      "observations": 9,
+      "bitwise_passed": 9,
+      "finite": true,
+      "max_differing_elements": 0,
+      "max_abs": 0.0,
+      "max_rel": 0.0
+    },
+    {
+      "m": 8,
+      "variant": 0,
+      "observations": 3,
+      "bitwise_passed": 0,
+      "finite": true,
+      "max_differing_elements": 11744,
+      "max_abs": 2.288818359375e-05,
+      "max_rel": 0.0024319870863109827
+    },
+    {
+      "m": 8,
+      "variant": 1,
+      "observations": 3,
+      "bitwise_passed": 0,
+      "finite": true,
+      "max_differing_elements": 11771,
+      "max_abs": 2.288818359375e-05,
+      "max_rel": 0.0022551878355443478
+    }
+  ],
+  "commit": "0f34bb9bfba2d3b9cd85f5d1ad8a5edd1b7e85f9",
+  "survivors": [],
+  "verification": "passed",
+  "conclusion": "No candidate passes strict numerical gate"
+}
