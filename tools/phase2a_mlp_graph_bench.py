@@ -732,26 +732,37 @@ def evaluate_gates(result):
         result.setdefault("evidence", {})["device_activity_ratio_G2_over_G0"] = device_ratios
 
         runtime_modes = {}
-        runtime_ok = True
+        runtime_inconclusive = False
         for shape in shapes:
             row = profiler.get(shape, {}).get("G2_graph_copy", {})
             calls = row.get("profiled_calls")
             if not calls:
                 runtime_modes[shape] = "missing"
-                runtime_ok = False
+                runtime_inconclusive = True
                 continue
             graph_apis = row.get("graph_launch_api_count") or 0
             kernel_apis = row.get("kernel_launch_api_count") or 0
             g3_ratio = P5_G3_SYNC_B1_RATIO if shape == "B1" else P5_G3_SYNC_B8_RATIO
             replay_cheap = less_equal(sync(shape, "G3_graph_no_update"),
                                       scaled(sync(shape, "G0_eager"), g3_ratio))
-            strict = (graph_apis == calls and kernel_apis <= P5_KERNEL_MAX_PER_CALL * calls and replay_cheap)
-            fallback = (graph_apis == 0 and kernel_apis <= P5_KERNEL_MAX_PER_CALL * calls
-                        and row.get("device_activity_count", 0) >= 3 * calls and replay_cheap)
-            runtime_modes[shape] = "strict" if strict else "weak_runtime_api_unobserved" if fallback else "bad"
-            runtime_ok = runtime_ok and (strict or fallback)
-        gate("P5_graph_runtime_evidence", runtime_ok, f"runtime evidence modes: {runtime_modes}")
+            if graph_apis == calls and kernel_apis <= P5_KERNEL_MAX_PER_CALL * calls and replay_cheap:
+                # Replay evidenced: graph launch count matches calls and no eager
+                # launch set is reproduced.
+                runtime_modes[shape] = "strict"
+            elif graph_apis == 0 and kernel_apis <= P5_KERNEL_MAX_PER_CALL * calls and replay_cheap:
+                # Critical graph API (hipGraphLaunch) not observed in the profiler:
+                # this is INCONCLUSIVE, never a PASS and never a hard STOP by itself.
+                runtime_modes[shape] = "inconclusive_api_unobserved"
+                runtime_inconclusive = True
+            else:
+                # API count mismatch / kernel launch over cap / replay not cheaper
+                # than eager: hard failure.
+                runtime_modes[shape] = "bad"
+        p5_pass = bool(runtime_modes) and all(mode == "strict" for mode in runtime_modes.values())
+        gate("P5_graph_runtime_evidence", p5_pass,
+             f"runtime evidence modes: {runtime_modes} (graph API unobserved => INCONCLUSIVE)")
         result.setdefault("evidence", {})["graph_runtime_modes"] = runtime_modes
+        result.setdefault("evidence", {})["runtime_inconclusive"] = runtime_inconclusive
 
         stable = True
         for shape in shapes:
@@ -851,8 +862,21 @@ def evaluate_gates(result):
 
     result["gates"] = gates
     result["gate_failures"] = reasons
-    result["status"] = "passed" if all(gates.values()) else "failed"
-    result["decision"] = "PROCEED_TO_27_LAYER" if all(gates.values()) else "STOP"
+    all_pass = all(gates.values())
+    runtime_inconclusive = bool(result.get("evidence", {}).get("runtime_inconclusive", False))
+    if all_pass:
+        result["status"] = "passed"
+        result["decision"] = "PROCEED_TO_27_LAYER"
+    elif runtime_inconclusive and all(
+            value for key, value in gates.items() if key != "P5_graph_runtime_evidence"):
+        # Only the replay-evidence gate is inconclusive (critical graph API not
+        # observable) and every other gate passed: INCONCLUSIVE, not a pass and
+        # not a hard STOP.
+        result["status"] = "inconclusive"
+        result["decision"] = "INCONCLUSIVE"
+    else:
+        result["status"] = "failed"
+        result["decision"] = "STOP"
     return gates
 
 
@@ -1408,6 +1432,38 @@ def run_check():
     res["profiler"]["B1"]["G2_graph_copy"]["kernel_launch_api_count"] = 61  # > 3*20
     check("P5_kernel_launch_cap_fail", status_of(res)[0] == "failed")
 
+    # P5: critical graph API unobservable (graph_launch == 0) => INCONCLUSIVE
+    res = _synthetic_result()
+    res["profiler"]["B1"]["G2_graph_copy"]["graph_launch_api_count"] = 0
+    res["profiler"]["B8"]["G2_graph_copy"]["graph_launch_api_count"] = 0
+    status, decision, _ = status_of(res)
+    check("P5_graph_api_unobserved_inconclusive",
+          status == "inconclusive" and decision == "INCONCLUSIVE")
+
+    # P5: graph API count mismatch (0 < graph_launch != calls) => FAIL
+    res = _synthetic_result()
+    res["profiler"]["B1"]["G2_graph_copy"]["graph_launch_api_count"] = 5  # != 20 calls
+    check("P5_graph_api_count_mismatch_fail", status_of(res)[0] == "failed")
+
+    # P5: partial profiler missing (no profiled_calls) => INCONCLUSIVE
+    res = _synthetic_result()
+    del res["profiler"]["B8"]["G2_graph_copy"]["profiled_calls"]
+    status, decision, _ = status_of(res)
+    check("P5_missing_profiler_inconclusive",
+          status == "inconclusive" and decision == "INCONCLUSIVE")
+
+    # non-finite host time must FAIL (never PASS, never crash)
+    res = _synthetic_result()
+    res["summary"]["B1"]["G2_graph_copy"]["host_us_median"] = float("nan")
+    check("NaN_host_time_fail", status_of(res)[0] == "failed")
+
+    # zero median must FAIL P6 via the zero-guard (no ZeroDivisionError)
+    res = _synthetic_result()
+    res["summary"]["B1"]["G2_graph_copy"]["host_us_median"] = 0.0
+    res["summary"]["B1"]["G2_graph_copy"]["host_us_p25"] = 0.0
+    res["summary"]["B1"]["G2_graph_copy"]["host_us_p75"] = 0.0
+    check("zero_median_p6_fail", status_of(res)[0] == "failed")
+
     # missing field: P4 sync missing -> no crash, failed
     res = _synthetic_result()
     del res["summary"]["B1"]["G0_eager"]["sync_us_median"]
@@ -1483,7 +1539,7 @@ def print_plan():
             "P2": "B8: G2 host <= 0.95 x G0 host",
             "P3": "B1: G3 host <= 0.60 x G0 host",
             "P4": "net sync wall: B1 G2 <= 0.90 G0, B8 <= 0.95 G0 (device ratio reported, not gated)",
-            "P5": "G2 graph_launch==calls and kernel_launch<=3/call and G3 sync < 0.80 G0 (B1) / < 0.90 G0 (B8)",
+            "P5": "strict: graph_launch==calls and kernel_launch<=3/call and G3 sync <0.80 G0(B1)/<0.90 G0(B8); graph API unobserved => INCONCLUSIVE; count mismatch/over-cap/not-cheap => FAIL",
             "P6": "host IQR/median <= 0.30 for G0/G2",
             "N1": "replay overwrites NaN sentinel",
             "N2": "|ref|>=1e-3 ULP max/p99 <= max(1,control); fraction>1 <= control+0.01; rel err <= max(1e-5,control); near-zero abs err <= max(1e-6,control)",
