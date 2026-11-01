@@ -1,6 +1,6 @@
 # Attention out_proj FP32：P0/P1 采集交付
 
-状态：**NEED MORE EVIDENCE**。没有 GPU 实测、候选实现、solution 搜索或候选 A/B；不能判 GO，也没有证据判 Default 最优或 NO-GO。
+最终状态：**NO-GO，停止当前候选及受保护Python路由接入**。见 [最终报告](FINAL_REPORT.md) 和 [路由停止决定](evidence/IUOXOjWi/M8_ROUTING_REVIEW.md)。不再安排DCU任务；不接入模型，不做完整Benchmark，不扩大搜索。未证明Default全局最优。以下保留各阶段历史说明，旧的NEED MORE EVIDENCE状态由最终决定覆盖。
 
 更新：首轮真实 DCU 包 `capture.IUOXOjWi` 已回传并独立复核，详见 [审核报告](evidence/IUOXOjWi/REPORT.md)。以下为原始采集方案；“没有 GPU 实测”描述交付时状态。现已确认采集窗口 decode layout 为 NO ISSUE、prefill 有复制，M=1/4 Default 自身存在逐位漂移；尚无候选 solution 或 A/B。
 
