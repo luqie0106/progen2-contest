@@ -31,6 +31,8 @@
 
 `cpu_layout.py` 从源码 AST 提取原始 `_merge_heads`，在明确标记的 CPU 合成连续输入上保存 shape/stride/storage 及 CPU Profiler 事件：`cpu_layout_evidence.json`。不是模型输出或 GPU 成本。语法编译、CLI help、diff whitespace 检查；尚未在目标 HIP 环境执行 probe。
 
+后续本地复核：审核器六项合成产物检查通过（完整记录接受；缺失配对、重复配对、NaN 计时、负计时、commit 不符拒绝）；CPU-only 执行 probe 明确拒绝，没有产生伪 GPU 数据。数值比较移出计时序列，timing/trace 两个模式分离；按公开测试流程在导入 torch 前配置 runtime，记录 CPU 线程数，不改变数学精度设置。这些验证不替代 HIP 编译/执行验收。
+
 ## DCU 命令（Bash，在原 HIP Python 环境）
 
 先确保该卡无其他实验；不安装依赖、不自动占卡搜索。仓库/权重/tokenizer 路径按服务器实际值修改。若尚未推送成功，需要先在可联网机器推送本分支或用交付 bundle 导入。
@@ -38,36 +40,30 @@
 ```bash
 cd /root/progen2-contest
 git fetch origin integration/fp32-optimized feat/attention-out-proj-fp32
-git worktree add /root/attention-out-proj-fp32 origin/feat/attention-out-proj-fp32
+git worktree add -b feat/attention-out-proj-fp32 /root/attention-out-proj-fp32 origin/feat/attention-out-proj-fp32
 cd /root/attention-out-proj-fp32
 # 必须精确相等；不等即停止，先将实验重新建立在最新 integration 上，不能直接继续。
 test "$(git rev-parse origin/integration/fp32-optimized)" = 6587f9b7f9d90c3483c4c3f4627e0d6da8a55e56 || exit 1
 test -z "$(git status --porcelain)" || exit 1
-RUN=/root/attention-out-proj-results/$(date -u +%Y%m%dT%H%M%SZ)
-mkdir -p "$RUN"
-python -c 'import torch; print(torch.__version__, torch.version.hip); print(torch.cuda.get_device_properties(0))' > "$RUN/environment.txt"
-command -v rocblas-bench >> "$RUN/environment.txt" || true
-command -v rocminfo >> "$RUN/environment.txt" || true
-git rev-parse HEAD > "$RUN/commit.txt"
-sha256sum /root/progen2-contest/progen2/checkpoints/progen2-medium/* > "$RUN/weights.sha256"
-# 不设置 TF32 / 低精度 / TunableOp；若已有调优环境变量，先确认当前 Default 身份。
-python attention_out_proj_fp32/probe.py \
+# 不设置 TF32 / 低精度 / TunableOp。运行器拒绝已开启的 TunableOp 或 rocBLAS logging 环境。
+python attention_out_proj_fp32/run.py \
   --model-dir /root/progen2-contest/progen2/checkpoints/progen2-medium \
   --tokenizer /root/progen2-contest/progen2/tokenizer.json \
-  --output "$RUN/timing" --repeat 12 > "$RUN/timing.log" 2>&1
+  --output-root /root/attention-out-proj-results
 test $? -eq 0 || exit 1
-# 独立 trace 进程；rocBLAS 日志有 host 扰动，此轮 timing 不进入性能判定。
-ROCBLAS_LAYER=1 ROCBLAS_LOG_TRACE_PATH="$RUN/rocblas.trace" \
-python attention_out_proj_fp32/probe.py \
-  --model-dir /root/progen2-contest/progen2/checkpoints/progen2-medium \
-  --tokenizer /root/progen2-contest/progen2/tokenizer.json \
-  --output "$RUN/trace" --repeat 4 > "$RUN/trace.log" 2>&1
+# 将运行器打印的确切 Output 路径填入；不要用通配符混入旧结果。
+RUN=/root/attention-out-proj-results/替换为本轮目录名
+python attention_out_proj_fp32/review.py "$RUN" > "$RUN/review.json"
 test $? -eq 0 || exit 1
 tar -czf "$RUN.tar.gz" -C "$(dirname "$RUN")" "$(basename "$RUN")"
 printf '%s\n' "$RUN.tar.gz"
 ```
 
-两个进程都只有四负载各两次短生成/各两次采集，不运行正式 G256/G512 benchmark。第一次含编译/warmup；不把 profiler 全模型时间作为性能结论。保留 `real_tensor_*.pt` 原 storage/stride，包含权重，包可能较大。
+运行器分别启动 timing 与 trace 两个进程，每阶段默认 300 秒上限（含模型加载/编译），失败或超时不自动重试，保留 manifest、日志、退出码和部分产物。可用 `--seconds-per-stage` 指定 30..900 秒。模型/配置/tokenizer 哈希在启动 GPU 子进程前采集，源码逐文件哈希由 probe 记录。不会安装软件或搜索 solution。
+
+timing 只做四负载各一次短生成并采集真实 tensor，随后无 Profiler 微计时；trace 做短生成预热，再采集真实模型与隔离调用 Trace，不做微计时。均不运行正式 G256/G512 benchmark。trace 的 rocBLAS logging 不进入 timing 进程。保留 `real_tensor_*.pt` 原 storage/stride，包含权重，包可能较大。
+
+若服务器已有同名本地 feature 分支，`worktree add -b` 会安全失败；先查看 `git worktree list` 并使用现有干净 feature worktree，不强制覆盖、reset 或切换其他实验。
 
 ## 证据解释和下一道门
 
@@ -75,7 +71,9 @@ printf '%s\n' "$RUN.tar.gz"
 
 `microbenchmark.json` 是 A/B 两组 **同一个 Default** 的逐次配对控制，merge 和 linear 分开。`host_call_us` 含 Python/ATen 调用及 submission，不能当纯 HIP enqueue；`synchronized_wall_us` 还含同步返回开销；`event_us` 是设备事件跨度，可能含 host 供给气泡，不能当纯 kernel 时间。GPU kernel 净时间以相关 trace 交叉核对。三种量不能相加。Profiler 的 CPU memory 也不等同于 GPU allocation；看设备 allocation/allocator reuse。
 
-Default 重复数值记录 finite、按 int32 位模式计算 differing elements、max abs/rel；不设新容差。`default_short_tokens.json` 仅是当前 Default 的两个 token 与公开参考，**不是候选 A/B**，也不是完整 benchmark。没有采集候选 logits/token，因此不能宣称数值通过。
+`default_numerical.json` 单独记录 Default 三次重复的 finite、按 int32 位模式计算 differing elements、max abs/rel；数值比较与同步完全移出微计时序列，出现漂移保存完整 reference/observed tensor，不设新容差。事件在 host 计时前预初始化，计时输出在区间外释放。`sample_inventory.json` 绑定 tensor 文件、真实 M/N/K 与负载/层/阶段。`default_short_tokens.json` 仅是当前 Default 的两个 token 与公开参考，**不是候选 A/B**，也不是完整 benchmark。没有采集候选 logits/token，因此不能宣称数值通过。
+
+`review.py` 验证运行状态、提交/入口身份和干净源码、24 组布局、72 次独立数值观察、全部 1152 条成对计时记录，输出中位数与逐对 Default/Default 差值。它不自动将 storage 共享判成 NO ISSUE，也不从 Default/Default 数据推断候选 CI/加速；trace 归属和 solution 仍需审核。审核失败保留原包，不执行后续候选。
 
 回传后先评估 out_proj GPU/host 预算和 Default/Default 噪声，再决定是否进入 solution enumeration。当前 **未枚举** solution，inventory 只有待采环境工具路径；不将 MLP fc_out 的 index 复制过来，不启动 TunableOp 自动搜索。P0 应先确认当前安装的 rocBLAS solution API 支持/ABI、支持的 FP32 shape/index 集合和 math flags，再制定明确候选数/秒数预算。未满足前置门就停止。
 
