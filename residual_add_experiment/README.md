@@ -94,3 +94,41 @@ printf 'DIAGNOSTIC_ARCHIVE=%s.tar.gz\n' "$diag_parent"
 ## 最新诊断结论
 
 diagnostic.9THfbp的编译门全部通过；edge_0仍有118个NaN对位差异，保存的16条实例只差NaN符号位。此项未被豁免。不要再运行相同capture/replay/diagnose来重复已知失败，也不进入计时。下一项应先建立原生Add的NaN传播规则；本轮仅归档和解释回传证据。
+
+
+## 原生Add NaN传播矩阵
+
+新入口 `nan-propagation`，不更改Kernel、不加载模型、不计时。16种位模式含正负零、正负1、正负最小subnormal、正负Inf，以及正负/两种payload的quiet和signaling NaN。全部16^3=4096个(a,m,x)组合按1536切成三个固定shape=[1,1,1536]批次，末批补零不计入统计。通过int32构造后bitcast，避免Python float转换提前quiet signaling NaN。
+
+每case记录输入、native_t=a+m、native_y=t+x、交换第一Add操作数后的t和y、交换最后Add操作数后的y，以及原候选y。所有中间值按十六进制位模式保存到matrix.json，每批后写盘；默认重复3次，要求每条路径自身位模式可重复且输入未变。额外Identity Trace只记录两次原生Add和一次候选调用，不做性能解读。源码、环境、编译产物及矩阵哈希均保存。内存Tensor的保存和CPU拷贝发生在采集工具中，不是原模型正常路径。
+
+row中的first_add_nan_source/final_add_nan_source只表示输出位模式是否匹配quiet后某个输入NaN，left+right表示无法区分，neither包括无NaN输入等情形；这些分类不是对完整IEEE输入空间传播机制的证明。交换操作数仅作为诊断对照，绝不替换原参考或候选。
+
+以下用子shell运行，出错时不会退出当前交互SSH shell。先确认服务器工作区无其他活跃实验；若分支不符会停止，不自动合并到当前其他实验分支。
+
+```bash
+bash <<'BASH'
+set -euo pipefail
+cd /root/progen2-contest
+git status --short --branch
+git branch --show-current
+if [ "$(git branch --show-current)" != feat/fp32-residual-layernorm ]; then
+  echo '请先确认工作区空闲，再切换至 feat/fp32-residual-layernorm。'
+  exit 1
+fi
+git pull --ff-only origin feat/fp32-residual-layernorm
+git log -1 --oneline
+ls -lh residual_add_experiment/{run.py,nan_probe.py}
+python residual_add_experiment/check_offline.py
+mkdir -p data/residual-add
+probe_parent=$(mktemp -d data/residual-add/nan-propagation.XXXXXX)
+status=0
+python residual_add_experiment/run.py nan-propagation --out "$probe_parent/result" --repeats 3 > "$probe_parent/probe.log" 2>&1 || status=$?
+tar -czf "$probe_parent.tar.gz" "$probe_parent"
+printf 'PROBE_ARCHIVE=%s.tar.gz\n' "$probe_parent"
+if [ "$status" -ne 0 ]; then tail -n 60 "$probe_parent/probe.log"; fi
+exit "$status"
+BASH
+```
+
+回传此次原包。diagnostic completed仅表示矩阵观察完成；候选即使某些对照相符也不自动进入计时，需先审查原生传播规则。此矩阵不代替真实输入、不同对齐/shape与完整Token验收。

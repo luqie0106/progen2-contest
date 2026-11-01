@@ -160,6 +160,11 @@ def diagnose(args, torch, result):
     result['scope'] = 'Synthetic bit diagnostics only; completed does not mean numerical acceptance'
 
 
+def nan_propagation(args, torch, result):
+    from residual_add_experiment.nan_probe import probe
+    return probe(args, torch, result, artifacts)
+
+
 def replay(args, torch, result):
     from residual_add_experiment.kernel import launch
     manifest = json.loads((args.capture / 'result.json').read_text(encoding='utf-8'))
@@ -249,7 +254,7 @@ def replay(args, torch, result):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     sub = p.add_subparsers(dest='mode', required=True)
-    for mode in ('capture', 'replay', 'diagnose'):
+    for mode in ('capture', 'replay', 'diagnose', 'nan-propagation'):
         c = sub.add_parser(mode)
         c.add_argument('--out', type=Path, required=True)
         c.add_argument('--device', default='cuda:0')
@@ -260,6 +265,8 @@ def main():
             c.add_argument('--warmup', type=positive, default=20)
             c.add_argument('--blocks', type=positive, default=5)
             c.add_argument('--iterations', type=positive, default=100)
+        elif mode == 'nan-propagation':
+            c.add_argument('--repeats', type=positive, default=3)
     args = p.parse_args()
     args.out.mkdir(parents=True, exist_ok=False)
     result = {'status': 'running', 'mode': args.mode, 'argv': sys.argv, 'provenance': provenance(),
@@ -273,7 +280,8 @@ def main():
             raise RuntimeError('Real HIP/DCU required; CPU simulation is not hardware validation')
         torch.cuda.set_device(args.device)
         result['environment'] = environment(torch, args.device)
-        {'capture': capture, 'replay': replay, 'diagnose': diagnose}[args.mode](args, torch, result)
+        {'capture': capture, 'replay': replay, 'diagnose': diagnose,
+         'nan-propagation': nan_propagation}[args.mode](args, torch, result)
         result['status'] = 'completed'
     except Exception:
         result['status'] = 'failed'

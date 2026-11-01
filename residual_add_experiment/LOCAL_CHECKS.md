@@ -2,7 +2,7 @@
 
 - 日期：2026-11-01（Asia/Shanghai）。
 - Python：3.13.7；Torch：2.11.0+cpu；HIP：None。
-- `python residual_add_experiment/check_offline.py`：9项CPU工具测试通过。
+- `python residual_add_experiment/check_offline.py`：11项CPU工具测试通过。
 - `python -m py_compile`：common/kernel/run/review/check_offline通过。
 - capture/replay/review CLI帮助可用。
 - CPU-only环境执行capture：返回非零，result.json记录failed，未产生capture.pt，符合预期。
@@ -35,3 +35,8 @@ runner源码变化会触发原有严格source_sha256检查，因此更新后应�
 ## diagnostic.9THfbp原包离线核验
 
 40项源码哈希与运行提交一致，6项产物哈希通过；原始编译门全部通过。118个差异全为NaN对；已保存16个差异输出仅符号位不同。当前不计时，未改Kernel或豁免NaN样例。本次仅做原包哈希、统计及报告检查，无新增设备实验。
+
+
+## 原生传播矩阵准备检查
+
+新增nan-propagation入口，当前Kernel未变。11项CPU测试通过；新增测试核对4096组合唯一性、整数bitcast输入（含signaling NaN）、末批补零排除和原生中间t的记录与输入不变。CLI帮助和Python语法检查通过。没有在本地运行新GPU诊断，尚无矩阵硬件结果。服务器命令改用子shell，并在工具失败时也打包原始目录。

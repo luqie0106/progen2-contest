@@ -16,6 +16,7 @@ import torch
 from residual_add_experiment.common import Capture, compare
 from residual_add_experiment.run import artifacts, metadata_dict
 from residual_add_experiment.review import review
+from residual_add_experiment.nan_probe import cases, make_inputs, tensor_bits, propagation, observe
 
 
 class Pointer:
@@ -47,6 +48,32 @@ class Language:
 
 
 class Offline(unittest.TestCase):
+    def test_nan_matrix_preserves_all_input_bits(self):
+        matrix = cases()
+        self.assertEqual(len(matrix), 4096)
+        self.assertEqual(len(set(matrix)), 4096)
+        for begin in range(0, len(matrix), 1536):
+            rows = matrix[begin:begin + 1536]
+            values = make_inputs(torch, rows, 'cpu')
+            for col, t in enumerate(values):
+                self.assertEqual(tuple(t.shape), (1, 1, 1536))
+                self.assertEqual(tensor_bits(t)[:len(rows)], [r[col] for r in rows])
+                self.assertTrue(all(v == 0 for v in tensor_bits(t)[len(rows):]))
+        self.assertEqual(propagation(0x7f800123, 0xffc00001, 0x7fc00123), 'left')
+        self.assertEqual(propagation(0x7fc00001, 0xff800123, 0xffc00123), 'right')
+        self.assertEqual(propagation(0x7fc00001, 0x7fc00001, 0x7fc00001), 'left+right')
+
+    def test_native_probe_intermediate_and_no_mutation(self):
+        operands = make_inputs(torch, [(0x4b800000, 0x3f800000, 0xcb800000)], 'cpu')
+        before = [tensor_bits(t) for t in operands]
+        def cpu_candidate(a, m, x):
+            return (a + m) + x, None
+        outputs, _ = observe(torch, operands, cpu_candidate)
+        self.assertEqual(tensor_bits(outputs['native_t'])[0], 0x4b800000)
+        self.assertEqual(tensor_bits(outputs['native_y'])[0], 0)
+        self.assertTrue(compare(outputs['candidate_y'], outputs['native_y'])['bitwise_equal'])
+        self.assertEqual([tensor_bits(t) for t in operands], before)
+
     def test_bit_metrics(self):
         plus = torch.tensor([0.0], dtype=torch.float32)
         minus = torch.tensor([-0.0], dtype=torch.float32)

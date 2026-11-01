@@ -25,3 +25,8 @@
 ## diagnostic.9THfbp后的决定
 
 目标编译检查已通过，之前真实Block0首decode的1536元素逐位一致，但合成edge_0有118个NaN对位差异，16条保存实例只差符号位。当前候选NO-GO for timing，不再重复capture/replay。下一项最小诊断改为分别记录原生Add的中间t与最终y，覆盖NaN输入槽/符号/payload/quiet与signaling组合，以建立参考传播规则；尚未实现或运行。详见 diagnostic_9THfbp_review.md。全位模式门未放宽。
+
+
+## 下一诊断工具已准备
+
+用户继续授权后，新增nan-propagation工具，记录4096组NaN槽位/符号/payload/quiet-signaling组合的原生t、y及候选y；交换操作数仅作对照。原候选Kernel和验收门未变。11项CPU检查通过，目标DCU矩阵尚未运行。服务器步骤见residual_add_experiment/README.md的“原生Add NaN传播矩阵”。本阶段仍不计时、不自动修Kernel或集成。
