@@ -28,6 +28,7 @@ def git(*args):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--output', required=True)
+    p.add_argument('--submission', choices=['qk_joint_rope', 'qkv_fp32_optimized'], default='qk_joint_rope')
     p.add_argument('--model-dir', default=str(ROOT / 'progen2/checkpoints/progen2-medium'))
     p.add_argument('--tokenizer', default=str(ROOT / 'progen2/tokenizer.json'))
     p.add_argument('--repeat', type=int, default=12)
@@ -51,8 +52,12 @@ def main():
     def save(name, obj):
         (out / name).write_text(json.dumps(obj, indent=2), encoding='utf-8')
     save('identity.json', meta)
-    solution = contest.load_solution(ROOT / 'qkv_fp32_optimized', Path(a.model_dir),
+    meta['submission'] = a.submission
+    save('identity.json', meta)
+    solution = contest.load_solution(ROOT / a.submission, Path(a.model_dir),
                                      Path(a.tokenizer), 'cuda:0')
+    meta['solution_metadata'] = getattr(solution, 'metadata', None)
+    save('identity.json', meta)
     selected = [(n, m) for n, m in solution.model.named_modules()
                 if n in ('transformer.h.0.attn', 'transformer.h.13.attn', 'transformer.h.26.attn')]
     if len(selected) != 3:

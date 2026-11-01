@@ -2,11 +2,11 @@
 
 状态：**NEED MORE EVIDENCE**。没有 GPU 实测、候选实现、solution 搜索或候选 A/B；不能判 GO，也没有证据判 Default 最优或 NO-GO。
 
-分支 `feat/attention-out-proj-fp32`，本地可用集成基点 `8a0d526b5f7ce49a30736d05c841aee093e30c01`。本轮 fetch 因 GitHub 连接失败，**尚未确认远端最新基点**。服务器必须先核验下方基点门；不能把未核验的运行称为最新 integration 实验。未修改任何已有模型、测试、benchmark 文件；只增加本目录。没有合并 integration/main。
+分支 `feat/attention-out-proj-fp32`，已 fetch 核验最新集成基点 `6587f9b7f9d90c3483c4c3f4627e0d6da8a55e56`，feature 已 rebase 到该点。服务器必须先核验下方基点门；不能把未核验的运行称为最新 integration 实验。未修改任何已有模型、测试、benchmark 文件；只增加本目录。没有合并 integration/main。
 
 ## 源码边界
 
-`qkv_fp32_optimized.solution.Solution` → `attention_rope_layout` → `rope_fp32_fused_mlp` → `rope_fp32_fused` → `rope_sdpa`；`attention_core.core.install_sdpa` 替换实例 `_attn`；full-head/grouped QKV 的 AST 安装保留 upstream forward 的 merge/out_proj/dropout 段。
+最新集成新增 `qk_joint_rope.solution.Solution` → `qkv_fp32_optimized.solution.Solution` → `attention_rope_layout` → `rope_fp32_fused_mlp` → `rope_fp32_fused` → `rope_sdpa`；`attention_core.core.install_sdpa` 替换实例 `_attn`；full-head/grouped QKV 的 AST 安装保留 upstream forward 的 merge/out_proj/dropout 段。
 
 `progen2/models/progen/modeling_progen.py` 的 `ProGenAttention`：`out_proj = nn.Linear(embed_dim, embed_dim, bias=False)`。实际路径 `transformer.h.{0,13,26}.attn.out_proj`，输入 `[B,T,1536]`，输出同形。weight 预期 `[1536,1536]`、stride `[1536,1]`、FP32、cuda:0；bias **None**，没有 bias epilogue。device/stride 必须由采集的真实模块证实，不把预期当实测。与 MLP `fc_out` 的 `[1536,6144]` 权重及其历史 solution 无关。
 
@@ -25,6 +25,8 @@
 
 采集真实生成的前两个调用（prefill + 首 decode），不是随机 GEMM。G 不改变每步 decode 的 M。本轮不代表后续 cache 长度/全部生成步的 layout 已验证。
 
+脚本默认使用最新合入的 `qk_joint_rope` 入口（上游标记 PERFORMANCE_CANDIDATE，入口验收尚未完成），保留其既有数学与配置，不修改 QK/RoPE。可显式 `--submission qkv_fp32_optimized` 采集旧已验证对照，但两者数据必须分开，不能混称同一 Default。
+
 ## 本地验证
 
 `cpu_layout.py` 从源码 AST 提取原始 `_merge_heads`，在明确标记的 CPU 合成连续输入上保存 shape/stride/storage 及 CPU Profiler 事件：`cpu_layout_evidence.json`。不是模型输出或 GPU 成本。语法编译、CLI help、diff whitespace 检查；尚未在目标 HIP 环境执行 probe。
@@ -39,7 +41,7 @@ git fetch origin integration/fp32-optimized feat/attention-out-proj-fp32
 git worktree add /root/attention-out-proj-fp32 origin/feat/attention-out-proj-fp32
 cd /root/attention-out-proj-fp32
 # 必须精确相等；不等即停止，先将实验重新建立在最新 integration 上，不能直接继续。
-test "$(git rev-parse origin/integration/fp32-optimized)" = 8a0d526b5f7ce49a30736d05c841aee093e30c01 || exit 1
+test "$(git rev-parse origin/integration/fp32-optimized)" = 6587f9b7f9d90c3483c4c3f4627e0d6da8a55e56 || exit 1
 test -z "$(git status --porcelain)" || exit 1
 RUN=/root/attention-out-proj-results/$(date -u +%Y%m%dT%H%M%SZ)
 mkdir -p "$RUN"
