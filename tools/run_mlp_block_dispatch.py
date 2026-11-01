@@ -26,6 +26,7 @@ SERVER_UNTRACKED = frozenset({
     'precision-point-results.tar.gz', 'precision-review-results.tar.gz',
     'reports/._fp32_integration_current_state.md', 'tools/probe_hip_graph.py',
     'tunableop_results0.csv',
+    'capture.IUOXOjWi.tar.gz',
 })
 
 

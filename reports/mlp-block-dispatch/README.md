@@ -59,6 +59,8 @@ prefill/decode 分开报告，每个M与层分别看 A→B、B→C、A→C 的�
 tracked 改动、其他未知条目或错误分支仍报错并列出具体原因。保存完整运行前 identity 与运行后 identity-after；分支、HEAD、工作区条目和 tracked 源码哈希必须前后一致，离线检查使用相同规则。本修正只调整前置状态校验，不更改模型、计时或数值门槛。
 旧失败目录保留；拉取修复后使用全新输出目录。采集返回成功才执行离线检查和打包。
 
+第二次启动 `results/mlp-block-dispatch/20261101-172741` 仍在DCU前阻塞，新增条目仅为用户回传的 `capture.IUOXOjWi.tar.gz`。补充允许该精确文件（共11项），不允许其他 `capture.*.tar.gz`，不读取或覆盖归档；其他前后身份核对规则不变。
+
 ```bash
 cd /root/progen2-contest
 git status
