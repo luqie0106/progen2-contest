@@ -1,0 +1,6 @@
+{
+  "original_file": "C:\\Users\\wl\\Desktop\\\u8fd0\u884c\u7ed3\u679c\\capture.IUOXOjWi.tar.gz",
+  "original_sha256": "6b2feb11f8e254cb2590f231cb2a643dca9e10be99f3affd987d40e8ad766c65",
+  "subset_sha256": "90b7887d36f232d1cf8706746bbcc9a3e2455c8e3d28f8700390072061661fbd",
+  "excludes": "48 real_tensor_*.pt only; retain original archive for full tensor replay"
+}
