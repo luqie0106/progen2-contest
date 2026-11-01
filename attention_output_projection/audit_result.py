@@ -9,6 +9,7 @@ import subprocess
 import tarfile
 
 import torch
+from protocol import compare, decisions
 
 
 def main():
@@ -36,7 +37,20 @@ def main():
 
         r = json.loads(read('result/report.json'))
         assert read('exitcode').strip() == b'0'
-        assert r['status'] == 'complete_isolated_only' and r['build_returncode'] == 0
+        v2 = r.get('schema_version') == 2
+        assert r['status'] in ('numerical_failed','reference_unstable','numerical_passed_pending_review') if v2 else r['status']=='complete_isolated_only'
+        assert r['build_returncode'] == 0
+        if v2:
+            process = json.loads(read('process.json'))
+            assert process['reviewable_complete'] and r['completed'] and not r['performance_authorized']
+            frozen_blob = subprocess.check_output(['git','-C',str(root),'show',f"{r['commit']}:attention_output_projection/frozen_protocol.json"])
+            spec = json.loads(frozen_blob)
+            assert hashlib.sha256(frozen_blob).hexdigest()==r['protocol_sha256']
+            assert r['frozen_samples']==spec['samples'] and r['capture_hashes_verified']
+            assert r['compile_options']==spec['compile_options'] and r['source_sha256']==spec['source_sha256']
+            for name,sha in r['support_sha256'].items():
+                blob = subprocess.check_output(['git','-C',str(root),'show',f"{r['commit']}:attention_output_projection/{name}"])
+                assert hashlib.sha256(blob).hexdigest()==sha
         assert not r['timings'] and not r['model_installed']
         assert hashlib.sha256(read('result/decode_gemv.so')).hexdigest() == r['binary_sha256']
         for name, key in [('decode_gemv.hip','source_sha256'), ('run.py','runner_sha256')]:
@@ -63,14 +77,18 @@ def main():
             assert ref.dtype == y.dtype == torch.float32
             assert ref.shape == y.shape == (row['m'],1,1536)
             delta = (y-ref).abs()
-            recomputed = dict(finite=bool(y.isfinite().all() & ref.isfinite().all()),
+            recomputed = compare(y,ref) if v2 else dict(finite=bool(y.isfinite().all() & ref.isfinite().all()),
                 differing_elements=int((y.view(torch.int32)!=ref.view(torch.int32)).sum()),
                 max_abs=float(delta.max()),
                 max_rel=float((delta/ref.abs().clamp_min(torch.finfo(torch.float32).tiny)).max()))
             for field in ('finite','differing_elements','max_abs'):
                 assert row[field] == recomputed[field], (key,field)
+            if v2:
+                assert row['max_ulp']==compare(y,ref)['max_ulp']
+                sample = next(s for s in spec['samples'] if s['key']==row['key'])
+                assert row['input_sha256']==sample['sha256']
             # Diagnostic division may round differently across CPU/HIP; never used for acceptance.
-            assert math.isclose(row['max_rel'], recomputed['max_rel'], rel_tol=1e-6, abs_tol=0)
+            assert (row['max_rel'] is None and recomputed['max_rel'] is None) or math.isclose(row['max_rel'], recomputed['max_rel'], rel_tol=1e-6, abs_tol=0)
             summary['comparisons'] += 1
         assert len(indices) == len(set(indices.values())) == 12
         for key in expected:
@@ -90,9 +108,16 @@ def main():
                 summary['groups'].append(dict(m=m,variant=variant,observations=len(records),
                     bitwise_passed=passed,finite=all(v['finite'] for v in records),
                     max_differing_elements=max(v['differing_elements'] for v in records),
-                    max_abs=max(v['max_abs'] for v in records),max_rel=max(v['max_rel'] for v in records)))
+                    max_abs=max((v['max_abs'] for v in records if v['max_abs'] is not None),default=None),
+                    max_rel=max((v['max_rel'] for v in records if v['max_rel'] is not None),default=None),
+                    max_ulp=max((v['max_ulp'] for v in records if v.get('max_ulp') is not None),default=None)))
                 if variant>=0 and len(records)==expected_cases*3 and passed==len(records):
                     survivors.append([m,variant])
+        if v2:
+            groups = decisions(r['numerical'],spec['samples'],True)
+            assert groups==r['groups']
+            survivors = [[g['m'],g['variant']] for g in groups if g['survivor']]
+            summary['groups_v2'] = groups
         assert survivors == r['survivors']
         summary.update(commit=r['commit'],survivors=survivors,verification='passed',
                        conclusion='No candidate passes strict numerical gate' if not survivors else 'Review survivors')

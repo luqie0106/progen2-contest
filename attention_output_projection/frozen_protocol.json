@@ -1,0 +1,170 @@
+{
+  "capture_commit": "a3defa5412172da20d87212f4174069a2ee0965d",
+  "manifest_sha256": "2426d1837bd58381797933f0dac9beea957a10363e6bbbd37efeb2acb7ccc4d6",
+  "inventory_sha256": "efbeb3de52f489affe86b961a860d3625b4592eec7cc21fced38cfbc415bacf6",
+  "source_sha256": "7a3172d61d6da95e4e5f5e87c4ff59cc41d6adf596457cf1b23c01dcc9f384b8",
+  "compile_options": [
+    "-O2",
+    "-std=c++17",
+    "-shared",
+    "-fPIC"
+  ],
+  "samples": [
+    {
+      "index": 3,
+      "key": [
+        "load1_b1_l32_g256",
+        "transformer.h.0.attn",
+        "decode"
+      ],
+      "M": 1,
+      "N": 1536,
+      "K": 1536,
+      "tensor_file": "real_tensor_03.pt",
+      "sha256": "c1c5a2140911ff908fc04210c083e89f771ff5c2228910932abf460beea06fee"
+    },
+    {
+      "index": 4,
+      "key": [
+        "load1_b1_l32_g256",
+        "transformer.h.13.attn",
+        "decode"
+      ],
+      "M": 1,
+      "N": 1536,
+      "K": 1536,
+      "tensor_file": "real_tensor_04.pt",
+      "sha256": "93f36e86a1d310cf977bb5962df08c7ed612fb3cb60dc29b530456e271fd9279"
+    },
+    {
+      "index": 5,
+      "key": [
+        "load1_b1_l32_g256",
+        "transformer.h.26.attn",
+        "decode"
+      ],
+      "M": 1,
+      "N": 1536,
+      "K": 1536,
+      "tensor_file": "real_tensor_05.pt",
+      "sha256": "4d758bc7fb4137eba0e924434d182abbab1abe3b3d1b9606ff18f88263ec0923"
+    },
+    {
+      "index": 9,
+      "key": [
+        "load2_b8_l32_g256",
+        "transformer.h.0.attn",
+        "decode"
+      ],
+      "M": 8,
+      "N": 1536,
+      "K": 1536,
+      "tensor_file": "real_tensor_09.pt",
+      "sha256": "6b421188a93f360eba57c7d7fa14603de45aeb6f3f1efb7959fbe0123df04c04"
+    },
+    {
+      "index": 10,
+      "key": [
+        "load2_b8_l32_g256",
+        "transformer.h.13.attn",
+        "decode"
+      ],
+      "M": 8,
+      "N": 1536,
+      "K": 1536,
+      "tensor_file": "real_tensor_10.pt",
+      "sha256": "46f37aeeb15289f365b482566eaa7ca2467b7b6ad0dcfeac0e8c59413be43dc8"
+    },
+    {
+      "index": 11,
+      "key": [
+        "load2_b8_l32_g256",
+        "transformer.h.26.attn",
+        "decode"
+      ],
+      "M": 8,
+      "N": 1536,
+      "K": 1536,
+      "tensor_file": "real_tensor_11.pt",
+      "sha256": "bd74d2d723b013b78e37181203d25ae6bd1086a45539a870c1558973ffbbe606"
+    },
+    {
+      "index": 15,
+      "key": [
+        "load3_b4_l32_g512",
+        "transformer.h.0.attn",
+        "decode"
+      ],
+      "M": 4,
+      "N": 1536,
+      "K": 1536,
+      "tensor_file": "real_tensor_15.pt",
+      "sha256": "c442c8362ee78b637f10f6631a117b0e0970852f7ca7fe1d4176d30ccf71f644"
+    },
+    {
+      "index": 16,
+      "key": [
+        "load3_b4_l32_g512",
+        "transformer.h.13.attn",
+        "decode"
+      ],
+      "M": 4,
+      "N": 1536,
+      "K": 1536,
+      "tensor_file": "real_tensor_16.pt",
+      "sha256": "f046d225de3b7e7831079168d747d7a301c96be5dc7393977036a14875f92dc0"
+    },
+    {
+      "index": 17,
+      "key": [
+        "load3_b4_l32_g512",
+        "transformer.h.26.attn",
+        "decode"
+      ],
+      "M": 4,
+      "N": 1536,
+      "K": 1536,
+      "tensor_file": "real_tensor_17.pt",
+      "sha256": "513af7098d2f7d088f220139a5e818ebe851883e3b565a10d0d32063ead74f73"
+    },
+    {
+      "index": 21,
+      "key": [
+        "load4_b4_l512_g64",
+        "transformer.h.0.attn",
+        "decode"
+      ],
+      "M": 4,
+      "N": 1536,
+      "K": 1536,
+      "tensor_file": "real_tensor_21.pt",
+      "sha256": "482ae82bb753ad7e254c6e8fc55a731043e235b5a7c6893ac97ea2c6326c6bea"
+    },
+    {
+      "index": 22,
+      "key": [
+        "load4_b4_l512_g64",
+        "transformer.h.13.attn",
+        "decode"
+      ],
+      "M": 4,
+      "N": 1536,
+      "K": 1536,
+      "tensor_file": "real_tensor_22.pt",
+      "sha256": "5137f0c655e6a0eefc8bd4d70132b2973fae61eb25a12fc24ee93472c9f7bfcc"
+    },
+    {
+      "index": 23,
+      "key": [
+        "load4_b4_l512_g64",
+        "transformer.h.26.attn",
+        "decode"
+      ],
+      "M": 4,
+      "N": 1536,
+      "K": 1536,
+      "tensor_file": "real_tensor_23.pt",
+      "sha256": "3af8afe54d21944347110b7b341e89f827541d85831e0b48f1687696ceab4edb"
+    }
+  ]
+}

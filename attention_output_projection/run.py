@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import subprocess
 import time
+from protocol import compare, decisions
 
 ROOT = Path(__file__).resolve().parents[1]
 CAPTURE_COMMIT = 'a3defa5412172da20d87212f4174069a2ee0965d'
@@ -38,17 +39,51 @@ def main():
     p.add_argument('--capture-run', required=True, type=Path)
     p.add_argument('--output', required=True, type=Path)
     p.add_argument('--hip-root', type=Path, default=Path('/opt/dtk'))
-    p.add_argument('--timing', action='store_true', help='Only time shapes passing every numerical sample')
+    p.add_argument('--timing', action='store_true', help='Locked: separate evidence review and approval required')
     a = p.parse_args()
+    if a.timing:
+        p.error('Performance execution is locked pending separate evidence review and approval')
     a.output.mkdir(parents=True, exist_ok=False)
-    report = dict(status='running', numerical=[], timings=[], model_installed=False,
+    report = dict(schema_version=2, stage='preflight', completed=False, status='running', numerical=[], timings=[], model_installed=False,
                   gate='finite and bitwise equal; no tolerance', variants=['64 lanes x 4 rows', '256 lanes x 1 row'])
 
     def save():
-        (a.output/'report.json').write_text(json.dumps(report, indent=2), encoding='utf-8')
+        temporary = a.output/'report.json.tmp'
+        temporary.write_text(json.dumps(report, indent=2), encoding='utf-8')
+        temporary.replace(a.output/'report.json')
 
     save()
+    rows = []
     try:
+        source = Path(__file__).with_name('decode_gemv.hip')
+        commit = subprocess.check_output(['git','-C',str(ROOT),'rev-parse','HEAD'],text=True).strip()
+        report.update(commit=commit,source_sha256=digest(source),runner_sha256=digest(Path(__file__)),
+                      support_sha256={name:digest(Path(__file__).with_name(name))
+                                      for name in ('protocol.py','supervise.py','run.sh','frozen_protocol.json')})
+        save()
+        if subprocess.check_output(['git','-C',str(ROOT),'status','--porcelain'],text=True):
+            raise RuntimeError('Commit sources first; output must be outside worktree')
+        for key in ('HIPCC_COMPILE_FLAGS_APPEND','HIPCC_LINK_FLAGS_APPEND','CXXFLAGS','CFLAGS','CPPFLAGS','LDFLAGS'):
+            if os.environ.get(key,'').strip():
+                raise ValueError(f'Unexpected compiler flags environment: {key}')
+        spec_path = Path(__file__).with_name('frozen_protocol.json')
+        spec = json.loads(spec_path.read_text())
+        manifest = a.capture_run/'manifest.json'
+        inventory = a.capture_run/'timing/sample_inventory.json'
+        if digest(manifest)!=spec['manifest_sha256'] or digest(inventory)!=spec['inventory_sha256']:
+            raise ValueError('Frozen capture manifest/inventory hash mismatch')
+        rows = validate_inventory(json.loads(inventory.read_text()))
+        frozen = {tuple(s['key']):s for s in spec['samples']}
+        for row in rows:
+            expected = frozen[tuple(row['key'])]
+            if any(row[k]!=expected[k] for k in ('index','M','N','K','tensor_file')):
+                raise ValueError('Frozen sample mapping mismatch')
+            if digest(a.capture_run/'timing'/row['tensor_file'])!=expected['sha256']:
+                raise ValueError('Frozen capture tensor file hash mismatch')
+        report.update(frozen_samples=spec['samples'],protocol_sha256=digest(spec_path),
+                      capture_hashes_verified=True,performance_authorized=False,
+                      survivor_unit=['M','variant'])
+        save()
         import torch
         if not torch.cuda.is_available() or not torch.version.hip:
             raise RuntimeError('HIP GPU required; no CPU simulation')
@@ -74,10 +109,20 @@ def main():
                       torch=torch.__version__, hip=torch.version.hip,
                       device=torch.cuda.get_device_properties(0).__repr__(), cpu_threads=1,
                       precision=torch.get_float32_matmul_precision(), tf32=False)
+        if digest(source)!=spec['source_sha256']:
+            raise ValueError('Frozen candidate source changed')
+        report['support_sha256'] = {name:digest(Path(__file__).with_name(name))
+                                    for name in ('protocol.py','supervise.py','run.sh','frozen_protocol.json')}
+        report['environment'] = {k:v for k,v in os.environ.items()
+                                 if k.startswith(('HIP','ROCM','HSA','ROCBLAS','PYTORCH','OMP','CXX','CC','LD_'))}
+        report['compiler_version'] = subprocess.check_output([str(a.hip_root/'bin/hipcc'),'--version'],
+                                                             text=True,timeout=10,stderr=subprocess.STDOUT)
+        report['stage'] = 'compile'
         binary = a.output.resolve()/'decode_gemv.so'
-        command = [str(a.hip_root/'bin/hipcc'), '-O2', '-std=c++17', '-shared', '-fPIC',
-                   str(source), '-o', str(binary)]
+        command = [str(a.hip_root/'bin/hipcc'), *spec['compile_options'], str(source), '-o', str(binary)]
         report['build_command'] = command
+        report['compile_options'] = spec['compile_options']
+        save()
         with (a.output/'build.log').open('w') as log:
             result = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT, timeout=90)
         report['build_returncode'] = result.returncode
@@ -95,13 +140,6 @@ def main():
             if status:
                 raise RuntimeError(f'Native launch status {status}')
 
-        def compare(observed, ref):
-            delta = (observed-ref).abs()
-            return dict(finite=bool(observed.isfinite().all() & ref.isfinite().all()),
-                        differing_elements=int((observed.view(torch.int32) != ref.view(torch.int32)).sum()),
-                        max_abs=float(delta.max()),
-                        max_rel=float((delta/ref.abs().clamp_min(torch.finfo(torch.float32).tiny)).max()))
-
         def load(row):
             path = a.capture_run/'timing'/row['tensor_file']
             payload = torch.load(path, map_location='cuda:0', weights_only=True)
@@ -113,17 +151,21 @@ def main():
                 raise ValueError('Unexpected real tensor layout/dtype/bias')
             return x, w, path
 
+        report['stage'] = 'numerical'
+        save()
         deadline = time.monotonic()+120
         with torch.inference_mode():
             for index, row in enumerate(rows):
                 if time.monotonic() > deadline:
-                    raise RuntimeError('120 second numerical budget exhausted')
+                    raise TimeoutError('120 second numerical budget exhausted')
                 x, w, path = load(row)
                 ref = torch.nn.functional.linear(x,w)
                 torch.cuda.synchronize()
                 torch.save(ref, a.output/f'reference_{index:02d}.pt')
                 for variant in (-1, 0, 1):
                     for repeat in range(3):
+                        if time.monotonic()>deadline:
+                            raise TimeoutError('Numerical 120-second soft budget exhausted')
                         y = torch.nn.functional.linear(x,w) if variant == -1 else torch.empty_like(x)
                         if variant != -1:
                             native(row['M'], variant, x,w,y)
@@ -137,63 +179,15 @@ def main():
                         if not result['finite'] or result['differing_elements']:
                             break
                 del x,w,ref,y
-            survivors = []
-            for m in (1,4,8):
-                for variant in (0,1):
-                    tests = [r for r in report['numerical'] if r['m']==m and r['variant']==variant]
-                    required = sum(r['M']==m for r in rows)*3
-                    if len(tests)==required and all(r['finite'] and r['differing_elements']==0 for r in tests):
-                        survivors.append([m,variant])
-            report['survivors'] = survivors
-            save()
-            # Timing is explicitly optional and only follows the complete shape-level gate.
-            if a.timing:
-                deadline = time.monotonic()+60
-                for index, row in enumerate(rows):
-                    variants = [v for m,v in survivors if m==row['M']]
-                    if not variants:
-                        continue
-                    x,w,_ = load(row)
-                    for variant in variants:
-                        y = torch.empty_like(x)
-                        fns = [lambda: torch.nn.functional.linear(x,w),
-                               lambda: native(row['M'],variant,x,w,y)]
-                        # Preallocated-output ATen control separates allocation from native API cost.
-                        control = torch.empty_like(x)
-                        fns.append(lambda: torch.mm(x.view(row['M'],1536), w.t(), out=control.view(row['M'],1536)))
-                        control_ref = torch.nn.functional.linear(x,w)
-                        fns[2]()
-                        control_check = compare(control, control_ref)
-                        if not control_check['finite'] or control_check['differing_elements']:
-                            torch.save(dict(reference=control_ref, observed=control),
-                                       a.output/f'mm_control_failure_{index:02d}_{variant}.pt')
-                            raise RuntimeError('Preallocated mm control failed bitwise gate; timing stopped')
-                        start,end = torch.cuda.Event(enable_timing=True),torch.cuda.Event(enable_timing=True)
-                        start.record(); end.record(); end.synchronize()
-                        for fn in fns:
-                            for _ in range(5): fn()
-                        torch.cuda.synchronize()
-                        for repeat in range(12):
-                            order = (0,1,2) if repeat%2==0 else (2,1,0)
-                            for method in order:
-                                if time.monotonic()>deadline:
-                                    raise RuntimeError('60 second timing budget exhausted')
-                                torch.cuda.synchronize()
-                                start.record()
-                                t0 = time.perf_counter_ns()
-                                output = fns[method]()
-                                t1 = time.perf_counter_ns()
-                                end.record(); end.synchronize()
-                                t2 = time.perf_counter_ns()
-                                report['timings'].append(dict(key=row['key'],variant=variant,repeat=repeat,
-                                    method=('linear','native_preallocated','mm_preallocated')[method],
-                                    host_call_us=(t1-t0)/1000, synchronized_wall_us=(t2-t0)/1000,
-                                    event_us=start.elapsed_time(end)*1000))
-                                del output
-                        save()
-            report['status'] = 'complete_isolated_only'
+            report['completed'] = True
+            report['groups'] = decisions(report['numerical'],rows,True)
+            report['survivors'] = [[g['m'],g['variant']] for g in report['groups'] if g['survivor']]
+            report['status'] = 'numerical_failed' if any(g['candidate_numerical']=='failed' for g in report['groups']) else 'reference_unstable' if any(g['reference_control']=='failed' for g in report['groups']) else 'numerical_passed_pending_review'
+            report['stage'] = 'finished'
     except BaseException as exc:
-        report.update(status='failed', error=repr(exc))
+        report.update(status='timeout' if isinstance(exc,(TimeoutError,subprocess.TimeoutExpired)) else 'preflight_failed' if report['stage']=='preflight' else 'compile_failed' if report['stage']=='compile' else 'execution_failed', error=repr(exc), survivors=[])
+        if rows:
+            report['groups'] = decisions(report['numerical'],rows,False)
         raise
     finally:
         save()
