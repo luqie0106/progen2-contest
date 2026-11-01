@@ -1,0 +1,132 @@
+"""CPU tool tests; do not establish HIP compiler or performance correctness."""
+import ast
+import json
+from pathlib import Path
+import tempfile
+from types import SimpleNamespace
+import unittest
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+import torch
+from residual_add_experiment.common import Capture, compare
+from residual_add_experiment.run import artifacts
+from residual_add_experiment.review import review
+
+
+class Pointer:
+    def __init__(self, tensor, offset=0):
+        self.tensor, self.offset = tensor, offset
+
+    def __add__(self, offset):
+        return Pointer(self.tensor, self.offset + offset)
+
+
+class Language:
+    constexpr = int
+    program = 0
+
+    def program_id(self, axis):
+        return self.program
+
+    @staticmethod
+    def arange(begin, end):
+        return torch.arange(begin, end)
+
+    @staticmethod
+    def load(p, mask, other):
+        return torch.where(mask, p.tensor[torch.where(mask, p.offset, 0)], other)
+
+    @staticmethod
+    def store(p, value, mask):
+        p.tensor[p.offset[mask]] = value[mask]
+
+
+class Offline(unittest.TestCase):
+    def test_bit_metrics(self):
+        plus = torch.tensor([0.0], dtype=torch.float32)
+        minus = torch.tensor([-0.0], dtype=torch.float32)
+        r = compare(plus, minus)
+        self.assertFalse(r['bitwise_equal'])
+        self.assertTrue(r['allclose_rtol_1e-5_atol_1e-8_equal_nan_false'])
+        self.assertEqual(r['max_ulp_finite'], 1)
+        nan = torch.tensor([2143289345], dtype=torch.int32).view(torch.float32)
+        self.assertTrue(compare(nan, nan)['bitwise_equal'])
+        self.assertFalse(compare(nan, nan)['allclose_rtol_1e-5_atol_1e-8_equal_nan_false'])
+        adjacent = torch.tensor([1065353216, 1065353217], dtype=torch.int32).view(torch.float32)
+        self.assertEqual(compare(adjacent[:1], adjacent[1:])['max_ulp_finite'], 1)
+
+    def test_real_kernel_body_order_and_mask(self):
+        tree = ast.parse((ROOT / 'residual_add_experiment/kernel.py').read_text())
+        function = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == '_double_add')
+        function.decorator_list = []
+        tl = Language()
+        namespace = {'tl': tl}
+        exec(compile(ast.Module(body=[function], type_ignores=[]), '<actual kernel body>', 'exec'), namespace)
+        # 1537 exercises masked tail; cancellation distinguishes left vs right association.
+        a, m, x = torch.full((1537,), 2**24), torch.ones(1537), torch.full((1537,), -(2**24))
+        y = torch.empty(1537)
+        for tl.program in range((1537 + 255) // 256):
+            namespace['_double_add'](*[Pointer(t) for t in (a, m, x, y)], 1537, 256)
+        self.assertTrue(compare(y, (a + m) + x)['bitwise_equal'])
+        self.assertFalse(compare(y, a + (m + x))['bitwise_equal'])
+
+    def test_capture_second_call_and_remove_hooks(self):
+        class Attention(torch.nn.Module):
+            def forward(self, z):
+                return (z * 2, None)
+        class Block(torch.nn.Module):
+            def __init__(self):
+                super().__init__()
+                self.attn, self.mlp = Attention(), torch.nn.Identity()
+            def forward(self, x):
+                z = x + 1
+                return ((self.attn(z)[0] + self.mlp(z)) + x,)
+        b = Block()
+        hook = Capture(b)
+        b(torch.ones(1, 1, 1536))
+        y = b(torch.full((1, 1, 1536), 2.0))[0]
+        b(torch.full((1, 1, 1536), 9.0))
+        hook.close()
+        self.assertTrue(compare(hook.tensors['y'], y)['bitwise_equal'])
+        self.assertTrue(torch.equal(hook.tensors['x'], torch.full_like(y, 2)))
+        b(torch.zeros_like(y))
+        self.assertEqual(hook.calls, 3)
+        self.assertFalse(b._forward_hooks)
+        self.assertFalse(b.attn._forward_hooks)
+
+    def test_serialization_layout_and_alias(self):
+        storage = torch.arange(1544, dtype=torch.float32)
+        v = storage[4:1540].reshape(1, 1, 1536)
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / 'capture.pt'
+            torch.save({'x': v, 'a': v}, path)
+            got = torch.load(path, weights_only=True)
+        self.assertEqual(got['x'].stride(), v.stride())
+        self.assertEqual(got['x'].storage_offset(), 4)
+        self.assertEqual(got['x'].untyped_storage().data_ptr(), got['a'].untyped_storage().data_ptr())
+
+    def test_artifact_rejects_reassociation(self):
+        md = SimpleNamespace(enable_fp_fusion=False, allow_flush_denorm=False, reorder_instr=0)
+        asm = {'llir': '%t = fadd float %a, %m\n%y = fadd float %t, %x',
+               'amdgcn': 'v_add_f32 v0, v1, v2\nv_add_f32 v3, v0, v4'}
+        with tempfile.TemporaryDirectory() as d:
+            self.assertTrue(artifacts(SimpleNamespace(metadata=md, asm=asm), Path(d))['passed'])
+        asm['llir'] = asm['llir'].replace('fadd float', 'fadd reassoc float')
+        with tempfile.TemporaryDirectory() as d:
+            self.assertFalse(artifacts(SimpleNamespace(metadata=md, asm=asm), Path(d))['passed'])
+
+    def test_review_rejects_failed_capture(self):
+        with tempfile.TemporaryDirectory() as d:
+            capture, replay = Path(d) / 'capture', Path(d) / 'replay'
+            capture.mkdir()
+            replay.mkdir()
+            (capture / 'result.json').write_text(json.dumps({'status': 'failed'}))
+            (replay / 'result.json').write_text(json.dumps({'status': 'completed'}))
+            with self.assertRaisesRegex(ValueError, 'Incomplete/failed'):
+                review(capture, replay)
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)

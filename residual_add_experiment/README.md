@@ -1,0 +1,68 @@
+# FP32 双 Add：独立最小实验
+
+用户已确认进入实现与验证脚本准备阶段。本目录不被任何集成入口导入，不替换 Block.forward，不改 Attention、QKV、MLP GEMM 或 LayerNorm。当前没有目标 DCU 编译、位一致或加速成绩；结论仍为 **NEED MORE EVIDENCE**。
+
+## 实验内容
+
+`kernel.py` 先执行 FP32 `t=a+m`，再执行 FP32 `y=t+x`，只输出新分配的 y。固定 BLOCK=256、num_warps=4，不做 autotune。使用已有 RoPE 实验在目标环境采用的编译选项：禁止 FP fusion、flush denorm 和指令重排。这些选项不能代替目标编译检查。输入限定 HIP、FP32、连续、相同设备/形状、非空 `[B,S,1536]`，禁止梯度；非零 storage_offset 可接受，Tensor 指针已指向该 view 起点。非连续输入明确报错，不静默复制或回退。
+
+`run.py capture` 加载实际 qkv_fp32_optimized 集成路径，使用公开 B1/P32 输入正常贪心生成2步。只在 Block0 第二次调用保存 x、Attention返回a、MLP返回m和原Block输出y。Hook内没有CPU拷贝、同步或候选调用；采集仍会扰动运行，不能作为计时成绩。随后移除Hook，核对2个参考Token和live y的逐位重建，再保存原始Tensor storage（包含stride、offset及共享关系）。两步Token通过不是完整256步验收。
+
+采集结果记录源码/模型/Tokenizer哈希、实际加载Block源码、27层安装身份、Torch/HIP/Triton版本与构建配置、GPU属性及相关环境变量。模型文件哈希在计时外完成。采集文件可能序列化底层较大storage，不能只按1536个元素预估文件大小。
+
+`run.py replay` 验证来源/环境和capture.pt哈希，再用torch.load映射原storage到DCU；严格检查shape/stride/offset/storage_bytes。新分配地址可能不同，指针对齐余数单独记录，不声称复现原分配地址。
+
+回放先检查原参考可重复、live anchor、候选输出，以及相消、denormal、signed zero、溢出、Inf/NaN边界输入。bitwise按int32位模式比较，allclose、有限值ULP、绝对/相对误差及非有限计数分别报告；NaN payload不同也会阻止计时。ULP只用于有限值，+0/-0位模式不同且距离1。
+
+保存实际编译metadata、LLVM IR、AMDGPU ISA和二进制。保守静态门要求恰好两个有依赖的scalar FP32 fadd、至少两个机器FP32 Add，且无relaxed-add/FP64 Add并确认编译选项。若编译器合法向量化导致门拒绝，保留产物人工审查，不自动放宽。仍须人工核对寄存器依赖、输入角色和denorm模式；计数与正则不是形式化等价证明。任何数值/静态门失败均停止，不进入计时。
+
+## 服务器步骤（由用户执行）
+
+不要与其他 DCU 实验并行。以下 git switch/pull 遇到工作区冲突就停止，先处理真实状态，不用reset/stash覆盖。
+
+```bash
+set -euo pipefail
+cd /root/progen2-contest
+git status --short --branch
+git branch --show-current
+git diff --exit-code
+git diff --cached --exit-code
+git fetch origin feat/fp32-residual-layernorm
+git switch feat/fp32-residual-layernorm
+git pull --ff-only origin feat/fp32-residual-layernorm
+git rev-parse HEAD
+ls -lh residual_add_experiment/{kernel.py,run.py,review.py,check_offline.py}
+python residual_add_experiment/check_offline.py
+
+export PROGEN_ATTENTION_BACKEND=sdpa-math
+export PROGEN_QKV_LAYOUT=native
+export PROGEN_QKV_GROUPED=1
+export PROGEN_MLP_VARIANT=custom-gelu
+export PROGEN_MLP_DTYPE=float32
+
+# mktemp创建唯一父目录；子目录由脚本创建，禁止复用旧结果。
+mkdir -p data/residual-add
+run_dir=$(mktemp -d data/residual-add/session.XXXXXX)
+printf '%s\n' "$run_dir" > "$run_dir/run-path.txt"
+python residual_add_experiment/run.py capture --out "$run_dir/capture" \
+  > "$run_dir/capture.log" 2>&1
+python residual_add_experiment/run.py replay --capture "$run_dir/capture" \
+  --out "$run_dir/replay" --warmup 20 --blocks 5 --iterations 100 \
+  > "$run_dir/replay.log" 2>&1
+python residual_add_experiment/review.py --capture "$run_dir/capture" \
+  --replay "$run_dir/replay" --out "$run_dir/offline-review.json"
+tar -czf "$run_dir.tar.gz" "$run_dir"
+printf 'RESULT_ARCHIVE=%s.tar.gz\n' "$run_dir"
+```
+
+若capture/replay失败，先阅读对应日志和result.json，保留失败目录；不要复用该目录重跑。可单独执行 `tar -czf <原run_dir>.tar.gz <原run_dir>` 打包失败证据。回传本轮完整原包，尤其 compiled、两份Trace和原始samples；不要只回传摘要。正常流程不会强制参考Token历史。
+
+## 计时口径与判断
+
+所有编译/预热/检查均在计时外。默认5个同进程ABBA区块，各阶段100次：A为两次原生Add、B为候选调用，均包含各自Tensor分配。分别记录排队调用的stream-event跨度和每次调用后同步的host墙钟时间；event跨度可能包含host供给气泡，不是纯Kernel累计。同步host指标包含同步成本，也不是模型端到端速度。A1/B1/B2/A2全部样本保留，不挑最快值。同进程区块不能当作独立进程重复。
+
+计时后单独采集每种调用一次的CPU+DCU Trace，启用内存事件；要求实际Kernel数A=2、B=1。仅Kernel数通过不能证明HBM节省，分配字节仍需检查raw memory事件。再核对输出及输入未被修改。
+
+`review.py` 仅依赖标准库，可在本地对回传目录复核完成状态、哈希、位一致、Kernel数及ABBA完整性，输出每区块B/A及中位比值；不自动宣布GO，也不更新原result.json。若差异在噪声内、候选更慢、目标编译或位一致失败，应先停下分析。通过这个最小shape之后才考虑B8、prefill、偏移/对齐覆盖和四负载完整生成，不在本轮自动扩展或集成。
+
+本地 `check_offline.py` 是CPU工具测试，覆盖真实Kernel函数体的计算顺序/尾部mask、采集调用选择与Hook清理、位模式/ULP、序列化stride/offset/alias以及静态门拒绝重结合。它不导入Triton、不编译Kernel，不能冒充DCU验收。

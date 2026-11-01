@@ -15,3 +15,8 @@
 这项最小实验不能直接给跨层LN融合盖章。跨层 Add+LN 的后续门槛是拿到目标build的原生归约语义，以及该边界真实形状、双消费者输出需求和精确时序；未满足前不开始编写其Kernel。独立LN不是首项，因为原实现已是单Kernel且数值风险高。
 
 本轮没有产生任何候选GPU代码、服务器运行、模型/benchmark/测试逻辑修改。
+
+
+## 后续阶段准备状态（2026-11-01）
+
+以上为离线审查阶段的决定。用户随后明确授权进入实现与验证脚本准备阶段，已新增独立 `residual_add_experiment/`，含顺序双Add候选、真实输入采集器、固定输入回放与ABBA计时、编译/Trace证据保存和离线审查器。未改集成入口；未运行DCU；尚无目标编译、位一致或加速结论。服务器操作见 `residual_add_experiment/README.md`，本地工具检查见 `residual_add_experiment/LOCAL_CHECKS.md`。此准备工作不改变本审查的NEED MORE EVIDENCE结论。
