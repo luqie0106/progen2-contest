@@ -110,13 +110,24 @@ def worker(repo, source, out, bundle):
         for name, expected in SOURCE_SHA.items():
             if sha(source / name) != expected or sha(bundle / name) != expected:
                 raise Pause('Frozen original source/protocol mismatch: ' + name)
-        import probe_layout
+        from resource_preflight import preflight_resources
         checkpoint('preflight')
-        probe_layout.preflight(repo, out)  # no framework import or GPU work before this gate
+        preflight_resources(repo, out)  # unchanged resource checks; no live model-file dependency
         initial_git = git_snapshot(repo)
         write(out, 'git_before.json', initial_git)
+        write(out, 'preflight_scope.json', dict(
+            execution='standalone saved-input replay from checksum-pinned bundle',
+            live_checkout_model_sources_required=False,
+            reason='No integration/model module is imported from the live checkout',
+            frozen_bundle_sources=SOURCE_SHA,
+            installed_source_hashes_checked_against=str(source/'installed_hashes.json'),
+            additional_gate='Both unmodified outputs must match saved FP32 bits before attribution'))
+        installed_checks = {}
         for relative, expected in json.loads((source / 'installed_hashes.json').read_text()).items():
-            if sha(Path('/opt/conda/lib/python3.10/site-packages') / relative) != expected:
+            actual = sha(Path('/opt/conda/lib/python3.10/site-packages') / relative)
+            installed_checks[relative] = dict(expected=expected, actual=actual, matches=actual == expected)
+            write(out, 'installed_identity_check.json', installed_checks)
+            if actual != expected:
                 raise Pause('Reviewed installed source changed: ' + relative)
         from build_capture import original_function, verify
         import ast

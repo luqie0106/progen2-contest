@@ -93,12 +93,45 @@ def main():
     assert not ir.audit(ttir,ttir,llvm,llvm+'\n%x = fmul float %a, 1.0\n')['llvm_arithmetic_signature_equal']
 
     runner=load('runner_fixture',here/'run_diagnose.py')
+    # Regression for a server checked out on an unrelated branch: no integrated
+    # model files exist, but every resource predicate must still be enforced.
+    legacy=load('legacy_probe_fixture',repo/'experiments/fp32_flash_attention/probe_layout.py')
+    legacy_fn=next(n for n in ast.parse((repo/'experiments/fp32_flash_attention/probe_layout.py').read_text()).body
+                   if isinstance(n,ast.FunctionDef) and n.name=='preflight')
+    boundary=next(i for i,n in enumerate(legacy_fn.body) if isinstance(n,ast.Assign)
+                  and isinstance(n.targets[0],ast.Name) and n.targets[0].id=='hashes')
+    resource_fn=next(n for n in ast.parse((here/'resource_preflight.py').read_text()).body if isinstance(n,ast.FunctionDef))
+    assert [ast.dump(n,include_attributes=False) for n in legacy_fn.body[:boundary]]==[
+        ast.dump(n,include_attributes=False) for n in resource_fn.body]
+    with tempfile.TemporaryDirectory(prefix='fp32-checkout-check-') as temp:
+        empty_repo=Path(temp)/'repo'
+        empty_repo.mkdir()
+        for case in ('idle_missing_model','compute_busy','utilization','ownership_error'):
+            out=Path(temp)/case
+            out.mkdir()
+            def probe(argv,cwd):
+                stdout=''
+                if argv[0]=='ps':
+                    stdout='1 0 init\n'
+                    if case=='compute_busy':stdout+='9000 1 python benchmark.py\n'
+                elif argv[0]=='rocm-smi':
+                    stdout='HCU Temp AvgPwr Perf PwrCap VRAM% HCU% Dec% Enc% Mode\n0 51C 231W auto 1000W 0% '+('10%' if case=='utilization' else '0%')+' 0% 0% Normal\n'
+                return dict(argv=argv,returncode=0,stdout=stdout,stderr='')
+            def handles():return dict(errors=['fixture unreadable'] if case=='ownership_error' else [],blockers=[])
+            with patch.dict(sys.modules,{'probe_layout':legacy}), patch.object(legacy,'command',probe), \
+                 patch.object(legacy,'scan_device_handles',handles):
+                resource=load('resource_fixture',here/'resource_preflight.py')
+                failed=False
+                try:resource.preflight_resources(empty_repo,out)
+                except RuntimeError:failed=True
+                assert failed==(case!='idle_missing_model'),case
+        assert not (empty_repo/'qkv_fp32_optimized').exists()
     with tempfile.TemporaryDirectory(prefix='fp32-diagnose-check-') as temp:
         out=Path(temp)
-        fake_probe=types.ModuleType('probe_layout')
+        fake_probe=types.ModuleType('resource_preflight')
         def busy(*args):raise RuntimeError('fixture: visible resource competitor')
-        fake_probe.preflight=busy
-        with patch.dict(sys.modules,{'probe_layout':fake_probe}), contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        fake_probe.preflight_resources=busy
+        with patch.dict(sys.modules,{'resource_preflight':fake_probe}), contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             runner.worker(repo,repo/'data/fp32-flash-attention/20261101T014445Z-correctness-t8v7b9hk',out,
                           repo/'experiments/fp32_flash_attention')
         state=json.loads((out/'status.json').read_text())
@@ -155,7 +188,8 @@ def main():
     print('PASS: Python3.10 grammar; store-only AST identity and precision-change rejection; '
           'real host launch argument/grid bindings; IR renaming and changed-arithmetic guards; '
           'resource failure stops before framework import; supervisor success/error/timeout/owned-group termination '
-          'and partial archival fixtures. No GPU arithmetic or real process termination executed.')
+          'and partial archival fixtures; unchanged resource AST prefix; missing-live-model/competition/ownership regression. '
+          'No GPU arithmetic or real process termination executed.')
 
 
 if __name__=='__main__':main()

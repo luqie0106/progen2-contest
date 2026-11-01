@@ -22,7 +22,7 @@ def main():
     if git('branch','--show-current')!='feat/fp32-flash-attention':parser.error('Wrong branch')
     if git('status','--porcelain=v1','--untracked-files=all'):parser.error('Commit diagnosis source before handoff')
     files={name:(here/name).read_text() for name in
-           ('run_diagnose.py','build_capture.py','capture_forward.py','ir_audit.py','README.md')}
+           ('run_diagnose.py','build_capture.py','capture_forward.py','ir_audit.py','resource_preflight.py','README.md')}
     for name,digest in SOURCE_SHA.items():
         payload=(experiment/name).read_bytes()
         assert hashlib.sha256(payload).hexdigest()==digest,name
@@ -55,7 +55,7 @@ payload = """
 '''+textwrap.fill(payload,76)+'''
 """
 files=json.loads(zlib.decompress(base64.b64decode(payload)))
-expected={'run_diagnose.py','build_capture.py','capture_forward.py','ir_audit.py','README.md',
+expected={'run_diagnose.py','build_capture.py','capture_forward.py','ir_audit.py','resource_preflight.py','README.md',
           'fp32_forward.py','run_correctness.py','probe_layout.py','NUMERICAL_PROTOCOL.md','handoff_identity.json'}
 assert set(files)==expected
 bundle=pathlib.Path(os.environ['FP32_BUNDLE_DIR']).resolve(strict=True)
