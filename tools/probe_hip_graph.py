@@ -54,6 +54,29 @@ if str(ROOT) not in sys.path:
 if str(ROOT / "progen2") not in sys.path:
     sys.path.insert(0, str(ROOT / "progen2"))
 
+# Triton kernels must see ``triton``/``tl`` as module-level globals: @triton.jit
+# compiles the function body against the enclosing module's globals, not any
+# function-local imports (mirrors rope_fp32_fused/kernel.py and
+# mlp_fusion/triton_gelu.py, which import triton at module scope).
+try:
+    import triton
+    import triton.language as tl
+except Exception:
+    triton = None
+    tl = None
+
+
+if triton is not None:
+    @triton.jit
+    def _probe_elementwise(x_ptr, y_ptr, n_elem, BLOCK: tl.constexpr):
+        pid = tl.program_id(0)
+        offs = pid * BLOCK + tl.arange(0, BLOCK)
+        mask = offs < n_elem
+        x = tl.load(x_ptr + offs, mask=mask, other=0.0)
+        tl.store(y_ptr + offs, x * 2.0 + 1.0, mask=mask)
+else:
+    _probe_elementwise = None
+
 
 def _git_output(*args):
     result = subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True)
@@ -188,25 +211,13 @@ def probe_triton(device, *, warmup=5, replays=8):
     import torch
 
     out = {"status": "passed"}
-    try:
-        import triton
-        import triton.language as tl
-    except BaseException as exc:
+    if triton is None or _probe_elementwise is None:
         out["status"] = "failed"
-        out["error"] = f"triton import failed: {type(exc).__name__}: {exc}"
+        out["error"] = "triton is not available; cannot run the Triton capture probe"
         return out
 
     n = 4096
     BLOCK = 256
-
-    @triton.jit
-    def _probe_elementwise(x_ptr, y_ptr, n_elem, BLOCK: tl.constexpr):
-        pid = tl.program_id(0)
-        offs = pid * BLOCK + tl.arange(0, BLOCK)
-        mask = offs < n_elem
-        x = tl.load(x_ptr + offs, mask=mask, other=0.0)
-        tl.store(y_ptr + offs, x * 2.0 + 1.0, mask=mask)
-
     x_static = torch.randn(n, device=device, dtype=torch.float32)
     y_static = torch.empty(n, device=device, dtype=torch.float32)
 
@@ -380,12 +391,18 @@ def main():
 
         probes = {}
         if args.scope == "primitive":
-            probes["gemm"] = probe_gemm(device)
-            probes["triton"] = probe_triton(device)
-            probes["alloc_during_capture"] = probe_alloc_during_capture(device)
-            probes["sync_during_capture"] = probe_sync_during_capture(device)
+            probe_fns = (("gemm", probe_gemm), ("triton", probe_triton),
+                         ("alloc_during_capture", probe_alloc_during_capture),
+                         ("sync_during_capture", probe_sync_during_capture))
         else:
-            probes["real_mlp"] = probe_real_mlp(device)
+            probe_fns = (("real_mlp", probe_real_mlp),)
+        for name, fn in probe_fns:
+            try:
+                probes[name] = fn(device)
+            except BaseException as exc:
+                probes[name] = {"status": "failed",
+                                "error": f"{type(exc).__name__}: {exc}",
+                                "traceback": traceback.format_exc()}
         result["probes"] = probes
 
         failed = [name for name, p in probes.items() if p.get("status") != "passed"]
