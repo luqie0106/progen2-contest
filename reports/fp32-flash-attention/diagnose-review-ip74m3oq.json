@@ -1,0 +1,223 @@
+{
+  "run": "20261101T035354Z-diagnose-ip74m3oq",
+  "diagnostic_commit": "836321ec2330c9180401d8fa1d3b39b724da5b2c",
+  "archive_sha256": "a589a30b8f4579c99ea917018a545754e5a0fa6c414ed5859e75184503bcb8d6",
+  "archived_files": 58,
+  "diagnosis_capture_complete": true,
+  "original_numerical_verdict": "NUMERICAL_FAILURE",
+  "frozen_protocol_passed": false,
+  "performance_measured": false,
+  "new_device_runs_in_this_review": false,
+  "git_context": {
+    "head": "e34c174eb9429f9756983f357f47f69ca677f71e",
+    "branch": "feat/position-state-cache",
+    "status": "?? checkpoints\n?? fixed-attention-results.tar.gz\n?? fixed-mlp-results.tar.gz\n?? low-precision-evidence.tar.gz\n?? precision-boundary-results.tar.gz\n?? precision-point-results.tar.gz\n?? precision-review-results.tar.gz\n?? reports/._fp32_integration_current_state.md\n?? tunableop_results0.csv"
+  },
+  "original_inputs_bitwise_restored": true,
+  "original_and_reference_full_replay_bitwise": true,
+  "capture_all_fields_repeat_bitwise": true,
+  "capture_output_full_bitwise_equal": true,
+  "ir_audit": {
+    "ttir_arithmetic_equal": true,
+    "original_records": 30,
+    "captured_records": 30,
+    "llvm_arithmetic_signature_equal": true,
+    "original_llvm_math_ops": 142,
+    "captured_llvm_math_ops": 142,
+    "original_sha256": "2c7a7f495950bc0392173b67d25f6bac7e259168990cf00aae6afeb087de2249",
+    "captured_sha256": "542686aa4c39d4f3700f9f913f0c6d2bb6e239ae294ab6d86a02f9208a544244",
+    "first_difference": null,
+    "limitation": "Conservative FP32 TTIR operation/dependency/order comparison plus independent source AST check; not a guarantee of identical register scheduling or historical intermediate bits."
+  },
+  "controls": [
+    {
+      "name": "post_scale_d96",
+      "recorded_scope": "head10/query0..15/outputD0..95",
+      "output_vs_reference": {
+        "max_abs": 7.748603820800781e-05,
+        "rms": 5.712833796156675e-06,
+        "bitwise_equal": false,
+        "focus_signed": 7.748603820800781e-05
+      },
+      "output_vs_candidate": {
+        "max_abs": 4.76837158203125e-07,
+        "rms": 4.228666865173825e-08,
+        "bitwise_equal": false,
+        "focus_signed": 5.960464477539063e-08
+      },
+      "all_fields_repeat_bitwise": true,
+      "score_vs_capture": {
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "bitwise_equal": true,
+        "focus_signed": null
+      }
+    },
+    {
+      "name": "pre_scale_d96",
+      "recorded_scope": "head10/query0..15/outputD0..95",
+      "output_vs_reference": {
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "bitwise_equal": true,
+        "focus_signed": 0.0
+      },
+      "output_vs_candidate": {
+        "max_abs": 7.742643356323242e-05,
+        "rms": 5.714659717871406e-06,
+        "bitwise_equal": false,
+        "focus_signed": -7.742643356323242e-05
+      },
+      "all_fields_repeat_bitwise": true,
+      "score_vs_capture": {
+        "max_abs": 6.103515625e-05,
+        "rms": 1.5344796156165396e-05,
+        "bitwise_equal": false,
+        "focus_signed": null
+      }
+    },
+    {
+      "name": "fixed_S_softmax_PV",
+      "recorded_scope": "head10/query0..15/outputD0..95",
+      "output_vs_reference": {
+        "max_abs": 7.748603820800781e-05,
+        "rms": 5.712833796156675e-06,
+        "bitwise_equal": false,
+        "focus_signed": 7.748603820800781e-05
+      },
+      "output_vs_candidate": {
+        "max_abs": 4.76837158203125e-07,
+        "rms": 4.228666865173825e-08,
+        "bitwise_equal": false,
+        "focus_signed": 5.960464477539063e-08
+      },
+      "all_fields_repeat_bitwise": true
+    },
+    {
+      "name": "fixed_S_exp_sum_PV",
+      "recorded_scope": "head10/query0..15/outputD0..95",
+      "output_vs_reference": {
+        "max_abs": 7.748603820800781e-05,
+        "rms": 5.717375368248396e-06,
+        "bitwise_equal": false,
+        "focus_signed": 7.748603820800781e-05
+      },
+      "output_vs_candidate": {
+        "max_abs": 2.384185791015625e-07,
+        "rms": 3.5190117914556846e-08,
+        "bitwise_equal": false,
+        "focus_signed": 5.960464477539063e-08
+      },
+      "all_fields_repeat_bitwise": true
+    },
+    {
+      "name": "captured_E_PV_then_div",
+      "recorded_scope": "head10/query0..15/outputD0..95",
+      "output_vs_reference": {
+        "max_abs": 7.742643356323242e-05,
+        "rms": 5.714659717871406e-06,
+        "bitwise_equal": false,
+        "focus_signed": 7.742643356323242e-05
+      },
+      "output_vs_candidate": {
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "bitwise_equal": true,
+        "focus_signed": 0.0
+      },
+      "all_fields_repeat_bitwise": true
+    },
+    {
+      "name": "captured_E_div_then_PV",
+      "recorded_scope": "head10/query0..15/outputD0..95",
+      "output_vs_reference": {
+        "max_abs": 7.748603820800781e-05,
+        "rms": 5.71775347771439e-06,
+        "bitwise_equal": false,
+        "focus_signed": 7.748603820800781e-05
+      },
+      "output_vs_candidate": {
+        "max_abs": 2.384185791015625e-07,
+        "rms": 3.46625213412791e-08,
+        "bitwise_equal": false,
+        "focus_signed": 5.960464477539063e-08
+      },
+      "all_fields_repeat_bitwise": true
+    }
+  ],
+  "raw_dot_vs_post_control": {
+    "max_abs": 0.0,
+    "rms": 0.0,
+    "bitwise_equal": true,
+    "focus_signed": null
+  },
+  "pv_numerator_vs_same_weights_control": {
+    "max_abs": 0.0,
+    "rms": 0.0,
+    "bitwise_equal": true,
+    "focus_signed": 0.0
+  },
+  "fixed_score_M_E_L_vs_capture": {
+    "M": {
+      "max_abs": 0.0,
+      "rms": 0.0,
+      "bitwise_equal": true,
+      "focus_signed": null
+    },
+    "E": {
+      "max_abs": 1.4901161193847656e-08,
+      "rms": 6.638701120287104e-10,
+      "bitwise_equal": false,
+      "focus_signed": null
+    },
+    "L": {
+      "max_abs": 0.0,
+      "rms": 0.0,
+      "bitwise_equal": true,
+      "focus_signed": null
+    }
+  },
+  "leading_keys": [
+    {
+      "key": 1,
+      "post_score": 148.25686645507812,
+      "pre_score": 148.25689697265625,
+      "post_probability": 0.5290694832801819,
+      "pre_probability": 0.5290847420692444,
+      "captured_E": 1.0
+    },
+    {
+      "key": 21,
+      "post_score": 148.1404571533203,
+      "pre_score": 148.1404266357422,
+      "post_probability": 0.4709304869174957,
+      "pre_probability": 0.470915287733078,
+      "captured_E": 0.8901108503341675
+    }
+  ],
+  "post_gap": 0.1164093017578125,
+  "pre_gap": 0.1164703369140625,
+  "gap_change": 6.103515625e-05,
+  "probability_difference_propagated_in_fp64": -7.740486529428863e-05,
+  "actual_pre_minus_post_output": -7.748603820800781e-05,
+  "remaining_fp32_PV_residual": -8.117291371917889e-08,
+  "focus_reference": -0.5325984954833984,
+  "focus_candidate": -0.5325210690498352,
+  "focus_post_control": -0.5325210094451904,
+  "focus_pre_control": -0.5325984954833984,
+  "dispatch_observation": {
+    "attempted": true,
+    "records": [],
+    "final_bitwise_equal_reference": true,
+    "internal_values_available": false,
+    "observation_limit_hit": false,
+    "origin": "this observed call only; dispatch observation may affect path; no forced decomposition/backend change",
+    "opaque_or_unqualified": true
+  },
+  "limitations": [
+    "pre-scale bitwise reference match covers only saved head10/query0..15 tile (1536 outputs)",
+    "vendor Math SDPA actual internal scores/probabilities remain opaque",
+    "qualified clone checks do not prove all historical intermediate bits",
+    "independent pre-scale Triton kernel and full185 suite are not implemented/tested here"
+  ]
+}
