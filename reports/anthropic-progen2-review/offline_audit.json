@@ -1,0 +1,1265 @@
+{
+  "anthropic_commit": "f4f62fa6592ae4938d49b1757bea0cfeff9f468e",
+  "competition_source_commit": "8a0d526b5f7ce49a30736d05c841aee093e30c01",
+  "method": "Raw CPU event counts may include nested overload ranges. Launch rows reuse existing report; no new module attribution.",
+  "current_profiles": {
+    "B1": {
+      "identity": {
+        "git_commit": "11e27f85bf3e64202c0e3772bf19571eae762a28",
+        "git_branch": "integration/fp32-optimized",
+        "torch": "2.4.1",
+        "hip": "6.1.25065",
+        "device": "BW",
+        "submission": "/public/home/xdzs2026_b0651/progen2-contest/qkv_fp32_optimized"
+      },
+      "window": {
+        "id": "load1_b1_l32_g256",
+        "profile_new_tokens": 8,
+        "scope": "short_window_diagnostic",
+        "same": 8,
+        "total": 8,
+        "profiled_wall_time_s": 0.3860650509595871,
+        "unprofiled_wall_time_s": 0.1897917261812836
+      },
+      "raw_cpu_op_ranges": {
+        "aten::arange": 16,
+        "aten::argmax": 8,
+        "aten::index_select": 24,
+        "aten::item": 0,
+        "aten::_local_scalar_dense": 0,
+        "aten::cumsum": 0,
+        "aten::multinomial": 0,
+        "aten::cat": 379
+      },
+      "runtime_sync_counts": {
+        "hipDeviceSynchronize": 3
+      },
+      "device_copy_kinds": {
+        "Memcpy HtoD (Host -> Device)": 1,
+        "Memcpy DtoD (Device -> Device)": 385,
+        "Memcpy DtoH (Device -> Host)": 1
+      },
+      "trace_member": "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/profile-B1/raw/20261031T132220Z-integration-fp32-optimized-vxcrxwni/load1_b1_l32_g256.trace.json",
+      "trace_sha256": "7af86d82cf3778311b8b998091a916de115873fa7403acafcc03691a3fc403ab",
+      "existing_launch_rows": {
+        "aten::arange": {
+          "count": 8,
+          "kernel_duration_sum_us": 17.76
+        },
+        "aten::argmax": {
+          "count": 8,
+          "kernel_duration_sum_us": 111.2
+        },
+        "aten::index_select": {
+          "count": 24,
+          "kernel_duration_sum_us": 128.16
+        },
+        "aten::item": {
+          "count": 0,
+          "kernel_duration_sum_us": 0
+        },
+        "aten::_local_scalar_dense": {
+          "count": 0,
+          "kernel_duration_sum_us": 0
+        },
+        "aten::cumsum": {
+          "count": 0,
+          "kernel_duration_sum_us": 0
+        },
+        "aten::multinomial": {
+          "count": 0,
+          "kernel_duration_sum_us": 0
+        },
+        "aten::cat": {
+          "count": 379,
+          "kernel_duration_sum_us": 3830.4
+        }
+      }
+    },
+    "B8": {
+      "identity": {
+        "git_commit": "11e27f85bf3e64202c0e3772bf19571eae762a28",
+        "git_branch": "integration/fp32-optimized",
+        "torch": "2.4.1",
+        "hip": "6.1.25065",
+        "device": "BW",
+        "submission": "/public/home/xdzs2026_b0651/progen2-contest/qkv_fp32_optimized"
+      },
+      "window": {
+        "id": "load2_b8_l32_g256",
+        "profile_new_tokens": 8,
+        "scope": "short_window_diagnostic",
+        "same": 64,
+        "total": 64,
+        "profiled_wall_time_s": 0.38075652508996427,
+        "unprofiled_wall_time_s": 0.18936283490620553
+      },
+      "raw_cpu_op_ranges": {
+        "aten::arange": 16,
+        "aten::argmax": 8,
+        "aten::index_select": 24,
+        "aten::item": 0,
+        "aten::_local_scalar_dense": 0,
+        "aten::cumsum": 0,
+        "aten::multinomial": 0,
+        "aten::cat": 379
+      },
+      "runtime_sync_counts": {
+        "hipDeviceSynchronize": 3
+      },
+      "device_copy_kinds": {
+        "Memcpy HtoD (Host -> Device)": 1,
+        "Memcpy DtoH (Device -> Host)": 1
+      },
+      "trace_member": "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/profile-B8/raw/20261031T132245Z-integration-fp32-optimized-s7zc3rg7/load2_b8_l32_g256.trace.json",
+      "trace_sha256": "397599419d00fea754b6c7dc1aa1f8d459d87dbaac11d7bffc3b2d4fc99dce41",
+      "existing_launch_rows": {
+        "aten::arange": {
+          "count": 8,
+          "kernel_duration_sum_us": 17.44
+        },
+        "aten::argmax": {
+          "count": 8,
+          "kernel_duration_sum_us": 128.16
+        },
+        "aten::index_select": {
+          "count": 24,
+          "kernel_duration_sum_us": 176.96
+        },
+        "aten::item": {
+          "count": 0,
+          "kernel_duration_sum_us": 0
+        },
+        "aten::_local_scalar_dense": {
+          "count": 0,
+          "kernel_duration_sum_us": 0
+        },
+        "aten::cumsum": {
+          "count": 0,
+          "kernel_duration_sum_us": 0
+        },
+        "aten::multinomial": {
+          "count": 0,
+          "kernel_duration_sum_us": 0
+        },
+        "aten::cat": {
+          "count": 379,
+          "kernel_duration_sum_us": 6061.6
+        }
+      }
+    }
+  },
+  "historical_csv_checks": [
+    {
+      "path": "data/data/20261029T143921Z-exp-kv-rope-1uclehr0/profile/baseline/20261029T151958Z-exp-kv-rope-6uibe9ou/load1_b1_l32_g256.csv",
+      "sha256": "f3334134e5d1cc3a2f3e0d7f9cfd2a9db21abb9f2955f284fd7aa2e3c43a199b",
+      "all_saved_op_counts_match": true
+    },
+    {
+      "path": "data/data/20261029T143921Z-exp-kv-rope-1uclehr0/profile/kv_static/20261029T152034Z-exp-kv-rope-ei_cwxm8/load1_b1_l32_g256.csv",
+      "sha256": "56e6d3195289e9df54b18e29214629dfe28585563f501fd87b81df49198d136c",
+      "all_saved_op_counts_match": true
+    },
+    {
+      "path": "data/data/20261029T143921Z-exp-kv-rope-1uclehr0/profile/rope_cache/20261029T152110Z-exp-kv-rope-4xsgks_p/load1_b1_l32_g256.csv",
+      "sha256": "1972a2d7cf4e951667e8ea85ecf1bfbe318be140f1e8bdb7bda04834d21d89c4",
+      "all_saved_op_counts_match": true
+    },
+    {
+      "path": "data/data/20261029T143921Z-exp-kv-rope-1uclehr0/profile/kv_rope/20261029T152143Z-exp-kv-rope-_o94bwpk/load1_b1_l32_g256.csv",
+      "sha256": "9813244ade55ac3a69eef6e3149819b1afbffec19d54a77df838262f664ac3f3",
+      "all_saved_op_counts_match": true
+    }
+  ],
+  "historical_layouts": [
+    {
+      "variant": "kv_rope",
+      "load": "load1_b1_l32_g256",
+      "step": 1,
+      "key": {
+        "shape": [
+          1,
+          16,
+          33,
+          96
+        ],
+        "stride": [
+          440832,
+          27552,
+          96,
+          1
+        ],
+        "contiguous": false,
+        "storage_offset": 0,
+        "dtype": "torch.float32",
+        "device": "cuda:0"
+      },
+      "value": {
+        "shape": [
+          1,
+          16,
+          33,
+          96
+        ],
+        "stride": [
+          440832,
+          27552,
+          96,
+          1
+        ],
+        "contiguous": false,
+        "storage_offset": 0,
+        "dtype": "torch.float32",
+        "device": "cuda:0"
+      },
+      "trace": "/Users/hualaiwu/Documents/progen2_contest/data/data/pair.IFfYRr/kv_rope/load1_b1_l32_g256/20261029T235726Z-exp-kv-rope-ux8159ah/decode-1.trace.json",
+      "original_result": "data/data/pair.IFfYRr/kv_rope/load1_b1_l32_g256/20261029T235726Z-exp-kv-rope-ux8159ah/result.json",
+      "original_sha256": "d80b08232c16e48cdc5a70c11b7f73a9e3d2e4c5aec17d08016eaddf67ef0eb7",
+      "geometry_matches_original": true
+    },
+    {
+      "variant": "kv_rope",
+      "load": "load1_b1_l32_g256",
+      "step": 127,
+      "key": {
+        "shape": [
+          1,
+          16,
+          159,
+          96
+        ],
+        "stride": [
+          440832,
+          27552,
+          96,
+          1
+        ],
+        "contiguous": false,
+        "storage_offset": 0,
+        "dtype": "torch.float32",
+        "device": "cuda:0"
+      },
+      "value": {
+        "shape": [
+          1,
+          16,
+          159,
+          96
+        ],
+        "stride": [
+          440832,
+          27552,
+          96,
+          1
+        ],
+        "contiguous": false,
+        "storage_offset": 0,
+        "dtype": "torch.float32",
+        "device": "cuda:0"
+      },
+      "trace": "/Users/hualaiwu/Documents/progen2_contest/data/data/pair.IFfYRr/kv_rope/load1_b1_l32_g256/20261029T235726Z-exp-kv-rope-ux8159ah/decode-127.trace.json",
+      "original_result": "data/data/pair.IFfYRr/kv_rope/load1_b1_l32_g256/20261029T235726Z-exp-kv-rope-ux8159ah/result.json",
+      "original_sha256": "d80b08232c16e48cdc5a70c11b7f73a9e3d2e4c5aec17d08016eaddf67ef0eb7",
+      "geometry_matches_original": true
+    },
+    {
+      "variant": "kv_rope",
+      "load": "load1_b1_l32_g256",
+      "step": 255,
+      "key": {
+        "shape": [
+          1,
+          16,
+          287,
+          96
+        ],
+        "stride": [
+          440832,
+          27552,
+          96,
+          1
+        ],
+        "contiguous": true,
+        "storage_offset": 0,
+        "dtype": "torch.float32",
+        "device": "cuda:0"
+      },
+      "value": {
+        "shape": [
+          1,
+          16,
+          287,
+          96
+        ],
+        "stride": [
+          440832,
+          27552,
+          96,
+          1
+        ],
+        "contiguous": true,
+        "storage_offset": 0,
+        "dtype": "torch.float32",
+        "device": "cuda:0"
+      },
+      "trace": "/Users/hualaiwu/Documents/progen2_contest/data/data/pair.IFfYRr/kv_rope/load1_b1_l32_g256/20261029T235726Z-exp-kv-rope-ux8159ah/decode-255.trace.json",
+      "original_result": "data/data/pair.IFfYRr/kv_rope/load1_b1_l32_g256/20261029T235726Z-exp-kv-rope-ux8159ah/result.json",
+      "original_sha256": "d80b08232c16e48cdc5a70c11b7f73a9e3d2e4c5aec17d08016eaddf67ef0eb7",
+      "geometry_matches_original": true
+    },
+    {
+      "variant": "kv_rope",
+      "load": "load2_b8_l32_g256",
+      "step": 1,
+      "key": {
+        "shape": [
+          8,
+          16,
+          33,
+          96
+        ],
+        "stride": [
+          440832,
+          27552,
+          96,
+          1
+        ],
+        "contiguous": false,
+        "storage_offset": 0,
+        "dtype": "torch.float32",
+        "device": "cuda:0"
+      },
+      "value": {
+        "shape": [
+          8,
+          16,
+          33,
+          96
+        ],
+        "stride": [
+          440832,
+          27552,
+          96,
+          1
+        ],
+        "contiguous": false,
+        "storage_offset": 0,
+        "dtype": "torch.float32",
+        "device": "cuda:0"
+      },
+      "trace": "/Users/hualaiwu/Documents/progen2_contest/data/data/pair.IFfYRr/kv_rope/load2_b8_l32_g256/20261029T235831Z-exp-kv-rope-4hhn7tpj/decode-1.trace.json",
+      "original_result": "data/data/pair.IFfYRr/kv_rope/load2_b8_l32_g256/20261029T235831Z-exp-kv-rope-4hhn7tpj/result.json",
+      "original_sha256": "d05290cc21e872d86354a6ace56f0e9b8dc07abfb0f265873a40c936c8219f1e",
+      "geometry_matches_original": true
+    },
+    {
+      "variant": "kv_rope",
+      "load": "load2_b8_l32_g256",
+      "step": 127,
+      "key": {
+        "shape": [
+          8,
+          16,
+          159,
+          96
+        ],
+        "stride": [
+          440832,
+          27552,
+          96,
+          1
+        ],
+        "contiguous": false,
+        "storage_offset": 0,
+        "dtype": "torch.float32",
+        "device": "cuda:0"
+      },
+      "value": {
+        "shape": [
+          8,
+          16,
+          159,
+          96
+        ],
+        "stride": [
+          440832,
+          27552,
+          96,
+          1
+        ],
+        "contiguous": false,
+        "storage_offset": 0,
+        "dtype": "torch.float32",
+        "device": "cuda:0"
+      },
+      "trace": "/Users/hualaiwu/Documents/progen2_contest/data/data/pair.IFfYRr/kv_rope/load2_b8_l32_g256/20261029T235831Z-exp-kv-rope-4hhn7tpj/decode-127.trace.json",
+      "original_result": "data/data/pair.IFfYRr/kv_rope/load2_b8_l32_g256/20261029T235831Z-exp-kv-rope-4hhn7tpj/result.json",
+      "original_sha256": "d05290cc21e872d86354a6ace56f0e9b8dc07abfb0f265873a40c936c8219f1e",
+      "geometry_matches_original": true
+    },
+    {
+      "variant": "kv_rope",
+      "load": "load2_b8_l32_g256",
+      "step": 255,
+      "key": {
+        "shape": [
+          8,
+          16,
+          287,
+          96
+        ],
+        "stride": [
+          440832,
+          27552,
+          96,
+          1
+        ],
+        "contiguous": true,
+        "storage_offset": 0,
+        "dtype": "torch.float32",
+        "device": "cuda:0"
+      },
+      "value": {
+        "shape": [
+          8,
+          16,
+          287,
+          96
+        ],
+        "stride": [
+          440832,
+          27552,
+          96,
+          1
+        ],
+        "contiguous": true,
+        "storage_offset": 0,
+        "dtype": "torch.float32",
+        "device": "cuda:0"
+      },
+      "trace": "/Users/hualaiwu/Documents/progen2_contest/data/data/pair.IFfYRr/kv_rope/load2_b8_l32_g256/20261029T235831Z-exp-kv-rope-4hhn7tpj/decode-255.trace.json",
+      "original_result": "data/data/pair.IFfYRr/kv_rope/load2_b8_l32_g256/20261029T235831Z-exp-kv-rope-4hhn7tpj/result.json",
+      "original_sha256": "d05290cc21e872d86354a6ace56f0e9b8dc07abfb0f265873a40c936c8219f1e",
+      "geometry_matches_original": true
+    },
+    {
+      "variant": "kv_rope",
+      "load": "load3_b4_l32_g512",
+      "step": 1,
+      "key": {
+        "shape": [
+          4,
+          16,
+          33,
+          96
+        ],
+        "stride": [
+          834048,
+          52128,
+          96,
+          1
+        ],
+        "contiguous": false,
+        "storage_offset": 0,
+        "dtype": "torch.float32",
+        "device": "cuda:0"
+      },
+      "value": {
+        "shape": [
+          4,
+          16,
+          33,
+          96
+        ],
+        "stride": [
+          834048,
+          52128,
+          96,
+          1
+        ],
+        "contiguous": false,
+        "storage_offset": 0,
+        "dtype": "torch.float32",
+        "device": "cuda:0"
+      },
+      "trace": "/Users/hualaiwu/Documents/progen2_contest/data/data/pair.IFfYRr/kv_rope/load3_b4_l32_g512/20261029T235951Z-exp-kv-rope-am70_xt4/decode-1.trace.json",
+      "original_result": "data/data/pair.IFfYRr/kv_rope/load3_b4_l32_g512/20261029T235951Z-exp-kv-rope-am70_xt4/result.json",
+      "original_sha256": "b925e66370b775aeedbf99951777323538245a837b335310187dd7b1f258f8e8",
+      "geometry_matches_original": true
+    },
+    {
+      "variant": "kv_rope",
+      "load": "load3_b4_l32_g512",
+      "step": 255,
+      "key": {
+        "shape": [
+          4,
+          16,
+          287,
+          96
+        ],
+        "stride": [
+          834048,
+          52128,
+          96,
+          1
+        ],
+        "contiguous": false,
+        "storage_offset": 0,
+        "dtype": "torch.float32",
+        "device": "cuda:0"
+      },
+      "value": {
+        "shape": [
+          4,
+          16,
+          287,
+          96
+        ],
+        "stride": [
+          834048,
+          52128,
+          96,
+          1
+        ],
+        "contiguous": false,
+        "storage_offset": 0,
+        "dtype": "torch.float32",
+        "device": "cuda:0"
+      },
+      "trace": "/Users/hualaiwu/Documents/progen2_contest/data/data/pair.IFfYRr/kv_rope/load3_b4_l32_g512/20261029T235951Z-exp-kv-rope-am70_xt4/decode-255.trace.json",
+      "original_result": "data/data/pair.IFfYRr/kv_rope/load3_b4_l32_g512/20261029T235951Z-exp-kv-rope-am70_xt4/result.json",
+      "original_sha256": "b925e66370b775aeedbf99951777323538245a837b335310187dd7b1f258f8e8",
+      "geometry_matches_original": true
+    },
+    {
+      "variant": "kv_rope",
+      "load": "load3_b4_l32_g512",
+      "step": 511,
+      "key": {
+        "shape": [
+          4,
+          16,
+          543,
+          96
+        ],
+        "stride": [
+          834048,
+          52128,
+          96,
+          1
+        ],
+        "contiguous": true,
+        "storage_offset": 0,
+        "dtype": "torch.float32",
+        "device": "cuda:0"
+      },
+      "value": {
+        "shape": [
+          4,
+          16,
+          543,
+          96
+        ],
+        "stride": [
+          834048,
+          52128,
+          96,
+          1
+        ],
+        "contiguous": true,
+        "storage_offset": 0,
+        "dtype": "torch.float32",
+        "device": "cuda:0"
+      },
+      "trace": "/Users/hualaiwu/Documents/progen2_contest/data/data/pair.IFfYRr/kv_rope/load3_b4_l32_g512/20261029T235951Z-exp-kv-rope-am70_xt4/decode-511.trace.json",
+      "original_result": "data/data/pair.IFfYRr/kv_rope/load3_b4_l32_g512/20261029T235951Z-exp-kv-rope-am70_xt4/result.json",
+      "original_sha256": "b925e66370b775aeedbf99951777323538245a837b335310187dd7b1f258f8e8",
+      "geometry_matches_original": true
+    },
+    {
+      "variant": "kv_rope",
+      "load": "load4_b4_l512_g64",
+      "step": 1,
+      "key": {
+        "shape": [
+          4,
+          16,
+          513,
+          96
+        ],
+        "stride": [
+          883200,
+          55200,
+          96,
+          1
+        ],
+        "contiguous": false,
+        "storage_offset": 0,
+        "dtype": "torch.float32",
+        "device": "cuda:0"
+      },
+      "value": {
+        "shape": [
+          4,
+          16,
+          513,
+          96
+        ],
+        "stride": [
+          883200,
+          55200,
+          96,
+          1
+        ],
+        "contiguous": false,
+        "storage_offset": 0,
+        "dtype": "torch.float32",
+        "device": "cuda:0"
+      },
+      "trace": "/Users/hualaiwu/Documents/progen2_contest/data/data/pair.IFfYRr/kv_rope/load4_b4_l512_g64/20261030T000101Z-exp-kv-rope-4kgv0hts/decode-1.trace.json",
+      "original_result": "data/data/pair.IFfYRr/kv_rope/load4_b4_l512_g64/20261030T000101Z-exp-kv-rope-4kgv0hts/result.json",
+      "original_sha256": "e4eb9c20a88a687b8df524eff23023b1abd9a840df66292d14b26676f6289d39",
+      "geometry_matches_original": true
+    },
+    {
+      "variant": "kv_rope",
+      "load": "load4_b4_l512_g64",
+      "step": 31,
+      "key": {
+        "shape": [
+          4,
+          16,
+          543,
+          96
+        ],
+        "stride": [
+          883200,
+          55200,
+          96,
+          1
+        ],
+        "contiguous": false,
+        "storage_offset": 0,
+        "dtype": "torch.float32",
+        "device": "cuda:0"
+      },
+      "value": {
+        "shape": [
+          4,
+          16,
+          543,
+          96
+        ],
+        "stride": [
+          883200,
+          55200,
+          96,
+          1
+        ],
+        "contiguous": false,
+        "storage_offset": 0,
+        "dtype": "torch.float32",
+        "device": "cuda:0"
+      },
+      "trace": "/Users/hualaiwu/Documents/progen2_contest/data/data/pair.IFfYRr/kv_rope/load4_b4_l512_g64/20261030T000101Z-exp-kv-rope-4kgv0hts/decode-31.trace.json",
+      "original_result": "data/data/pair.IFfYRr/kv_rope/load4_b4_l512_g64/20261030T000101Z-exp-kv-rope-4kgv0hts/result.json",
+      "original_sha256": "e4eb9c20a88a687b8df524eff23023b1abd9a840df66292d14b26676f6289d39",
+      "geometry_matches_original": true
+    },
+    {
+      "variant": "kv_rope",
+      "load": "load4_b4_l512_g64",
+      "step": 63,
+      "key": {
+        "shape": [
+          4,
+          16,
+          575,
+          96
+        ],
+        "stride": [
+          883200,
+          55200,
+          96,
+          1
+        ],
+        "contiguous": true,
+        "storage_offset": 0,
+        "dtype": "torch.float32",
+        "device": "cuda:0"
+      },
+      "value": {
+        "shape": [
+          4,
+          16,
+          575,
+          96
+        ],
+        "stride": [
+          883200,
+          55200,
+          96,
+          1
+        ],
+        "contiguous": true,
+        "storage_offset": 0,
+        "dtype": "torch.float32",
+        "device": "cuda:0"
+      },
+      "trace": "/Users/hualaiwu/Documents/progen2_contest/data/data/pair.IFfYRr/kv_rope/load4_b4_l512_g64/20261030T000101Z-exp-kv-rope-4kgv0hts/decode-63.trace.json",
+      "original_result": "data/data/pair.IFfYRr/kv_rope/load4_b4_l512_g64/20261030T000101Z-exp-kv-rope-4kgv0hts/result.json",
+      "original_sha256": "e4eb9c20a88a687b8df524eff23023b1abd9a840df66292d14b26676f6289d39",
+      "geometry_matches_original": true
+    },
+    {
+      "variant": "rope_cache",
+      "load": "load1_b1_l32_g256",
+      "step": 1,
+      "key": {
+        "shape": [
+          1,
+          16,
+          33,
+          96
+        ],
+        "stride": [
+          50688,
+          3168,
+          96,
+          1
+        ],
+        "contiguous": true,
+        "storage_offset": 0,
+        "dtype": "torch.float32",
+        "device": "cuda:0"
+      },
+      "value": {
+        "shape": [
+          1,
+          16,
+          33,
+          96
+        ],
+        "stride": [
+          50688,
+          3168,
+          96,
+          1
+        ],
+        "contiguous": true,
+        "storage_offset": 0,
+        "dtype": "torch.float32",
+        "device": "cuda:0"
+      },
+      "trace": "/Users/hualaiwu/Documents/progen2_contest/data/data/pair.IFfYRr/rope_cache/load1_b1_l32_g256/20261029T235654Z-exp-kv-rope-s4xydwfo/decode-1.trace.json",
+      "original_result": "data/data/pair.IFfYRr/rope_cache/load1_b1_l32_g256/20261029T235654Z-exp-kv-rope-s4xydwfo/result.json",
+      "original_sha256": "0f81b40416beb36d3288314ffd7b9dbee90f9127c870542b1266a470aa21bdb3",
+      "geometry_matches_original": true
+    },
+    {
+      "variant": "rope_cache",
+      "load": "load1_b1_l32_g256",
+      "step": 127,
+      "key": {
+        "shape": [
+          1,
+          16,
+          159,
+          96
+        ],
+        "stride": [
+          244224,
+          15264,
+          96,
+          1
+        ],
+        "contiguous": true,
+        "storage_offset": 0,
+        "dtype": "torch.float32",
+        "device": "cuda:0"
+      },
+      "value": {
+        "shape": [
+          1,
+          16,
+          159,
+          96
+        ],
+        "stride": [
+          244224,
+          15264,
+          96,
+          1
+        ],
+        "contiguous": true,
+        "storage_offset": 0,
+        "dtype": "torch.float32",
+        "device": "cuda:0"
+      },
+      "trace": "/Users/hualaiwu/Documents/progen2_contest/data/data/pair.IFfYRr/rope_cache/load1_b1_l32_g256/20261029T235654Z-exp-kv-rope-s4xydwfo/decode-127.trace.json",
+      "original_result": "data/data/pair.IFfYRr/rope_cache/load1_b1_l32_g256/20261029T235654Z-exp-kv-rope-s4xydwfo/result.json",
+      "original_sha256": "0f81b40416beb36d3288314ffd7b9dbee90f9127c870542b1266a470aa21bdb3",
+      "geometry_matches_original": true
+    },
+    {
+      "variant": "rope_cache",
+      "load": "load1_b1_l32_g256",
+      "step": 255,
+      "key": {
+        "shape": [
+          1,
+          16,
+          287,
+          96
+        ],
+        "stride": [
+          440832,
+          27552,
+          96,
+          1
+        ],
+        "contiguous": true,
+        "storage_offset": 0,
+        "dtype": "torch.float32",
+        "device": "cuda:0"
+      },
+      "value": {
+        "shape": [
+          1,
+          16,
+          287,
+          96
+        ],
+        "stride": [
+          440832,
+          27552,
+          96,
+          1
+        ],
+        "contiguous": true,
+        "storage_offset": 0,
+        "dtype": "torch.float32",
+        "device": "cuda:0"
+      },
+      "trace": "/Users/hualaiwu/Documents/progen2_contest/data/data/pair.IFfYRr/rope_cache/load1_b1_l32_g256/20261029T235654Z-exp-kv-rope-s4xydwfo/decode-255.trace.json",
+      "original_result": "data/data/pair.IFfYRr/rope_cache/load1_b1_l32_g256/20261029T235654Z-exp-kv-rope-s4xydwfo/result.json",
+      "original_sha256": "0f81b40416beb36d3288314ffd7b9dbee90f9127c870542b1266a470aa21bdb3",
+      "geometry_matches_original": true
+    },
+    {
+      "variant": "rope_cache",
+      "load": "load2_b8_l32_g256",
+      "step": 1,
+      "key": {
+        "shape": [
+          8,
+          16,
+          33,
+          96
+        ],
+        "stride": [
+          50688,
+          3168,
+          96,
+          1
+        ],
+        "contiguous": true,
+        "storage_offset": 0,
+        "dtype": "torch.float32",
+        "device": "cuda:0"
+      },
+      "value": {
+        "shape": [
+          8,
+          16,
+          33,
+          96
+        ],
+        "stride": [
+          50688,
+          3168,
+          96,
+          1
+        ],
+        "contiguous": true,
+        "storage_offset": 0,
+        "dtype": "torch.float32",
+        "device": "cuda:0"
+      },
+      "trace": "/Users/hualaiwu/Documents/progen2_contest/data/data/pair.IFfYRr/rope_cache/load2_b8_l32_g256/20261029T235759Z-exp-kv-rope-6trsugn2/decode-1.trace.json",
+      "original_result": "data/data/pair.IFfYRr/rope_cache/load2_b8_l32_g256/20261029T235759Z-exp-kv-rope-6trsugn2/result.json",
+      "original_sha256": "ffd0e70b179bd1363ac57e7706d58f43bc41f62c39076d92a314ac1efb1d753d",
+      "geometry_matches_original": true
+    },
+    {
+      "variant": "rope_cache",
+      "load": "load2_b8_l32_g256",
+      "step": 127,
+      "key": {
+        "shape": [
+          8,
+          16,
+          159,
+          96
+        ],
+        "stride": [
+          244224,
+          15264,
+          96,
+          1
+        ],
+        "contiguous": true,
+        "storage_offset": 0,
+        "dtype": "torch.float32",
+        "device": "cuda:0"
+      },
+      "value": {
+        "shape": [
+          8,
+          16,
+          159,
+          96
+        ],
+        "stride": [
+          244224,
+          15264,
+          96,
+          1
+        ],
+        "contiguous": true,
+        "storage_offset": 0,
+        "dtype": "torch.float32",
+        "device": "cuda:0"
+      },
+      "trace": "/Users/hualaiwu/Documents/progen2_contest/data/data/pair.IFfYRr/rope_cache/load2_b8_l32_g256/20261029T235759Z-exp-kv-rope-6trsugn2/decode-127.trace.json",
+      "original_result": "data/data/pair.IFfYRr/rope_cache/load2_b8_l32_g256/20261029T235759Z-exp-kv-rope-6trsugn2/result.json",
+      "original_sha256": "ffd0e70b179bd1363ac57e7706d58f43bc41f62c39076d92a314ac1efb1d753d",
+      "geometry_matches_original": true
+    },
+    {
+      "variant": "rope_cache",
+      "load": "load2_b8_l32_g256",
+      "step": 255,
+      "key": {
+        "shape": [
+          8,
+          16,
+          287,
+          96
+        ],
+        "stride": [
+          440832,
+          27552,
+          96,
+          1
+        ],
+        "contiguous": true,
+        "storage_offset": 0,
+        "dtype": "torch.float32",
+        "device": "cuda:0"
+      },
+      "value": {
+        "shape": [
+          8,
+          16,
+          287,
+          96
+        ],
+        "stride": [
+          440832,
+          27552,
+          96,
+          1
+        ],
+        "contiguous": true,
+        "storage_offset": 0,
+        "dtype": "torch.float32",
+        "device": "cuda:0"
+      },
+      "trace": "/Users/hualaiwu/Documents/progen2_contest/data/data/pair.IFfYRr/rope_cache/load2_b8_l32_g256/20261029T235759Z-exp-kv-rope-6trsugn2/decode-255.trace.json",
+      "original_result": "data/data/pair.IFfYRr/rope_cache/load2_b8_l32_g256/20261029T235759Z-exp-kv-rope-6trsugn2/result.json",
+      "original_sha256": "ffd0e70b179bd1363ac57e7706d58f43bc41f62c39076d92a314ac1efb1d753d",
+      "geometry_matches_original": true
+    },
+    {
+      "variant": "rope_cache",
+      "load": "load3_b4_l32_g512",
+      "step": 1,
+      "key": {
+        "shape": [
+          4,
+          16,
+          33,
+          96
+        ],
+        "stride": [
+          50688,
+          3168,
+          96,
+          1
+        ],
+        "contiguous": true,
+        "storage_offset": 0,
+        "dtype": "torch.float32",
+        "device": "cuda:0"
+      },
+      "value": {
+        "shape": [
+          4,
+          16,
+          33,
+          96
+        ],
+        "stride": [
+          50688,
+          3168,
+          96,
+          1
+        ],
+        "contiguous": true,
+        "storage_offset": 0,
+        "dtype": "torch.float32",
+        "device": "cuda:0"
+      },
+      "trace": "/Users/hualaiwu/Documents/progen2_contest/data/data/pair.IFfYRr/rope_cache/load3_b4_l32_g512/20261029T235903Z-exp-kv-rope-kpc2ssdf/decode-1.trace.json",
+      "original_result": "data/data/pair.IFfYRr/rope_cache/load3_b4_l32_g512/20261029T235903Z-exp-kv-rope-kpc2ssdf/result.json",
+      "original_sha256": "ce1ed8d04134cf1745ea7d3de961933bebedc99ecd23c7d29f5d44145b0a1bcc",
+      "geometry_matches_original": true
+    },
+    {
+      "variant": "rope_cache",
+      "load": "load3_b4_l32_g512",
+      "step": 255,
+      "key": {
+        "shape": [
+          4,
+          16,
+          287,
+          96
+        ],
+        "stride": [
+          440832,
+          27552,
+          96,
+          1
+        ],
+        "contiguous": true,
+        "storage_offset": 0,
+        "dtype": "torch.float32",
+        "device": "cuda:0"
+      },
+      "value": {
+        "shape": [
+          4,
+          16,
+          287,
+          96
+        ],
+        "stride": [
+          440832,
+          27552,
+          96,
+          1
+        ],
+        "contiguous": true,
+        "storage_offset": 0,
+        "dtype": "torch.float32",
+        "device": "cuda:0"
+      },
+      "trace": "/Users/hualaiwu/Documents/progen2_contest/data/data/pair.IFfYRr/rope_cache/load3_b4_l32_g512/20261029T235903Z-exp-kv-rope-kpc2ssdf/decode-255.trace.json",
+      "original_result": "data/data/pair.IFfYRr/rope_cache/load3_b4_l32_g512/20261029T235903Z-exp-kv-rope-kpc2ssdf/result.json",
+      "original_sha256": "ce1ed8d04134cf1745ea7d3de961933bebedc99ecd23c7d29f5d44145b0a1bcc",
+      "geometry_matches_original": true
+    },
+    {
+      "variant": "rope_cache",
+      "load": "load3_b4_l32_g512",
+      "step": 511,
+      "key": {
+        "shape": [
+          4,
+          16,
+          543,
+          96
+        ],
+        "stride": [
+          834048,
+          52128,
+          96,
+          1
+        ],
+        "contiguous": true,
+        "storage_offset": 0,
+        "dtype": "torch.float32",
+        "device": "cuda:0"
+      },
+      "value": {
+        "shape": [
+          4,
+          16,
+          543,
+          96
+        ],
+        "stride": [
+          834048,
+          52128,
+          96,
+          1
+        ],
+        "contiguous": true,
+        "storage_offset": 0,
+        "dtype": "torch.float32",
+        "device": "cuda:0"
+      },
+      "trace": "/Users/hualaiwu/Documents/progen2_contest/data/data/pair.IFfYRr/rope_cache/load3_b4_l32_g512/20261029T235903Z-exp-kv-rope-kpc2ssdf/decode-511.trace.json",
+      "original_result": "data/data/pair.IFfYRr/rope_cache/load3_b4_l32_g512/20261029T235903Z-exp-kv-rope-kpc2ssdf/result.json",
+      "original_sha256": "ce1ed8d04134cf1745ea7d3de961933bebedc99ecd23c7d29f5d44145b0a1bcc",
+      "geometry_matches_original": true
+    },
+    {
+      "variant": "rope_cache",
+      "load": "load4_b4_l512_g64",
+      "step": 1,
+      "key": {
+        "shape": [
+          4,
+          16,
+          513,
+          96
+        ],
+        "stride": [
+          787968,
+          49248,
+          96,
+          1
+        ],
+        "contiguous": true,
+        "storage_offset": 0,
+        "dtype": "torch.float32",
+        "device": "cuda:0"
+      },
+      "value": {
+        "shape": [
+          4,
+          16,
+          513,
+          96
+        ],
+        "stride": [
+          787968,
+          49248,
+          96,
+          1
+        ],
+        "contiguous": true,
+        "storage_offset": 0,
+        "dtype": "torch.float32",
+        "device": "cuda:0"
+      },
+      "trace": "/Users/hualaiwu/Documents/progen2_contest/data/data/pair.IFfYRr/rope_cache/load4_b4_l512_g64/20261030T000041Z-exp-kv-rope-c7xlhr5b/decode-1.trace.json",
+      "original_result": "data/data/pair.IFfYRr/rope_cache/load4_b4_l512_g64/20261030T000041Z-exp-kv-rope-c7xlhr5b/result.json",
+      "original_sha256": "23a12667a8f46dfdd11489913961ab2a1cfc5a32ba709c41af2f6a5012a4f77e",
+      "geometry_matches_original": true
+    },
+    {
+      "variant": "rope_cache",
+      "load": "load4_b4_l512_g64",
+      "step": 31,
+      "key": {
+        "shape": [
+          4,
+          16,
+          543,
+          96
+        ],
+        "stride": [
+          834048,
+          52128,
+          96,
+          1
+        ],
+        "contiguous": true,
+        "storage_offset": 0,
+        "dtype": "torch.float32",
+        "device": "cuda:0"
+      },
+      "value": {
+        "shape": [
+          4,
+          16,
+          543,
+          96
+        ],
+        "stride": [
+          834048,
+          52128,
+          96,
+          1
+        ],
+        "contiguous": true,
+        "storage_offset": 0,
+        "dtype": "torch.float32",
+        "device": "cuda:0"
+      },
+      "trace": "/Users/hualaiwu/Documents/progen2_contest/data/data/pair.IFfYRr/rope_cache/load4_b4_l512_g64/20261030T000041Z-exp-kv-rope-c7xlhr5b/decode-31.trace.json",
+      "original_result": "data/data/pair.IFfYRr/rope_cache/load4_b4_l512_g64/20261030T000041Z-exp-kv-rope-c7xlhr5b/result.json",
+      "original_sha256": "23a12667a8f46dfdd11489913961ab2a1cfc5a32ba709c41af2f6a5012a4f77e",
+      "geometry_matches_original": true
+    },
+    {
+      "variant": "rope_cache",
+      "load": "load4_b4_l512_g64",
+      "step": 63,
+      "key": {
+        "shape": [
+          4,
+          16,
+          575,
+          96
+        ],
+        "stride": [
+          883200,
+          55200,
+          96,
+          1
+        ],
+        "contiguous": true,
+        "storage_offset": 0,
+        "dtype": "torch.float32",
+        "device": "cuda:0"
+      },
+      "value": {
+        "shape": [
+          4,
+          16,
+          575,
+          96
+        ],
+        "stride": [
+          883200,
+          55200,
+          96,
+          1
+        ],
+        "contiguous": true,
+        "storage_offset": 0,
+        "dtype": "torch.float32",
+        "device": "cuda:0"
+      },
+      "trace": "/Users/hualaiwu/Documents/progen2_contest/data/data/pair.IFfYRr/rope_cache/load4_b4_l512_g64/20261030T000041Z-exp-kv-rope-c7xlhr5b/decode-63.trace.json",
+      "original_result": "data/data/pair.IFfYRr/rope_cache/load4_b4_l512_g64/20261030T000041Z-exp-kv-rope-c7xlhr5b/result.json",
+      "original_sha256": "23a12667a8f46dfdd11489913961ab2a1cfc5a32ba709c41af2f6a5012a4f77e",
+      "geometry_matches_original": true
+    }
+  ],
+  "current_archive_sha256": "ead39ce86e9b8acbf73b5c4dcc14a33160484e6ad91d8e443084e07af0eb0f75",
+  "historical_kv_source_identical": {
+    "commits": [
+      "47214c661aa708e4f645cb4bf76458ac54b15def",
+      "b4d2a6c3bab76a367529613edf93c5e291b8b81e"
+    ],
+    "path": "submission/kv_static/kv_static_model/modeling_progen.py",
+    "sha256": "be0482823e89ae3cb331bd630098de2356388456ddfa74d818822472eb6fffcb"
+  }
+}
