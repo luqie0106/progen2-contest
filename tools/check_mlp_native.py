@@ -17,6 +17,39 @@ def rows(a=100,b=90,blocks=8):
 
 
 class Gates(unittest.TestCase):
+    def test_native_build_uses_host_cpp_and_does_not_hipify_vendor_headers(self):
+        sys.path.insert(0,str(ROOT))
+        from mlp_native.runtime import build_options
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)/'dtk';cache=Path(d)/'cache'
+            (root/'include/thrust').mkdir(parents=True)
+            vendor=root/'include/thrust/sentinel.h'
+            vendor.write_text('cudaError_t must_not_be_rewritten;\n')
+            before={str(p):p.read_bytes() for p in root.rglob('*') if p.is_file()}
+            options=build_options(ROOT/'mlp_native/native.cpp',root,cache)
+            self.assertEqual(options['extra_include_paths'],[])
+            self.assertTrue(options['with_cuda']) # Torch HIP stream/guard linkage.
+            self.assertEqual(Path(options['sources'][0]).suffix,'.cpp')
+            self.assertIn('-I'+str(root/'include'),options['extra_cflags'])
+            self.assertIn('-fno-fast-math',options['extra_cflags'])
+            self.assertNotIn('extra_cuda_cflags',options)
+            self.assertEqual(Path(options['sources'][0]).read_bytes(),(ROOT/'mlp_native/native.cpp').read_bytes())
+            try:
+                from torch.utils.hipify import hipify_python
+            except ImportError:
+                self.skipTest('Torch absent; option checks passed, hipify check needs Torch')
+            converted=hipify_python.hipify(project_directory=options['build_directory'],
+                output_directory=options['build_directory'],extra_files=options['sources'],
+                header_include_dirs=options['extra_include_paths'],is_pytorch_extension=True,
+                show_detailed=False,show_progress=False)
+            source=Path(converted[options['sources'][0]].hipified_path)
+            self.assertEqual(source.suffix,'.cpp')
+            self.assertIn('getCurrentHIPStream',source.read_text())
+            self.assertNotIn('c10::cuda::',source.read_text())
+            self.assertEqual(before,{str(p):p.read_bytes() for p in root.rglob('*') if p.is_file()})
+            from torch.utils.cpp_extension import _is_cuda_file
+            self.assertFalse(_is_cuda_file(str(source)))
+
     def test_launch_disables_tunable_before_import_without_mutating_parent(self):
         from mlp_native_environment import launch_environment
         import subprocess

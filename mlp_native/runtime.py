@@ -7,6 +7,26 @@ BASE = '8a0d526b5f7ce49a30736d05c841aee093e30c01'
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def build_options(source, root, cache):
+    # No device kernels live here. Use a host .cpp translation unit, linking
+    # Torch HIP for its current-stream/guard APIs. Never pass a vendor include
+    # tree to extra_include_paths: Torch 2.4 hipify recursively rewrites it.
+    flags=['-O3','-std=c++17','-fno-fast-math','-D__HIP_PLATFORM_AMD__=1',
+           '-DUSE_ROCM=1','-I'+str(root/'include')]
+    key=source.read_bytes()+repr((flags,str(root),'host-cpp-v2')).encode()
+    name='progen_mlp_native_'+hashlib.sha256(key).hexdigest()[:12]
+    build=cache/name
+    build.mkdir(parents=True,exist_ok=True)
+    staged=build/'native.cpp'
+    if not staged.exists() or staged.read_bytes()!=source.read_bytes():
+        staged.write_bytes(source.read_bytes())
+    library_dir=root/'lib'
+    return dict(name=name,sources=[str(staged)],build_directory=str(build),with_cuda=True,
+                extra_include_paths=[],extra_cflags=flags,
+                extra_ldflags=['-L'+str(library_dir),'-Wl,-rpath,'+str(library_dir),'-lrocblas','-ldl'],
+                verbose=True)
+
+
 def load_native():
     import torch
     from torch.utils.cpp_extension import load, ROCM_HOME
@@ -33,21 +53,8 @@ def load_native():
     if actual != types:
         raise RuntimeError('Missing or incompatible header declaration: rocblas_gemm_ex_get_solutions')
     source = ROOT/'mlp_native/native.cpp'
-    name = 'progen_mlp_native_'+hashlib.sha256(source.read_bytes()).hexdigest()[:12]
-    library_dir = root/'lib'
-    # Torch 2.4 hipify may emit a sibling file. Stage under the build cache so it
-    # cannot alter the checkout or generate untracked source beside native.cpp.
-    build = Path(os.environ.get('TORCH_EXTENSIONS_DIR',str(ROOT/'.cache/torch_extensions')))/name
-    build.mkdir(parents=True,exist_ok=True)
-    staged=build/'native.cu'
-    if not staged.exists() or staged.read_bytes()!=source.read_bytes():
-        staged.write_bytes(source.read_bytes())
-    return load(name=name, sources=[str(staged)], build_directory=str(build), with_cuda=True,
-                extra_cuda_cflags=['-O3','-std=c++17','-fno-fast-math'],
-                extra_include_paths=[str(root/'include')],
-                extra_cflags=['-O3','-std=c++17'],
-                extra_ldflags=['-L'+str(library_dir), '-Wl,-rpath,'+str(library_dir), '-lrocblas','-ldl'],
-                verbose=True)
+    cache=Path(os.environ.get('TORCH_EXTENSIONS_DIR',str(ROOT/'.cache/torch_extensions')))
+    return load(**build_options(source,root,cache))
 
 
 def make_linear(original, routes, native):
