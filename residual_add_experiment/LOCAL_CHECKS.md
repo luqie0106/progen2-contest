@@ -2,7 +2,7 @@
 
 - 日期：2026-11-01（Asia/Shanghai）。
 - Python：3.13.7；Torch：2.11.0+cpu；HIP：None。
-- `python residual_add_experiment/check_offline.py`：7项CPU工具测试通过。
+- `python residual_add_experiment/check_offline.py`：8项CPU工具测试通过。
 - `python -m py_compile`：common/kernel/run/review/check_offline通过。
 - capture/replay/review CLI帮助可用。
 - CPU-only环境执行capture：返回非零，result.json记录failed，未产生capture.pt，符合预期。
@@ -18,3 +18,10 @@
 用户回传 session.npzZDn 日志：live_reconstruction.bitwise_equal=true，1536元素零差异；replay在保存compiled.metadata时因vars不支持该容器类型而失败。此结果不能视为候选数值通过或性能成绩。读取器已补充namedtuple `_asdict()`、Mapping、dataclass和普通属性对象支持，CPU回归覆盖四种容器及不支持类型的明确拒绝，并以namedtuple贯穿产物保存流程。未改变Kernel、数值门或计时逻辑。
 
 runner源码变化会触发原有严格source_sha256检查，因此更新后应使用新目录重新capture和replay，保留旧失败目录；不修改旧manifest或绕过身份校验。
+
+
+## 嵌套target元数据修复
+
+用户回传 session.9Vr3mF 的replay日志：外层metadata已能读取，但内部GPUTarget对象在json.dumps时失败，仍未进入计时。元数据转换现递归处理dataclass、namedtuple、mapping、list/tuple及属性对象，保留bool/int等原始类型，拒绝不支持对象，不用default=str掩盖结构。新增嵌套GPUTarget贯穿metadata.json的CPU回归，8项测试通过。
+
+同时先记录局部数值结果，再记录编译产物；编译汇编先于metadata写入。故后续记录器失败仍可保留已完成的数值与汇编证据。数值和编译门仍均须通过才计时，Kernel未改动。仍需新目录采集，不能修改旧源码身份清单。

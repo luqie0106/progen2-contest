@@ -134,7 +134,24 @@ class Offline(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             self.assertTrue(artifacts(SimpleNamespace(metadata=md, asm=asm), Path(d))['passed'])
         with self.assertRaisesRegex(TypeError, 'Unsupported compiled metadata type'):
-            metadata_dict((1, 2))
+            metadata_dict(object())
+
+    def test_nested_gpu_target_serialization(self):
+        Target = make_dataclass('GPUTarget', [('backend', str), ('arch', str), ('warp_size', int)], frozen=True)
+        Metadata = namedtuple('KernelMetadata', ['target', 'enable_fp_fusion', 'allow_flush_denorm', 'reorder_instr', 'nested'])
+        target = Target('hip', 'gfx936', 64)
+        value = Metadata(target, False, False, 0, {'targets': [target], 'pair': (1, None)})
+        converted = metadata_dict(value)
+        self.assertEqual(converted['target'], {'backend': 'hip', 'arch': 'gfx936', 'warp_size': 64})
+        self.assertIs(converted['enable_fp_fusion'], False)
+        self.assertEqual(converted['nested']['targets'][0], converted['target'])
+        self.assertEqual(json.loads(json.dumps(converted, allow_nan=False)), converted)
+        asm = {'llir': '%t = fadd float %a, %m\n%y = fadd float %t, %x',
+               'amdgcn': 'v_add_f32 v0, v1, v2\nv_add_f32 v3, v0, v4'}
+        with tempfile.TemporaryDirectory() as d:
+            self.assertTrue(artifacts(SimpleNamespace(metadata=value, asm=asm), Path(d))['passed'])
+            saved = json.loads((Path(d) / 'compiled/metadata.json').read_text())
+            self.assertEqual(saved, converted)
 
     def test_review_rejects_failed_capture(self):
         with tempfile.TemporaryDirectory() as d:

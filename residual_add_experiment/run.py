@@ -75,30 +75,38 @@ def capture(args, torch, result):
 
 
 def metadata_dict(metadata):
-    """Triton builds expose dataclasses, namedtuples, mappings or attribute objects."""
+    """Convert metadata recursively, including a nested Triton GPUTarget."""
+    if metadata is None or isinstance(metadata, (str, bool, int, float)):
+        return metadata
     if dataclasses.is_dataclass(metadata):
-        return dataclasses.asdict(metadata)
+        return metadata_dict(dataclasses.asdict(metadata))
     if callable(getattr(metadata, '_asdict', None)):
-        return dict(metadata._asdict())
+        return metadata_dict(dict(metadata._asdict()))
     if isinstance(metadata, Mapping):
-        return dict(metadata)
+        if not all(isinstance(key, str) for key in metadata):
+            raise TypeError('Compiled metadata mapping requires string keys')
+        return {key: metadata_dict(value) for key, value in metadata.items()}
+    if isinstance(metadata, (list, tuple)):
+        return [metadata_dict(value) for value in metadata]
     if hasattr(metadata, '__dict__'):
-        return dict(vars(metadata))
+        return metadata_dict(dict(vars(metadata)))
     raise TypeError(f'Unsupported compiled metadata type: {type(metadata).__module__}.{type(metadata).__qualname__}')
 
 
 def artifacts(compiled, out):
     folder = out / 'compiled'
     folder.mkdir()
-    metadata = compiled.metadata
-    md = metadata_dict(metadata)
-    write(folder / 'metadata.json', md)
     assembly = {}
     for key, value in compiled.asm.items():
         if isinstance(value, (bytes, str)):
             raw = value.encode() if isinstance(value, str) else value
             (folder / ('kernel.' + key)).write_bytes(raw)
             assembly[key] = raw.decode(errors='replace')
+    metadata = compiled.metadata
+    md = metadata_dict(metadata)
+    if not isinstance(md, dict):
+        raise TypeError('Top-level compiled metadata must describe named fields')
+    write(folder / 'metadata.json', md)
     llvm, machine = assembly.get('llir', ''), assembly.get('amdgcn', '')
     # Conservative gate only: exact dependence and denorm mode still need human ISA review.
     relaxed = re.findall(r'\bfadd\s+(?:fast|reassoc|nnan|ninf|nsz|arcp|contract|afn)\b[^\n]*', llvm)
@@ -148,7 +156,6 @@ def replay(args, torch, result):
     with torch.inference_mode():
         expected = reference()
         y, compiled = launch(a, m, x)
-        result['artifact_gate'] = artifacts(compiled, args.out)
         result['numeric'] = {'live_anchor': compare(expected, data['y']), 'candidate': compare(y, expected),
                              'reference_repeat': compare(reference(), expected)}
         # Cancellation, denormals, signed zeros, overflow, infinities and NaN payloads.
@@ -161,6 +168,7 @@ def replay(args, torch, result):
         for i, operands in enumerate(fixtures):
             r = (operands[0] + operands[1]) + operands[2]
             result['numeric'][f'edge_{i}'] = compare(launch(*operands)[0], r)
+        result['artifact_gate'] = artifacts(compiled, args.out)
         if not result['artifact_gate']['passed'] or not all(v['bitwise_equal'] for v in result['numeric'].values()):
             raise RuntimeError('Numeric/artifact gate failed; stop before timing')
         for fn in (reference, candidate):
