@@ -36,7 +36,7 @@
 | 新分支 | `feat/hip-graph-decode`（tracking `origin/feat/hip-graph-decode`） |
 | v1 基点（当时 integration HEAD） | `40c8d8c` — "Record original Baseline versus FP32 integration ABBA results" |
 | v2 基点（2026-11-01 核对的 integration 实际 HEAD） | **`6587f9b`** — Revert "Document native MLP session review with original JSON and logs" |
-| 当前 HEAD | `1a96396`（合并 `168999d` + 报告/脚本提交 `ffd6523`/`1a96396`，已推送） |
+| 当前 HEAD | 合并 `168999d` + 后续报告/脚本提交；具体哈希以 `git rev-parse origin/feat/hip-graph-decode` 为准 |
 | 相对旧基点新增的 integration 关键提交 | `11e27f8`（grouped QKV 合并）、`677a2d8`（Q/K Joint RoPE 合并）、`8a0d526`/`bf92288`/`b717e71`/`91f387a`/`6587f9b`（证据归档与文档） |
 | main / integration / MLP / 队友分支 | **均未修改**（只在本地分支合并、只读 `git show` 核对其内容） |
 | Worktree | 本地未使用；服务器 Phase 2A 使用 `git worktree add --detach`，避免切换主工作区分支 |

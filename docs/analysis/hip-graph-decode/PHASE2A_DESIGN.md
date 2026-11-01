@@ -2,7 +2,7 @@
 
 日期：2026-11-01
 分支：`feat/hip-graph-decode`（已合入 `integration/fp32-optimized@6587f9b`，合并提交 `168999d`；
-当前 HEAD `1a96396`，已推送）
+当前 HEAD 以 `git rev-parse origin/feat/hip-graph-decode` 为准）
 状态：**设计已定稿，实验未运行**；所有数字以 DCU 实测 `result.json` 为准。
 
 ---
