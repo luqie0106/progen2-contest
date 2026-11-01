@@ -6,7 +6,7 @@
 
 ## 0. 定位与前置结论（不变）
 
-- Phase 2A v3 真实 DCU 复测已执行，**最终判定 = `PHASE2A_V3_STOP`**（唯一失败项 N2 数值等价包络，根因 `fc_out` 非确定 GEMM），见 `PHASE2A_DCU_ACCEPTANCE.md`。
+- Phase 2A v3 真实 DCU 复测已执行，**最终判定 = `PHASE2A_V3_STOP`**（唯一失败项 N2 数值等价包络；**当前诊断解释**为 `fc_out` 非确定 GEMM，尚未独立排除其他误差来源），见 `PHASE2A_DCU_ACCEPTANCE.md`。
 - 命令包定位为**修订候选的独立复测**，不忽略原 v3 STOP，也不把 v3 重宣布为"尚未测试"。
 
 ## 1. 问题 1（复测代码身份不一致）—— 已修
@@ -36,14 +36,14 @@ lcr 指出：命令包要求 `2fdf58c`，而静态审计 A1 表仍写 `e927194` 
 
 命令包 §5 新增**四态最终验收规则**：
 
-| 条件 | 独立审计结论 |
-|---|---|
-| 所有性能/数值/生命周期门槛通过，且 P5 strict 证据完整 | `PROCEED_TO_27_LAYER` |
-| 任一正式门槛失败（含 N2） | `STOP` |
-| 门槛通过但仅靠 P5 fallback（`weak_runtime_api_unobserved`） | `INCONCLUSIVE` |
-| 原始数据缺失 / 身份与脚本 SHA256 不符 / 独立复算缺失或不一致 | `UNVERIFIED` |
+| 优先级 | 条件 | 独立审计结论 |
+|---|---|---|
+| 1（最高） | 身份不一致 / 关键证据缺失 / 无法独立复算 | `UNVERIFIED` |
+| 2 | 证据有效，且至少一个正式门槛失败（含 N2） | `STOP` |
+| 3 | 已验证门槛全部通过，但 P5 严格证据不足（仅靠 fallback） | `INCONCLUSIVE` |
+| 4（最低） | 所有正式门槛 + P5 strict 证据完整通过 | `PROCEED_TO_INTERLEAVED_PROTOTYPE` |
 
-（静态审计 `PHASE2A_STATIC_AUDIT.md` §6-问题3 已单列过 P5 fallback 与任务书"证据不足不得 PASS"的冲突，本次命令包以四态规则将其落地为判定口径。）
+（静态审计 `PHASE2A_STATIC_AUDIT.md` §6-问题3 已单列过 P5 fallback 与任务书"证据不足不得 PASS"的冲突，本次命令包以四态规则将其落地为判定口径。**第 2 轮后按 lcr 意见追加**：判定按优先级命中即停，并分别记录 `run_status`/`gate_results`/`final_decision`；晋级标签统一为 `PROCEED_TO_INTERLEAVED_PROTOTYPE`，脚本自报的 `PROCEED_TO_27_LAYER` 是任务书原标签、仅作"可晋级集成验证"信号，不直接批准 27 层/Phase 2B。详见命令包 §5 与 `PHASE2A_LCR_R3_RESPONSE.md`。）
 
 ## 5. 待 lcr 给口径（未实施、未重跑）
 

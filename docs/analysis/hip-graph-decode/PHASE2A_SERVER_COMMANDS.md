@@ -1,12 +1,13 @@
 # Phase 2A 修订候选 —— 服务器独立复测命令包（单行逐条粘贴）
 
 > **定位（前置结论，不可忽略）**：Phase 2A v3 的真实 DCU 复测已经执行，**最终判定 = `PHASE2A_V3_STOP`**，
-> 唯一失败项是 N2 数值等价包络（根因 `fc_out` 非确定 GEMM），详见 `PHASE2A_DCU_ACCEPTANCE.md`。
+> 唯一失败项是 N2 数值等价包络（**当前诊断解释**为 `fc_out` 非确定 GEMM，尚未独立排除其他误差来源；详见 `PHASE2A_DCU_ACCEPTANCE.md`）。
 > 本命令包用于对**修订候选**做新一轮独立复测，**不是**把 v3 当作"尚未测试"再宣布一次。
 >
 > - 若候选包含**新的 N2 统计门槛**（如 v4-R1 非劣效检验），必须**单独标注版本（v4）**，不能用新门槛追认旧 v3 PASS，
 >   且 `tools/validate_phase2a_v3.py` 需相应升级，否则独立复算无效。
-> - 即使全部门槛通过，也只代表**单层 MLP** 的 HIP Graph 候选可晋级 27 层完整模型验证，不代表完整 ProGen2 推理已获端到端收益；
+> - 即使全部门槛通过，也只代表**单层 MLP** 的 HIP Graph 候选可晋级**交错原型**验证（`PROCEED_TO_INTERLEAVED_PROTOTYPE`），
+>   **不是**直接批准完整 27 层集成或 Phase 2B，也不代表完整 ProGen2 推理已获端到端收益；
 >   当前计时反映连续调用吞吐，不能直接外推真实 generate 的端到端延迟。
 
 ## 0. 约定
@@ -14,7 +15,7 @@
 - 每条命令**单行粘贴**，不要带 `root@...` 提示符；卡在 `>` 续行按 `Ctrl+C`。
 - 主工作区在队友分支，**绝不 `git switch`**；只在独立 worktree 里跑。
 - 输出目录用 **`mktemp -d`** 生成（排他、不会时间戳碰撞复用），**一次运行全程固定**该目录，严禁用 `ls -dt | head -1` 自动挑目录。
-- Python 与 `tee` 的退出码分开记录：管道后用 `${PIPESTATUS[0]}` 取 Python 退出码（`$?` 会取到 `tee` 的）。
+- Python 与 `tee` 的退出码分开记录：管道结束后**立即** `PIPE_RC=("${PIPESTATUS[@]}")` 原子捕获（中间不得插任何命令），再读 `${PIPE_RC[0]}`（Python）与 `${PIPE_RC[1]}`（tee）；`$?` 会取到 `tee` 的。
 - 每条命令把**输出原样贴回**（含退出码行）。
 
 ---
@@ -48,7 +49,13 @@ ls -ld /root/hipgraph-phase2a 2>&1; git -C /root/hipgraph-phase2a rev-parse HEAD
 git -C /root/hipgraph-phase2a status --short --branch 2>&1 | head -40
 ```
 
-（**若 worktree 有未提交改动，不得直接 `checkout --detach`**：先 `git -C /root/hipgraph-phase2a status` 确认干净，或新建一个干净 worktree，再继续。）
+**工作区清洁 gate（强制退出）**：`checkout --detach` 前必须执行下面这条——不干净就 `exit 1`，不得继续：
+
+```bash
+[ -z "$(git -C /root/hipgraph-phase2a status --porcelain)" ] && echo "WORKTREE_CLEAN" || { echo "WORKTREE_DIRTY: 存在未提交改动，禁止 checkout --detach（先清理或新建干净 worktree）"; exit 1; }
+```
+
+预期输出 `WORKTREE_CLEAN` 才继续；若输出 `WORKTREE_DIRTY` 且退出码 1，**停下贴回，禁止 checkout**。
 
 ```bash
 git -C /root/hipgraph-phase2a fetch origin feat/hip-graph-decode && git -C /root/hipgraph-phase2a checkout --detach 406a4a020e14920d1075d5291cb3f8335f89c943 && git -C /root/hipgraph-phase2a rev-parse HEAD
@@ -95,13 +102,15 @@ echo "CHECK_EXIT=$?"
 下面**一条命令**在同一 shell 里完成全部关键步骤（避免跨行/跨粘贴变量丢失），直接整行复制粘贴：
 
 ```bash
-set -o pipefail; OUT=$(mktemp -d /root/hip-graph-phase2a-audit-XXXXXX); echo "OUT_DIR=$OUT"; cd /root/hipgraph-phase2a && python -u tools/phase2a_mlp_graph_bench.py --model-dir /public/home/xdzs2026_b0651/progen2-contest/progen2/checkpoints/progen2-medium --output-root "$OUT" --batches 1,8 2>&1 | tee "$OUT/run.log"; echo "RUN_EXIT=${PIPESTATUS[0]}"; echo "OUT_DIR=$OUT"; sha256sum "$OUT/result.json" "$OUT/run.log"; echo "----EVIDENCE----"; sed -n '/BEGIN_PHASE2A_EVIDENCE/,/END_PHASE2A_EVIDENCE/p' "$OUT/run.log"
+set -o pipefail; OUT=$(mktemp -d /root/hip-graph-phase2a-audit-XXXXXX); echo "OUT_DIR=$OUT"; cd /root/hipgraph-phase2a && python -u tools/phase2a_mlp_graph_bench.py --model-dir /public/home/xdzs2026_b0651/progen2-contest/progen2/checkpoints/progen2-medium --output-root "$OUT" --batches 1,8 2>&1 | tee "$OUT/run.log"; PIPE_RC=("${PIPESTATUS[@]}"); echo "RUN_EXIT=${PIPE_RC[0]} TEE_EXIT=${PIPE_RC[1]}"; echo "OUT_DIR=$OUT"; sha256sum "$OUT/result.json" "$OUT/run.log"; echo "----EVIDENCE----"; sed -n '/BEGIN_PHASE2A_EVIDENCE/,/END_PHASE2A_EVIDENCE/p' "$OUT/run.log"
 ```
 
 预期：`RUN_EXIT=0`；`OUT_DIR=/root/hip-graph-phase2a-audit-XXXXXX`；随后两行 sha256；再 `----EVIDENCE----` 后是证据块 JSON。
 **若 `RUN_EXIT` 非 0，把 `run.log` 尾部 60 行也贴回。**
 
-> `RUN_EXIT=${PIPESTATUS[0]}` 取的是 **Python 脚本**的退出码；写 `RUN_EXIT=$?` 会取到 `tee` 的退出码，把 Python 崩溃误判为成功。
+> - `PIPE_RC=("${PIPESTATUS[@]}")` 必须在管道结束后**立即**执行（中间不能插任何命令，含 `echo`），否则 PIPESTATUS 会被覆盖。
+> - `${PIPE_RC[0]}` = Python 退出码、`${PIPE_RC[1]}` = tee 退出码。写 `RUN_EXIT=$?` 会取到 `tee` 的退出码，把 Python 崩溃误判为成功。
+> - **不要加 `set -e`**：加了会在 Python 失败时于采集退出码之前就退出 shell。本命令只用 `set -o pipefail`，管道失败不会中断后续采集。
 
 ---
 
@@ -138,7 +147,7 @@ python -c "import torch,sys; print(torch.__version__, torch.version.hip, torch.c
 ```
 
 ```bash
-cd /root/hipgraph-phase2a && python tools/validate_phase2a_v3.py "$OUT/result.json" --verbose 2>&1 | tee "$OUT/validator.log"; echo "VALIDATE_EXIT=${PIPESTATUS[0]}"
+cd /root/hipgraph-phase2a && python tools/validate_phase2a_v3.py "$OUT/result.json" --verbose 2>&1 | tee "$OUT/validator.log"; PIPE_RC=("${PIPESTATUS[@]}"); echo "VALIDATE_EXIT=${PIPE_RC[0]} TEE_EXIT=${PIPE_RC[1]}"
 ```
 
 ```bash
@@ -148,24 +157,32 @@ echo "----RESULT_JSON----"; cat "$OUT/result.json"
 > **贴回清单（缺一不可）**：
 > 1. §1 全部命令输出（worktree list、HEAD、merge-base、sha256、设备名、worktree 干净状态）。
 > 2. §2 的 `--check` 全量输出 + `CHECK_EXIT`（须为 0）。
-> 3. §3 的 `OUT_DIR`、`RUN_EXIT`（须为 0）、两行 sha256、证据块。
-> 4. §4 的 `git_status.txt` / `git_head.txt` / `git_merge_base.txt` / `git_log_1.txt` / `script_sha256.txt` / `env.txt` / `validator.log` + `VALIDATE_EXIT`。
+> 3. §3 的 `OUT_DIR`、`RUN_EXIT`（须为 0）、`TEE_EXIT`（须为 0）、两行 sha256、证据块。
+> 4. §4 的 `git_status.txt` / `git_head.txt` / `git_merge_base.txt` / `git_log_1.txt` / `script_sha256.txt` / `env.txt` / `validator.log` + `VALIDATE_EXIT`（`TEE_EXIT` 须为 0）。
 > 5. **§4 的 `result.json` 完整内容**（独立复算需要 `timing` 原始轮次，证据块里没有，必须贴全量 JSON）。
 
 ---
 
-## 5. 最终验收规则（四态，审计员执行，不自动判定）
+## 5. 最终验收规则（审计员执行，不自动判定；四态 + 优先级）
 
-拿到上面全部证据后，按以下**四态**给最终判定：
+按**优先级从高到低**判定，一旦命中即停，避免"证据不完整"掩盖"已观察到的失败"：
 
-| 条件 | 独立审计结论 |
-|---|---|
-| 所有性能/数值/生命周期门槛通过，**且 P5 strict 证据完整**（观测到 `hipGraphLaunch==calls`） | `PROCEED_TO_27_LAYER` |
-| 任一正式门槛失败（含 N2） | `STOP` |
-| 门槛本身通过但**仅靠 P5 fallback**（`weak_runtime_api_unobserved`） | `INCONCLUSIVE` |
-| 原始数据缺失 / 运行身份与脚本 SHA256 不符 / 独立复算缺失或不一致 | `UNVERIFIED` |
+| 优先级 | 条件 | 独立审计结论 |
+|---|---|---|
+| 1（最高） | 身份不一致 / 关键证据缺失 / 无法独立复算 | `UNVERIFIED` |
+| 2 | 证据有效，且至少一个正式门槛失败（含 N2） | `STOP` |
+| 3 | 已验证门槛全部通过，但 P5 严格证据不足（仅靠 fallback） | `INCONCLUSIVE` |
+| 4（最低） | 所有正式门槛 + P5 strict 证据完整通过 | `PROCEED_TO_INTERLEAVED_PROTOTYPE` |
 
+> - **分别记录三栏**：`run_status`（运行是否完整/干净）、`gate_results`（逐 gate 原始结果）、`final_decision`（按上述优先级得出）。
+>   即使 `final_decision=UNVERIFIED`，也要如实保留 `gate_results` 里已观察到的失败项，不得抹掉。
 > - 不能只依据脚本自报 PASS 判定；必须以 `tools/validate_phase2a_v3.py` 的独立复算为准（`VALIDATE_EXIT=0` 且输出 `VALIDATOR_MATCH`）。
 > - 独立复算器只覆盖**已存在的 v3 门槛**；若候选引入新 N2 统计门槛（如 v4-R1），必须单独标版本并升级复算器，否则判定无效。
 > - v3 的 STOP（N2 失败）在 v3 规则下成立，任何修订候选复测不取消该结论。
-> - 即便 PASS，也只代表单层 MLP 候选可晋级 27 层验证；端到端收益需在 27 层集成后另行验证。
+
+**晋级标签口径（统一为 `PROCEED_TO_INTERLEAVED_PROTOTYPE`）**：
+
+- 脚本/复算器自报的 `PROCEED_TO_27_LAYER` 是**任务书原标签**（含义＝"单层 MLP 候选通过、可晋级集成验证"），不作最终结论使用。
+- 审计最终判定**统一映射为 `PROCEED_TO_INTERLEAVED_PROTOTYPE`**，二者不得混用。
+- `PROCEED_TO_INTERLEAVED_PROTOTYPE` 指：把通过的单层 Graph 候选接入真实推理路径的**交错原型**（先验证端到端收益），
+  **不是**直接批准完整 27 层集成，也**不进入 Phase 2B**；其层数、范围、是否允许 Graph capture 在进入该阶段前由审计方/任务书另行冻结，Phase 2A 不代定义。
