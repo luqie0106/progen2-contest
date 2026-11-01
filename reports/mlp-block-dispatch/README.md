@@ -2,6 +2,8 @@
 
 最新状态：`20261101-173124@3c7075a`真实DCU诊断已完成，原离线检查通过。12个decode完整block案例改善3.09%～3.39%；M32 prefill回退0.007%～0.064%，未出现旧约20%回退。判为局部性能候选；完整候选Token、正式Gate2、完整Benchmark仍NOT_RUN。详见[实测审查](20261101-173124/REVIEW.md)。下文初始未测描述保留实现建立时的历史边界。
 
+完整Token验收工具及执行步骤见 [TOKEN_ACCEPTANCE.md](TOKEN_ACCEPTANCE.md)。仅新增验收工具，计算候选未变；尚待服务器运行回传，当前Token判定INCONCLUSIVE。
+
 2026-11-01。实现与本地结构验证完成；真实 DCU 数值、路由、性能均 **NOT_RUN**。
 完整候选 Token、正式 Gate2、完整 Benchmark/ABBA、Profiler 均 **NOT_RUN**。
 本轮不运行对 baseline 的完整对比，按用户安排留到明天。
