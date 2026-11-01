@@ -1,0 +1,74 @@
+# Block-local MLP dispatch — 实现与独立诊断
+
+2026-11-01。实现与本地结构验证完成；真实 DCU 数值、路由、性能均 **NOT_RUN**。
+完整候选 Token、正式 Gate2、完整 Benchmark/ABBA、Profiler 均 **NOT_RUN**。
+本轮不运行对 baseline 的完整对比，按用户安排留到明天。
+
+## 身份与范围
+
+- 独立分支 `feat/mlp-block-dispatch`，从 routing 审查 `bb0d884` 创建。
+- A=`qk_joint_rope`；B=同一模型加 block 分派、decode 仍走原 ATen Linear；C=相同分派、decode 走 native。
+- grouped QKV、Q/K joint RoPE 已在起点历史内；不在本轮重新合并特性。joint RoPE 既有正向会话记录不能作为新 MLP 候选的验收。
+- 新作品入口 `mlp_block_dispatch` 继承 joint-QK；旧作品、原 installer/native.cpp、baseline/public_test/Benchmark/Profiler 不修改。
+- 保留固定 M=1/4/8 的六个 solution，不再搜索。没有新增 C++ kernel、融合、预分配或 Graph。
+
+## 最终调用路径
+
+在安装阶段检查真实 block/MLP forward 与仓库上游 AST 一致，然后仅替换 block 内的既有 MLP 调用语句。
+forward 签名、LayerNorm、Attention、residual、cache/attention 返回逻辑均保留。
+
+- Prefill：`block.forward → 原 mlp → 原 Linear/act/Linear/dropout`。`layer_past is None` 时只做一次短路分支，不进新的 Python helper/外层 wrapper，不替换 MLP/Linear，也不执行 decode 布局检查。
+- Decode：真实非空 layer_past + `[B,1,1536]` + B=1/4/8、同设备 FP32 连续 LN 输出时，直接调用安装时绑定的 `fc_in.plan.forward → 原 act → fc_out.plan.forward → 原 dropout`。
+- 未支持的 decode、空 past、cached chunk、dtype/device/layout 不匹配：原 MLP 路径。此分派是明确设计的支持边界；native 执行异常直接传播，绝不捕获后重跑 ATen。
+- 无 ContextVar、signature.bind、逐 Linear wrapper、route helper、Counter。保留 native.forward 的 validate、M map、execute.validate，以及原 allocation/bias/stream 行为。这不是之前已经回退的 C_run 替换。
+- 阶段选择位于 block 的实际 MLP 调用处，复用当前层 layer_past，不在每个 Linear 重复识别阶段。不修改共享状态，不切换 MLP.forward，不影响后续请求。
+
+Prefill 仍有一条 block 内分支，不能称零开销。M32 fallback 的历史损失与 decode 包装损失分别重测，不预设相同根因或已同时消失。
+原模块对象保留，但 native decode 绕过 MLP/Linear Module.__call__，所以这些对象的 forward hook 不会观察 native 调用；本轮不修改模块归属规则，也不采集 Profiler。
+只支持安装时的 eval/inference 模型与固定参数；安装后替换参数/激活、训练、编译组合与任意外部模块 hooks 不在本实验契约内。
+
+## 硬件诊断设计
+
+`tools/run_mlp_block_dispatch.py` 在真实 joint-QK 模型四负载各生成两步，保存全27层输入元数据、0/13/26层的24个真实 block 输入及 past/kwargs。捕获输入为控制路径，不是候选完整 Token 验收。
+CPU/GPU恢复保留 shape/stride，独立 backing storage、offset可能不同；不声称原始存储别名重放。保存模型源码/配置/资产哈希和运行环境。
+
+A/B/C 使用共享参数、同一输入，安装54个 native plan，不创建重复的多组 handle。计时外检查原 Linear 和预绑定入口；入口观察不等于 rocBLAS kernel trace。
+所有24案例、两种 scope、三组局部数值和返回树检查先全部通过，再做计时：
+
+1. `block`：真实完整 block，含 LayerNorm/Attention、阶段分派、MLP、residual、返回 KV；直接评价新分派整体成本。
+2. `mlp_bound`：统一的实际 LN 输出，仅调用原 MLP 或预绑定 MLP；decode 路径选择在计时外。它隔离执行体，是不含阶段选择成本的诊断，不能当作生产 block 成绩。
+
+每组8次预热；12个随机正反 block，每 leg16调用。墙钟含同步/输出生命周期；host_enqueue 不是纯CPU时间。保留3456条leg与原始统计，不删离群值。
+prefill/decode 分开报告，每个M与层分别看 A→B、B→C、A→C 的配对均值与95% block bootstrap CI。两个scope不能相加或作严格成本拆分。
+本流程为新候选局部诊断，不是正式晋级 Gate2。若有稳定净收益，后续另做新完整Token、正式24场景Gate2，再决定完整ABBA；不继承旧候选通过记录。
+
+## 本地验证
+
+`python3 tools/check_mlp_block_dispatch.py` 执行从真实上游提取的 MLP/block forward 与改写后的 block，使用假的算子验证路径和返回契约，不生成模拟性能数值。
+覆盖：M32 prefill、S1 prefill、空past、M1/4/8 decode、cached chunk、unsupported batch/layout/dtype、位置/关键字参数、cache返回、dropout顺序、原模块身份、连续decode→prefill、源码漂移/重复安装拒绝、native异常传播。
+本机无Torch/HIP；这些检查不能代表DCU数值或性能验收。
+
+## 服务器交付
+
+用户已授权提交并推送本分支；服务器执行前须成功拉取并确认提交身份。今天不要求执行完整 baseline 对比。禁止 reset/stash/强制覆盖处理切分支或pull失败。
+
+```bash
+cd /root/progen2-contest
+git status
+git branch --show-current
+git fetch origin feat/mlp-block-dispatch
+git switch feat/mlp-block-dispatch
+git pull --ff-only origin feat/mlp-block-dispatch
+git status
+git log -1 --format='%H %s'
+ls -lh mlp_block_dispatch/core.py mlp_block_dispatch/solution.py tools/run_mlp_block_dispatch.py tools/check_mlp_block_dispatch.py tools/review_mlp_block_dispatch.py
+python tools/check_mlp_block_dispatch.py
+git diff --check
+RUN="results/mlp-block-dispatch/$(date +%Y%m%d-%H%M%S)"
+python tools/run_mlp_block_dispatch.py --out "$RUN"
+python tools/review_mlp_block_dispatch.py "$RUN"
+cat "$RUN/status.json"
+tar -czf "${RUN}.raw-results.tar.gz" "$RUN"
+```
+
+失败保留本轮目录，修复后新建目录；不选latest、不自动重试。离线检查只复算该精确目录的哈希、覆盖、数值标志、随机反序排列与统计；不是重新执行张量数值检查。
