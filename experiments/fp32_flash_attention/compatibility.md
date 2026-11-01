@@ -1,3 +1,5 @@
+> Current numerical status: **NUMERICAL_FAILURE**. The tested B1/L32 prefill compiled/executed on gfx936, but case10 failed the frozen elementwise criterion. Decode and the rest of the suite remain untested. See [NUMERICAL_FAILURE.md](NUMERICAL_FAILURE.md); earlier compatibility checkpoints follow unchanged.
+
 > Latest stage: [STAGE1_COMPLETE.md](STAGE1_COMPLETE.md). Two target layout probes completed with identical31-record layouts; compatibility stage is complete. Standalone prototype and frozen185-case numerical handoff are prepared, but target prototype compilation/correctness/performance remain untested. Overall verdict INCOMPLETE.
 
 > Update after server source return: see [STAGE1_REVIEW.md](STAGE1_REVIEW.md) and `source_review.json` for current findings. The initial source-collection checkpoint follows below. Runtime layout validation is still pending.

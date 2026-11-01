@@ -1,3 +1,11 @@
+# Current experiment verdict: NUMERICAL_FAILURE
+
+The first target correctness run stopped at case10: B1/H16/Q32/K32/D96, unmasked, large_logits. Nine cases passed, one failed the frozen per-element bound, and175 were not run. The failing output at [0,10,14,16] differs by7.742643356323242e-5 against an allowed7.662992477416992e-5. RMS/finite/layout/input/bitwise-repeat checks passed, but they do not override the elementwise failure. No timing or model integration was performed.
+
+See [NUMERICAL_FAILURE.md](NUMERICAL_FAILURE.md) for the complete current report, and `numerical_failure_review.json`/`review_numerical_failure.py` for independent saved-tensor verification and explicitly limited FP64 diagnostics. Prototype and thresholds remain unchanged at source commit ded495f. The cause is not conclusively isolated; testing, tuning and performance work stop at this numerical gate. All earlier artifacts and reports are retained.
+
+## Historical checkpoints retained below
+
 > Latest stage: [STAGE1_COMPLETE.md](STAGE1_COMPLETE.md). Two target layout probes completed with identical31-record layouts; compatibility stage is complete. Standalone prototype and frozen185-case numerical handoff are prepared, but target prototype compilation/correctness/performance remain untested. Overall verdict INCOMPLETE.
 
 > Latest: [LAYOUT_ATTEMPT_1.md](LAYOUT_ATTEMPT_1.md). The first layout run stopped before Torch import on an unnecessary kfd/fuser prerequisite. The corrected probe uses standard-library proc-fd inspection; no target layouts or new-kernel results are available yet.

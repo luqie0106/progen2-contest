@@ -1,0 +1,155 @@
+{
+  "verdict": "NUMERICAL_FAILURE",
+  "archive_sha256": "43657ccd0ff63a4e450a4ad1330faf8b14dae8f9d2906c4b8120936e3fa7e0f6",
+  "archive_files": 16,
+  "source_hashes": {
+    "run_correctness.py": "748c7d7491552984465a0b61ef28b6205c45eb3b9f99db4db76d4e87503f21cc",
+    "fp32_forward.py": "25ac73276eea3b8fa1a8bb7ca8d44be99447274977b206b058a4d9c4931bcad4",
+    "probe_layout.py": "ec6430f3c2b3a80c04ee568013d4fdfd8c71a06babfe057516179683b6115df6",
+    "NUMERICAL_PROTOCOL.md": "8400467c49c89e6b5a977d52120b3e85e842334fea4fdad854d379cb625a2aec"
+  },
+  "identity": {
+    "experiment_commit": "ded495fcb81f0b2ed3bcf38da7f6fd8f9e83559a",
+    "branch": "feat/fp32-flash-attention",
+    "integration_ref": "8a0d526b5f7ce49a30736d05c841aee093e30c01",
+    "files": {
+      "run_correctness.py": "748c7d7491552984465a0b61ef28b6205c45eb3b9f99db4db76d4e87503f21cc",
+      "fp32_forward.py": "25ac73276eea3b8fa1a8bb7ca8d44be99447274977b206b058a4d9c4931bcad4",
+      "probe_layout.py": "ec6430f3c2b3a80c04ee568013d4fdfd8c71a06babfe057516179683b6115df6",
+      "NUMERICAL_PROTOCOL.md": "8400467c49c89e6b5a977d52120b3e85e842334fea4fdad854d379cb625a2aec"
+    },
+    "scope": "Unpushed independent operator correctness prototype; no integration or timing"
+  },
+  "completed_cases": 9,
+  "recorded_cases": 10,
+  "planned_cases": 185,
+  "timing_run": false,
+  "remaining_unexecuted": 175,
+  "all_saved_outputs_finite": true,
+  "repeat_bitwise_equal": true,
+  "max_tolerance_ratio": 1.0103942264253793,
+  "rms_error": 2.3486981732473786e-06,
+  "max_relative_error_floor_1e_3": 0.012769372102240118,
+  "worst_relative_index": [
+    0,
+    11,
+    23,
+    65
+  ],
+  "worst_relative_reference": -0.0017829833086580038,
+  "worst_relative_candidate": -0.0017602157313376665,
+  "violating_element_count": 1,
+  "violations": [
+    {
+      "index": [
+        0,
+        10,
+        14,
+        16
+      ],
+      "output": -0.5325210690498352,
+      "reference": -0.5325984954833984,
+      "error": 7.742643356323242e-05,
+      "bound": 7.662992477416992e-05,
+      "ratio": 1.0103942264253793
+    }
+  ],
+  "passing_case_max_abs": 5.4001808166503906e-05,
+  "diagnostic_models": [
+    {
+      "model": "FP64 unscaled dot * exact observed scale, softmax/PV",
+      "residuals": {
+        "reference": {
+          "max_abs": 3.495900785144279e-05,
+          "rms": 1.4984788045019031e-06
+        },
+        "candidate": {
+          "max_abs": 5.088364543928692e-05,
+          "rms": 1.626329130418613e-06
+        }
+      },
+      "worst_row": {
+        "index": [
+          0,
+          10,
+          14,
+          16
+        ],
+        "diagnostic_output": -0.532570381656694,
+        "reference_error": 2.8113826704423417e-05,
+        "candidate_error": 4.9312606858809005e-05,
+        "top_probabilities": [
+          {
+            "key": 1,
+            "score": 148.2568998610273,
+            "probability": 0.5290792057801254
+          },
+          {
+            "key": 21,
+            "score": 148.14045162774076,
+            "probability": 0.47092079421966754
+          },
+          {
+            "key": 24,
+            "score": 119.68786009672377,
+            "probability": 2.0708296284194841e-13
+          },
+          {
+            "key": 29,
+            "score": 96.76177410879615,
+            "probability": 2.2880827862685854e-23
+          }
+        ],
+        "leading_score_gap": 0.11644823328654752
+      }
+    },
+    {
+      "model": "FP32-scaled-operands then FP64 dot/softmax/PV",
+      "residuals": {
+        "reference": {
+          "max_abs": 3.546592504810597e-05,
+          "rms": 1.4628180149566057e-06
+        },
+        "candidate": {
+          "max_abs": 5.0274846931736006e-05,
+          "rms": 1.6119343174511408e-06
+        }
+      },
+      "worst_row": {
+        "index": [
+          0,
+          10,
+          14,
+          16
+        ],
+        "diagnostic_output": -0.5325685487524505,
+        "reference_error": 2.9946730947916222e-05,
+        "candidate_error": 4.74797026153162e-05,
+        "top_probabilities": [
+          {
+            "key": 1,
+            "score": 148.25688957595665,
+            "probability": 0.529078845059284
+          },
+          {
+            "key": 21,
+            "score": 148.14044279045038,
+            "probability": 0.4709211549405089
+          },
+          {
+            "key": 24,
+            "score": 119.68784887877136,
+            "probability": 2.0708262847118838e-13
+          },
+          {
+            "key": 29,
+            "score": 96.76176798646348,
+            "probability": 2.2880907509794058e-23
+          }
+        ],
+        "leading_score_gap": 0.11644678550626963
+      }
+    }
+  ],
+  "limitation": "Diagnostic FP64 models are not replacement acceptance references and do not establish vendor native arithmetic or kernel instruction order."
+}
