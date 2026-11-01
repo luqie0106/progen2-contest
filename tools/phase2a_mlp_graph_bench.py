@@ -103,14 +103,17 @@ GROUPS = ("G0_eager", "G1_eager_copy", "G2_graph_copy", "G3_graph_no_update")
 P1_B1_HOST_RATIO = 0.90      # G2 <= 0.90 * G0 host per call at B1
 P2_B8_HOST_RATIO = 0.95      # G2 <= 0.95 * G0 host per call at B8
 P3_REPLAY_RATIO = 0.60       # G3 <= 0.60 * G0 host per call at B1
-P4_DEVICE_RATIO = 1.10       # report-only: G2/G0 device activity ratio (v2)
-P4_NET_B1_RATIO = 0.90       # v2: G2 <= 0.90 * G0 sync wall at B1
-P4_NET_B8_RATIO = 0.95       # v2: G2 <= 0.95 * G0 sync wall at B8
-P5_KERNEL_MAX_PER_CALL = 3   # v2: graph replay must not reproduce the eager launch set
-P5_G3_SYNC_RATIO = 0.80      # v2: replay-only sync wall < 0.80 * eager
-N2_REL_ERROR_FLOOR = 1e-5    # v2: relative-error tolerance floor
+P4_DEVICE_RATIO = 1.10       # report-only: G2/G0 device activity ratio (v2/v3)
+P4_NET_B1_RATIO = 0.90       # v2+: G2 <= 0.90 * G0 sync wall at B1
+P4_NET_B8_RATIO = 0.95       # v2+: G2 <= 0.95 * G0 sync wall at B8
+P5_KERNEL_MAX_PER_CALL = 3   # v2+: graph replay must not reproduce the eager launch set
+P5_G3_SYNC_B1_RATIO = 0.80   # v3: replay-only sync wall < 0.80 * eager at B1
+P5_G3_SYNC_B8_RATIO = 0.90   # v3: replay-only sync wall < 0.90 * eager at B8
+N2_REL_ERROR_FLOOR = 1e-5    # v2+: relative-error tolerance floor
+N2_NEARZERO_ABS_FLOOR = 1e-6  # v3: near-zero absolute-error tolerance floor
 P6_STABILITY_IQR_RATIO = 0.30
-MEM_GROWTH_LIMIT_BYTES = 1 << 20
+MEM_ALLOCATED_GROWTH_LIMIT = 1 << 20   # 1 MiB allocated growth after warmup
+MEM_RESERVED_GROWTH_LIMIT = 1 << 24    # 16 MiB reserved growth after warmup
 
 
 def _git(*args):
@@ -190,6 +193,9 @@ def torch_ulp_stats(got, expected):
     relative = ((got.float() - expected.float()).abs()
                 / expected.float().abs().clamp_min(1e-12)).flatten()
     relative_filtered = relative[mask] if bool(mask.any()) else relative[:1]
+    absdiff = (got.float() - expected.float()).abs().flatten()
+    nearzero = ~mask
+    nearzero_absdiff = absdiff[nearzero] if bool(nearzero.any()) else absdiff[:1]
     return {
         "max": float(flat.max().item()),
         "p50": float(torch.quantile(flat, 0.50).item()),
@@ -200,6 +206,8 @@ def torch_ulp_stats(got, expected):
         "max_ulp_reference_abs": float(reference_abs[worst].item()),
         "max_abs_reference": float(reference_abs.max().item()),
         "fraction_reference_lt_1e-3": float((reference_abs < 1e-3).float().mean().item()),
+        "nearzero_count": int(nearzero.sum().item()),
+        "max_abs_diff_absref_lt_1e-3": float(nearzero_absdiff.max().item()),
         "max_ulp_absref_ge_1e-3": float(filtered.max().item()),
         "p99_ulp_absref_ge_1e-3": float(torch.quantile(filtered, 0.99).item()),
         "max_relative_error": float(relative.max().item()),
@@ -207,7 +215,7 @@ def torch_ulp_stats(got, expected):
         "max_relative_error_ge_1e-3": float(relative_filtered.max().item()),
         "p99_relative_error_ge_1e-3": float(torch.quantile(relative_filtered, 0.99).item()),
         "bitwise_equal": bool(torch.equal(got, expected)),
-        "max_abs_diff": float((got.float() - expected.float()).abs().max().item()),
+        "max_abs_diff": float(absdiff.max().item()),
     }
 
 
@@ -341,6 +349,10 @@ def time_group(call, n, device):
     host_end = time.perf_counter()
     torch.cuda.synchronize(device)
     sync_end = time.perf_counter()
+    # sync_us_per_call is a THROUGHPUT measure: host enqueues n calls back to
+    # back and then waits once. It is NOT the latency of a single interleaved
+    # call in a real generate() loop (which would interleave attention work and
+    # per-layer submissions). Interpret accordingly.
     return {
         "host_us_per_call": (host_end - host_start) / n * 1e6,
         "event_us_per_call": start_event.elapsed_time(end_event) * 1e3 / n,
@@ -504,6 +516,7 @@ def numerical_phase(mlp, graph, static_in, static_out, source, ref_runs=16, tria
             "fraction_gt_1_max": max(row["fraction_gt_1"] for row in rows),
             "max_ulp_absref_ge_1e-3": max(row["max_ulp_absref_ge_1e-3"] for row in rows),
             "p99_ulp_absref_ge_1e-3": max(row["p99_ulp_absref_ge_1e-3"] for row in rows),
+            "max_abs_diff_absref_lt_1e-3": max(row["max_abs_diff_absref_lt_1e-3"] for row in rows),
             "max_relative_error": max(row["max_relative_error"] for row in rows),
             "p99_relative_error": max(row["p99_relative_error"] for row in rows),
             "max_relative_error_ge_1e-3": max(row["max_relative_error_ge_1e-3"] for row in rows),
@@ -594,19 +607,24 @@ def lifecycle_phase(mlp, graph, static_in, static_out, device, replays=1000):
             "reserved_growth_bytes": reserved_after - reserved_before,
         }
 
-        interleave_ok = True
-        max_interleave_ulp = 0.0
+        finite = True
+        interleave_rows = []
         for index in range(50):
             if index % 2 == 0:
                 static_in.copy_(source_a)
                 graph.replay()
                 graph_out = static_out.detach().clone()
+                finite = finite and bool(torch.isfinite(graph_out).all())
             else:
                 eager_out = mlp(static_in).detach().clone()
-                stats = torch_ulp_stats(graph_out, eager_out)
-                max_interleave_ulp = max(max_interleave_ulp, stats["max"])
-                interleave_ok = interleave_ok and bool(torch.isfinite(graph_out).all())
-        checks["interleave"] = {"ok": interleave_ok, "max_ulp": max_interleave_ulp}
+                finite = finite and bool(torch.isfinite(eager_out).all())
+                interleave_rows.append(torch_ulp_stats(graph_out, eager_out))
+        checks["interleave"] = {
+            "finite": finite,
+            "n_pairs": len(interleave_rows),
+            "max_ulp_filtered": max(row["max_ulp_absref_ge_1e-3"] for row in interleave_rows) if interleave_rows else None,
+            "max_abs_diff_nearzero": max(row["max_abs_diff_absref_lt_1e-3"] for row in interleave_rows) if interleave_rows else None,
+        }
 
         eager_after = mlp(static_in).detach().clone()
         checks["eager_after_capture"] = torch_ulp_stats(eager_after, reference_a)
@@ -616,6 +634,41 @@ def lifecycle_phase(mlp, graph, static_in, static_out, device, replays=1000):
             "stable": ptr_in == static_in.data_ptr() and ptr_out == static_out.data_ptr(),
         }
     return checks
+
+
+def cross_shape_check(mlp, shape_objects, device, iters=10):
+    """Alternate B1/B8 graph replays; each shape must keep matching its own eager.
+
+    ``shape_objects`` maps shape_key -> {graph, static_in, static_out, source}.
+    This replaces the previous static ``independent_graphs=True`` assertion with
+    a real B1->B8->B1 interleaving observation.
+    """
+    import torch
+
+    refs = {}
+    rows = {shape: [] for shape in shape_objects}
+    finite = {shape: True for shape in shape_objects}
+    with torch.inference_mode():
+        for shape, obj in shape_objects.items():
+            obj["static_in"].copy_(obj["source"])
+            refs[shape] = mlp(obj["static_in"]).detach().clone()
+        for _ in range(iters):
+            for shape, obj in shape_objects.items():
+                obj["static_in"].copy_(obj["source"])
+                obj["graph"].replay()
+                torch.cuda.synchronize(device)
+                got = obj["static_out"].detach().clone()
+                finite[shape] = finite[shape] and bool(torch.isfinite(got).all())
+                rows[shape].append(torch_ulp_stats(got, refs[shape]))
+    return {
+        shape: {
+            "finite": finite[shape],
+            "replays": len(rows[shape]),
+            "max_ulp_filtered": max(row["max_ulp_absref_ge_1e-3"] for row in rows[shape]),
+            "max_abs_diff_nearzero": max(row["max_abs_diff_absref_lt_1e-3"] for row in rows[shape]),
+        }
+        for shape in shape_objects
+    }
 
 
 def evaluate_gates(result):
@@ -689,8 +742,9 @@ def evaluate_gates(result):
                 continue
             graph_apis = row.get("graph_launch_api_count") or 0
             kernel_apis = row.get("kernel_launch_api_count") or 0
+            g3_ratio = P5_G3_SYNC_B1_RATIO if shape == "B1" else P5_G3_SYNC_B8_RATIO
             replay_cheap = less_equal(sync(shape, "G3_graph_no_update"),
-                                      scaled(sync(shape, "G0_eager"), P5_G3_SYNC_RATIO))
+                                      scaled(sync(shape, "G0_eager"), g3_ratio))
             strict = (graph_apis == calls and kernel_apis <= P5_KERNEL_MAX_PER_CALL * calls and replay_cheap)
             fallback = (graph_apis == 0 and kernel_apis <= P5_KERNEL_MAX_PER_CALL * calls
                         and row.get("device_activity_count", 0) >= 3 * calls and replay_cheap)
@@ -725,35 +779,75 @@ def evaluate_gates(result):
             graph_ulp.get("p99_ulp_absref_ge_1e-3"), control.get("p99_ulp_absref_ge_1e-3"),
             graph_ulp.get("fraction_gt_1_max"), control.get("fraction_gt_1_max"),
             graph_ulp.get("max_relative_error_ge_1e-3"), control.get("max_relative_error_ge_1e-3"),
+            graph_ulp.get("max_abs_diff_absref_lt_1e-3"), control.get("max_abs_diff_absref_lt_1e-3"),
         )
         if any(value is None for value in values):
             return False
         return (values[0] <= max(1.0, values[1])
                 and values[2] <= max(1.0, values[3])
                 and values[4] <= max(0.01, values[5] + 0.01)
-                and values[6] <= max(N2_REL_ERROR_FLOOR, values[7]))
+                and values[6] <= max(N2_REL_ERROR_FLOOR, values[7])
+                and values[8] <= max(N2_NEARZERO_ABS_FLOOR, values[9]))
 
     gate("N2_ulp_within_eager_control_envelope",
          numerical_ready and all(envelope(shape) for shape in shapes),
-         "graph ULP/relative-error distribution exceeds the eager-vs-eager control envelope")
+         "graph ULP/relative/near-zero-absolute distribution exceeds the eager-vs-eager control envelope")
 
     life = result.get("lifecycle", {})
     gate("L1_sentinel_overwritten", bool(life.get("sentinel_overwritten")), "sentinel NaN survived replay")
     gate("L2_pointers_stable", bool(life.get("pointers", {}).get("stable")), "static buffer pointer moved")
-    gate("L3_memory_growth_le_1MiB",
-         abs(int(life.get("memory", {}).get("allocated_growth_bytes", 1 << 30))) <= MEM_GROWTH_LIMIT_BYTES,
-         "device memory grew after warmup")
-    b1_control_max = numerical.get("B1", {}).get("control_ulp", {}).get("max_ulp_absref_ge_1e-3")
+
+    memory = life.get("memory", {})
+    allocated_growth = memory.get("allocated_growth_bytes")
+    reserved_growth = memory.get("reserved_growth_bytes")
+    gate("L3_memory_growth_bounded",
+         allocated_growth is not None and reserved_growth is not None
+         and allocated_growth <= MEM_ALLOCATED_GROWTH_LIMIT
+         and reserved_growth <= MEM_RESERVED_GROWTH_LIMIT,
+         f"allocated growth {allocated_growth} B, reserved growth {reserved_growth} B")
+
+    b1_control = numerical.get("B1", {}).get("control_ulp", {})
+    b1_control_max_ulp = b1_control.get("max_ulp_absref_ge_1e-3")
+    b1_control_nearzero = b1_control.get("max_abs_diff_absref_lt_1e-3")
+
+    def within_envelope(stats, ctrl_max, ctrl_nearzero):
+        if not isinstance(stats, dict):
+            return False
+        filtered = stats.get("max_ulp_absref_ge_1e-3")
+        nearzero = stats.get("max_abs_diff_absref_lt_1e-3")
+        if filtered is None or ctrl_max is None:
+            return False
+        ok = filtered <= max(1.0, ctrl_max)
+        if nearzero is not None and ctrl_nearzero is not None:
+            ok = ok and nearzero <= max(N2_NEARZERO_ABS_FLOOR, ctrl_nearzero)
+        return ok
+
+    interleave = life.get("interleave", {})
+    interleave_ok = bool(interleave.get("finite")) and within_envelope(
+        {"max_ulp_absref_ge_1e-3": interleave.get("max_ulp_filtered"),
+         "max_abs_diff_absref_lt_1e-3": interleave.get("max_abs_diff_nearzero")},
+        b1_control_max_ulp, b1_control_nearzero)
+
     gate("L4_cross_request_and_interleave",
          bool(life.get("responds_to_different_input"))
-         and bool(life.get("interleave", {}).get("ok"))
-         and life.get("second_request_a_ulp", {}).get("max") is not None
-         and b1_control_max is not None
-         and life["second_request_a_ulp"]["max"] <= max(1.0, b1_control_max),
-         "A->B->A or interleaved eager/graph run failed")
-    gate("L5_eager_after_capture_finite",
-         torch_stub_isfinite(life.get("eager_after_capture", {})),
-         "eager path after capture returned non-finite output")
+         and interleave_ok
+         and within_envelope(life.get("second_request_a_ulp"), b1_control_max_ulp, b1_control_nearzero),
+         "A->B->A or interleaved eager/graph run exceeded the eager-vs-eager envelope")
+
+    gate("L5_eager_after_capture_within_envelope",
+         within_envelope(life.get("eager_after_capture"), b1_control_max_ulp, b1_control_nearzero),
+         "eager path after capture exceeded the pre-capture eager envelope")
+
+    cross = result.get("cross_shape", {})
+    cross_ok = bool(cross) and all(
+        isinstance(cross.get(shape), dict) and cross[shape].get("finite")
+        and within_envelope(
+            {"max_ulp_absref_ge_1e-3": cross[shape].get("max_ulp_filtered"),
+             "max_abs_diff_absref_lt_1e-3": cross[shape].get("max_abs_diff_nearzero")},
+            numerical.get(shape, {}).get("control_ulp", {}).get("max_ulp_absref_ge_1e-3"),
+            numerical.get(shape, {}).get("control_ulp", {}).get("max_abs_diff_absref_lt_1e-3"))
+        for shape in shapes)
+    gate("L6_cross_shape_alternation", cross_ok, "B1/B8 graph alternation failed or missing")
 
     result["gates"] = gates
     result["gate_failures"] = reasons
@@ -777,7 +871,7 @@ def run_experiment(args):
 
     result = {
         "purpose": "phase2a_mlp_graph_screening_not_benchmark",
-        "schema": "phase2a-v1",
+        "schema": "phase2a-v3",
         "git_commit": _git("rev-parse", "HEAD"),
         "git_branch": _git("branch", "--show-current"),
         "git_status": _git("status", "--short", "--branch"),
@@ -824,6 +918,7 @@ def run_experiment(args):
     result["per_op"] = {}
 
     sources = {}
+    shape_objects = {}
     with torch.inference_mode():
         for batch in args.batches:
             shape_key = f"B{batch}"
@@ -835,6 +930,8 @@ def run_experiment(args):
             captured = capture_graph(mlp, static_in, device, warmup=args.warmup)
             graph = captured["graph"]
             static_out = captured["static_out"]
+            shape_objects[shape_key] = {"graph": graph, "static_in": static_in,
+                                        "static_out": static_out, "source": source}
             result["capture"][shape_key] = {
                 "static_in_ptr": static_in.data_ptr(),
                 "static_out_ptr": static_out.data_ptr(),
@@ -906,9 +1003,11 @@ def run_experiment(args):
                 stage("lifecycle", **{k: v for k, v in result["lifecycle"].items() if k in
                                       ("sentinel_overwritten", "responds_to_different_input")})
 
-    # Cross-shape check: the B8 graph must not disturb the already captured B1 graph.
-    if len(result["capture"]) > 1:
-        result["cross_shape"] = {"shapes": sorted(result["capture"]), "independent_graphs": True}
+    # Cross-shape check: really alternate B1/B8 graph replays and compare each
+    # shape's output to its own eager reference, instead of asserting
+    # independence by construction.
+    if len(shape_objects) > 1:
+        result["cross_shape"] = cross_shape_check(mlp, shape_objects, device)
 
     evaluate_gates(result)
     result["finished_utc"] = datetime.now(timezone.utc).isoformat()
@@ -935,6 +1034,7 @@ def run_experiment(args):
         "numerical": result["numerical"],
         "per_op": result["per_op"],
         "lifecycle": result.get("lifecycle", {}),
+        "cross_shape": result.get("cross_shape", {}),
         "gates": result["gates"],
         "gate_failures": result["gate_failures"],
         "status": result["status"],
@@ -1231,45 +1331,130 @@ def _synthetic_result():
         "numerical": {
             shape: {"graph_finite": True,
                     "control_ulp": {"max_ulp_absref_ge_1e-3": 1.0, "p99_ulp_absref_ge_1e-3": 1.0,
-                                    "fraction_gt_1_max": 0.0, "max_relative_error_ge_1e-3": 1e-6},
+                                    "fraction_gt_1_max": 0.0, "max_relative_error_ge_1e-3": 1e-6,
+                                    "max_abs_diff_absref_lt_1e-3": 1e-7},
                     "graph_ulp": {"max_ulp_absref_ge_1e-3": 1.0, "p99_ulp_absref_ge_1e-3": 1.0,
-                                  "fraction_gt_1_max": 0.0, "max_relative_error_ge_1e-3": 1e-6}}
+                                  "fraction_gt_1_max": 0.0, "max_relative_error_ge_1e-3": 1e-6,
+                                  "max_abs_diff_absref_lt_1e-3": 1e-7}}
             for shape in ("B1", "B8")
         },
         "lifecycle": {
             "sentinel_overwritten": True,
             "responds_to_different_input": True,
-            "second_request_a_ulp": {"max": 1.0},
-            "interleave": {"ok": True, "max_ulp": 1.0},
-            "eager_after_capture": {"max": 1.0},
+            "second_request_a_ulp": {"max_ulp_absref_ge_1e-3": 1.0, "max_abs_diff_absref_lt_1e-3": 1e-7},
+            "interleave": {"finite": True, "max_ulp_filtered": 1.0, "max_abs_diff_nearzero": 1e-7},
+            "eager_after_capture": {"max_ulp_absref_ge_1e-3": 1.0, "max_abs_diff_absref_lt_1e-3": 1e-7},
             "pointers": {"stable": True},
-            "memory": {"allocated_growth_bytes": 0},
+            "memory": {"allocated_growth_bytes": 0, "reserved_growth_bytes": 0},
+        },
+        "cross_shape": {
+            shape: {"finite": True, "max_ulp_filtered": 1.0, "max_abs_diff_nearzero": 1e-7}
+            for shape in ("B1", "B8")
         },
     }
 
 
 def run_check():
     checks = []
-    checks.append(("ulp_equal", pure_ulp(1.0, 1.0) == 0))
+
+    def check(name, cond):
+        checks.append((name, bool(cond)))
+
+    def status_of(res):
+        evaluate_gates(res)
+        return res["status"], res["decision"], res.get("gate_failures", {})
+
+    # ULP definition
+    check("ulp_equal", pure_ulp(1.0, 1.0) == 0)
     next_float = struct.unpack("<f", struct.pack("<I", _float_bits(1.0) + 1))[0]
-    checks.append(("ulp_one_step", pure_ulp(1.0, next_float) == 1))
-    checks.append(("ulp_negative_vs_positive", pure_ulp(-1.0, 1.0) > 10**9))
-    checks.append(("ulp_nan_none", pure_ulp(float("nan"), 1.0) is None))
-    result = _synthetic_result()
-    evaluate_gates(result)
-    checks.append(("gates_pass_synthetic", result["status"] == "passed" and result["decision"] == "PROCEED_TO_27_LAYER"))
-    result2 = _synthetic_result()
-    result2["summary"]["B1"]["G2_graph_copy"]["host_us_median"] = 9.5  # > 0.90*10
-    evaluate_gates(result2)
-    checks.append(("gates_stop_on_slow_graph", result2["status"] == "failed" and result2["decision"] == "STOP"))
-    result3 = _synthetic_result()
-    result3["numerical"]["B1"]["graph_ulp"]["max_ulp_absref_ge_1e-3"] = 5.0
-    evaluate_gates(result3)
-    checks.append(("gates_stop_on_ulp", result3["status"] == "failed"))
-    result4 = _synthetic_result()
-    result4["lifecycle"]["memory"]["allocated_growth_bytes"] = 2 << 20
-    evaluate_gates(result4)
-    checks.append(("gates_stop_on_memory", result4["status"] == "failed"))
+    check("ulp_one_step", pure_ulp(1.0, next_float) == 1)
+    check("ulp_negative_vs_positive", pure_ulp(-1.0, 1.0) > 10**9)
+    check("ulp_nan_none", pure_ulp(float("nan"), 1.0) is None)
+
+    # baseline passes
+    status, decision, _ = status_of(_synthetic_result())
+    check("gates_pass_synthetic", status == "passed" and decision == "PROCEED_TO_27_LAYER")
+
+    # P1 host threshold boundary: exactly 0.90 -> pass; just above -> fail
+    res = _synthetic_result()
+    res["summary"]["B1"]["G2_graph_copy"]["host_us_median"] = 9.0  # == 0.90*10
+    check("P1_boundary_pass", status_of(res)[0] == "passed")
+    res = _synthetic_result()
+    res["summary"]["B1"]["G2_graph_copy"]["host_us_median"] = 9.0001
+    check("P1_boundary_fail", status_of(res)[0] == "failed")
+
+    # P4 net-latency boundary (B8 sync): 0.95*12 = 11.4 (float-safe ±0.01)
+    res = _synthetic_result()
+    res["summary"]["B8"]["G2_graph_copy"]["sync_us_median"] = 11.39
+    check("P4_B8_boundary_pass", status_of(res)[0] == "passed")
+    res = _synthetic_result()
+    res["summary"]["B8"]["G2_graph_copy"]["sync_us_median"] = 11.41
+    check("P4_B8_boundary_fail", status_of(res)[0] == "failed")
+
+    # P5 asymmetric: B1 G3 sync > 0.80*10; B8 G3 sync within 0.90*12
+    res = _synthetic_result()
+    res["summary"]["B1"]["G3_graph_no_update"]["sync_us_median"] = 8.01
+    check("P5_B1_replay_ratio_fail", status_of(res)[0] == "failed")
+    res = _synthetic_result()
+    res["summary"]["B1"]["G3_graph_no_update"]["sync_us_median"] = 5.0
+    res["summary"]["B8"]["G3_graph_no_update"]["sync_us_median"] = 10.8  # == 0.90*12
+    check("P5_B8_replay_ratio_0p90_pass", status_of(res)[0] == "passed")
+    res = _synthetic_result()
+    res["summary"]["B8"]["G3_graph_no_update"]["sync_us_median"] = 10.81
+    check("P5_B8_replay_ratio_fail", status_of(res)[0] == "failed")
+
+    # P5 kernel_launch above cap
+    res = _synthetic_result()
+    res["profiler"]["B1"]["G2_graph_copy"]["kernel_launch_api_count"] = 61  # > 3*20
+    check("P5_kernel_launch_cap_fail", status_of(res)[0] == "failed")
+
+    # missing field: P4 sync missing -> no crash, failed
+    res = _synthetic_result()
+    del res["summary"]["B1"]["G0_eager"]["sync_us_median"]
+    check("missing_sync_field_fail", status_of(res)[0] == "failed")
+
+    # non-finite output
+    res = _synthetic_result()
+    res["numerical"]["B1"]["graph_finite"] = False
+    check("N1_nonfinite_fail", status_of(res)[0] == "failed")
+
+    # N2 near-zero absolute error exceeds control
+    res = _synthetic_result()
+    res["numerical"]["B1"]["graph_ulp"]["max_abs_diff_absref_lt_1e-3"] = 2e-6  # > max(1e-6, 1e-7)
+    check("N2_nearzero_abs_fail", status_of(res)[0] == "failed")
+
+    # L3 reserved growth above limit
+    res = _synthetic_result()
+    res["lifecycle"]["memory"]["reserved_growth_bytes"] = (1 << 24) + 1
+    check("L3_reserved_growth_fail", status_of(res)[0] == "failed")
+    # L3 release allowed (negative growth passes)
+    res = _synthetic_result()
+    res["lifecycle"]["memory"]["allocated_growth_bytes"] = -1000
+    res["lifecycle"]["memory"]["reserved_growth_bytes"] = -1000
+    check("L3_release_allowed_pass", status_of(res)[0] == "passed")
+
+    # L4 interleave non-finite
+    res = _synthetic_result()
+    res["lifecycle"]["interleave"]["finite"] = False
+    check("L4_interleave_nonfinite_fail", status_of(res)[0] == "failed")
+    # L4 interleave envelope exceeded
+    res = _synthetic_result()
+    res["lifecycle"]["interleave"]["max_ulp_filtered"] = 5.0
+    check("L4_interleave_envelope_fail", status_of(res)[0] == "failed")
+
+    # L5 eager-after-capture envelope exceeded
+    res = _synthetic_result()
+    res["lifecycle"]["eager_after_capture"]["max_ulp_absref_ge_1e-3"] = 5.0
+    check("L5_eager_after_envelope_fail", status_of(res)[0] == "failed")
+
+    # L6 cross-shape missing / envelope exceeded
+    res = _synthetic_result()
+    res.pop("cross_shape")
+    check("L6_cross_shape_missing_fail", status_of(res)[0] == "failed")
+    res = _synthetic_result()
+    res["cross_shape"]["B8"]["max_ulp_filtered"] = 5.0
+    check("L6_cross_shape_envelope_fail", status_of(res)[0] == "failed")
+
     failed = [name for name, ok in checks if not ok]
     for name, ok in checks:
         print(f"{'PASS' if ok else 'FAIL'} {name}")
@@ -1298,11 +1483,16 @@ def print_plan():
             "P2": "B8: G2 host <= 0.95 x G0 host",
             "P3": "B1: G3 host <= 0.60 x G0 host",
             "P4": "net sync wall: B1 G2 <= 0.90 G0, B8 <= 0.95 G0 (device ratio reported, not gated)",
-            "P5": "G2 graph_launch==calls and kernel_launch<=3/call and G3 sync < 0.80 G0",
+            "P5": "G2 graph_launch==calls and kernel_launch<=3/call and G3 sync < 0.80 G0 (B1) / < 0.90 G0 (B8)",
             "P6": "host IQR/median <= 0.30 for G0/G2",
             "N1": "replay overwrites NaN sentinel",
-            "N2": "|ref|>=1e-3: ULP max/p99 <= max(1,control); fraction>1 <= control+0.01; rel err <= max(1e-5,control)",
-            "L1-L5": "sentinel, pointer stability, memory growth <=1MiB, A->B->A, eager after capture",
+            "N2": "|ref|>=1e-3 ULP max/p99 <= max(1,control); fraction>1 <= control+0.01; rel err <= max(1e-5,control); near-zero abs err <= max(1e-6,control)",
+            "L1": "sentinel overwritten",
+            "L2": "static buffer pointers stable",
+            "L3": "allocated growth <=1MiB and reserved growth <=16MiB (release allowed)",
+            "L4": "A->B->A and interleaved eager/graph within eager envelope",
+            "L5": "eager after capture within pre-capture eager envelope",
+            "L6": "B1/B8 graph alternation real replay within envelope",
         },
     }
     print(json.dumps(plan, indent=2))

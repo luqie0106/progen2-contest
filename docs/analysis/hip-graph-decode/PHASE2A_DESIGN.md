@@ -179,7 +179,7 @@ Profiler 计数、capture/内存数据与门槛判定；不剔除任何样本。
 
 ---
 
-## 6. PASS / FAIL 门槛（v2：pilot 后修订）
+## 6. PASS / FAIL 门槛（v2：pilot 后修订；最终口径见 `PHASE2A_V3.md`）
 
 > **v2 修订（2026-11-01，pilot 之后、用户确认）**：pilot 实测发现四件事——
 > (a) host 稳定 −46%、净 sync −20%；(b) `torch.cuda.CUDAGraph.replay()` 在 ROCm 上每次固定多

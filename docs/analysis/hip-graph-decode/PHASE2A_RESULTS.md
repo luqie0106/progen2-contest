@@ -5,6 +5,10 @@
 提交范围：`tools/phase2a_mlp_graph_bench.py`、`docs/analysis/hip-graph-decode/{PHASE0_1,PHASE2A_DESIGN,PHASE2A_RESULTS}.md`
 状态：**交 lcr 审核**。v1 pilot 判定 `STOP`（原因分类见 §8）；fill 已定位（§7）；v2 协议已定稿（§9）；**v2 判定运行尚未执行**。
 
+> **后续**：lcr 审查后，最终判定口径与实现修复见 `PHASE2A_V3.md`（P5 分形状阈值、N2 近零绝对误差、
+> L3 分列、L4/L5 包络、L6 真实 cross-shape、23 项回归）。正式复测将写入独立的
+> `--output-root .../hip-graph-phase2a-v3`，不覆盖本文引用的 pilot 证据。
+
 ---
 
 ## 0. 一句话结论
