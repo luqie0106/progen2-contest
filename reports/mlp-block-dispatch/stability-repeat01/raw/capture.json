@@ -1,0 +1,4754 @@
+[
+  {
+    "key": "load1_b1_l32_g256:0:prefill",
+    "layer": 0,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        1,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load1_b1_l32_g256:1:prefill",
+    "layer": 1,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        1,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load1_b1_l32_g256:2:prefill",
+    "layer": 2,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        1,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load1_b1_l32_g256:3:prefill",
+    "layer": 3,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        1,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load1_b1_l32_g256:4:prefill",
+    "layer": 4,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        1,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load1_b1_l32_g256:5:prefill",
+    "layer": 5,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        1,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load1_b1_l32_g256:6:prefill",
+    "layer": 6,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        1,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load1_b1_l32_g256:7:prefill",
+    "layer": 7,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        1,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load1_b1_l32_g256:8:prefill",
+    "layer": 8,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        1,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load1_b1_l32_g256:9:prefill",
+    "layer": 9,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        1,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load1_b1_l32_g256:10:prefill",
+    "layer": 10,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        1,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load1_b1_l32_g256:11:prefill",
+    "layer": 11,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        1,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load1_b1_l32_g256:12:prefill",
+    "layer": 12,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        1,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load1_b1_l32_g256:13:prefill",
+    "layer": 13,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        1,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load1_b1_l32_g256:14:prefill",
+    "layer": 14,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        1,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load1_b1_l32_g256:15:prefill",
+    "layer": 15,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        1,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load1_b1_l32_g256:16:prefill",
+    "layer": 16,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        1,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load1_b1_l32_g256:17:prefill",
+    "layer": 17,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        1,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load1_b1_l32_g256:18:prefill",
+    "layer": 18,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        1,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load1_b1_l32_g256:19:prefill",
+    "layer": 19,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        1,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load1_b1_l32_g256:20:prefill",
+    "layer": 20,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        1,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load1_b1_l32_g256:21:prefill",
+    "layer": 21,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        1,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load1_b1_l32_g256:22:prefill",
+    "layer": 22,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        1,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load1_b1_l32_g256:23:prefill",
+    "layer": 23,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        1,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load1_b1_l32_g256:24:prefill",
+    "layer": 24,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        1,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load1_b1_l32_g256:25:prefill",
+    "layer": 25,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        1,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load1_b1_l32_g256:26:prefill",
+    "layer": 26,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        1,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load1_b1_l32_g256:0:decode",
+    "layer": 0,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        1,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load1_b1_l32_g256:1:decode",
+    "layer": 1,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        1,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load1_b1_l32_g256:2:decode",
+    "layer": 2,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        1,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load1_b1_l32_g256:3:decode",
+    "layer": 3,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        1,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load1_b1_l32_g256:4:decode",
+    "layer": 4,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        1,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load1_b1_l32_g256:5:decode",
+    "layer": 5,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        1,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load1_b1_l32_g256:6:decode",
+    "layer": 6,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        1,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load1_b1_l32_g256:7:decode",
+    "layer": 7,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        1,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load1_b1_l32_g256:8:decode",
+    "layer": 8,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        1,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load1_b1_l32_g256:9:decode",
+    "layer": 9,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        1,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load1_b1_l32_g256:10:decode",
+    "layer": 10,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        1,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load1_b1_l32_g256:11:decode",
+    "layer": 11,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        1,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load1_b1_l32_g256:12:decode",
+    "layer": 12,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        1,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load1_b1_l32_g256:13:decode",
+    "layer": 13,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        1,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load1_b1_l32_g256:14:decode",
+    "layer": 14,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        1,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load1_b1_l32_g256:15:decode",
+    "layer": 15,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        1,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load1_b1_l32_g256:16:decode",
+    "layer": 16,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        1,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load1_b1_l32_g256:17:decode",
+    "layer": 17,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        1,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load1_b1_l32_g256:18:decode",
+    "layer": 18,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        1,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load1_b1_l32_g256:19:decode",
+    "layer": 19,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        1,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load1_b1_l32_g256:20:decode",
+    "layer": 20,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        1,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load1_b1_l32_g256:21:decode",
+    "layer": 21,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        1,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load1_b1_l32_g256:22:decode",
+    "layer": 22,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        1,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load1_b1_l32_g256:23:decode",
+    "layer": 23,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        1,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load1_b1_l32_g256:24:decode",
+    "layer": 24,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        1,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load1_b1_l32_g256:25:decode",
+    "layer": 25,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        1,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load1_b1_l32_g256:26:decode",
+    "layer": 26,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        1,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load2_b8_l32_g256:0:prefill",
+    "layer": 0,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        8,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load2_b8_l32_g256:1:prefill",
+    "layer": 1,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        8,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load2_b8_l32_g256:2:prefill",
+    "layer": 2,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        8,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load2_b8_l32_g256:3:prefill",
+    "layer": 3,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        8,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load2_b8_l32_g256:4:prefill",
+    "layer": 4,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        8,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load2_b8_l32_g256:5:prefill",
+    "layer": 5,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        8,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load2_b8_l32_g256:6:prefill",
+    "layer": 6,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        8,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load2_b8_l32_g256:7:prefill",
+    "layer": 7,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        8,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load2_b8_l32_g256:8:prefill",
+    "layer": 8,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        8,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load2_b8_l32_g256:9:prefill",
+    "layer": 9,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        8,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load2_b8_l32_g256:10:prefill",
+    "layer": 10,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        8,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load2_b8_l32_g256:11:prefill",
+    "layer": 11,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        8,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load2_b8_l32_g256:12:prefill",
+    "layer": 12,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        8,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load2_b8_l32_g256:13:prefill",
+    "layer": 13,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        8,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load2_b8_l32_g256:14:prefill",
+    "layer": 14,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        8,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load2_b8_l32_g256:15:prefill",
+    "layer": 15,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        8,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load2_b8_l32_g256:16:prefill",
+    "layer": 16,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        8,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load2_b8_l32_g256:17:prefill",
+    "layer": 17,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        8,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load2_b8_l32_g256:18:prefill",
+    "layer": 18,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        8,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load2_b8_l32_g256:19:prefill",
+    "layer": 19,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        8,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load2_b8_l32_g256:20:prefill",
+    "layer": 20,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        8,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load2_b8_l32_g256:21:prefill",
+    "layer": 21,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        8,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load2_b8_l32_g256:22:prefill",
+    "layer": 22,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        8,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load2_b8_l32_g256:23:prefill",
+    "layer": 23,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        8,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load2_b8_l32_g256:24:prefill",
+    "layer": 24,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        8,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load2_b8_l32_g256:25:prefill",
+    "layer": 25,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        8,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load2_b8_l32_g256:26:prefill",
+    "layer": 26,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        8,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load2_b8_l32_g256:0:decode",
+    "layer": 0,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        8,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load2_b8_l32_g256:1:decode",
+    "layer": 1,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        8,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load2_b8_l32_g256:2:decode",
+    "layer": 2,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        8,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load2_b8_l32_g256:3:decode",
+    "layer": 3,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        8,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load2_b8_l32_g256:4:decode",
+    "layer": 4,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        8,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load2_b8_l32_g256:5:decode",
+    "layer": 5,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        8,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load2_b8_l32_g256:6:decode",
+    "layer": 6,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        8,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load2_b8_l32_g256:7:decode",
+    "layer": 7,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        8,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load2_b8_l32_g256:8:decode",
+    "layer": 8,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        8,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load2_b8_l32_g256:9:decode",
+    "layer": 9,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        8,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load2_b8_l32_g256:10:decode",
+    "layer": 10,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        8,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load2_b8_l32_g256:11:decode",
+    "layer": 11,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        8,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load2_b8_l32_g256:12:decode",
+    "layer": 12,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        8,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load2_b8_l32_g256:13:decode",
+    "layer": 13,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        8,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load2_b8_l32_g256:14:decode",
+    "layer": 14,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        8,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load2_b8_l32_g256:15:decode",
+    "layer": 15,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        8,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load2_b8_l32_g256:16:decode",
+    "layer": 16,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        8,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load2_b8_l32_g256:17:decode",
+    "layer": 17,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        8,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load2_b8_l32_g256:18:decode",
+    "layer": 18,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        8,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load2_b8_l32_g256:19:decode",
+    "layer": 19,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        8,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load2_b8_l32_g256:20:decode",
+    "layer": 20,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        8,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load2_b8_l32_g256:21:decode",
+    "layer": 21,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        8,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load2_b8_l32_g256:22:decode",
+    "layer": 22,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        8,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load2_b8_l32_g256:23:decode",
+    "layer": 23,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        8,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load2_b8_l32_g256:24:decode",
+    "layer": 24,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        8,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load2_b8_l32_g256:25:decode",
+    "layer": 25,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        8,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load2_b8_l32_g256:26:decode",
+    "layer": 26,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        8,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load3_b4_l32_g512:0:prefill",
+    "layer": 0,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        4,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load3_b4_l32_g512:1:prefill",
+    "layer": 1,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        4,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load3_b4_l32_g512:2:prefill",
+    "layer": 2,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        4,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load3_b4_l32_g512:3:prefill",
+    "layer": 3,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        4,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load3_b4_l32_g512:4:prefill",
+    "layer": 4,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        4,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load3_b4_l32_g512:5:prefill",
+    "layer": 5,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        4,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load3_b4_l32_g512:6:prefill",
+    "layer": 6,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        4,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load3_b4_l32_g512:7:prefill",
+    "layer": 7,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        4,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load3_b4_l32_g512:8:prefill",
+    "layer": 8,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        4,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load3_b4_l32_g512:9:prefill",
+    "layer": 9,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        4,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load3_b4_l32_g512:10:prefill",
+    "layer": 10,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        4,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load3_b4_l32_g512:11:prefill",
+    "layer": 11,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        4,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load3_b4_l32_g512:12:prefill",
+    "layer": 12,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        4,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load3_b4_l32_g512:13:prefill",
+    "layer": 13,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        4,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load3_b4_l32_g512:14:prefill",
+    "layer": 14,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        4,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load3_b4_l32_g512:15:prefill",
+    "layer": 15,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        4,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load3_b4_l32_g512:16:prefill",
+    "layer": 16,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        4,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load3_b4_l32_g512:17:prefill",
+    "layer": 17,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        4,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load3_b4_l32_g512:18:prefill",
+    "layer": 18,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        4,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load3_b4_l32_g512:19:prefill",
+    "layer": 19,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        4,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load3_b4_l32_g512:20:prefill",
+    "layer": 20,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        4,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load3_b4_l32_g512:21:prefill",
+    "layer": 21,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        4,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load3_b4_l32_g512:22:prefill",
+    "layer": 22,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        4,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load3_b4_l32_g512:23:prefill",
+    "layer": 23,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        4,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load3_b4_l32_g512:24:prefill",
+    "layer": 24,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        4,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load3_b4_l32_g512:25:prefill",
+    "layer": 25,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        4,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load3_b4_l32_g512:26:prefill",
+    "layer": 26,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        4,
+        32,
+        1536
+      ],
+      "stride": [
+        49152,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load3_b4_l32_g512:0:decode",
+    "layer": 0,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        4,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load3_b4_l32_g512:1:decode",
+    "layer": 1,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        4,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load3_b4_l32_g512:2:decode",
+    "layer": 2,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        4,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load3_b4_l32_g512:3:decode",
+    "layer": 3,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        4,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load3_b4_l32_g512:4:decode",
+    "layer": 4,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        4,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load3_b4_l32_g512:5:decode",
+    "layer": 5,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        4,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load3_b4_l32_g512:6:decode",
+    "layer": 6,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        4,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load3_b4_l32_g512:7:decode",
+    "layer": 7,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        4,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load3_b4_l32_g512:8:decode",
+    "layer": 8,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        4,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load3_b4_l32_g512:9:decode",
+    "layer": 9,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        4,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load3_b4_l32_g512:10:decode",
+    "layer": 10,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        4,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load3_b4_l32_g512:11:decode",
+    "layer": 11,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        4,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load3_b4_l32_g512:12:decode",
+    "layer": 12,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        4,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load3_b4_l32_g512:13:decode",
+    "layer": 13,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        4,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load3_b4_l32_g512:14:decode",
+    "layer": 14,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        4,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load3_b4_l32_g512:15:decode",
+    "layer": 15,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        4,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load3_b4_l32_g512:16:decode",
+    "layer": 16,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        4,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load3_b4_l32_g512:17:decode",
+    "layer": 17,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        4,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load3_b4_l32_g512:18:decode",
+    "layer": 18,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        4,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load3_b4_l32_g512:19:decode",
+    "layer": 19,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        4,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load3_b4_l32_g512:20:decode",
+    "layer": 20,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        4,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load3_b4_l32_g512:21:decode",
+    "layer": 21,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        4,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load3_b4_l32_g512:22:decode",
+    "layer": 22,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        4,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load3_b4_l32_g512:23:decode",
+    "layer": 23,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        4,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load3_b4_l32_g512:24:decode",
+    "layer": 24,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        4,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load3_b4_l32_g512:25:decode",
+    "layer": 25,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        4,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load3_b4_l32_g512:26:decode",
+    "layer": 26,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        4,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load4_b4_l512_g64:0:prefill",
+    "layer": 0,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        4,
+        512,
+        1536
+      ],
+      "stride": [
+        786432,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load4_b4_l512_g64:1:prefill",
+    "layer": 1,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        4,
+        512,
+        1536
+      ],
+      "stride": [
+        786432,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load4_b4_l512_g64:2:prefill",
+    "layer": 2,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        4,
+        512,
+        1536
+      ],
+      "stride": [
+        786432,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load4_b4_l512_g64:3:prefill",
+    "layer": 3,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        4,
+        512,
+        1536
+      ],
+      "stride": [
+        786432,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load4_b4_l512_g64:4:prefill",
+    "layer": 4,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        4,
+        512,
+        1536
+      ],
+      "stride": [
+        786432,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load4_b4_l512_g64:5:prefill",
+    "layer": 5,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        4,
+        512,
+        1536
+      ],
+      "stride": [
+        786432,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load4_b4_l512_g64:6:prefill",
+    "layer": 6,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        4,
+        512,
+        1536
+      ],
+      "stride": [
+        786432,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load4_b4_l512_g64:7:prefill",
+    "layer": 7,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        4,
+        512,
+        1536
+      ],
+      "stride": [
+        786432,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load4_b4_l512_g64:8:prefill",
+    "layer": 8,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        4,
+        512,
+        1536
+      ],
+      "stride": [
+        786432,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load4_b4_l512_g64:9:prefill",
+    "layer": 9,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        4,
+        512,
+        1536
+      ],
+      "stride": [
+        786432,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load4_b4_l512_g64:10:prefill",
+    "layer": 10,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        4,
+        512,
+        1536
+      ],
+      "stride": [
+        786432,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load4_b4_l512_g64:11:prefill",
+    "layer": 11,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        4,
+        512,
+        1536
+      ],
+      "stride": [
+        786432,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load4_b4_l512_g64:12:prefill",
+    "layer": 12,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        4,
+        512,
+        1536
+      ],
+      "stride": [
+        786432,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load4_b4_l512_g64:13:prefill",
+    "layer": 13,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        4,
+        512,
+        1536
+      ],
+      "stride": [
+        786432,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load4_b4_l512_g64:14:prefill",
+    "layer": 14,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        4,
+        512,
+        1536
+      ],
+      "stride": [
+        786432,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load4_b4_l512_g64:15:prefill",
+    "layer": 15,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        4,
+        512,
+        1536
+      ],
+      "stride": [
+        786432,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load4_b4_l512_g64:16:prefill",
+    "layer": 16,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        4,
+        512,
+        1536
+      ],
+      "stride": [
+        786432,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load4_b4_l512_g64:17:prefill",
+    "layer": 17,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        4,
+        512,
+        1536
+      ],
+      "stride": [
+        786432,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load4_b4_l512_g64:18:prefill",
+    "layer": 18,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        4,
+        512,
+        1536
+      ],
+      "stride": [
+        786432,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load4_b4_l512_g64:19:prefill",
+    "layer": 19,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        4,
+        512,
+        1536
+      ],
+      "stride": [
+        786432,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load4_b4_l512_g64:20:prefill",
+    "layer": 20,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        4,
+        512,
+        1536
+      ],
+      "stride": [
+        786432,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load4_b4_l512_g64:21:prefill",
+    "layer": 21,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        4,
+        512,
+        1536
+      ],
+      "stride": [
+        786432,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load4_b4_l512_g64:22:prefill",
+    "layer": 22,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        4,
+        512,
+        1536
+      ],
+      "stride": [
+        786432,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load4_b4_l512_g64:23:prefill",
+    "layer": 23,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        4,
+        512,
+        1536
+      ],
+      "stride": [
+        786432,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load4_b4_l512_g64:24:prefill",
+    "layer": 24,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        4,
+        512,
+        1536
+      ],
+      "stride": [
+        786432,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load4_b4_l512_g64:25:prefill",
+    "layer": 25,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        4,
+        512,
+        1536
+      ],
+      "stride": [
+        786432,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load4_b4_l512_g64:26:prefill",
+    "layer": 26,
+    "phase": "prefill",
+    "input": {
+      "shape": [
+        4,
+        512,
+        1536
+      ],
+      "stride": [
+        786432,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load4_b4_l512_g64:0:decode",
+    "layer": 0,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        4,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load4_b4_l512_g64:1:decode",
+    "layer": 1,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        4,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load4_b4_l512_g64:2:decode",
+    "layer": 2,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        4,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load4_b4_l512_g64:3:decode",
+    "layer": 3,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        4,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load4_b4_l512_g64:4:decode",
+    "layer": 4,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        4,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load4_b4_l512_g64:5:decode",
+    "layer": 5,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        4,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load4_b4_l512_g64:6:decode",
+    "layer": 6,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        4,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load4_b4_l512_g64:7:decode",
+    "layer": 7,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        4,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load4_b4_l512_g64:8:decode",
+    "layer": 8,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        4,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load4_b4_l512_g64:9:decode",
+    "layer": 9,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        4,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load4_b4_l512_g64:10:decode",
+    "layer": 10,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        4,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load4_b4_l512_g64:11:decode",
+    "layer": 11,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        4,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load4_b4_l512_g64:12:decode",
+    "layer": 12,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        4,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load4_b4_l512_g64:13:decode",
+    "layer": 13,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        4,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load4_b4_l512_g64:14:decode",
+    "layer": 14,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        4,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load4_b4_l512_g64:15:decode",
+    "layer": 15,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        4,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load4_b4_l512_g64:16:decode",
+    "layer": 16,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        4,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load4_b4_l512_g64:17:decode",
+    "layer": 17,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        4,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load4_b4_l512_g64:18:decode",
+    "layer": 18,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        4,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load4_b4_l512_g64:19:decode",
+    "layer": 19,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        4,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load4_b4_l512_g64:20:decode",
+    "layer": 20,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        4,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load4_b4_l512_g64:21:decode",
+    "layer": 21,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        4,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load4_b4_l512_g64:22:decode",
+    "layer": 22,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        4,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load4_b4_l512_g64:23:decode",
+    "layer": 23,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        4,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load4_b4_l512_g64:24:decode",
+    "layer": 24,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        4,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load4_b4_l512_g64:25:decode",
+    "layer": 25,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        4,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  },
+  {
+    "key": "load4_b4_l512_g64:26:decode",
+    "layer": 26,
+    "phase": "decode",
+    "input": {
+      "shape": [
+        4,
+        1,
+        1536
+      ],
+      "stride": [
+        1536,
+        1536,
+        1
+      ],
+      "dtype": "torch.float32",
+      "contiguous": true,
+      "storage_offset": 0,
+      "device": "cuda:0",
+      "layout": "torch.strided"
+    }
+  }
+]

@@ -2,6 +2,8 @@
 
 审查日期：2026-11-01。最终结论：**REPEAT_JUSTIFIED**。
 
+后续进展：预注册唯一复测 `stability-repeat01@c4673e1` 已完成，R1=GATE2_PASS；独立完整复核及接受新轮证据的理由见 [复测审查](../../../reports/mlp-block-dispatch/stability-repeat01/REVIEW.md)。R0=GATE2_FAILURE 保留。下文是启动复测前冻结的审查与协议，不追改历史判定或证据边界。
+
 **ORIGINAL_GATE2=GATE2_FAILURE**。当前不允许完整模型 ABBA。
 
 ## 1. 执行摘要与保留决定
