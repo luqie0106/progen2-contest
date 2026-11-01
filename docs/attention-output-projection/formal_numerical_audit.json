@@ -1,0 +1,292 @@
+{
+  "archive": "decode-gemv-formal-20261101T134833.747696Z.tar.gz",
+  "archive_sha256": "de82164b97d1a824c4ac35791481649c80b1572ec642f0a6cecbc313cde3924f",
+  "comparisons": 42,
+  "groups": [
+    {
+      "m": 1,
+      "variant": -1,
+      "observations": 3,
+      "bitwise_passed": 0,
+      "finite": true,
+      "max_differing_elements": 443,
+      "max_abs": 9.5367431640625e-07,
+      "max_rel": 7.984031981322914e-05,
+      "max_ulp": 1024
+    },
+    {
+      "m": 1,
+      "variant": 0,
+      "observations": 3,
+      "bitwise_passed": 0,
+      "finite": true,
+      "max_differing_elements": 1428,
+      "max_abs": 3.814697265625e-06,
+      "max_rel": 0.0013572854222729802,
+      "max_ulp": 17408
+    },
+    {
+      "m": 1,
+      "variant": 1,
+      "observations": 3,
+      "bitwise_passed": 0,
+      "finite": true,
+      "max_differing_elements": 1408,
+      "max_abs": 3.814697265625e-06,
+      "max_rel": 0.001516966032795608,
+      "max_ulp": 19456
+    },
+    {
+      "m": 4,
+      "variant": -1,
+      "observations": 6,
+      "bitwise_passed": 0,
+      "finite": true,
+      "max_differing_elements": 1881,
+      "max_abs": 3.814697265625e-06,
+      "max_rel": 0.000105019957118202,
+      "max_ulp": 1024
+    },
+    {
+      "m": 4,
+      "variant": 0,
+      "observations": 6,
+      "bitwise_passed": 0,
+      "finite": true,
+      "max_differing_elements": 5667,
+      "max_abs": 5.7220458984375e-06,
+      "max_rel": 0.0030560882296413183,
+      "max_ulp": 26112
+    },
+    {
+      "m": 4,
+      "variant": 1,
+      "observations": 6,
+      "bitwise_passed": 0,
+      "finite": true,
+      "max_differing_elements": 5620,
+      "max_abs": 5.7220458984375e-06,
+      "max_rel": 0.002097315387800336,
+      "max_ulp": 19456
+    },
+    {
+      "m": 8,
+      "variant": -1,
+      "observations": 9,
+      "bitwise_passed": 9,
+      "finite": true,
+      "max_differing_elements": 0,
+      "max_abs": 0.0,
+      "max_rel": 0.0,
+      "max_ulp": 0
+    },
+    {
+      "m": 8,
+      "variant": 0,
+      "observations": 3,
+      "bitwise_passed": 0,
+      "finite": true,
+      "max_differing_elements": 11744,
+      "max_abs": 2.288818359375e-05,
+      "max_rel": 0.0024319870863109827,
+      "max_ulp": 31693
+    },
+    {
+      "m": 8,
+      "variant": 1,
+      "observations": 3,
+      "bitwise_passed": 0,
+      "finite": true,
+      "max_differing_elements": 11771,
+      "max_abs": 2.288818359375e-05,
+      "max_rel": 0.0022551878355443478,
+      "max_ulp": 29389
+    }
+  ],
+  "groups_v2": [
+    {
+      "m": 1,
+      "variant": 0,
+      "sample_keys": [
+        [
+          "load1_b1_l32_g256",
+          "transformer.h.0.attn",
+          "decode"
+        ],
+        [
+          "load1_b1_l32_g256",
+          "transformer.h.13.attn",
+          "decode"
+        ],
+        [
+          "load1_b1_l32_g256",
+          "transformer.h.26.attn",
+          "decode"
+        ]
+      ],
+      "reference_control": "failed",
+      "candidate_numerical": "failed",
+      "survivor": false,
+      "performance_authorized": false
+    },
+    {
+      "m": 1,
+      "variant": 1,
+      "sample_keys": [
+        [
+          "load1_b1_l32_g256",
+          "transformer.h.0.attn",
+          "decode"
+        ],
+        [
+          "load1_b1_l32_g256",
+          "transformer.h.13.attn",
+          "decode"
+        ],
+        [
+          "load1_b1_l32_g256",
+          "transformer.h.26.attn",
+          "decode"
+        ]
+      ],
+      "reference_control": "failed",
+      "candidate_numerical": "failed",
+      "survivor": false,
+      "performance_authorized": false
+    },
+    {
+      "m": 4,
+      "variant": 0,
+      "sample_keys": [
+        [
+          "load3_b4_l32_g512",
+          "transformer.h.0.attn",
+          "decode"
+        ],
+        [
+          "load3_b4_l32_g512",
+          "transformer.h.13.attn",
+          "decode"
+        ],
+        [
+          "load3_b4_l32_g512",
+          "transformer.h.26.attn",
+          "decode"
+        ],
+        [
+          "load4_b4_l512_g64",
+          "transformer.h.0.attn",
+          "decode"
+        ],
+        [
+          "load4_b4_l512_g64",
+          "transformer.h.13.attn",
+          "decode"
+        ],
+        [
+          "load4_b4_l512_g64",
+          "transformer.h.26.attn",
+          "decode"
+        ]
+      ],
+      "reference_control": "failed",
+      "candidate_numerical": "failed",
+      "survivor": false,
+      "performance_authorized": false
+    },
+    {
+      "m": 4,
+      "variant": 1,
+      "sample_keys": [
+        [
+          "load3_b4_l32_g512",
+          "transformer.h.0.attn",
+          "decode"
+        ],
+        [
+          "load3_b4_l32_g512",
+          "transformer.h.13.attn",
+          "decode"
+        ],
+        [
+          "load3_b4_l32_g512",
+          "transformer.h.26.attn",
+          "decode"
+        ],
+        [
+          "load4_b4_l512_g64",
+          "transformer.h.0.attn",
+          "decode"
+        ],
+        [
+          "load4_b4_l512_g64",
+          "transformer.h.13.attn",
+          "decode"
+        ],
+        [
+          "load4_b4_l512_g64",
+          "transformer.h.26.attn",
+          "decode"
+        ]
+      ],
+      "reference_control": "failed",
+      "candidate_numerical": "failed",
+      "survivor": false,
+      "performance_authorized": false
+    },
+    {
+      "m": 8,
+      "variant": 0,
+      "sample_keys": [
+        [
+          "load2_b8_l32_g256",
+          "transformer.h.0.attn",
+          "decode"
+        ],
+        [
+          "load2_b8_l32_g256",
+          "transformer.h.13.attn",
+          "decode"
+        ],
+        [
+          "load2_b8_l32_g256",
+          "transformer.h.26.attn",
+          "decode"
+        ]
+      ],
+      "reference_control": "passed",
+      "candidate_numerical": "failed",
+      "survivor": false,
+      "performance_authorized": false
+    },
+    {
+      "m": 8,
+      "variant": 1,
+      "sample_keys": [
+        [
+          "load2_b8_l32_g256",
+          "transformer.h.0.attn",
+          "decode"
+        ],
+        [
+          "load2_b8_l32_g256",
+          "transformer.h.13.attn",
+          "decode"
+        ],
+        [
+          "load2_b8_l32_g256",
+          "transformer.h.26.attn",
+          "decode"
+        ]
+      ],
+      "reference_control": "passed",
+      "candidate_numerical": "failed",
+      "survivor": false,
+      "performance_authorized": false
+    }
+  ],
+  "commit": "fccd18e6b12c74fe8eda4999feb81dc1904612c6",
+  "survivors": [],
+  "verification": "passed",
+  "conclusion": "No candidate passes strict numerical gate"
+}
