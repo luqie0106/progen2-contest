@@ -2,7 +2,7 @@
 
 - 日期：2026-11-01（Asia/Shanghai）。
 - Python：3.13.7；Torch：2.11.0+cpu；HIP：None。
-- `python residual_add_experiment/check_offline.py`：14项CPU工具测试通过。
+- `python residual_add_experiment/check_offline.py`：16项CPU工具测试通过。
 - `python -m py_compile`：common/kernel/run/review/check_offline通过。
 - capture/replay/review CLI帮助可用。
 - CPU-only环境执行capture：返回非零，result.json记录failed，未产生capture.pt，符合预期。
@@ -55,3 +55,8 @@ runner源码变化会触发原有严格source_sha256检查，因此更新后应�
 ## nan-right.ANvHcx目标原包复核
 
 42项源码、6项原编译产物、矩阵和Trace哈希核验通过；4096组矩阵及3组edge零位差异。原依赖门未识别单元素向量lane0转换；修复后对实际IR通过，并拒绝多元素/错误lane反例。14项CPU检查通过。只改离线依赖识别，未改Kernel或重跑GPU。
+
+
+## extended准备检查
+
+新增60组shape/输入族/offset扩展验证和CPU原包复核器。16项CPU工具检查通过；新增输入族确定性、finite/NaN分类、signaling NaN位保留、连续view真实storage_offset及前后canary检查，另验证failed原包不能被复核为通过。CLI和Python语法检查通过。Kernel未变，未在本机运行新的目标实验，未启用模型或计时。

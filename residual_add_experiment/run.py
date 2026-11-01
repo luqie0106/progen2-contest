@@ -204,6 +204,11 @@ def nan_propagation(args, torch, result):
     return probe(args, torch, result, lambda c, out: artifacts(c, out, args.variant))
 
 
+def extended(args, torch, result):
+    from residual_add_experiment.extended_check import run
+    return run(args, torch, result, lambda c, out: artifacts(c, out, 'nan-right'))
+
+
 def replay(args, torch, result):
     from residual_add_experiment.kernel import launch
     manifest = json.loads((args.capture / 'result.json').read_text(encoding='utf-8'))
@@ -293,7 +298,7 @@ def replay(args, torch, result):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     sub = p.add_subparsers(dest='mode', required=True)
-    for mode in ('capture', 'replay', 'diagnose', 'nan-propagation'):
+    for mode in ('capture', 'replay', 'diagnose', 'nan-propagation', 'extended'):
         c = sub.add_parser(mode)
         c.add_argument('--out', type=Path, required=True)
         c.add_argument('--device', default='cuda:0')
@@ -306,6 +311,9 @@ def main():
             c.add_argument('--iterations', type=positive, default=100)
         elif mode == 'nan-propagation':
             c.add_argument('--repeats', type=positive, default=3)
+        elif mode == 'extended':
+            c.add_argument('--repeats', type=positive, default=3)
+            c.add_argument('--seed', type=int, default=20261101)
         if mode in ('nan-propagation', 'diagnose'):
             c.add_argument('--variant', choices=('original', 'nan-right'), default='original')
     args = p.parse_args()
@@ -322,7 +330,7 @@ def main():
         torch.cuda.set_device(args.device)
         result['environment'] = environment(torch, args.device)
         {'capture': capture, 'replay': replay, 'diagnose': diagnose,
-         'nan-propagation': nan_propagation}[args.mode](args, torch, result)
+         'nan-propagation': nan_propagation, 'extended': extended}[args.mode](args, torch, result)
         result['status'] = 'completed'
     except Exception:
         result['status'] = 'failed'

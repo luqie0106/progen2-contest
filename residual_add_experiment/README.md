@@ -176,3 +176,45 @@ BASH
 
 
 最新nan-right.ANvHcx已回传：矩阵4096组和3组edge零位差异。原依赖门误拒绝<1 x float>的lane0 extractelement/insertelement，已用真实产物离线重评通过，14项CPU检查通过；原包判定不回写。此项不需要服务器重跑。仍未做扩展数值、真实输入或性能验收，状态NEED MORE EVIDENCE。详见reports/fp32-residual-layernorm/nan_right_ANvHcx_review.md。
+
+
+## 扩展数值验证（不计时）
+
+`extended`固定使用nan-right，不启用模型或replay计时。共60组：3个shape `[1,1,1536]`、`[8,1,1536]`、`[1,32,1536]` ×4个输入族 ×5组(a,m,x)的元素offset：`(0,0,0)`、`(1,1,1)`、`(1,2,3)`、`(3,5,7)`、`(4,8,12)`。
+
+输入族为随机32位模式、排除Inf/NaN的有限位模式、随机正负payload/quiet-signaling NaN，以及零/subnormal/normal边界/最大有限值/Inf/NaN/相消的极值组合。整数构造后bitcast；CPU generator种子默认20261101，每shape/输入族派生不同种子，同数据复用于不同offset。有限随机样例不证明整个FP32空间等价。
+
+每个offset是实际storage_offset，记录设备指针模256与stride。各输入使用独立连续storage，前后加整数canary；保存前后完整storage比较检查，而非只比较逻辑view。只覆盖连续带偏移输入，不覆盖非连续/负stride或共享storage别名；不支持的非连续输入仍明确拒绝。
+
+每组保存inputs.pt（原storage与offset）、outputs.pt（原生t、y和候选y的int32位模式）、case.json及独立编译产物。初次加两次重复共3次观察；每个候选输出必须与原生y逐位相同，重复路径自身也必须稳定。所有case通过后才记录整体完成；失败会保留该case与之前case的文件并停止，不跳过失败case。没有自动重试或成绩择优。
+
+输出文件约数十MB，具体以实际序列化storage为准。保留全部原包，避免只上传日志截图。每组编译门独立检查不同shape/对齐特化；若门失败，必须审查实际IR，不能因为旧shape通过而豁免。
+
+```bash
+bash <<'BASH'
+set -euo pipefail
+cd /root/progen2-contest
+git status --short --branch
+git branch --show-current
+if [ "$(git branch --show-current)" != feat/fp32-residual-layernorm ]; then
+  echo '请先确认工作区空闲并切换至 feat/fp32-residual-layernorm。'
+  exit 1
+fi
+git pull --ff-only origin feat/fp32-residual-layernorm
+git log -1 --oneline
+ls -lh residual_add_experiment/{run.py,extended_check.py,review_extended.py}
+python residual_add_experiment/check_offline.py
+mkdir -p data/residual-add
+extended_parent=$(mktemp -d data/residual-add/extended.XXXXXX)
+status=0
+python residual_add_experiment/run.py extended --out "$extended_parent/result" --repeats 3 --seed 20261101   > "$extended_parent/extended.log" 2>&1 || status=$?
+tar -czf "$extended_parent.tar.gz" "$extended_parent"
+printf 'EXTENDED_ARCHIVE=%s.tar.gz\n' "$extended_parent"
+if [ "$status" -ne 0 ]; then tail -n 60 "$extended_parent/extended.log"; fi
+exit "$status"
+BASH
+```
+
+下载此次extended原包后回传。`review_extended.py --archive <原包> --out <新的复核.json>`在CPU上检查源码/文件哈希、60组覆盖、重复性、原包记录的编译门、offset/stride/canary和完整Tensor位模式；还核对保存输入与同seed生成器一致。它需要CPU PyTorch来读取可信本工具生成的torch文件，不访问GPU。未完成或失败原包不能被当作通过；失败原包应先读取result.json及extended.log定位。
+
+本地16项CPU工具检查通过，含输入族/信号NaN位保留/真实offset/canary检查，以及失败原包拒收。尚未运行新的目标扩展实验。即便60组通过，仍是局部合成数值证据，真实输入复核、微计时、四负载完整Token和端到端收益均待后续阶段。

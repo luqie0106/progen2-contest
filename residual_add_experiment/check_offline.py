@@ -3,6 +3,7 @@ import ast
 from collections import namedtuple
 from dataclasses import make_dataclass
 import json
+import io
 from pathlib import Path
 import tempfile
 import tarfile
@@ -17,6 +18,8 @@ from residual_add_experiment.common import Capture, compare
 from residual_add_experiment.run import artifacts, metadata_dict
 from residual_add_experiment.review import review
 from residual_add_experiment.nan_probe import cases, make_inputs, tensor_bits, propagation, observe
+from residual_add_experiment.extended_check import generate_bits, guarded_inputs, CANARY
+from residual_add_experiment.review_extended import analyze as analyze_extended
 
 
 class Pointer:
@@ -60,6 +63,34 @@ class Language:
 
 
 class Offline(unittest.TestCase):
+    def test_extended_input_families(self):
+        for family in ('random_bits', 'finite_bits', 'nan_payloads', 'extreme_pairs'):
+            bits = generate_bits(torch, 1536, family, 20261101)
+            self.assertTrue(all(torch.equal(a, b) for a, b in zip(bits, generate_bits(torch, 1536, family, 20261101))))
+            if family == 'finite_bits':
+                self.assertTrue(all(bool(torch.isfinite(v.view(torch.float32)).all()) for v in bits))
+            if family == 'nan_payloads':
+                self.assertTrue(all(bool(torch.isnan(v.view(torch.float32)).all()) for v in bits))
+                self.assertTrue(any(bool(((v.to(torch.int64) & 0x00400000) == 0).any()) for v in bits))
+            inputs, bases = guarded_inputs(torch, bits, (1, 1, 1536), (1, 2, 3), 'cpu')
+            for i, (v, base) in enumerate(zip(inputs, bases)):
+                self.assertTrue(v.is_contiguous())
+                self.assertEqual(v.storage_offset(), i + 1)
+                self.assertTrue(torch.equal(v.view(torch.int32).flatten(), bits[i]))
+                self.assertTrue(bool(torch.all(base[:i + 1] == CANARY)))
+                self.assertTrue(bool(torch.all(base[i + 1 + 1536:] == CANARY)))
+
+    def test_extended_reviewer_rejects_partial_run(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / 'failed.tar.gz'
+            data = json.dumps({'status': 'failed'}).encode()
+            with tarfile.open(path, 'w:gz') as archive:
+                entry = tarfile.TarInfo('extended.example/result/result.json')
+                entry.size = len(data)
+                archive.addfile(entry, io.BytesIO(data))
+            with self.assertRaisesRegex(ValueError, 'Incomplete/incorrect'):
+                analyze_extended(path)
+
     def test_right_nan_actual_body_against_target_matrix(self):
         tree = ast.parse((ROOT / 'residual_add_experiment/kernel.py').read_text())
         functions = [n for n in tree.body if isinstance(n, ast.FunctionDef) and
