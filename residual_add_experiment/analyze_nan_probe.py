@@ -80,6 +80,7 @@ def analyze(path):
             rule_checks[name] = {'applicable_rows': len(applicable), 'right_nan_preference_exceptions': sum(
                 select_nan(int(v[l], 16), int(v[r], 16), 0, True) != int(v[out], 16) for v in applicable)}
         candidate_exceptions = 0
+        right_exceptions = 0
         for row in rows:
             a, m, x = (int(row[k], 16) for k in ('a', 'm', 'x'))
             # Native t supplies numeric/invalid-add result ONLY where neither input is NaN.
@@ -87,12 +88,17 @@ def analyze(path):
             t = select_nan(a, m, int(row['native_t'], 16), False)
             y = select_nan(t, x, int(row['native_y'], 16), False)
             candidate_exceptions += y != int(row['candidate_y'], 16)
+            rt = select_nan(a, m, int(row['native_t'], 16), True)
+            ry = select_nan(rt, x, int(row['native_y'], 16), True)
+            right_exceptions += ry != int(row['candidate_y'], 16)
         finite = [r for r in rows if all(int(r[k], 16) & 0x7f800000 != 0x7f800000 for k in ('a', 'm', 'x'))]
         mismatch_types = Counter('NaN sign only' if int(r['candidate_y'], 16) ^ int(r['native_y'], 16) == 0x80000000
                                  else 'NaN payload differs (sign may also differ)' for r in mismatches)
         if any(not nan(int(r['candidate_y'], 16)) or not nan(int(r['native_y'], 16)) for r in mismatches):
             raise ValueError('Unexpected non-NaN mismatch')
+        edge_checks = result.get('edge_checks', {})
         return {'archive_sha256': digest(Path(path).read_bytes()), 'run_commit': result['provenance']['commit'],
+                'variant': result.get('variant', 'original'), 'edge_checks': edge_checks,
                 'verified_source_files': len(result['provenance']['source_sha256']), 'verified_artifacts': 6,
                 'matrix_rows': len(rows), 'all_paths_repeated_three_times': True,
                 'artifact_gate_passed': result['artifact_gate']['passed'], 'identity_kernel_names': kernel_names,
@@ -100,9 +106,12 @@ def analyze(path):
                 'all_finite_input_cases': len(finite), 'finite_input_mismatches': sum(not r['candidate_equal'] for r in finite),
                 'native_right_preference_checks': rule_checks,
                 'candidate_two_stage_left_preference_exceptions': candidate_exceptions,
+                'candidate_two_stage_right_preference_exceptions': right_exceptions,
                 'swapped_first_y_mismatches': sum(r['swapped_first_y'] != r['native_y'] for r in rows),
                 'swapped_final_y_mismatches': sum(r['swapped_final_y'] != r['native_y'] for r in rows),
-                'examples': mismatches[:4], 'decision': 'NO-GO for current candidate timing',
+                'examples': mismatches[:4], 'decision': ('NEED MORE EVIDENCE: matrix/edge gates passed; no timing or token acceptance' if
+                    not mismatches and result['artifact_gate']['passed'] and len(edge_checks) == 3 and
+                    all(v['bitwise_equal'] for v in edge_checks.values()) else 'NO-GO for current candidate timing'),
                 'limit': 'Observed 16-value domain, one shape/alignment/build; propagation rule is empirical, not universal.'}
 
 

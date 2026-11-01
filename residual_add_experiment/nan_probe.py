@@ -53,7 +53,10 @@ def observe(torch, operands, launch):
 
 
 def probe(args, torch, result, save_artifacts):
-    from residual_add_experiment.kernel import launch
+    from residual_add_experiment.kernel import launch as base_launch
+    from functools import partial
+    launch = partial(base_launch, variant=args.variant)
+    result['variant'] = args.variant
     all_cases = cases()
     rows = []
     result['chunks'] = []
@@ -89,6 +92,11 @@ def probe(args, torch, result, save_artifacts):
             write(args.out / 'matrix.json', rows)
             if any(not metric['bitwise_equal'] for repeat in repeat_checks for metric in repeat.values()):
                 raise RuntimeError('Native/candidate repeatability gate failed')
+        from residual_add_experiment.run import edge_inputs
+        result['edge_checks'] = {}
+        for i, operands in enumerate(edge_inputs(torch, args.device)):
+            y, _ = launch(*operands)
+            result['edge_checks'][f'edge_{i}'] = compare(y, (operands[0] + operands[1]) + operands[2])
         result['artifact_gate'] = save_artifacts(compiled, args.out)
         # Diagnostic identity trace, outside the matrix observations. No performance inference.
         inputs = make_inputs(torch, all_cases[:1536], args.device)
@@ -110,4 +118,7 @@ def probe(args, torch, result, save_artifacts):
     result['candidate_mismatches'] = sum(not row['candidate_equal'] for row in rows)
     result['first_add_nan_source_counts'] = dict(Counter(row['first_add_nan_source'] for row in rows))
     result['final_add_nan_source_counts'] = dict(Counter(row['final_add_nan_source'] for row in rows))
-    result['decision'] = 'Diagnostic only; no Kernel fix, relaxed acceptance, timing or integration authorized by this result'
+    all_passed = (result['candidate_mismatches'] == 0 and result['artifact_gate']['passed'] and
+                  all(m['bitwise_equal'] for m in result['edge_checks'].values()))
+    result['decision'] = ('NEED MORE EVIDENCE: diagnostic gates passed; no timing or integration' if all_passed else
+                          'NO-GO for timing: strict matrix/edge/artifact gate failed')

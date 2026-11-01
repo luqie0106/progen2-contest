@@ -93,7 +93,29 @@ def metadata_dict(metadata):
     raise TypeError(f'Unsupported compiled metadata type: {type(metadata).__module__}.{type(metadata).__qualname__}')
 
 
-def artifacts(compiled, out):
+def selected_add_dependencies(llvm, adds):
+    """Only permit bitcasts/selects between the two rounded fadds and the store."""
+    definitions = dict(re.findall(r'(?m)^\s*(%[\w.]+)\s*=\s*([^\n]+)', llvm))
+    def depends(value, target, seen=None):
+        if value == target:
+            return True
+        seen = set() if seen is None else seen
+        if value in seen:
+            return False
+        seen = seen | {value}
+        expression = definitions.get(value, '')
+        if not re.match(r'(?:bitcast|select)\b', expression):
+            return False
+        return any(depends(v, target, seen) for v in re.findall(r'%[\w.]+', expression))
+    if len(adds) != 2:
+        return False
+    intermediate = any(depends(v, adds[0][0]) for v in re.findall(r'%[\w.]+', adds[1][1]))
+    stores = [line for line in llvm.splitlines() if re.search(r'\bstore\b|@llvm\.masked\.store', line)]
+    output = any(depends(v, adds[1][0]) for line in stores for v in re.findall(r'%[\w.]+', line))
+    return intermediate and output
+
+
+def artifacts(compiled, out, variant='original'):
     folder = out / 'compiled'
     folder.mkdir()
     assembly = {}
@@ -122,7 +144,17 @@ def artifacts(compiled, out):
               'fusion_disabled': md.get('enable_fp_fusion') is False,
               'flush_denorm_disabled': md.get('allow_flush_denorm') is False,
               'reorder_disabled': md.get('reorder_instr') == 0}
+    if variant == 'nan-right':
+        del checks['exact_two_dependent_scalar_or_v1_fadds']
+        checks.update({
+            'two_fadds_connected_via_only_select_bitcast_and_stored': selected_add_dependencies(llvm, adds),
+            'two_selects_present': len(re.findall(r'\bselect\b', llvm)) >= 2,
+            'two_nan_unsigned_checks': len(re.findall(r'\bicmp\s+ugt[^\n]*\b2139095040\b', llvm)) >= 2,
+            'two_quiet_bit_ors': len(re.findall(r'\bor\b[^\n]*\b4194304\b', llvm)) >= 2})
+    elif variant != 'original':
+        raise ValueError('Unknown artifact variant')
     result = {'checks': checks, 'passed': all(checks.values()),
+              'variant': variant,
               'note': 'Not formal equivalence; inspect dependent adds and denorm mode in target ISA.',
               'files_sha256': {p.name: sha(p) for p in folder.iterdir()}}
     write(folder / 'gate.json', result)
@@ -140,7 +172,10 @@ def edge_inputs(torch, device):
 
 def diagnose(args, torch, result):
     """No model, capture, timing or changed acceptance; expose edge mismatch bits."""
-    from residual_add_experiment.kernel import launch
+    from residual_add_experiment.kernel import launch as base_launch
+    from functools import partial
+    launch = partial(base_launch, variant=args.variant)
+    result['variant'] = args.variant
     result['numeric'] = {}
     with torch.inference_mode():
         for i, operands in enumerate(edge_inputs(torch, args.device)):
@@ -152,7 +187,7 @@ def diagnose(args, torch, result):
                 sample['input_bits_a_m_x'] = [f'{int(t.cpu().contiguous().view(torch.int32).flatten()[index]) & 0xffffffff:08x}'
                                               for t in operands]
             result['numeric'][f'edge_{i}'] = metrics
-        result['artifact_gate'] = artifacts(compiled, args.out)
+        result['artifact_gate'] = artifacts(compiled, args.out, args.variant)
     result['decision'] = ('NO-GO for timing: strict edge/artifact gate failed' if
                           not result['artifact_gate']['passed'] or
                           not all(m['bitwise_equal'] for m in result['numeric'].values()) else
@@ -162,7 +197,7 @@ def diagnose(args, torch, result):
 
 def nan_propagation(args, torch, result):
     from residual_add_experiment.nan_probe import probe
-    return probe(args, torch, result, artifacts)
+    return probe(args, torch, result, lambda c, out: artifacts(c, out, args.variant))
 
 
 def replay(args, torch, result):
@@ -267,6 +302,8 @@ def main():
             c.add_argument('--iterations', type=positive, default=100)
         elif mode == 'nan-propagation':
             c.add_argument('--repeats', type=positive, default=3)
+        if mode in ('nan-propagation', 'diagnose'):
+            c.add_argument('--variant', choices=('original', 'nan-right'), default='original')
     args = p.parse_args()
     args.out.mkdir(parents=True, exist_ok=False)
     result = {'status': 'running', 'mode': args.mode, 'argv': sys.argv, 'provenance': provenance(),

@@ -29,6 +29,8 @@ class Pointer:
 
 class Language:
     constexpr = int
+    uint32 = 'uint32'
+    float32 = torch.float32
     program = 0
 
     def program_id(self, axis):
@@ -46,8 +48,59 @@ class Language:
     def store(p, value, mask):
         p.tensor[p.offset[mask]] = value[mask]
 
+    @staticmethod
+    def cast(value, dtype, bitcast=False):
+        if dtype == 'uint32':
+            return value.view(torch.int32).to(torch.int64) & 0xffffffff
+        if dtype == torch.float32 and bitcast:
+            return value.to(torch.int32).view(torch.float32)
+        raise ValueError('Unexpected simulation cast')
+
+    where = staticmethod(torch.where)
+
 
 class Offline(unittest.TestCase):
+    def test_right_nan_actual_body_against_target_matrix(self):
+        tree = ast.parse((ROOT / 'residual_add_experiment/kernel.py').read_text())
+        functions = [n for n in tree.body if isinstance(n, ast.FunctionDef) and
+                     n.name in ('_add_right_nan', '_double_add_right_nan')]
+        for node in functions:
+            node.decorator_list = []
+        tl = Language()
+        namespace = {'tl': tl}
+        exec(compile(ast.Module(body=functions, type_ignores=[]), '<actual fixed kernel body>', 'exec'), namespace)
+        with tarfile.open(ROOT / 'reports/fp32-residual-layernorm/artifacts/nan-propagation.hQ4K4b.tar.gz') as archive:
+            rows = json.load(archive.extractfile(next(m for m in archive.getmembers() if m.name.endswith('/result/matrix.json'))))
+        for begin in range(0, len(rows), 1536):
+            chunk = rows[begin:begin + 1536]
+            inputs = make_inputs(torch, [tuple(int(r[k], 16) for k in ('a', 'm', 'x')) for r in chunk], 'cpu')
+            output = torch.empty(1536)
+            for tl.program in range(6):
+                namespace['_double_add_right_nan'](*[Pointer(t.flatten()) for t in (*inputs, output)], 1536, 256)
+            self.assertEqual(tensor_bits(output)[:len(chunk)], [int(r['native_y'], 16) for r in chunk])
+
+    def test_selected_add_artifact_dependencies(self):
+        md = SimpleNamespace(enable_fp_fusion=False, allow_flush_denorm=False, reorder_instr=0)
+        llvm = '''%t = fadd float %a, %m
+%tb = bitcast float %t to i32
+%mq = or i32 %mb, 4194304
+%mn = icmp ugt i32 %ma, 2139095040
+%ts = select i1 %mn, i32 %mq, i32 %tb
+%tf = bitcast i32 %ts to float
+%y = fadd float %tf, %x
+%yb = bitcast float %y to i32
+%xq = or i32 %xb, 4194304
+%xn = icmp ugt i32 %xa, 2139095040
+%ys = select i1 %xn, i32 %xq, i32 %yb
+%yf = bitcast i32 %ys to float
+store float %yf, ptr %out'''
+        asm = {'llir': llvm, 'amdgcn': 'v_add_f32 v0, v1, v2\nv_add_f32 v3, v0, v4'}
+        with tempfile.TemporaryDirectory() as d:
+            self.assertTrue(artifacts(SimpleNamespace(metadata=md, asm=asm), Path(d), 'nan-right')['passed'])
+        asm['llir'] = llvm.replace('fadd float %tf, %x', 'fadd float %a, %x')
+        with tempfile.TemporaryDirectory() as d:
+            self.assertFalse(artifacts(SimpleNamespace(metadata=md, asm=asm), Path(d), 'nan-right')['passed'])
+
     def test_nan_matrix_preserves_all_input_bits(self):
         matrix = cases()
         self.assertEqual(len(matrix), 4096)

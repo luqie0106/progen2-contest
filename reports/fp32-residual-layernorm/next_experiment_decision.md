@@ -35,3 +35,8 @@
 ## 4096组矩阵后的决定
 
 原生右NaN优先与候选左NaN优先的两阶段经验模型在已测域均为0例外；1552个差异均为NaN对。当前候选继续NO-GO for timing。唯一后续实现方向是独立NaN传播修正版，逐次Add处理右输入NaN并保留原中间舍入，不硬编码payload；需重新检查带选择路径的数据依赖和开销。此修正版尚未实施。详见nan_propagation_hQ4K4b_review.md。
+
+
+## nan-right已准备，目标验收待运行
+
+按用户继续指令，新增保留两次FP32 Add并逐次选择右输入NaN位模式的隔离候选，供矩阵/edge诊断使用。CPU实际AST对回传4096组目标输出通过，13项本地检查通过。未在DCU编译或运行新候选，未进入微计时或集成；当前状态NEED MORE EVIDENCE。默认original失败对照仍保留，不能以此本地结果覆盖原NO-GO证据。服务器步骤见实验README的nan-right小节。

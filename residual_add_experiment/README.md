@@ -135,3 +135,41 @@ BASH
 
 
 最新回传矩阵nan-propagation.hQ4K4b已离线复核，原包和报告在reports/fp32-residual-layernorm。1552组NaN位差异，当前Kernel仍NO-GO for timing，不需重复运行同一矩阵。离线重算工具analyze_nan_probe.py不导入Torch。下一候选修正方案已记录，尚未实施。
+
+
+## nan-right：隔离NaN传播修正版
+
+`--variant nan-right`仅开放于diagnose和nan-propagation。默认original保持原失败对照，replay/集成仍不启用修正版，避免跳过矩阵直接计时。
+
+每次先执行FP32 Add；若右输入位模式满足(abs_bits > 0x7f800000)，则选择该右输入的位模式并设置quiet位0x00400000。m和x分别处理，payload与sign不硬编码。不为有限输入添加浮点运算或改动中间舍入；仍引入整数检测/选择和寄存器开销，目标性能未知。左输入单独NaN及Inf相消新生NaN沿用原Add结果，须由目标测试验证。
+
+新编译门保留严格两次FP32 Add和通用检查，并要求两者经只含select/bitcast的SSA依赖连接，最终选择结果进入store；额外要求NaN无符号比较、quiet位OR和选择指令证据。不删除失败样例，不将NaN相等替代位相等。该静态门仍不是形式化证明，实际编译器若产生未识别形式将保留产物并拒绝通过，需人工审查。
+
+CPU运行实际新Kernel AST（含uint32 bitcast/where模拟）与已归档4096组目标原生输出逐位一致；这不验证DCU编译器。13项本地检查通过，包括依赖断开反例被拒绝。下一步只跑矩阵+原三组edge，记录variant和编译产物，不计时、不加载模型：
+
+```bash
+bash <<'BASH'
+set -euo pipefail
+cd /root/progen2-contest
+git status --short --branch
+git branch --show-current
+if [ "$(git branch --show-current)" != feat/fp32-residual-layernorm ]; then
+  echo '请先确认工作区空闲并切换至 feat/fp32-residual-layernorm。'
+  exit 1
+fi
+git pull --ff-only origin feat/fp32-residual-layernorm
+git log -1 --oneline
+ls -lh residual_add_experiment/{kernel.py,run.py,nan_probe.py}
+python residual_add_experiment/check_offline.py
+mkdir -p data/residual-add
+fixed_parent=$(mktemp -d data/residual-add/nan-right.XXXXXX)
+status=0
+python residual_add_experiment/run.py nan-propagation --variant nan-right   --out "$fixed_parent/result" --repeats 3 > "$fixed_parent/probe.log" 2>&1 || status=$?
+tar -czf "$fixed_parent.tar.gz" "$fixed_parent"
+printf 'FIXED_PROBE_ARCHIVE=%s.tar.gz\n' "$fixed_parent"
+if [ "$status" -ne 0 ]; then tail -n 60 "$fixed_parent/probe.log"; fi
+exit "$status"
+BASH
+```
+
+回传nan-right原包。即使矩阵与edge全部通过，仍需其他payload/随机位模式、真实输入与不同shape等后续验收；本轮不自动进入计时或宣布GO。
