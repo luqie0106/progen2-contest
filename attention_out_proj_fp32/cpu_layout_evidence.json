@@ -1,0 +1,478 @@
+{
+  "torch": "2.11.0+cpu",
+  "evidence": [
+    {
+      "purpose": "synthetic contiguous SDPA-output hypothesis, CPU only",
+      "shape": [
+        1,
+        16,
+        32,
+        96
+      ],
+      "stride": [
+        49152,
+        3072,
+        96,
+        1
+      ],
+      "output_shape": [
+        1,
+        32,
+        1536
+      ],
+      "output_stride": [
+        49152,
+        1536,
+        1
+      ],
+      "contiguous": true,
+      "shares_storage": false,
+      "events": [
+        {
+          "name": "aten::permute",
+          "calls": 1,
+          "self_cpu_us": 362.20000000000016,
+          "self_cpu_memory": 0
+        },
+        {
+          "name": "aten::as_strided",
+          "calls": 1,
+          "self_cpu_us": 21.399999999999864,
+          "self_cpu_memory": 0
+        },
+        {
+          "name": "aten::contiguous",
+          "calls": 1,
+          "self_cpu_us": 258.49999999999955,
+          "self_cpu_memory": 0
+        },
+        {
+          "name": "aten::clone",
+          "calls": 1,
+          "self_cpu_us": 405.3000000000002,
+          "self_cpu_memory": 0
+        },
+        {
+          "name": "aten::empty_like",
+          "calls": 1,
+          "self_cpu_us": 196.19999999999982,
+          "self_cpu_memory": 0
+        },
+        {
+          "name": "aten::empty",
+          "calls": 1,
+          "self_cpu_us": 129.5,
+          "self_cpu_memory": 196608
+        },
+        {
+          "name": "aten::copy_",
+          "calls": 1,
+          "self_cpu_us": 886.3000000000002,
+          "self_cpu_memory": 0
+        },
+        {
+          "name": "aten::view",
+          "calls": 1,
+          "self_cpu_us": 37.79999999999973,
+          "self_cpu_memory": 0
+        }
+      ]
+    },
+    {
+      "purpose": "synthetic contiguous SDPA-output hypothesis, CPU only",
+      "shape": [
+        8,
+        16,
+        32,
+        96
+      ],
+      "stride": [
+        49152,
+        3072,
+        96,
+        1
+      ],
+      "output_shape": [
+        8,
+        32,
+        1536
+      ],
+      "output_stride": [
+        49152,
+        1536,
+        1
+      ],
+      "contiguous": true,
+      "shares_storage": false,
+      "events": [
+        {
+          "name": "aten::permute",
+          "calls": 1,
+          "self_cpu_us": 13.400000000000006,
+          "self_cpu_memory": 0
+        },
+        {
+          "name": "aten::as_strided",
+          "calls": 1,
+          "self_cpu_us": 3.3999999999999773,
+          "self_cpu_memory": 0
+        },
+        {
+          "name": "aten::contiguous",
+          "calls": 1,
+          "self_cpu_us": 2.3000000000000114,
+          "self_cpu_memory": 0
+        },
+        {
+          "name": "aten::clone",
+          "calls": 1,
+          "self_cpu_us": 8.199999999999989,
+          "self_cpu_memory": 0
+        },
+        {
+          "name": "aten::empty_like",
+          "calls": 1,
+          "self_cpu_us": 3.2999999999999545,
+          "self_cpu_memory": 0
+        },
+        {
+          "name": "aten::empty",
+          "calls": 1,
+          "self_cpu_us": 14.600000000000023,
+          "self_cpu_memory": 1572864
+        },
+        {
+          "name": "aten::copy_",
+          "calls": 1,
+          "self_cpu_us": 438.40000000000003,
+          "self_cpu_memory": 0
+        },
+        {
+          "name": "aten::view",
+          "calls": 1,
+          "self_cpu_us": 7.2999999999999545,
+          "self_cpu_memory": 0
+        },
+        {
+          "name": "[memory]",
+          "calls": 1,
+          "self_cpu_us": 0.0,
+          "self_cpu_memory": -196608
+        }
+      ]
+    },
+    {
+      "purpose": "synthetic contiguous SDPA-output hypothesis, CPU only",
+      "shape": [
+        4,
+        16,
+        32,
+        96
+      ],
+      "stride": [
+        49152,
+        3072,
+        96,
+        1
+      ],
+      "output_shape": [
+        4,
+        32,
+        1536
+      ],
+      "output_stride": [
+        49152,
+        1536,
+        1
+      ],
+      "contiguous": true,
+      "shares_storage": false,
+      "events": [
+        {
+          "name": "aten::permute",
+          "calls": 1,
+          "self_cpu_us": 10.200000000000017,
+          "self_cpu_memory": 0
+        },
+        {
+          "name": "aten::as_strided",
+          "calls": 1,
+          "self_cpu_us": 6.299999999999983,
+          "self_cpu_memory": 0
+        },
+        {
+          "name": "aten::contiguous",
+          "calls": 1,
+          "self_cpu_us": 1.5999999999999943,
+          "self_cpu_memory": 0
+        },
+        {
+          "name": "aten::clone",
+          "calls": 1,
+          "self_cpu_us": 5.900000000000006,
+          "self_cpu_memory": 0
+        },
+        {
+          "name": "aten::empty_like",
+          "calls": 1,
+          "self_cpu_us": 2.5000000000000284,
+          "self_cpu_memory": 0
+        },
+        {
+          "name": "aten::empty",
+          "calls": 1,
+          "self_cpu_us": 7.399999999999977,
+          "self_cpu_memory": 786432
+        },
+        {
+          "name": "aten::copy_",
+          "calls": 1,
+          "self_cpu_us": 48.0,
+          "self_cpu_memory": 0
+        },
+        {
+          "name": "aten::view",
+          "calls": 1,
+          "self_cpu_us": 6.300000000000011,
+          "self_cpu_memory": 0
+        },
+        {
+          "name": "[memory]",
+          "calls": 1,
+          "self_cpu_us": 0.0,
+          "self_cpu_memory": -1572864
+        }
+      ]
+    },
+    {
+      "purpose": "synthetic contiguous SDPA-output hypothesis, CPU only",
+      "shape": [
+        4,
+        16,
+        512,
+        96
+      ],
+      "stride": [
+        786432,
+        49152,
+        96,
+        1
+      ],
+      "output_shape": [
+        4,
+        512,
+        1536
+      ],
+      "output_stride": [
+        786432,
+        1536,
+        1
+      ],
+      "contiguous": true,
+      "shares_storage": false,
+      "events": [
+        {
+          "name": "aten::permute",
+          "calls": 1,
+          "self_cpu_us": 13.400000000000006,
+          "self_cpu_memory": 0
+        },
+        {
+          "name": "aten::as_strided",
+          "calls": 1,
+          "self_cpu_us": 3.5,
+          "self_cpu_memory": 0
+        },
+        {
+          "name": "aten::contiguous",
+          "calls": 1,
+          "self_cpu_us": 2.1000000000001364,
+          "self_cpu_memory": 0
+        },
+        {
+          "name": "aten::clone",
+          "calls": 1,
+          "self_cpu_us": 5.899999999999864,
+          "self_cpu_memory": 0
+        },
+        {
+          "name": "aten::empty_like",
+          "calls": 1,
+          "self_cpu_us": 2.3999999999999773,
+          "self_cpu_memory": 0
+        },
+        {
+          "name": "aten::empty",
+          "calls": 1,
+          "self_cpu_us": 16.200000000000017,
+          "self_cpu_memory": 12582912
+        },
+        {
+          "name": "aten::copy_",
+          "calls": 1,
+          "self_cpu_us": 1045.2,
+          "self_cpu_memory": 0
+        },
+        {
+          "name": "aten::view",
+          "calls": 1,
+          "self_cpu_us": 6.599999999999909,
+          "self_cpu_memory": 0
+        },
+        {
+          "name": "[memory]",
+          "calls": 1,
+          "self_cpu_us": 0.0,
+          "self_cpu_memory": -786432
+        }
+      ]
+    },
+    {
+      "purpose": "synthetic contiguous SDPA-output hypothesis, CPU only",
+      "shape": [
+        1,
+        16,
+        1,
+        96
+      ],
+      "stride": [
+        1536,
+        96,
+        96,
+        1
+      ],
+      "output_shape": [
+        1,
+        1,
+        1536
+      ],
+      "output_stride": [
+        1536,
+        1536,
+        1
+      ],
+      "contiguous": true,
+      "shares_storage": true,
+      "events": [
+        {
+          "name": "aten::permute",
+          "calls": 1,
+          "self_cpu_us": 6.200000000000003,
+          "self_cpu_memory": 0
+        },
+        {
+          "name": "aten::as_strided",
+          "calls": 1,
+          "self_cpu_us": 1.7000000000000028,
+          "self_cpu_memory": 0
+        },
+        {
+          "name": "aten::view",
+          "calls": 1,
+          "self_cpu_us": 8.600000000000009,
+          "self_cpu_memory": 0
+        },
+        {
+          "name": "[memory]",
+          "calls": 1,
+          "self_cpu_us": 0.0,
+          "self_cpu_memory": -12582912
+        }
+      ]
+    },
+    {
+      "purpose": "synthetic contiguous SDPA-output hypothesis, CPU only",
+      "shape": [
+        8,
+        16,
+        1,
+        96
+      ],
+      "stride": [
+        1536,
+        96,
+        96,
+        1
+      ],
+      "output_shape": [
+        8,
+        1,
+        1536
+      ],
+      "output_stride": [
+        1536,
+        1536,
+        1
+      ],
+      "contiguous": true,
+      "shares_storage": true,
+      "events": [
+        {
+          "name": "aten::permute",
+          "calls": 1,
+          "self_cpu_us": 5.3999999999999915,
+          "self_cpu_memory": 0
+        },
+        {
+          "name": "aten::as_strided",
+          "calls": 1,
+          "self_cpu_us": 1.6000000000000085,
+          "self_cpu_memory": 0
+        },
+        {
+          "name": "aten::view",
+          "calls": 1,
+          "self_cpu_us": 2.9000000000000057,
+          "self_cpu_memory": 0
+        }
+      ]
+    },
+    {
+      "purpose": "synthetic contiguous SDPA-output hypothesis, CPU only",
+      "shape": [
+        4,
+        16,
+        1,
+        96
+      ],
+      "stride": [
+        1536,
+        96,
+        96,
+        1
+      ],
+      "output_shape": [
+        4,
+        1,
+        1536
+      ],
+      "output_stride": [
+        1536,
+        1536,
+        1
+      ],
+      "contiguous": true,
+      "shares_storage": true,
+      "events": [
+        {
+          "name": "aten::permute",
+          "calls": 1,
+          "self_cpu_us": 9.200000000000017,
+          "self_cpu_memory": 0
+        },
+        {
+          "name": "aten::as_strided",
+          "calls": 1,
+          "self_cpu_us": 2.4000000000000057,
+          "self_cpu_memory": 0
+        },
+        {
+          "name": "aten::view",
+          "calls": 1,
+          "self_cpu_us": 5.099999999999994,
+          "self_cpu_memory": 0
+        }
+      ]
+    }
+  ]
+}
