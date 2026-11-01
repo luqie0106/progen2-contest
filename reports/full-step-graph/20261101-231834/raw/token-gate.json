@@ -1,0 +1,24 @@
+{
+  "status": "TOKEN_AND_LIFECYCLE_PASS",
+  "full_public_positions": 13824,
+  "kernel_adapter": "BITWISE_PASS",
+  "final_logits_diagnostics": [
+    {
+      "load": "load1_b1_l32_g256",
+      "graph_vs_static_eager_last_logits_max_abs": 3.0517578125e-05
+    },
+    {
+      "load": "load2_b8_l32_g256",
+      "graph_vs_static_eager_last_logits_max_abs": 3.0517578125e-05
+    },
+    {
+      "load": "load3_b4_l32_g512",
+      "graph_vs_static_eager_last_logits_max_abs": 4.57763671875e-05
+    },
+    {
+      "load": "load4_b4_l512_g64",
+      "graph_vs_static_eager_last_logits_max_abs": 4.57763671875e-05
+    }
+  ],
+  "limitation": "No full-model bitwise/eager-envelope acceptance claim; no device trace collected"
+}

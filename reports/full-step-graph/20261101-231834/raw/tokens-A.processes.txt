@@ -1,0 +1,18 @@
+    PID    PPID STAT     ELAPSED COMMAND
+      1       0 Ss      09:10:50 sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups
+  10982       1 Ss      02:11:44 sshd: root@pts/3
+  10993   10982 Ss+     02:11:43 -bash
+  11760       1 Ss      01:24:31 sshd: root@pts/0
+  11771   11760 Ss+     01:24:31 -bash
+  11919       1 Ss         52:24 sshd: root@pts/4
+  11930   11919 Ss+        52:24 -bash
+  11967       1 Ss         45:43 sshd: root@pts/5
+  11978   11967 Ss+        45:43 -bash
+  12057       1 Ss         44:38 sshd: root@pts/6
+  12068   12057 Ss+        44:38 -bash
+  12164       1 Ss         05:48 sshd: root@pts/1
+  12175   12164 Ss         05:48 -bash
+  12314   12175 S+         00:05 -bash
+  12351   12314 S+         00:01 python -u tools/run_full_step_graph.py --out results/full-step-graph/20261101-231834
+  12352   12314 S+         00:01 tee results/full-step-graph/20261101-231834.log
+  12365   12351 R+         00:00 ps -eo pid,ppid,stat,etime,args
