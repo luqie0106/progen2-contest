@@ -65,22 +65,23 @@
 
 见 §1 三路径实测表；另补：工作区清洁 gate 已改为**强制退出**命令（`git status --porcelain` 非空即 `exit 1`，不再只是文字提示）；OUT_DIR 用 `mktemp -d` 排他生成并全程固定、不用 `ls -dt | head -1`。
 
-### 检查 3 —— 身份闭环
+### 检查 3 —— 身份闭环（服务器实测确认）
 
-| 项 | 值 | 依据 |
+| 项 | 实测值 | 依据 |
 |---|---|---|
-| 实际运行 HEAD | `406a4a020e14920d1075d5291cb3f8335f89c943` | `result.json.git_commit` |
+| 实际运行 HEAD | `406a4a020e14920d1075d5291cb3f8335f89c943` | `result.json.git_commit` = 服务器 `git rev-parse HEAD` |
 | 目标提交（候选） | 同上 `406a4a0` | 命令包 §1 |
-| 执行脚本 SHA256 | `694F161346C771BC9467C5F92C804D29490F6B103F294F849FD0DC53B1A5882B` | 本机 `Get-FileHash` 实测，与 `result.json` 记录一致 |
-| 执行脚本自 `406a4a0` 起是否改动 | 未改动（`git diff 406a4a0..HEAD` 为空） | git |
-| 验证器 SHA256 | `911025BC8C97C425341A5434DAA0F4533919D9551C556B1CAEEEA5F0BD131BD3` | 本机 `Get-FileHash` 实测；仅在 `1294a2a` 新增、此后未改 |
+| 执行脚本 SHA256 | `694f1613…2b`（服务器）/ `694F1613…2B`（本机） | `git show 406a4a0:tools/… \| sha256sum` + `Get-FileHash`，两处一致 |
+| 验证器 SHA256 | `911025bc…d3`（服务器）/ `911025BC…D3`（本机） | 同上，两处一致；仅在 `1294a2a` 新增、此后未改 |
 
-> 不是只凭 Git 提交关系推定：脚本 SHA256 用 `Get-FileHash` 对工作树实测、并与 `result.json` 记录值比对一致；验证器身份同样实测。
+> 服务器 worktree HEAD == `result.json.git_commit`；脚本/验证器对象哈希服务器与本机一致——身份闭环成立（详见 `PHASE2A_EVIDENCE_VERIFIED.md`）。
 
-### 检查 4 —— 证据闭环
+### 检查 4 —— 证据闭环（实测）
 
-- §3 用 `mktemp -d` 生成唯一运行目录；§4 把 `result.json` / `run.log` / git HEAD / 工作区状态 / merge-base / 脚本 SHA256 / 环境 / Python 退出码 / 独立复算输出**全部写入同一个 `OUT_DIR`**。
-- 失败或提前退出时：§3 在 Python 失败后仍继续 `sha256sum` + 证据块抽取，`tee` 已保留 `run.log`，诊断证据不丢。
+- 复测产物 `result.json` / `run.log` SHA256 实测 = `0bea5ff7…` / `a34a848e…`（详见 `PHASE2A_EVIDENCE_VERIFIED.md`）。
+- 独立复算器对真实 `result.json` 复算：`VALIDATOR_MATCH`、`VALIDATE_EXIT=0`、`decision_match=true`、`gate_mismatches=0`、`summary_diffs=0`。
+- 命令包 §3 用 `mktemp -d` 生成唯一运行目录；§4 把 `result.json` / `run.log` / git HEAD / 工作区状态 / merge-base / 脚本 SHA256 / 环境 / Python 退出码 / 独立复算输出全部写入同一 `OUT_DIR`。
+- **如实记录**：旧复测的 `run.log` 无显式 `RUN_EXIT=` 行（旧命令未写入），本轮命令包 §3/§4 已改为显式打印 `RUN_EXIT`/`TEE_EXIT`。
 
 ## 5. 本轮改动清单
 
