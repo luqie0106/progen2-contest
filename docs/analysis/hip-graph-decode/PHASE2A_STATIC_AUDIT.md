@@ -11,7 +11,7 @@
 ## 0. 执行摘要
 
 - 本轮**未在 DCU 上运行**；只做源码级静态审计 + 准备复测命令。DCU 复测由用户在服务器执行（本机无 DCU、无 SSH 通道）。
-- 本地 `HEAD` 与 `origin/feat/hip-graph-decode` 均为 `e927194d5890145b2131ce4d83bba9085ccbfce7`（提交信息自报 "v3 PASS"）。
+- 本地 `HEAD`（分支尖端）与 `origin/feat/hip-graph-decode` 均为 `1294a2ab94031bef2f4e274c4540703eafd534a7`。**本轮 DCU 复测实际身份**为 commit `406a4a020e14920d1075d5291cb3f8335f89c943` + 修复后脚本 SHA256 `694F1613…`；原自报 "v3 PASS" 的 `e927194d5890145b2131ce4d83bba9085ccbfce7` 及其修复前脚本 `0EAE477F…` 仅作历史对照。
 - **关键矛盾**：仓库同时存在"v3 已 PASS"（提交 + `PHASE2A_RESULTS.md` §11 + `PHASE2A_V3.md` §0）与"复测证据尚未生成"（`PHASE2A_V3.md` §5），且任务书明确"v3 正式 DCU 判定运行尚未执行"。→ 现有自报 PASS **全部降级为 `UNVERIFIED`**，必须以新一轮独立复测 + 独立复算为准。
 - 源码级审计未发现会让门槛**假 PASS** 的数值/统计缺陷（`le()` 对 NaN/缺失字段**失败关闭**）；但发现 3 类需记录的问题（见 §6）。
 
@@ -22,19 +22,22 @@
 | 项 | 值 | 状态 |
 |---|---|---|
 | 本地分支 | `feat/hip-graph-decode`（`.git/HEAD`） | 已核实 |
-| 本地 HEAD | `e927194d5890145b2131ce4d83bba9085ccbfce7` | 已核实（读 ref 文件） |
-| `origin/feat/hip-graph-decode` | `e927194d5890145b2131ce4d83bba9085ccbfce7` | 已核实 |
+| 分支尖端 HEAD | `1294a2ab94031bef2f4e274c4540703eafd534a7` | 已核实（读 ref 文件） |
+| DCU 复测实际 commit（`result.json.git_commit`） | `406a4a020e14920d1075d5291cb3f8335f89c943` | 已核实 |
+| P5 三态修复 commit（待验收的 v3 修复） | `2fdf58cdfc2d919210e7761a4d9749c48b4ae8c1` | 已核实 |
+| `origin/feat/hip-graph-decode` | `1294a2ab94031bef2f4e274c4540703eafd534a7` | 已核实 |
 | `origin/integration/fp32-optimized` | `6587f9b7f9d90c3483c4c3f4627e0d6da8a55e56` | 已核实 |
 | merge-base(HEAD, integration) | `6587f9b7f9d90c3483c4c3f4627e0d6da8a55e56` | 已核实（本地 `git merge-base`） |
 | 本地工作区状态（untracked） | `## feat/hip-graph-decode...origin/feat/hip-graph-decode`（与 origin 同步）；untracked 仅 `rope_sdpa/submission/`（遗留，非本次改动；`data/` 被 gitignore） | 已核实 |
-| 实验脚本 SHA256 | `0EAE477FAA49B1C959435E0DBA23017D64D45CC583AC1D3F94BFA5BFCBB805C0` | 已核实 |
+| 实验脚本 SHA256（P5 修复后，即 `2fdf58c` 及之后，含 `406a4a0`） | `694F161346C771BC9467C5F92C804D29490F6B103F294F849FD0DC53B1A5882B` | 已核实 |
+| 实验脚本 SHA256（P5 修复前，即 `e927194`，历史对照） | `0EAE477FAA49B1C959435E0DBA23017D64D45CC583AC1D3F94BFA5BFCBB805C0` | 已核实 |
 | v3 协议文档 SHA256 | `A6C6CD2D36D156FBCE6C94D494F888C32E17B5702EC4D47AB7815FCA2C86A90F` | 已核实 |
 | RESULTS.md SHA256 | `D6B9D230A67CA8A28BAD6F06533EC8C0E75C6AC7CD506B939F8E9E45F5EE1409` | 已核实 |
 | PHASE0_1.md SHA256 | `48A7F4C13A0850FB71160A2655A107CA80B9C4B048C8E43014786DDA595BF79C` | 已核实 |
-| Torch / HIP / 设备 | 文档称 2.4.1 / 6.1.25065 / `BW`(gfx936) | 待服务器 `python -c` 确认 |
-| Python 版本 | 待确认 | `NOT_VERIFIED` |
+| Torch / HIP / 设备 | 复测实测 2.4.1 / 6.1.25065 / `BW`(gfx936) | 已核实（`PHASE2A_DCU_ACCEPTANCE.md`） |
+| Python 版本 | 复测实测 3.10.16 | 已核实（`PHASE2A_DCU_ACCEPTANCE.md`） |
 
-**身份一致性结论**：本地 HEAD == origin == `e927194`，一致；与集成分支基点为 `6587f9b`（待 merge-base 确认）。未发现"HEAD/源码/文档哈希"互相矛盾的**代码级**证据；矛盾集中在**文档对 v3 复测产物是否已生成**的自述（§0）。
+**身份一致性结论**：分支尖端 HEAD == origin == `1294a2a`，一致；**本轮 DCU 复测实际身份**为 commit `406a4a0` + 修复后脚本 `694F1613…`（二者一致，见 `result.json.git_commit` 与脚本 SHA256）。P5 三态修复提交 `2fdf58c` 是**待验收的 v3 修复提交**；`406a4a0` 是其直接后继（仅追加 P5 修复报告文档、不改脚本），故 `2fdf58c`/`406a4a0` 的脚本 SHA256 同为 `694F1613…`。**N2 判定规则未变**（仍是 v3 的「点估计 max≤max」包络规则）；真实 DCU 复测在此 v3 规则下判 `STOP`（N2 失败，见 `PHASE2A_DCU_ACCEPTANCE.md`）。旧快照（HEAD `e927194`、脚本 `0EAE477F…`）仅作历史对照，不再代表本轮复测身份。
 
 ---
 
@@ -186,5 +189,5 @@
 2. 发现 4 个需记录的问题（§6），其中**问题 1** 使现有自报 PASS 降级为 `UNVERIFIED`；**问题 3** 要求独立判定比脚本更严（weak→INCONCLUSIVE）。
 3. **D 已本地执行**：`python tools/phase2a_mlp_graph_bench.py --check` → **23/23 PASS**，`{"status":"passed","failed":[]}`（退出码 0）。
 4. **独立复算器已交叉校验**：`TEST_validator.py` 在同一合成结果上跑 `VALIDATE_phase2a_v3.py` 与脚本 `evaluate_gates()`，**16 个 gate 逐项一致**，独立决策与脚本决策均为 `PROCEED_TO_27_LAYER`，负对照（破坏 N1）双方同判 `STOP` → `CROSS_CHECK: PASS`。
-5. 服务器复测命令见 `PHASE2A_SERVER_COMMANDS.md`（同目录；唯一目录、pipefail、退出码、证据保全）。
+5. 服务器复测命令见 `PHASE2A_SERVER_COMMANDS.md`（同目录；`mktemp -d` 排他目录、`${PIPESTATUS[0]}` 区分 Python/tee 退出码、固定 OUT_DIR、完整证据归档 + 独立复算器、四态最终判定）。
 6. 拿到 `result.json` 后用 `tools/validate_phase2a_v3.py` 独立复算（Phase F），再给最终判定（Phase G）。
