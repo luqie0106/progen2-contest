@@ -26,6 +26,7 @@
 > 5. **下一步收敛为 Phase 2A**：单层真实 MLP 的四组最小性能筛选（Eager / Eager+copy /
 >    Graph+copy / Graph 无输入更新），无稳定收益立即 STOP、不进入 27 层集成。设计、调用次数、
 >    实验命令与 PASS/FAIL 门槛见 `PHASE2A_DESIGN.md`。
+> 6. **Phase 2A 实测结果与审查材料**：pilot 证据、fill 定位、v2 协议与未决项见 `PHASE2A_RESULTS.md`。
 
 ---
 
