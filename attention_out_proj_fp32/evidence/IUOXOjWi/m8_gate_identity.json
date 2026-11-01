@@ -1,0 +1,47 @@
+{
+  "numerical_json_sha256": "bcfbc91387f280b36cdb70c2c2247f6426891687ad58363c800940f013ab0d9c",
+  "binary_sha256": "b42a8616de6db53c6cbb9feccdc0ccc4d71d977b330596219e23fcf991c52ddc",
+  "candidates": [
+    8880,
+    8958,
+    9187,
+    9325,
+    9452,
+    9599,
+    9751,
+    13246
+  ],
+  "M": 8,
+  "samples": [
+    {
+      "key": [
+        "load2_b8_l32_g256",
+        "transformer.h.0.attn",
+        "decode"
+      ],
+      "layer": 0,
+      "file": "real_tensor_09.pt",
+      "sha256": "6b421188a93f360eba57c7d7fa14603de45aeb6f3f1efb7959fbe0123df04c04"
+    },
+    {
+      "key": [
+        "load2_b8_l32_g256",
+        "transformer.h.13.attn",
+        "decode"
+      ],
+      "layer": 13,
+      "file": "real_tensor_10.pt",
+      "sha256": "46f37aeeb15289f365b482566eaa7ca2467b7b6ad0dcfeac0e8c59413be43dc8"
+    },
+    {
+      "key": [
+        "load2_b8_l32_g256",
+        "transformer.h.26.attn",
+        "decode"
+      ],
+      "layer": 26,
+      "file": "real_tensor_11.pt",
+      "sha256": "bd74d2d723b013b78e37181203d25ae6bd1086a45539a870c1558973ffbbe606"
+    }
+  ]
+}

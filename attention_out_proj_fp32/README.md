@@ -6,6 +6,8 @@
 
 P0 更新：24组shape-query成功，API各返回相同152索引；见 [solution inventory审核](evidence/IUOXOjWi/SOLUTION_INVENTORY_REVIEW.md)。已准备仅8候选的严格decode数值门，不自动扩大搜索或计时；目前候选GEMM尚未执行。
 
+数值更新：8候选已在DCU运行；168次完整输出比较经CPU独立复算一致。M=1/4均失败并停止，M=8三层×三次全部严格bitwise通过，见 [数值审核](evidence/IUOXOjWi/NUMERICAL_REVIEW.md)。当前只准备M=8的受限隔离微基准，尚无候选性能结论或模型A/B；以上“尚未执行”均为对应阶段历史状态。
+
 分支 `feat/attention-out-proj-fp32`，已 fetch 核验最新集成基点 `6587f9b7f9d90c3483c4c3f4627e0d6da8a55e56`，feature 已 rebase 到该点。服务器必须先核验下方基点门；不能把未核验的运行称为最新 integration 实验。未修改任何已有模型、测试、benchmark 文件；只增加本目录。没有合并 integration/main。
 
 ## 源码边界
