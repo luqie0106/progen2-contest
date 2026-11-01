@@ -277,35 +277,21 @@ Phase 2A 的单层筛选实现见 `tools/phase2a_mlp_graph_bench.py` 与 `PHASE2
 - **禁止**：capture 时读取动态 CPU 标量；跨 shape 错误 replay；多请求复用错误状态；异步覆写破坏依赖。
 - 形状不匹配（如 batch≠1 或 prefill 长度≠1）**安全退回 Eager**。
 
-### 5.5 每 token 的真实调用账（v2 修正）与收益不等式
+### 5.5 每 token 的真实调用账（v2 实测修正）与收益判定
 
-v1 写「81 个 kernel launch/token 可摊薄 replay 开销」会让人误读成「一次 replay 吃掉 81 个提交」。
-事实是 **27 张图、27 次 replay**，每层还要一次输入拷贝：
+v1 的「81 个 kernel launch/token」和「一次 replay 吃掉 81 个提交」都是错误模型。实测（`tools/phase2a_mlp_graph_bench.py` 的 profiler 明细）为：
 
-| 方案 | 每 token host 调用（MLP 部分） | 说明 |
+| 方案 | 每 token host 调用（MLP，27 层） | 说明 |
 |---|---|---|
-| Eager（现状） | 81 × `hipLaunchKernel` | 27 ×（fc_in + GELU + fc_out）；两个 Linear 是含 bias 的 addmm，各 1 kernel；dropout p=0 不产生 kernel |
-| **每层一张图 + 输入拷贝（本阶段方案）** | **27 × `hipGraphLaunch` + 27 × D2D copy = 54** | 图内 81 个 kernel 仍由设备端 graph 调度执行，但不再逐 kernel 走 host launch API |
-| 每层一张图 + 静态 ln_1 输出（未做） | 27 × `hipGraphLaunch` = 27 | 需要让 ln_1 直接写静态缓冲（改 LayerNorm 输出路径），本阶段不做 |
-| 整个 Block / 整个模型一张图（不可行） | — | 需把 Attention（动态 KV cat、变长 SDPA）纳入图；本阶段明确排除 |
+| Eager（现状） | **B1：4 kernel + 2 memcpy/层 = 162；B8：6 kernel/层 = 162** | 两个含 bias 的 addmm 各 1 个 Cijk GEMM，fc_out 另有 1 个 Cijk_S 归约，加 GELU = 4（B1）/6（B8）个 kernel；B1 再 2 次 DtoD memcpy |
+| **每层一张图 + 输入拷贝（本阶段方案）** | **27 `hipGraphLaunch` + 54 fill kernel + 27 copy = 108** | `torch.cuda.CUDAGraph.replay()` 每次固定多 2 个「1 元素 int64 fill」launch（C++ 内部，非 Python 可除；`--fill-trace` 实证），图内 4 个 MLP kernel 不再逐 kernel 走 host launch |
+| 每层一张图 + 静态 ln_1 输出（未做） | 27 graph + 54 fill = 81 | 仍需付 2 fill/回放；改 LayerNorm 输出路径，本阶段不做 |
+| 整个 Block / 整个模型一张图（不可行） | — | 需把 Attention（动态 KV cat、变长 SDPA）纳入图 |
 
-设单次 kernel launch 的 host 成本为 `L`，单次 replay 为 `R`，单次 D2D 拷贝为 `C`，则单层收益为
-
-```
-Δ_layer = 3·L − (R + C)
-Δ_token = 27 · Δ_layer
-```
-
-**只要 `R + C ≥ 3·L`，graph 方案每层都是负收益**，27 层只会放大亏损；因此本阶段不猜，直接测四组：
-
-- G0 Eager：`3·L` 基准；
-- G1 Eager+copy：`3·L + C`（把拷贝成本单独暴露出来）；
-- G2 Graph+copy：`R + C`（真实集成方案的成本）；
-- G3 Graph 无输入更新：`R`（replay 的纯成本，下界）。
-
-即使 `Δ_layer > 0`，graph 内 3 个 kernel 仍要消耗设备时间，且 replay 的 host 返回不等于设备完成；
-所以 Phase 2A 同时用 Profiler 的 kernel activity 时间检查设备侧不退化（`PHASE2A_DESIGN.md` P4），
-并用 `hipGraphLaunch` 计数确认 replay 真的发生（P5）。
+host 不是「launch 次数 × 单价」的线性结算：eager 每 kernel 提交 ≈45 µs（B1 实测 180 µs / 4），而
+graph 路径 ≈ graph launch(~50 µs) + 2 fill(~11 µs) + copy(~10 µs) ≈ 75–100 µs；所以 host API 虽只从
+162 降到 108，host 时间却降了约 46%（180→98 µs）。**收益判定不靠这个表，靠 §8.6 的 P1–P4 实测门槛**；
+设备侧 fill+copy 开销按 P4d 单独报告。
 
 ---
 
@@ -486,20 +472,23 @@ Phase 2A 的 P5 门槛要求 Profiler 观察到 `hipGraphLaunch == 调用次数`
 输入拷贝；若该 Runtime API 计数不可观测，则退化为「0 次 kernel launch + 设备活动 ≥ 3×调用」并标注
 `weak_runtime_api_unobserved`，**不得**写成「已证明 replay」。
 
-### 8.6 Phase 2A 门槛摘要
+### 8.6 Phase 2A 门槛摘要（v2）
 
-完整设计见 `PHASE2A_DESIGN.md`。PASS 需同时满足（B1/B8）：
+> 【v2 修订】pilot 后按用户确认，P4 改为净延迟、P5 按真实 launch 语义、N2 改为近零过滤 ULP+相对误差；
+> 设备侧固定 replay 开销（2×1 元素 int64 fill + 输入拷贝）单独报告（P4d）。完整依据见
+> `PHASE2A_DESIGN.md` §6。PASS 需同时满足（B1/B8）：
 
 | 组 | 判定 |
 |---|---|
 | P1 | B1：`median(host, G2 Graph+copy) ≤ 0.90 × median(host, G0 Eager)` |
 | P2 | B8：`median(host, G2) ≤ 0.95 × median(host, G0)` |
 | P3 | B1：`median(host, G3 replay-only) ≤ 0.60 × median(host, G0)` |
-| P4 | 两形状：Profiler kernel activity `G2 ≤ 1.10 × G0` |
-| P5 | 两形状：`hipGraphLaunch == profiled_calls`，且 `hipLaunchKernel ≤ 1/call`（只允许输入拷贝） |
+| P4 | B1：`median(sync, G2) ≤ 0.90 × median(sync, G0)`；B8：`≤ 0.95 ×`（净端到端） |
+| P5 | 两形状：`hipGraphLaunch == calls`、`hipLaunchKernel ≤ 3/call`、`median(sync, G3) < 0.80 × median(sync, G0)` |
 | P6 | 两形状：G0/G2 的 host IQR/median ≤ 0.30（测量稳定） |
-| N1/N2 | replay 覆盖 NaN 哨兵；graph ULP 的 max/p99/fraction>1 不超过 eager-vs-eager 对照包络 |
+| P4d | 仅报告：`kernel_activity(G2)/kernel_activity(G0)`（设备侧 fill+copy 开销） |
+| N1/N2 | replay 覆盖 NaN 哨兵；对 |ref|≥1e-3：ULP max/p99 ≤ max(1, control)，fraction>1 ≤ control+0.01，max 相对误差 ≤ max(1e-5, control) |
 | L1–L5 | 指针稳定；1000 次 replay 设备内存增长 ≤ 1 MiB；A→B→A 与 eager/graph 交替正确；capture 后 eager 仍有限 |
 
-任一数值/生命周期门槛失败，或 P1/P2 不成立，或 P3 显示 replay 本身不比 3 次 launch 便宜，
+任一数值/生命周期门槛失败，或 P1/P2 不成立，或 P3 显示 replay 本身不比 eager 便宜，
 则 **STOP**：不写 `PROGEN_HIP_GRAPH`、不做 27 层集成、不跑完整生成基准。

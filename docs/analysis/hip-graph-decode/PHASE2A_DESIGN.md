@@ -179,26 +179,34 @@ Profiler 计数、capture/内存数据与门槛判定；不剔除任何样本。
 
 ---
 
-## 6. PASS / FAIL 门槛（跑之前写死）
+## 6. PASS / FAIL 门槛（v2：pilot 后修订）
 
-### 6.1 性能
+> **v2 修订（2026-11-01，pilot 之后、用户确认）**：pilot 实测发现四件事——
+> (a) host 稳定 −46%、净 sync −20%；(b) `torch.cuda.CUDAGraph.replay()` 在 ROCm 上每次固定多
+> 2 个「1 元素 int64 fill」kernel launch（C++ 内部，非 Python 可除，`--fill-trace` 证据）；
+> (c) eager MLP 实测是 4（B1）/ 6（B8）个 kernel + 2 次 D2D memcpy，不是 v1 写的 3 个 kernel；
+> (d) N2 原「max ULP」被近零元素主导（|ref|≈0.002 处即 36 ULP）。因此 P4 由「设备零退化」改为
+> 「净延迟」，P5 按真实 launch 语义改，N2 改为 |ref|≥1e-3 的 ULP + 相对误差。P1–P3 阈值不变。
+
+### 6.1 性能（v2）
 
 | 编号 | 条件 | 含义 |
 |---|---|---|
-| **P1** | B1：`median(G2.host) ≤ 0.90 × median(G0.host)` | 真实方案（拷贝+replay）比 3 次 launch 至少省 10% host 时间 |
-| **P2** | B8：`median(G2.host) ≤ 0.95 × median(G0.host)` | B8 至少省 5% |
-| **P3** | B1：`median(G3.host) ≤ 0.60 × median(G0.host)` | replay 纯成本必须明显低于 3 次 launch；否则 27 层必败 |
-| **P4** | 两形状：`kernel_activity(G2) ≤ 1.10 × kernel_activity(G0)` | 设备时间不退化（图内节点调度不能比 eager 慢 10% 以上） |
-| **P5** | 两形状：`graph_launch == profiled_calls`，且 `kernel_launch ≤ 1/call`（只允许输入拷贝） | replay 真实发生，不是静默退回 eager |
-| **P6** | 两形状：G0 与 G2 的 host `IQR/median ≤ 0.30` | 测量稳定，否则不据此判定 |
+| **P1** | B1：`median(G2.host) ≤ 0.90 × median(G0.host)` | 拷贝+replay 比 eager 省 ≥10% host |
+| **P2** | B8：`median(G2.host) ≤ 0.95 × median(G0.host)` | B8 省 ≥5% |
+| **P3** | B1：`median(G3.host) ≤ 0.60 × median(G0.host)` | replay 纯成本明显低于 eager |
+| **P4** | B1：`median(G2.sync) ≤ 0.90 × median(G0.sync)`；B8：`≤ 0.95 ×` | 净端到端（含设备侧 fill+copy 开销）更快 |
+| **P5** | 两形状：`graph_launch == calls`，`kernel_launch ≤ 3/call`，且 `median(G3.sync) < 0.80 × median(G0.sync)` | replay 真实发生且非静默 eager 退回 |
+| **P6** | 两形状：G0/G2 的 host `IQR/median ≤ 0.30` | 测量稳定 |
+| P4d（仅报告） | 两形状：`kernel_activity(G2) / kernel_activity(G0)` | 设备侧 fill+copy 开销量级，不设门槛 |
 
-### 6.2 数值
+### 6.2 数值（v2）
 
 | 编号 | 条件 |
 |---|---|
-| **N1** | 每次 replay 都覆盖 NaN 哨兵（输出全有限） |
-| **N2** | 两形状：graph ULP 的 `max ≤ max(1, control.max)`、`p99 ≤ max(1, control.p99)`、`fraction>1 ≤ max(0.01, control.fraction>1 + 0.01)` |
-| **N3** | 逐算子结果必须报告（`fc_in` / `GELU` / `fc_out` 各自是否逐位确定、max ULP）；不设通过值，但必须能解释 N2 |
+| **N1** | 每次 replay 覆盖 NaN 哨兵（输出全有限） |
+| **N2** | 两形状（对 |ref|≥1e-3 的元素）：`max ULP ≤ max(1, control)`、`p99 ≤ max(1, control)`；全体 `fraction>1 ≤ max(0.01, control+0.01)`；`max 相对误差 ≤ max(1e-5, control)` |
+| **N3** | 逐算子必须报告（`fc_in`/`GELU`/`fc_out` 是否逐位确定、max ULP）；不设通过值，但必须能解释 N2 |
 
 ### 6.3 生命周期
 
