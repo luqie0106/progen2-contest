@@ -1,4 +1,18 @@
-# MLP Native Decode-only — execution status
+# MLP Native Decode-only — v2 current status
+
+## Explicit policy revision
+
+See `POLICY_V2.md`. Original generated v1 report preserved as `REPORT_V1.md` and all original local artifacts unchanged.
+
+- Phase 1 **PASS under v2 numerical tolerance**: offline reassessed all 18,720 records / 48 inputs, verified comparison SHA256. All finite and within unchanged rtol=1e-4 / atol=1e-5. Raw results retained in `v2-evidence/` (no large tensor archive).
+- Same-path fc_out bitwise variation remains recorded, root cause unknown; no evidence here establishes illegal memory access or uninitialized buffers, and no sanitizer clearance is claimed.
+- Candidate implementation: complete, opt-in only; frozen M=1/4/8 solutions, phase supplied from actual block layer_past, all prefill/unknown/unsupported layouts use ATen. Hardware routing verification NOT_RUN.
+- New candidate numerical stage: BLOCKED locally (torch unavailable); server NOT_RUN.
+- Candidate complete tokens, Gate2, formal ABBA, profiler: NOT_RUN pending server numerical stage. No speedup or integration recommendation.
+- V2 final outcome: UNASSIGNED until measured gates complete.
+- Tests: 3 new dependency-free routing tests PASS; 2 prior configuration tests PASS; native checks 11 PASS / 3 skipped; Python compilation, shell syntax and diff whitespace checks PASS. These are not DCU acceptance.
+
+The following retained historical text describes **v1 only**, not the current v2 acceptance decision:
 
 - Branch: `exp/mlp-native-decode-only`; source HEAD: `a66b748b6b58b5583ae332b365fa7617642e32e0`.
 - Fixed hypothesis: native FP32 GEMM only in actual decode M=1/4/8; all prefill remains ATen.
