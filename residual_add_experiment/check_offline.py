@@ -1,5 +1,7 @@
 """CPU tool tests; do not establish HIP compiler or performance correctness."""
 import ast
+from collections import namedtuple
+from dataclasses import make_dataclass
 import json
 from pathlib import Path
 import tempfile
@@ -11,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import torch
 from residual_add_experiment.common import Capture, compare
-from residual_add_experiment.run import artifacts
+from residual_add_experiment.run import artifacts, metadata_dict
 from residual_add_experiment.review import review
 
 
@@ -116,6 +118,23 @@ class Offline(unittest.TestCase):
         asm['llir'] = asm['llir'].replace('fadd float', 'fadd reassoc float')
         with tempfile.TemporaryDirectory() as d:
             self.assertFalse(artifacts(SimpleNamespace(metadata=md, asm=asm), Path(d))['passed'])
+
+    def test_triton_metadata_containers(self):
+        expected = dict(enable_fp_fusion=False, allow_flush_denorm=False, reorder_instr=0)
+        fields = list(expected)
+        containers = [expected, SimpleNamespace(**expected),
+                      namedtuple('KernelMetadata', fields)(**expected),
+                      make_dataclass('Metadata', [(f, object) for f in fields])(**expected)]
+        for value in containers:
+            with self.subTest(type=type(value).__name__):
+                self.assertEqual(metadata_dict(value), expected)
+        md = containers[2]
+        asm = {'llir': '%t = fadd float %a, %m\n%y = fadd float %t, %x',
+               'amdgcn': 'v_add_f32 v0, v1, v2\nv_add_f32 v3, v0, v4'}
+        with tempfile.TemporaryDirectory() as d:
+            self.assertTrue(artifacts(SimpleNamespace(metadata=md, asm=asm), Path(d))['passed'])
+        with self.assertRaisesRegex(TypeError, 'Unsupported compiled metadata type'):
+            metadata_dict((1, 2))
 
     def test_review_rejects_failed_capture(self):
         with tempfile.TemporaryDirectory() as d:

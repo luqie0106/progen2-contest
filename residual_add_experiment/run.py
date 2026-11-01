@@ -9,6 +9,7 @@ import re
 import sys
 import time
 import traceback
+from collections.abc import Mapping
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -73,11 +74,24 @@ def capture(args, torch, result):
     result['scope'] = 'Block0 first decode, two normal greedy steps; not full-generation acceptance'
 
 
+def metadata_dict(metadata):
+    """Triton builds expose dataclasses, namedtuples, mappings or attribute objects."""
+    if dataclasses.is_dataclass(metadata):
+        return dataclasses.asdict(metadata)
+    if callable(getattr(metadata, '_asdict', None)):
+        return dict(metadata._asdict())
+    if isinstance(metadata, Mapping):
+        return dict(metadata)
+    if hasattr(metadata, '__dict__'):
+        return dict(vars(metadata))
+    raise TypeError(f'Unsupported compiled metadata type: {type(metadata).__module__}.{type(metadata).__qualname__}')
+
+
 def artifacts(compiled, out):
     folder = out / 'compiled'
     folder.mkdir()
     metadata = compiled.metadata
-    md = dataclasses.asdict(metadata) if dataclasses.is_dataclass(metadata) else vars(metadata)
+    md = metadata_dict(metadata)
     write(folder / 'metadata.json', md)
     assembly = {}
     for key, value in compiled.asm.items():
