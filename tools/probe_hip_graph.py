@@ -114,11 +114,18 @@ def _bitwise_summary(got, expected):
     }
 
 
-def _replay_checks(device, graph, set_inputs, eager_run, get_output, *, replays=8):
-    """Shared correctness harness: replay vs eager, determinism, input response."""
+def _replay_checks(device, graph, set_inputs, eager_run, get_output, reset_output, *, replays=8):
+    """Shared correctness harness: replay vs eager, determinism, input response.
+
+    ``reset_output`` fills the output buffer with NaN before every replay so an
+    empty (no-op) graph is detected: a real replay overwrites the NaN with the
+    computed result, while an empty graph leaves the NaN, which then fails
+    ``matches_eager`` and sets ``graph_wrote_output`` to False.
+    """
     import torch
 
     matches_eager = True
+    graph_wrote_output = True
     results = []
     checks = []
     for _ in range(replays):
@@ -126,9 +133,12 @@ def _replay_checks(device, graph, set_inputs, eager_run, get_output, *, replays=
         eager_run()
         _sync(device)
         expected = get_output()
+        reset_output()
         graph.replay()
         _sync(device)
         got = get_output()
+        if torch.isnan(got).all():
+            graph_wrote_output = False
         summary = _bitwise_summary(got, expected)
         matches_eager = matches_eager and summary["bitwise_equal"]
         checks.append(summary)
@@ -148,6 +158,7 @@ def _replay_checks(device, graph, set_inputs, eager_run, get_output, *, replays=
 
     return {
         "matches_eager": matches_eager,
+        "graph_wrote_output": graph_wrote_output,
         "replay_deterministic": deterministic,
         "responds_to_input": responds,
         "replay_count": replays + 2,
@@ -183,7 +194,8 @@ def probe_gemm(device, *, warmup=10, replays=8):
         b_static.copy_(torch.randn(K, N, device=device, dtype=torch.float32))
 
     try:
-        out.update(_replay_checks(device, graph, set_inputs, gemm, lambda: out_static.clone(), replays=replays))
+        out.update(_replay_checks(device, graph, set_inputs, gemm, lambda: out_static.clone(),
+                                  lambda: out_static.fill_(float("nan")), replays=replays))
 
         t0 = time.perf_counter()
         for _ in range(100):
@@ -197,7 +209,7 @@ def probe_gemm(device, *, warmup=10, replays=8):
         _sync(device)
         out["eager_wall_s"] = (time.perf_counter() - t0) / 100.0
 
-        if not (out["matches_eager"] and out["replay_deterministic"] and out["responds_to_input"]):
+        if not (out["matches_eager"] and out["graph_wrote_output"] and out["replay_deterministic"] and out["responds_to_input"]):
             out["status"] = "failed"
     except BaseException as exc:
         out["status"] = "failed"
@@ -239,8 +251,9 @@ def probe_triton(device, *, warmup=5, replays=8):
         x_static.copy_(torch.randn(n, device=device, dtype=torch.float32))
 
     try:
-        out.update(_replay_checks(device, graph, set_inputs, run, lambda: y_static.clone(), replays=replays))
-        if not (out["matches_eager"] and out["replay_deterministic"] and out["responds_to_input"]):
+        out.update(_replay_checks(device, graph, set_inputs, run, lambda: y_static.clone(),
+                                  lambda: y_static.fill_(float("nan")), replays=replays))
+        if not (out["matches_eager"] and out["graph_wrote_output"] and out["replay_deterministic"] and out["responds_to_input"]):
             out["status"] = "failed"
     except BaseException as exc:
         out["status"] = "failed"
@@ -281,15 +294,24 @@ def probe_alloc_during_capture(device, *, warmup=3):
 
 
 def probe_sync_during_capture(device):
-    """Negative control: a host sync (.item()) must raise during capture."""
+    """Negative control: a host sync (.item()) must raise during capture.
+
+    The .item() raises before any kernel is recorded, so the graph is empty and
+    PyTorch emits a benign "CUDA Graph is empty" warning on capture_end; that
+    warning is suppressed here because it is the expected outcome, not a failure.
+    """
+    import warnings
+
     import torch
 
     x_static = torch.randn(8, device=device, dtype=torch.float32)
     graph = torch.cuda.CUDAGraph()
     out = {"status": "passed"}
     try:
-        with torch.cuda.graph(graph):
-            _ = x_static[0].item()  # forces host-device sync
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            with torch.cuda.graph(graph):
+                _ = x_static[0].item()  # forces host-device sync
         _sync(device)
         out["sync_during_capture"] = "did_not_raise"
         out["note"] = "unexpected: .item() inside capture did not raise; capture may not be active"
@@ -346,8 +368,9 @@ def probe_real_mlp(device, *, warmup=5, replays=8):
         x_static.copy_(torch.randn(b, 1, config.n_embd, device=device, dtype=torch.float32))
 
     try:
-        out.update(_replay_checks(device, graph, set_inputs, eager_run, lambda: out_static.clone(), replays=replays))
-        if not (out["matches_eager"] and out["replay_deterministic"] and out["responds_to_input"]):
+        out.update(_replay_checks(device, graph, set_inputs, eager_run, lambda: out_static.clone(),
+                                  lambda: out_static.fill_(float("nan")), replays=replays))
+        if not (out["matches_eager"] and out["graph_wrote_output"] and out["replay_deterministic"] and out["responds_to_input"]):
             out["status"] = "failed"
     except BaseException as exc:
         out["status"] = "failed"
