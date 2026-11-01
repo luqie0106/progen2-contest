@@ -8,6 +8,7 @@ from pathlib import Path
 import subprocess
 import sys
 import time
+from types import MethodType
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
@@ -23,6 +24,7 @@ def main():
     p.add_argument('--numerical-result',type=Path,required=True)
     p.add_argument('--output',type=Path,required=True)
     p.add_argument('--mode',choices=['timing','trace'],required=True)
+    p.add_argument('--routing',choices=['direct','module'],default='direct')
     a=p.parse_args()
     a.output.mkdir(parents=True,exist_ok=False)
     gate=json.loads((ROOT/'attention_out_proj_fp32/evidence/IUOXOjWi/m8_gate_identity.json').read_text())
@@ -41,7 +43,11 @@ def main():
         raise RuntimeError('Requires HIP/DCU')
     if torch.backends.cuda.matmul.allow_tf32 or torch.get_float32_matmul_precision()!='highest':
         raise RuntimeError('Unexpected FP32 settings')
-    result=dict(status='running',mode=a.mode,M=8,candidates=gate['candidates'],raw=[],numerical=[],
+    # 0 is native GEMM_EX Default, a control rather than a new selected solution.
+    active_indices=gate['candidates'] if a.routing=='direct' else [0,9325]
+    if a.routing=='module' and 9325 not in gate['candidates']:
+        raise ValueError('Selected index did not pass the audited M8 gate')
+    result=dict(status='running',mode=a.mode,routing=a.routing,M=8,candidates=active_indices,raw=[],numerical=[],
                 commit=subprocess.check_output(['git','-C',str(ROOT),'rev-parse','HEAD'],text=True).strip(),
                 git_status=subprocess.check_output(['git','-C',str(ROOT),'status','--porcelain'],text=True).strip(),
                 torch=torch.__version__,hip=torch.version.hip,tf32=False,precision='highest',
@@ -77,40 +83,61 @@ def main():
                 x,w=payload['input'],payload['weight']
                 if x.numel()!=8*1536 or tuple(w.shape)!=(1536,1536) or x.dtype!=torch.float32 or w.dtype!=torch.float32 or payload['bias'] is not None:
                     raise ValueError('Expected bias-free FP32 M=8 tensor')
-                def default():return torch.nn.functional.linear(x,w,None)
-                def candidate(index):
+                def native_call(z,weight,index):
                     # Include output allocation and ctypes routing in host/wall intervals.
-                    y=torch.empty_like(x)
-                    status=lib.outproj_numerical_call(handle,8,C.c_void_p(w.data_ptr()),C.c_void_p(x.data_ptr()),C.c_void_p(y.data_ptr()),index)
+                    y=torch.empty_like(z)
+                    status=lib.outproj_numerical_call(handle,8,C.c_void_p(weight.data_ptr()),C.c_void_p(z.data_ptr()),C.c_void_p(y.data_ptr()),index)
                     if status:raise RuntimeError(f'Native solution {index} failed: {status}')
                     return y
+                if a.routing=='module':
+                    def make_module():
+                        module=torch.nn.Linear(1536,1536,bias=False,device='meta')
+                        module.weight=torch.nn.Parameter(w,requires_grad=False)
+                        return module.eval()
+                    baseline_module=make_module()
+                    native_modules={index:make_module() for index in active_indices}
+                    for index,module in native_modules.items():
+                        def routed(self,z,_index=index):
+                            if (self.training or torch.is_grad_enabled() or self.bias is not None
+                                    or tuple(z.shape)!=(8,1,1536) or z.dtype!=torch.float32
+                                    or not z.is_contiguous() or z.device!=self.weight.device):
+                                return torch.nn.functional.linear(z,self.weight,self.bias)
+                            return native_call(z,self.weight,_index)
+                        module.forward=MethodType(routed,module)
+                    def default():return baseline_module(x)
+                    def candidate(index):return native_modules[index](x)
+                else:
+                    def default():return torch.nn.functional.linear(x,w,None)
+                    def candidate(index):return native_call(x,w,index)
                 ref=default()
-                for index in [None]+gate['candidates']:
-                    y=default() if index is None else candidate(index)
-                    exact=bool(torch.equal(y.view(torch.int32),ref.view(torch.int32)))
-                    finite=bool(y.isfinite().all() & ref.isfinite().all())
-                    result['numerical'].append(dict(key=sample['key'],index=index,finite=finite,bitwise=exact))
-                    if not finite or not exact:
-                        torch.save(dict(reference=ref,observed=y),a.output/'numerical_failure.pt')
-                        raise RuntimeError('Fresh numerical gate failed; stop timing')
+                for index in [None]+active_indices:
+                    for repeat in range(3 if a.routing=='module' else 1):
+                        y=default() if index is None else candidate(index)
+                        exact=bool(torch.equal(y.view(torch.int32),ref.view(torch.int32)))
+                        finite=bool(y.isfinite().all() & ref.isfinite().all())
+                        result['numerical'].append(dict(key=sample['key'],index=index,repeat=repeat,finite=finite,bitwise=exact))
+                        if not finite or not exact:
+                            torch.save(dict(reference=ref,observed=y),a.output/'numerical_failure.pt')
+                            raise RuntimeError('Fresh numerical gate failed; stop timing')
                 if a.mode=='trace':
                     from torch.profiler import profile,ProfilerActivity,record_function
                     torch.cuda.synchronize()
                     with profile(activities=[ProfilerActivity.CPU,ProfilerActivity.CUDA],record_shapes=True,profile_memory=True) as prof:
-                        for index in [None]+gate['candidates']:
+                        for index in [None]+active_indices:
                             with record_function('M8::'+('aten_default' if index is None else str(index))):
                                 y=default() if index is None else candidate(index)
                                 del y
                         torch.cuda.synchronize()
                     prof.export_chrome_trace(str(a.output/f"layer_{sample['layer']}.json"))
                     save();continue
-                for index in [None]+gate['candidates']:
+                for index in [None]+active_indices:
                     for _ in range(5):
                         y=default() if index is None else candidate(index)
                         del y
                 for repeat in range(12):
                     # Control and rotated candidate order reduce fixed-position drift.
-                    indices=gate['candidates'][repeat%8:]+gate['candidates'][:repeat%8]
+                    offset=repeat%len(active_indices)
+                    indices=active_indices[offset:]+active_indices[:offset]
                     for index in [None]+indices:
                         order=['default','candidate'] if repeat%2==0 else ['candidate','default']
                         for arm in order:
