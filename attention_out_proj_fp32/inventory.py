@@ -58,7 +58,9 @@ def main():
         for directory in (prefix / 'include/rocblas', prefix / 'rocblas/include/rocblas',
                           prefix / 'include/hipblas'):
             if directory.is_dir():
-                headers.update(directory.glob('*.h'))
+                # rocblas.h includes declarations under internal/, notably beta
+                # solution-query APIs and enum/type definitions.
+                headers.update(directory.rglob('*.h'))
     for index, path in enumerate(sorted(headers)[:100]):
         if path.stat().st_size > 4 * 1024 * 1024:
             continue
