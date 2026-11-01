@@ -1,0 +1,1 @@
+PASS: offline fixtures reject numerical/benchmark mismatch and retain all 80 ABBA rows; no hardware claims
