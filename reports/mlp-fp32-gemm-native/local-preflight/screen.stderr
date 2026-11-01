@@ -1,0 +1,12 @@
+/private/tmp/progen-attention-venv/lib/python3.12/site-packages/torch/_subclasses/functional_tensor.py:258: UserWarning: Failed to initialize NumPy: No module named 'numpy' (Triggered internally at /Users/runner/work/pytorch/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:84.)
+  cpu = _conversion_method_template(device=torch.device("cpu"))
+Traceback (most recent call last):
+  File "/Users/hualaiwu/Documents/progen2_contest/tools/mlp_native_worker.py", line 50, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/Users/hualaiwu/Documents/progen2_contest/tools/mlp_native_worker.py", line 25, in main
+    require_runtime(torch,observed)
+  File "/Users/hualaiwu/Documents/progen2_contest/tools/mlp_native_environment.py", line 53, in require_runtime
+    if not torch.version.hip or not torch.cuda.is_available():raise RuntimeError('No real HIP/DCU runtime')
+                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: No real HIP/DCU runtime

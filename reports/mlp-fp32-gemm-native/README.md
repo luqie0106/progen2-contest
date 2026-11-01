@@ -79,7 +79,9 @@ NOT_RUN（本地无DCU）。通过Gate2后自动先运行A/B四负载完整生�
 
 目前没有实际可运行候选/计时数据，不能说明哪些M获益、setup是否抵消、decode/prefill是否一致。全部结论待同一实际session原始文件复算。非连续layout、缺失API、编译错误和设备错误应按原错误处理，不静默降级到别的实现。
 
-本地检查只覆盖统计门槛、异常/不完整数据拒绝、source/hash防串用、数值指标与报告分类；不构成HIP编译、真实模型或DCU验证。
+本地11项检查全部通过，覆盖统计门槛、异常/不完整数据拒绝、source/hash防串用、数值指标、包装不修改原模块与报告分类；Python语法和Torch 2.4 hipify源码转换检查通过。这些不构成HIP编译、真实模型或DCU验证。
+
+实际完整入口本地预检：`7bc56eb1e5682ee80ead91662936b8bda76bd9d5`，`data/mlp-native-local/session-ayul62dw`，工作区前后干净，原生编译前在environment阶段退出1（No real HIP/DCU runtime），离线归类ENVIRONMENT_BLOCKED。原manifest、environment、state、stdout/stderr和review保存在local-preflight/；没有候选/性能测量。
 
 ## 10. Next action
 
