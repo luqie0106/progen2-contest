@@ -1,0 +1,155 @@
+[
+  {
+    "stage": "tokens-A",
+    "argv": [
+      "/opt/conda/bin/python",
+      "-u",
+      "/public/home/xdzs2026_b0651/progen2-contest/tools/full_step_graph_worker.py",
+      "--side",
+      "A",
+      "--mode",
+      "tokens",
+      "--out",
+      "/public/home/xdzs2026_b0651/progen2-contest/results/full-step-graph/20261101-231834/tokens-A"
+    ],
+    "started_utc": "2026-11-01T15:18:35.185436+00:00",
+    "exit_code": 0,
+    "finished_utc": "2026-11-01T15:19:24.995918+00:00"
+  },
+  {
+    "stage": "tokens-B",
+    "argv": [
+      "/opt/conda/bin/python",
+      "-u",
+      "/public/home/xdzs2026_b0651/progen2-contest/tools/full_step_graph_worker.py",
+      "--side",
+      "B",
+      "--mode",
+      "tokens",
+      "--out",
+      "/public/home/xdzs2026_b0651/progen2-contest/results/full-step-graph/20261101-231834/tokens-B"
+    ],
+    "started_utc": "2026-11-01T15:19:25.214115+00:00",
+    "exit_code": 0,
+    "finished_utc": "2026-11-01T15:20:12.727896+00:00"
+  },
+  {
+    "stage": "tokens-C",
+    "argv": [
+      "/opt/conda/bin/python",
+      "-u",
+      "/public/home/xdzs2026_b0651/progen2-contest/tools/full_step_graph_worker.py",
+      "--side",
+      "C",
+      "--mode",
+      "tokens",
+      "--out",
+      "/public/home/xdzs2026_b0651/progen2-contest/results/full-step-graph/20261101-231834/tokens-C"
+    ],
+    "started_utc": "2026-11-01T15:20:12.902380+00:00",
+    "exit_code": 0,
+    "finished_utc": "2026-11-01T15:20:50.808656+00:00"
+  },
+  {
+    "stage": "A1",
+    "argv": [
+      "/opt/conda/bin/python",
+      "-u",
+      "/public/home/xdzs2026_b0651/progen2-contest/tools/full_step_graph_worker.py",
+      "--side",
+      "A",
+      "--mode",
+      "bench",
+      "--out",
+      "/public/home/xdzs2026_b0651/progen2-contest/results/full-step-graph/20261101-231834/A1"
+    ],
+    "started_utc": "2026-11-01T15:20:51.041226+00:00",
+    "exit_code": 0,
+    "finished_utc": "2026-11-01T15:24:21.283281+00:00"
+  },
+  {
+    "stage": "B1",
+    "argv": [
+      "/opt/conda/bin/python",
+      "-u",
+      "/public/home/xdzs2026_b0651/progen2-contest/tools/full_step_graph_worker.py",
+      "--side",
+      "B",
+      "--mode",
+      "bench",
+      "--out",
+      "/public/home/xdzs2026_b0651/progen2-contest/results/full-step-graph/20261101-231834/B1"
+    ],
+    "started_utc": "2026-11-01T15:24:21.540487+00:00",
+    "exit_code": 0,
+    "finished_utc": "2026-11-01T15:27:26.102330+00:00"
+  },
+  {
+    "stage": "C1",
+    "argv": [
+      "/opt/conda/bin/python",
+      "-u",
+      "/public/home/xdzs2026_b0651/progen2-contest/tools/full_step_graph_worker.py",
+      "--side",
+      "C",
+      "--mode",
+      "bench",
+      "--out",
+      "/public/home/xdzs2026_b0651/progen2-contest/results/full-step-graph/20261101-231834/C1"
+    ],
+    "started_utc": "2026-11-01T15:27:26.361812+00:00",
+    "exit_code": 0,
+    "finished_utc": "2026-11-01T15:29:10.400767+00:00"
+  },
+  {
+    "stage": "C2",
+    "argv": [
+      "/opt/conda/bin/python",
+      "-u",
+      "/public/home/xdzs2026_b0651/progen2-contest/tools/full_step_graph_worker.py",
+      "--side",
+      "C",
+      "--mode",
+      "bench",
+      "--out",
+      "/public/home/xdzs2026_b0651/progen2-contest/results/full-step-graph/20261101-231834/C2"
+    ],
+    "started_utc": "2026-11-01T15:29:10.653614+00:00",
+    "exit_code": 0,
+    "finished_utc": "2026-11-01T15:30:55.666395+00:00"
+  },
+  {
+    "stage": "B2",
+    "argv": [
+      "/opt/conda/bin/python",
+      "-u",
+      "/public/home/xdzs2026_b0651/progen2-contest/tools/full_step_graph_worker.py",
+      "--side",
+      "B",
+      "--mode",
+      "bench",
+      "--out",
+      "/public/home/xdzs2026_b0651/progen2-contest/results/full-step-graph/20261101-231834/B2"
+    ],
+    "started_utc": "2026-11-01T15:30:55.904578+00:00",
+    "exit_code": 0,
+    "finished_utc": "2026-11-01T15:34:01.473375+00:00"
+  },
+  {
+    "stage": "A2",
+    "argv": [
+      "/opt/conda/bin/python",
+      "-u",
+      "/public/home/xdzs2026_b0651/progen2-contest/tools/full_step_graph_worker.py",
+      "--side",
+      "A",
+      "--mode",
+      "bench",
+      "--out",
+      "/public/home/xdzs2026_b0651/progen2-contest/results/full-step-graph/20261101-231834/A2"
+    ],
+    "started_utc": "2026-11-01T15:34:01.715518+00:00",
+    "exit_code": 0,
+    "finished_utc": "2026-11-01T15:37:29.740879+00:00"
+  }
+]

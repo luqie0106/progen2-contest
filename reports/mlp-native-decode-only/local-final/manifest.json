@@ -1,0 +1,136 @@
+{
+  "schema": 1,
+  "candidate": "mlp_native_decode_only",
+  "enabled_by_default": false,
+  "original_commit": "d50eb49f7388d1c8a8d1173a7368a3eb58f41e0b",
+  "review_commit": "91f387ad1bdc1602d07eeb5d94a8ac7af52be284",
+  "archive_sha256": "51cd4e8541a4cfa709383c23ddb248d840c72ffa7602d6c06a15d9956ec78071",
+  "previous_plans": [
+    {
+      "fc_in": {
+        "1": 9751,
+        "4": 9639,
+        "8": 8957,
+        "32": 8927,
+        "128": 9803,
+        "256": -2,
+        "2048": -2
+      },
+      "fc_out": {
+        "1": 10354,
+        "4": 8891,
+        "8": 9465,
+        "32": 10354,
+        "128": -2,
+        "256": 9810,
+        "2048": -2
+      }
+    },
+    {
+      "fc_in": {
+        "1": 9610,
+        "4": 9801,
+        "8": 9234,
+        "32": 9386,
+        "128": 9739,
+        "256": -2,
+        "2048": -2
+      },
+      "fc_out": {
+        "1": 9802,
+        "4": 9833,
+        "8": 9477,
+        "32": 9245,
+        "128": -2,
+        "256": 9385,
+        "2048": -2
+      }
+    }
+  ],
+  "selected_routes": {
+    "fc_in": {
+      "1": 9751,
+      "4": 9639,
+      "8": 8957
+    },
+    "fc_out": {
+      "1": 10354,
+      "4": 8891,
+      "8": 9465
+    }
+  },
+  "selection": "Original Plan 0; fixed before new measurements",
+  "routing": {
+    "native": "Nonempty actual layer_past AND sequence length 1 AND M in {1,4,8}; FP32 contiguous supported shapes",
+    "fallback": "All prefill, unknown context, unsupported layout/dtype/shape and other decode M: original ATen",
+    "implementation": "NOT_RUN: candidate deferred until Phase 1 risk clearance"
+  },
+  "phase1": {
+    "repeats": 20,
+    "rounds": 3,
+    "roles": [
+      "fc_in",
+      "fc_out"
+    ],
+    "coverage": "All 48 original captures; all M including 2048; native fixed decode indices and native default -1",
+    "threads": 1,
+    "stream": "One explicit device-0 stream; synchronize before execution, snapshot and comparison",
+    "acceptance": "Conservative stop on ANY same-path bit mismatch, nonfinite or tolerance failure; ATen variation does not excuse native",
+    "numerical": {
+      "rtol": 0.0001,
+      "atol": 1e-05,
+      "purpose": "Operator diagnostic only, not token acceptance"
+    },
+    "concurrency": "Serial calls on one thread/stream. Concurrent handle sharing not tested or allowed."
+  },
+  "gate2": {
+    "cases": 24,
+    "layers": [
+      0,
+      13,
+      26
+    ],
+    "loads": [
+      "load1",
+      "load2",
+      "load3",
+      "load4"
+    ],
+    "phases": [
+      "prefill",
+      "decode"
+    ],
+    "blocks": 8,
+    "repeats": 16,
+    "changed": "mlp_native_common.paired stable_positive; no threshold changes",
+    "unchanged": "B mean <= A mean * 1.01",
+    "numerical": "fc_in, activation, fc_out, MLP tolerance plus same-path repeat checks"
+  },
+  "tokens": {
+    "loads": [
+      "B1/L32/G256",
+      "B8/L32/G256",
+      "B4/L32/G512",
+      "B4/L512/G64"
+    ],
+    "requirement": "100% complete token sequence equality A vs B and project reference"
+  },
+  "benchmark": {
+    "warmup": 3,
+    "repeat": 5,
+    "order": [
+      "A",
+      "B",
+      "B",
+      "A"
+    ],
+    "blocks": 8,
+    "per_load": "paired stable_positive",
+    "aggregate": "geometric mean of four A/B speedups > 1; every load stable_positive",
+    "timing": "Existing unprofiled formal benchmark, unchanged"
+  },
+  "evidence": {
+    "gate1.json": "2eac80a60521612acbfba79bfcb38d1009e148ead2b850f5f64697ffd631d034",
+    "mlp-results.json": "06cac8e1f4f1dd60cba4b1d336f51cbc8b5bd951dd6cee29ed49509619a9d03d"
+  }
+}

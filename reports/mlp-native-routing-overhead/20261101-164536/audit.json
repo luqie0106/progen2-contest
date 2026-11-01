@@ -1,0 +1,29 @@
+{
+  "archive": "data/20261101-164536.raw-results.tar.gz",
+  "archive_sha256": "be9bb725d0e26624a07b2c0220f9864c7b3d0671410230eaf37f35d8fd90d1e4",
+  "run_directory": "data/mlp-routing-review-20261101-164536/results/mlp-native-routing-overhead/20261101-164536",
+  "branch": "feat/mlp-native-routing-overhead",
+  "head": "a6a111118c8b5440879650f392b9f5a97aad4edc",
+  "worktree": "",
+  "source_hashes_matching_local_head": 190,
+  "saved_evidence_hashes_verified": 14,
+  "status": "COMPLETED",
+  "hardware": "MEASURED",
+  "summary_groups": 144,
+  "raw_legs": 27648,
+  "numerical_checks": 576,
+  "numerical_passed": 576,
+  "route_cases": 192,
+  "unique_plans": 54,
+  "plan_requests": 378,
+  "coverage_and_palindromic_order": "PASS",
+  "original_offline_checker": "FAIL: strict statistics dictionary equality on local Python 3.14 vs server Python 3.10.16",
+  "independent_full_statistics_recomputation": {
+    "differing_numeric_leaves": 280,
+    "max_absolute_difference": 8.881784197001252e-16,
+    "material_differences_at_rel_1e_12_abs_1e_10": 0
+  },
+  "full_candidate_tokens": "NOT_RUN",
+  "full_model_benchmark": "NOT_RUN",
+  "decision": "Do not promote current wrapper or diagnostics; redesign routing/phase interface before new gated validation."
+}

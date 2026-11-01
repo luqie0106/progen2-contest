@@ -1,0 +1,25 @@
+{
+  "base": "b00fb93",
+  "entries": {
+    "A": "mlp_block_dispatch",
+    "B": "full_step_eager",
+    "C": "full_step_graph"
+  },
+  "order": [
+    "A1",
+    "B1",
+    "C1",
+    "C2",
+    "B2",
+    "A2"
+  ],
+  "seed": 20261101,
+  "warmup": 3,
+  "repeat": 5,
+  "token_gate": "four full public loads then five 8-token lifecycle requests without caller reset",
+  "decision": "Every load: both mirrored C/A and C/B process means faster, and all C samples below all A and B samples",
+  "profiler": false,
+  "automatic_retry": false,
+  "automatic_merge": false,
+  "merged_gemm": false
+}

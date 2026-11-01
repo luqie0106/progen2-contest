@@ -1,0 +1,21 @@
+{
+  "order": [
+    "A1",
+    "C1",
+    "C2",
+    "A2"
+  ],
+  "entries": {
+    "A": "qk_joint_rope",
+    "C": "mlp_block_dispatch"
+  },
+  "warmup": 3,
+  "repeat": 5,
+  "seed": 20261101,
+  "gate2_archive_sha256": "9eddca3cd9355e438695fffa486c6a9f0f01d31857d16c9da174c91dd54695b0",
+  "measurement": "Unmodified tools/benchmark_inference.py synchronized generate wall time",
+  "decision": "Existing joint-QK conservative rule: both process pairs faster and all C samples below all A samples in every load",
+  "profiler": false,
+  "automatic_retry": false,
+  "automatic_merge": false
+}

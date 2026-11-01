@@ -1,0 +1,18 @@
+{
+  "session": "abccba-20261101-210707",
+  "archive_sha256": "63479c5bfc23adb0c684bf52360d95a4b29fab3a960785fc420df7159ce8c475",
+  "measured_head": "0556b973b402bb60a0fb7f0ba79490846a5bf004",
+  "branch": "exp/mlp-dispatch-integration",
+  "manifest": "PASS",
+  "source_identity": "PASS",
+  "frozen_implementation": true,
+  "full_token_gate_positions": 13824,
+  "measured_positions": 138240,
+  "total_agreed_positions": 152064,
+  "all_four_loads_separated": true,
+  "all_eight_mirrored_process_differences_favor_C": true,
+  "saved_report_matches_with_float_tolerance": "PASS (1e-12; platform rounding at ~1e-14 percent)",
+  "official_field_best_times": "NOT_PROVIDED",
+  "official_points": "NOT_COMPUTABLE",
+  "merge": "NOT_DONE"
+}
