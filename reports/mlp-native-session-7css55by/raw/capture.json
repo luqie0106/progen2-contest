@@ -1,0 +1,22 @@
+{
+  "status": "completed",
+  "tensor_file": "real-calls.pt",
+  "sha256": "06919a03cd7862a11bc9fcd23fa71d244f415e9c63b7177e395a617587eb927f",
+  "saved_layers": [
+    0,
+    13,
+    26
+  ],
+  "calls": 432,
+  "saved_calls": 48,
+  "M": [
+    1,
+    4,
+    8,
+    32,
+    128,
+    256,
+    2048
+  ],
+  "short_capture_not_full_benchmark": true
+}
