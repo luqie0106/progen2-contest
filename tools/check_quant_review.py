@@ -64,6 +64,19 @@ data = dict(status='failed' if os.environ.get('FAIL') else 'completed',
 (out/'result.json').write_text(json.dumps(data))
 sys.exit(1 if os.environ.get('FAIL') else 0)
 ''')
+            (root / 'public_test.py').write_text('def configure_runtime(): pass\n')
+            (root / 'tools/torch.py').write_text('''import os
+from types import SimpleNamespace
+__version__ = os.environ.get('TEST_TORCH', '2.4.1')
+version = SimpleNamespace(hip=os.environ.get('TEST_HIP', '6.1'))
+def device(value):
+    return SimpleNamespace(type='cuda', index=int(value.split(':')[1]))
+def get_num_threads(): return int(os.environ.get('OMP_NUM_THREADS', '1'))
+def get_num_interop_threads(): return 1
+cuda = SimpleNamespace(is_available=lambda: True, current_device=lambda: 0,
+ get_device_properties=lambda index: SimpleNamespace(name=os.environ.get('TEST_DEVICE', 'BW'),
+ uuid=None if os.environ.get('UNKNOWN_DEVICE') else 'physical-' + str(index), gcnArchName='gfx936'))
+''')
             subprocess.run(['git', 'init', '-q', str(root)], check=True)
             subprocess.run(['git', '-C', str(root), 'add', '.'], check=True)
             env = dict(os.environ, OUT=str(root / 'out'), LOG=str(root / 'log'), WARMUP='1', REPEAT='1')
@@ -79,6 +92,18 @@ sys.exit(1 if os.environ.get('FAIL') else 0)
             cached = run('3-linear-bf16')
             self.assertEqual(cached.returncode, 0, cached.stdout + cached.stderr)
             self.assertIn('SKIP', cached.stdout)
+            for overrides in ({'HIP_VISIBLE_DEVICES': '1'}, {'ROCR_VISIBLE_DEVICES': '1'},
+                              {'CUDA_VISIBLE_DEVICES': '1'}, {'DEVICE': 'cuda:1'},
+                              {'OMP_NUM_THREADS': '2'}, {'TEST_TORCH': '2.5'},
+                              {'TEST_HIP': '6.2'}, {'TEST_DEVICE': 'other'}):
+                changed_runtime = run('linear-bf16', **overrides)
+                self.assertEqual(changed_runtime.returncode, 0,
+                                 changed_runtime.stdout + changed_runtime.stderr)
+                self.assertNotIn('SKIP', changed_runtime.stdout)
+            for _ in range(2):
+                unknown = run('linear-bf16', UNKNOWN_DEVICE='1')
+                self.assertEqual(unknown.returncode, 0, unknown.stdout + unknown.stderr)
+                self.assertNotIn('SKIP', unknown.stdout)
             completed = [p for p in (root/'out/3-linear-bf16').glob('*/result.json')
                          if json.loads(p.read_text())['status'] == 'completed'][0]
             newer = completed.parent.parent / 'newest'

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import copy
 from datetime import datetime, timezone
 import json
 import os
@@ -46,6 +47,18 @@ def main():
     parser.add_argument("--load", action="append", help="Load ID; repeat to select several (default: all)")
     parser.add_argument("--output-root", default=str(ROOT / "data" / "benchmarks"))
     args = parser.parse_args()
+    from quant_suite_results import runtime_environment
+    runtime = runtime_environment(args.device)
+    expected_runtime = os.environ.get('QUANT_SUITE_RUNTIME_FILE')
+    if expected_runtime:
+        expected = json.loads(Path(expected_runtime).read_text(encoding='utf-8'))
+        observed = copy.deepcopy(runtime)
+        # Scope/dtype are supplied only to the benchmark process by the suite.
+        for key in ('PROGEN_QUANT_SCOPE', 'PROGEN_QUANT_DTYPE'):
+            observed['environment'].pop(key, None)
+            expected['environment'].pop(key, None)
+        if observed != expected:
+            raise RuntimeError('Runtime changed since suite preflight; rerun the suite')
     contest.configure_runtime()
     import torch
     from tokenizers import Tokenizer
@@ -70,6 +83,7 @@ def main():
               "git_branch": git_output("branch", "--show-current") or None,
               "device": torch.cuda.get_device_name(device), "torch": torch.__version__, "hip": torch.version.hip,
               "warmup_per_load": args.warmup, "repeat_per_load": args.repeat,
+              "runtime_environment": runtime,
               "quant_suite_id": os.environ.get("QUANT_SUITE_ID"),
               "started_utc": datetime.now(timezone.utc).isoformat(), "status": "running", "loads": []}
 

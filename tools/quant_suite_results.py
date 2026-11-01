@@ -5,11 +5,52 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import platform
+import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def identity(scope, dtype, warmup, repeat):
+# Include raw settings as well as effective thread counts after evaluator setup.
+RUNTIME_ENV_PREFIXES = ('PROGEN_', 'HIP_', 'ROCR_', 'CUDA_', 'HSA_', 'ROCBLAS_',
+                        'HIPBLAS_', 'PYTORCH_', 'TORCH_', 'OMP_', 'MKL_',
+                        'OPENBLAS_', 'NUMEXPR_')
+
+
+def runtime_environment(device='cuda:0'):
+    snapshot = {'schema': 1, 'device_selection': device,
+                'python': platform.python_version(), 'executable': sys.executable,
+                'host': platform.node(),
+                'environment': {k: v for k, v in os.environ.items()
+                                if k.startswith(RUNTIME_ENV_PREFIXES)}}
+    try:
+        sys.path.insert(0, str(ROOT))
+        import public_test
+        public_test.configure_runtime()
+        import torch
+        selected = torch.device(device)
+        if selected.type != 'cuda' or not torch.cuda.is_available() or not torch.version.hip:
+            raise RuntimeError('HIP device unavailable')
+        index = selected.index if selected.index is not None else torch.cuda.current_device()
+        props = torch.cuda.get_device_properties(index)
+        # A model name alone cannot identify two physical devices of the same model.
+        physical_id = getattr(props, 'uuid', None) or getattr(props, 'pci_bus_id', None)
+        snapshot.update(torch=str(torch.__version__), hip=str(torch.version.hip),
+                        device_index=index, device_name=props.name,
+                        architecture=getattr(props, 'gcnArchName', None),
+                        physical_device=str(physical_id) if physical_id else None,
+                        num_threads=torch.get_num_threads(),
+                        num_interop_threads=torch.get_num_interop_threads(),
+                        effective_threads={k: os.environ.get(k) for k in
+                            ('OMP_NUM_THREADS', 'MKL_NUM_THREADS', 'OPENBLAS_NUM_THREADS',
+                             'NUMEXPR_NUM_THREADS')})
+        snapshot['confirmed'] = bool(physical_id)
+    except Exception as exc:
+        snapshot.update(confirmed=False, error=f'{type(exc).__name__}: {exc}')
+    return snapshot
+
+
+def identity(scope, dtype, warmup, repeat, runtime):
     warmup, repeat = int(warmup), int(repeat)
     if warmup < 0 or repeat < 1:
         raise ValueError('warmup must be nonnegative and repeat must be positive')
@@ -21,8 +62,11 @@ def identity(scope, dtype, warmup, repeat):
         digest.update(b'\0')
         digest.update((ROOT / name).read_bytes())
     params = dict(scope=scope, dtype=dtype, warmup=warmup, repeat=repeat,
-                  source=digest.hexdigest(), submission=str(ROOT / 'quant_components'),
+                  runtime=runtime, source=digest.hexdigest(), submission=str(ROOT / 'quant_components'),
                   environment={k: v for k, v in os.environ.items() if k.startswith('PROGEN_')})
+    if not runtime.get('confirmed'):
+        # Unknown environments can produce fresh results, but can never hit old cache.
+        params['unconfirmed_nonce'] = uuid.uuid4().hex
     params['environment'].update(PROGEN_QUANT_SCOPE=scope, PROGEN_QUANT_DTYPE=dtype)
     return hashlib.sha256(json.dumps(params, sort_keys=True).encode()).hexdigest()
 
@@ -55,7 +99,12 @@ def latest(root, experiment):
 def main():
     command, *args = sys.argv[1:]
     if command == 'identity':
-        print(identity(*args))
+        scope, dtype, warmup, repeat, device, snapshot_path = args
+        runtime = runtime_environment(device)
+        Path(snapshot_path).write_text(json.dumps(runtime, sort_keys=True), encoding='utf-8')
+        if not runtime.get('confirmed'):
+            print('Runtime identity unconfirmed; collecting a fresh experiment.', file=sys.stderr)
+        print(identity(scope, dtype, warmup, repeat, runtime))
     elif command == 'find':
         found = latest(*args)
         if not found:

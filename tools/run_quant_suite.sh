@@ -8,7 +8,8 @@
 #   WARMUP=1 REPEAT=1 bash tools/run_quant_suite.sh linear-bf16   # quick check
 #
 # Results land in $OUT (default /root/run/q/<name>/<timestamp>/result.json).
-# Only completed results with the current experiment identity are reused.
+# Only completed results with matching sources, parameters and runtime are reused.
+# DEVICE defaults to cuda:0. Unconfirmed runtime identity always forces a fresh run.
 set -u
 
 cd "$(dirname "$0")/.." || exit 1
@@ -17,6 +18,7 @@ OUT="${OUT:-/root/run/q}"
 WARMUP="${WARMUP:-2}"
 REPEAT="${REPEAT:-3}"
 LOG="${LOG:-/root/bench2.log}"
+DEVICE="${DEVICE:-cuda:0}"
 
 # name              scope   dtype
 SUITE=(
@@ -60,12 +62,13 @@ echo "output=$OUT warmup=$WARMUP repeat=$REPEAT log=$LOG"
 echo "configs: ${selected[*]:-all}"
 
 manifest=$(mktemp) || exit 1
-trap 'rm -f "$manifest"' EXIT
+runtime_snapshot=$(mktemp) || exit 1
+trap 'rm -f "$manifest" "$runtime_snapshot"' EXIT
 failed=0
 for entry in "${SUITE[@]}"; do
   read -r name scope dtype <<< "$entry"
   wanted "$name" || continue
-  identity=$(python tools/quant_suite_results.py identity "$scope" "$dtype" "$WARMUP" "$REPEAT") || exit 1
+  identity=$(python tools/quant_suite_results.py identity "$scope" "$dtype" "$WARMUP" "$REPEAT" "$DEVICE" "$runtime_snapshot") || exit 1
   printf '%s %s\n' "$name" "$identity" >> "$manifest"
   if python tools/quant_suite_results.py find "$OUT/$name" "$identity" >/dev/null; then
     echo "===== SKIP $name (matching completed experiment) ====="
@@ -73,9 +76,9 @@ for entry in "${SUITE[@]}"; do
   fi
   echo ""
   echo "===== $name : scope=$scope dtype=$dtype ====="
-  QUANT_SUITE_ID="$identity" PROGEN_QUANT_SCOPE="$scope" PROGEN_QUANT_DTYPE="$dtype" \
+  QUANT_SUITE_RUNTIME_FILE="$runtime_snapshot" QUANT_SUITE_ID="$identity" PROGEN_QUANT_SCOPE="$scope" PROGEN_QUANT_DTYPE="$dtype" \
     python -u tools/benchmark_inference.py --submission quant_components \
-      --warmup "$WARMUP" --repeat "$REPEAT" --output-root "$OUT/$name" \
+      --device "$DEVICE" --warmup "$WARMUP" --repeat "$REPEAT" --output-root "$OUT/$name" \
     2>&1 | tee -a "$LOG"
   status=${PIPESTATUS[0]}
   if [ "$status" -ne 0 ]; then
