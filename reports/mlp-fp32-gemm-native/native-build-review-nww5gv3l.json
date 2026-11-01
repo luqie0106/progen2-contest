@@ -1,0 +1,24 @@
+{
+  "archive": "data/data/session-nww5gv3l.all.tar.gz",
+  "archive_sha256": "51b1e15372ec8facf1e5f0d2594d03042308c43e21c4213864e3d9a135604bab",
+  "runtime_commit": "f6261253050e4e5430c1b3815c834da21bdc3e29",
+  "original_phase": "native_build",
+  "indexed_files_checked": [
+    "REPORT.md",
+    "environment.json",
+    "manifest.json",
+    "review.json",
+    "screen-state.json",
+    "screen.stderr",
+    "screen.stdout"
+  ],
+  "tunable": {
+    "binding": true,
+    "enabled": false,
+    "tuning": false
+  },
+  "conclusion": "ENVIRONMENT_BLOCKED",
+  "first_compile_error": "/opt/dtk/include/thrust/detail/execution_policy_hip.h:28:8: error: redefinition of 'execution_policy_marker'",
+  "hipify_vendor_output_count": 1320,
+  "measured_results_present": false
+}

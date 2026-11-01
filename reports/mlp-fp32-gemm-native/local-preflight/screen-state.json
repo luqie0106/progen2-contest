@@ -1,0 +1,6 @@
+{
+  "status": "failed",
+  "phase": "environment",
+  "error": "No real HIP/DCU runtime",
+  "traceback": "Traceback (most recent call last):\n  File \"/Users/hualaiwu/Documents/progen2_contest/tools/mlp_native_worker.py\", line 25, in main\n    require_runtime(torch,observed)\n  File \"/Users/hualaiwu/Documents/progen2_contest/tools/mlp_native_environment.py\", line 53, in require_runtime\n    if not torch.version.hip or not torch.cuda.is_available():raise RuntimeError('No real HIP/DCU runtime')\n                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: No real HIP/DCU runtime\n"
+}
