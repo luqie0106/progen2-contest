@@ -291,8 +291,12 @@ def capture_graph(mlp, static_in, device, warmup=10, debug_dump=None):
     torch.cuda.synchronize(device)
 
     graph = torch.cuda.CUDAGraph()
+    debug_error = None
     if debug_dump and hasattr(graph, "enable_debug_mode"):
-        graph.enable_debug_mode()
+        try:
+            graph.enable_debug_mode()
+        except BaseException as exc:
+            debug_error = f"enable_debug_mode: {type(exc).__name__}: {exc}"
     allocated_before = torch.cuda.memory_allocated(device)
     started = time.perf_counter()
     with torch.cuda.graph(graph):
@@ -301,13 +305,17 @@ def capture_graph(mlp, static_in, device, warmup=10, debug_dump=None):
     capture_s = time.perf_counter() - started
     allocated_after = torch.cuda.memory_allocated(device)
     if debug_dump and hasattr(graph, "debug_dump"):
-        graph.debug_dump(str(debug_dump))
+        try:
+            graph.debug_dump(str(debug_dump))
+        except BaseException as exc:
+            debug_error = f"{debug_error}; debug_dump: {type(exc).__name__}: {exc}" if debug_error else f"debug_dump: {type(exc).__name__}: {exc}"
     return {
         "graph": graph,
         "static_out": static_out,
         "capture_s": capture_s,
         "memory_allocated_before_capture": allocated_before,
         "memory_allocated_after_capture": allocated_after,
+        "debug_error": debug_error,
     }
 
 
@@ -968,6 +976,7 @@ def run_fill_trace(args):
     with torch.inference_mode():
         captured = capture_graph(mlp, static_in, device, warmup=args.warmup, debug_dump=dot_path)
         graph = captured["graph"]
+        result["debug_error"] = captured.get("debug_error")
         if dot_path.exists():
             result["dot"] = _summarize_dot(dot_path)
         for _ in range(5):
