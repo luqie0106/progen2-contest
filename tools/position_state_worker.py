@@ -18,6 +18,12 @@ def write(path, value):
     path.write_text(json.dumps(value, indent=2, ensure_ascii=False) + '\n')
 
 
+def model_config_record(config):
+    # Compare the same representation that runtime.json preserves. In particular,
+    # Transformers' integer id2label keys become strings when JSON is written.
+    return json.loads(json.dumps(config.to_dict()))
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--out', type=Path, required=True)
@@ -47,7 +53,9 @@ def main():
         source = Path(inspect.getsourcefile(type(solution.model.transformer))).resolve()
         observed.update(entry=args.entry, model_class_file=str(source),
                         model_class_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),
-                        model_config=solution.model.config.to_dict())
+                        model_config=model_config_record(solution.model.config))
+        # Preserve actual identity even when a later compatibility check fails.
+        write(args.out / 'runtime.json', observed)
         expected = ROOT/'progen2/models/progen/modeling_progen.py'
         assert observed['model_class_sha256'] == hashlib.sha256(expected.read_bytes()).hexdigest(), 'Loaded model source differs from reviewed repository source'
         cached = args.entry == 'position_state_cache'
@@ -59,7 +67,6 @@ def main():
             reference = json.loads((args.numerical_session/f'numerical-{side}/runtime.json').read_text())
             for key in ('torch','hip','device','model_class_sha256','model_config'):
                 assert observed[key] == reference[key], ('Numerical/performance runtime differs', key)
-        write(args.out / 'runtime.json', observed)
         return solution
 
     def capture(outputs, reference, load_id, run, elapsed=None):

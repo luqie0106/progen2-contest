@@ -4,11 +4,25 @@ import copy
 import json
 from pathlib import Path
 import tempfile
+from types import SimpleNamespace
 
 from run_position_state import ROOT, summarize, verify_numerical_gate, write
+from position_state_worker import model_config_record
 
 
 def main():
+    config = dict(id2label={0:'LABEL_0',1:'LABEL_1'}, label2id={'LABEL_0':0,'LABEL_1':1},
+                  n_positions=1024, torch_dtype='float32', use_cache=True)
+    saved = json.loads(json.dumps(config))
+    assert config != saved  # Reproduce the old in-memory versus JSON failure.
+    record = model_config_record(SimpleNamespace(to_dict=lambda: config))
+    assert record == saved
+    changed = copy.deepcopy(config)
+    changed['n_positions'] = 2048
+    assert model_config_record(SimpleNamespace(to_dict=lambda: changed)) != saved
+    changed = copy.deepcopy(config)
+    changed['id2label'][0] = 'DIFFERENT'
+    assert model_config_record(SimpleNamespace(to_dict=lambda: changed)) != saved
     cases = json.loads((ROOT/'public_test_data/public_cases.json').read_text())['loads']
     with tempfile.TemporaryDirectory(prefix='position-workflow-') as tmp:
         session = Path(tmp)
@@ -64,7 +78,7 @@ def main():
             pass
         else:
             raise AssertionError('Mismatching measured run accepted')
-    print('PASS: offline fixtures reject numerical/benchmark mismatch and retain all 80 ABBA rows; no hardware claims')
+    print('PASS: JSON config parity; real config/output changes rejected; all 80 fixture ABBA rows retained; no hardware claims')
 
 
 if __name__ == '__main__':

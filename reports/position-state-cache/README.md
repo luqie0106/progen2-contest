@@ -2,6 +2,8 @@
 
 日期：2026-11-01。当前判断：**NEED_MORE_EVIDENCE**。
 
+最新回传`session-83f1hg7s`：A/B四负载完整数值各4608/4608，微基准完成；A1在预热前被配置序列化比较误拦截。修复及证据见[服务器故障复核](server_session_review.md)。
+
 ## 任务 A：Anthropic 审查报告
 
 - 本地 `analysis/anthropic-progen2-review` = `4327624942f4d70f9a2a7cea0302e626bb85e61e`。
@@ -20,8 +22,8 @@
 | 运行时变化 | 新增独立作品入口，只把模型实例的整数position构造替换为只读表view |
 | 核心FP32 | AST核对证明位置构造块外节点保持相同；generate、RoPE、Attention、KV、MLP及原始文件不变 |
 | 本地数值 | Torch2.4.1 CPU：20组位置测试及16组原始小模型forward严格逐元素相同 |
-| 完整四负载生成 | **NOT_RUN**：本地无DCU、无完整集成模型执行环境，不声称100%验收 |
-| 微基准 / 完整Benchmark | **NOT_RUN**：完整DCU数值门禁未满足；没有虚构性能数据 |
+| 完整四负载生成 | **已回传验证**：真实DCU A/B各4608/4608，原运行6a6d5b9 |
+| 微基准 / 完整Benchmark | micro已完成并见局部收益；完整Benchmark未开始，A1加载后被身份比较误拦截 |
 | 分支交付 | 用户后续要求直接通过分支交付，不制作离线包；正常push，不合并到集成分支 |
 
 本地开始时工作区干净，位于队友Flash分支`bec5c98f2cb5056204523639f5343c1c1920ae43`；只从已确认集成基线创建新分支，未更改队友提交、main或baseline。报告审查分支push先于本实验所有改动。

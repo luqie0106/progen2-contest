@@ -1,5 +1,7 @@
 # 性能验证与证据边界
 
+> 后续服务器证据：`session-83f1hg7s`的A/B完整四负载各4608/4608，micro已完成；A1在预热前停止，尚无端到端成绩。以下首次交付状态保留作历史记录，最新结论与修复见[服务器故障复核](server_session_review.md)。
+
 ## 本轮结果
 
 **NEED_MORE_EVIDENCE**。微基准、实际Host/Device开销变化及完整四负载Benchmark均未执行；本地没有DCU，完整生成数值门禁尚未满足。因此不标记MICROBENCH_GAIN_ONLY、NO_PERFORMANCE_GAIN或ACCEPT。

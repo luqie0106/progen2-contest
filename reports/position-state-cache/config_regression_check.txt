@@ -1,0 +1,1 @@
+PASS: JSON config parity; real config/output changes rejected; all 80 fixture ABBA rows retained; no hardware claims
