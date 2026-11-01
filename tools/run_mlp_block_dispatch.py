@@ -18,6 +18,30 @@ CONFIG = dict(control='qk_joint_rope', layers=[0, 13, 26], warmup=8,
               blocks=12, repeats=16, bootstrap=3000, seed=20261101,
               scopes=['block', 'mlp_bound'], full_tokens='NOT_RUN', benchmark='NOT_RUN')
 
+# Exact unrelated entries reported by the user on this server. No suffix/directory
+# wildcard: tracked edits and every other untracked path remain blocking.
+SERVER_UNTRACKED = frozenset({
+    'checkpoints', 'fixed-attention-results.tar.gz', 'fixed-mlp-results.tar.gz',
+    'low-precision-evidence.tar.gz', 'precision-boundary-results.tar.gz',
+    'precision-point-results.tar.gz', 'precision-review-results.tar.gz',
+    'reports/._fp32_integration_current_state.md', 'tools/probe_hip_graph.py',
+    'tunableop_results0.csv',
+})
+
+
+def validate_checkout(identity):
+    if identity['branch'] != 'feat/mlp-block-dispatch':
+        raise ValueError('Expected feat/mlp-block-dispatch; actual branch='+repr(identity['branch']))
+    blocked = [line for line in identity['worktree'].splitlines()
+               if not (line.startswith('?? ') and line[3:] in SERVER_UNTRACKED)]
+    if blocked:
+        raise ValueError('Unapproved checkout changes (preserved):\n'+'\n'.join(blocked))
+
+
+def checkout_identity():
+    return dict(branch=git('branch','--show-current'), head=git('rev-parse','HEAD'),
+                worktree=git('status','--porcelain'), sources=sources())
+
 
 def map_tensors(torch, value, device):
     if isinstance(value, torch.Tensor):
@@ -164,13 +188,11 @@ def main():
     parser.add_argument('--out', type=Path, required=True)
     args = parser.parse_args(); out = args.out.resolve(); out.mkdir(parents=True, exist_ok=False)
     write(out/'config.json', CONFIG)
-    identity = dict(branch=git('branch','--show-current'), head=git('rev-parse','HEAD'),
-                    worktree=git('status','--porcelain'), sources=sources())
+    identity = checkout_identity()
     write(out/'identity.json', identity)
     status = dict(status='BLOCKED', hardware='NOT_RUN', full_tokens='NOT_RUN', benchmark='NOT_RUN')
     try:
-        if identity['branch']!='feat/mlp-block-dispatch' or identity['worktree']:
-            raise ValueError('Requires clean feat/mlp-block-dispatch')
+        validate_checkout(identity)
         import public_test as contest
         contest.configure_runtime()
         import torch
@@ -179,6 +201,11 @@ def main():
         if not str(env.get('arch','')).startswith('gfx936'): raise ValueError('Requires gfx936')
         status['hardware'] = 'STARTED'
         with torch.inference_mode(): run(out, torch, contest)
+        after = checkout_identity()
+        write(out/'identity-after.json', after)
+        validate_checkout(after)
+        if after != identity:
+            raise ValueError('Branch/HEAD/worktree/source hashes changed during execution')
         status.update(status='COMPLETED', hardware='MEASURED')
     except Exception as exc:
         status.update(error=str(exc), traceback=traceback.format_exc())

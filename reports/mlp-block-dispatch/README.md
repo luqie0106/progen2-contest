@@ -52,6 +52,13 @@ prefill/decode 分开报告，每个M与层分别看 A→B、B→C、A→C 的�
 
 用户已授权提交并推送本分支；服务器执行前须成功拉取并确认提交身份。今天不要求执行完整 baseline 对比。禁止 reset/stash/强制覆盖处理切分支或pull失败。
 
+### 首次启动阻塞修正
+
+用户回传确认运行在 `feat/mlp-block-dispatch@c647d35`，没有 tracked diff，但存在10项未跟踪条目，因此旧的全工作区非空即拒绝条件提前阻塞；没有执行DCU。后续离线检查的 Incomplete hardware experiment 是同一次未采集的结果，不是另一次硬件失败。
+现在仅允许本次明确回传的10个精确路径：`checkpoints`、`fixed-attention-results.tar.gz`、`fixed-mlp-results.tar.gz`、`low-precision-evidence.tar.gz`、`precision-boundary-results.tar.gz`、`precision-point-results.tar.gz`、`precision-review-results.tar.gz`、`reports/._fp32_integration_current_state.md`、`tools/probe_hip_graph.py`、`tunableop_results0.csv`。不删除、不移动、不加载这些归档或探针，不使用通配符放行其他脚本/目录。模型仍从既有指定资产路径加载并记录实际源码与权重哈希；不以允许 checkpoints 条目替代模型身份检查。
+tracked 改动、其他未知条目或错误分支仍报错并列出具体原因。保存完整运行前 identity 与运行后 identity-after；分支、HEAD、工作区条目和 tracked 源码哈希必须前后一致，离线检查使用相同规则。本修正只调整前置状态校验，不更改模型、计时或数值门槛。
+旧失败目录保留；拉取修复后使用全新输出目录。采集返回成功才执行离线检查和打包。
+
 ```bash
 cd /root/progen2-contest
 git status
@@ -65,10 +72,12 @@ ls -lh mlp_block_dispatch/core.py mlp_block_dispatch/solution.py tools/run_mlp_b
 python tools/check_mlp_block_dispatch.py
 git diff --check
 RUN="results/mlp-block-dispatch/$(date +%Y%m%d-%H%M%S)"
-python tools/run_mlp_block_dispatch.py --out "$RUN"
-python tools/review_mlp_block_dispatch.py "$RUN"
+if python tools/run_mlp_block_dispatch.py --out "$RUN"; then
+  if python tools/review_mlp_block_dispatch.py "$RUN"; then
+    tar -czf "${RUN}.raw-results.tar.gz" "$RUN"
+  fi
+fi
 cat "$RUN/status.json"
-tar -czf "${RUN}.raw-results.tar.gz" "$RUN"
 ```
 
 失败保留本轮目录，修复后新建目录；不选latest、不自动重试。离线检查只复算该精确目录的哈希、覆盖、数值标志、随机反序排列与统计；不是重新执行张量数值检查。

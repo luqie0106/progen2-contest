@@ -10,6 +10,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from mlp_block_dispatch.core import bind_mlp, block_forward, install
+from run_mlp_block_dispatch import SERVER_UNTRACKED, validate_checkout
 
 SOURCE = ROOT / 'progen2/models/progen/modeling_progen.py'
 TREE = ast.parse(SOURCE.read_text())
@@ -74,6 +75,20 @@ class Native:
 
 
 class Tests(unittest.TestCase):
+    def test_checkout_accepts_only_reported_untracked_paths(self):
+        identity = dict(branch='feat/mlp-block-dispatch', worktree='')
+        validate_checkout(identity)
+        identity['worktree'] = '\n'.join('?? '+p for p in sorted(SERVER_UNTRACKED))
+        validate_checkout(identity)
+        for change in (' M mlp_block_dispatch/core.py', 'M  tools/run_mlp_block_dispatch.py',
+                       '?? tools/new_probe.py', '?? reports/new-file.md',
+                       '?? fixed-mlp-results.tar.gz.extra', '?? checkpoints/new.py',
+                       ' M tools/probe_hip_graph.py'):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                validate_checkout(dict(identity, worktree=change))
+        with self.assertRaises(ValueError):
+            validate_checkout(dict(identity, branch='main'))
+
     def setup_model(self, mode='C'):
         log = []; native = Native(); blocks = [Block(log) for _ in range(27)]
         model = SimpleNamespace(training=False, transformer=SimpleNamespace(h=blocks))

@@ -8,7 +8,7 @@ from collections import defaultdict
 
 from mlp_native_common import sha
 from mlp_routing_stats import summarize
-from run_mlp_block_dispatch import CONFIG, MODES
+from run_mlp_block_dispatch import CONFIG, MODES, validate_checkout
 
 
 def equal(a, b):
@@ -28,8 +28,9 @@ def review(root):
         raise ValueError('Incomplete hardware experiment')
     if read('config.json')!=CONFIG: raise ValueError('Configuration mismatch')
     identity = read('identity.json')
-    if identity['branch']!='feat/mlp-block-dispatch' or identity['worktree']:
-        raise ValueError('Unclean or incorrect source identity')
+    validate_checkout(identity)
+    if read('identity-after.json') != identity:
+        raise ValueError('Branch/HEAD/worktree/source hashes changed during execution')
     for name, digest in read('evidence-sha256.json').items():
         if Path(name).name!=name or sha(root/name)!=digest: raise ValueError('Evidence hash: '+name)
     cases = json.loads((Path(__file__).resolve().parents[1]/'public_test_data/public_cases.json').read_text())['loads']
