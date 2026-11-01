@@ -15,10 +15,21 @@ sys.path.insert(0, str(ROOT))
 
 
 def local():
+    from mlp_routing_overhead import SharedPlans
     from mlp_native_decode_only.core import ROUTES
     from mlp_routing_variants import install
     cfg = json.loads((ROOT/'tools/mlp_routing_config.json').read_text())
     assert cfg['routes'] == {r:{str(m):v for m,v in routes.items()} for r,routes in ROUTES.items()}
+    created = []
+    def create(w, b, routes):
+        plan = object(); created.append(plan); return plan
+    cache = SharedPlans(types.SimpleNamespace(LinearPlan=create))
+    weight, bias = object(), object()
+    first = cache.LinearPlan(weight,bias,{1:9751})
+    assert cache.LinearPlan(weight,bias,{1:9751}) is first
+    assert len(created) == 1 and cache.requests == 2
+    assert cache.LinearPlan(object(),bias,{1:9751}) is not first
+    assert cache.LinearPlan(weight,bias,{1:9639}) is not first
     for name in ('mlp_native/native.cpp','mlp_native_decode_only/core.py'):
         import subprocess
         original = subprocess.check_output(['git','show',cfg['base']+':'+name],cwd=ROOT)
@@ -67,6 +78,9 @@ def offline(out):
     status = json.loads((out/'status.json').read_text())
     assert status['status'] == 'COMPLETED' and status['hardware'] == 'MEASURED'
     cfg = json.loads((out/'config.json').read_text())
+    plans = json.loads((out/'plan-installation.json').read_text())
+    assert plans['unique_plans'] == 54
+    assert plans['requests'] == 54*(len(cfg['modes'])-1)
     identity = json.loads((out/'identity.json').read_text())
     assert sha(out/'config.json') == identity['config_sha256']
     numerical = json.loads((out/'numerical.json').read_text())

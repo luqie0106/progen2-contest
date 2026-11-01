@@ -16,6 +16,26 @@ from mlp_routing_stats import summarize
 sys.path.insert(0, str(ROOT))
 
 
+class SharedPlans:
+    """Installation-only cache: identical parameters/solutions, one stream, no concurrency."""
+    def __init__(self, native):
+        self.native = native
+        self.plans = {}
+        self.requests = 0
+
+    def LinearPlan(self, weight, bias, routes):
+        self.requests += 1
+        key = (id(weight), id(bias), tuple(sorted(routes.items())))
+        if key not in self.plans:
+            try:
+                self.plans[key] = self.native.LinearPlan(weight, bias, routes)
+            except Exception as exc:
+                raise RuntimeError(f'Native plan construction failed: unique_plan={len(self.plans)+1}, '
+                                   f'request={self.requests}, weight_shape={tuple(weight.shape)}, '
+                                   f'device={weight.device}, routes={routes}: {exc}') from exc
+        return self.plans[key]
+
+
 def clone_holder(torch, model):
     def shallow(module):
         result = copy.copy(module)
@@ -90,9 +110,17 @@ def run(out, cfg, torch, contest):
     write(out/'native-runtime.json', dict(library=native.library(),
                                          library_sha256=sha(native.library()), version=native.version()))
     holders = {}; modes = cfg['modes']
+    shared = SharedPlans(native)
     for mode in modes:
         holders[mode] = clone_holder(torch, solution.model)
-        if mode != 'A': install(holders[mode], native, mode)
+        try:
+            if mode != 'A': install(holders[mode], shared, mode)
+        finally:
+            write(out/'plan-installation.json', dict(mode=mode, requests=shared.requests,
+                  unique_plans=len(shared.plans), expected_unique_plans=54,
+                  sharing='Identical parameter objects and frozen routes; sequential execution only'))
+    if len(shared.plans) != 54 or shared.requests != 54*(len(modes)-1):
+        raise ValueError('Unexpected shared plan installation coverage')
     inputs = {k:v for k,v in calls.items() if v['meta']['role'] == 'fc_in'}
     cases = json.loads((ROOT/'public_test_data/public_cases.json').read_text())['loads']
     expected = {f'{c["id"]}:{layer}:fc_in:{phase}' for c in cases

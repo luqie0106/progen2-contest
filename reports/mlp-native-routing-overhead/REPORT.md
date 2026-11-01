@@ -82,7 +82,17 @@
 
 ## 服务器操作
 
-本地提交不等于远端已有改动。需先经授权将本分支 push（本任务仅授权提交，未自动 push），确认远端包含本提交后执行以下命令。不得 reset/stash/强制覆盖拉取失败。
+### 20261101-163932 失败复核与安装修正
+
+原始证据：`data/20261101-163932.raw-results.tar.gz`，保持原样。归档内9个证据哈希核对通过，运行 HEAD 为 c36f496，工作区记录为空；Torch 2.4.1、HIP 6.1.25065、BW/gfx936、严格FP32。捕获完成432条调用/48份输入，尚未进入数值及计时循环，在安装C组的 `native.LinearPlan` 构造中报 `rocBLAS status 5`。没有本轮路由/数值/性能结果，不是GEMM执行失败证据。
+
+**Confirmed（静态与失败堆栈）：**旧工具每组为27层×2个Linear分别创建plan，7个包装组最多378个handle；B完成后C安装失败。共享参数却重复创建setup是实验工具的冗余。**Inferred：**多个handle的资源压力可能触发失败；具体构造中的rocBLAS API及资源类型仍Unknown，不能声称已经硬件确认根因。
+
+修正仅在实验安装阶段通过 `SharedPlans` 缓存相同weight/bias对象及相同solution映射的plan。保留54个唯一plan，各组顺序执行，不并发、不增加forward代理、不改原installer/native.cpp、分配、bias或solution。B保持相同包装但无需独占一套额外handle；本轮会重新测量，不继承失败轮结论。`plan-installation.json` 每组安装后保存请求数及唯一plan数；错误增加mode文件上下文与失败plan序号、shape/device/routes。缓存只解决冗余安装，不是生产轻量路由候选。
+
+本地缓存键/复用与原结构统计检查通过；真实DCU重跑仍NOT_RUN。若54个唯一plan以内仍失败，保留新证据，再针对构造API做单独诊断，不重试掩盖错误、不搜索solution。
+
+修正经用户授权提交并推送；服务器先拉取并确认本分支最新提交后执行。不得 reset/stash/强制覆盖拉取失败。
 
 ```bash
 cd /root/progen2-contest
