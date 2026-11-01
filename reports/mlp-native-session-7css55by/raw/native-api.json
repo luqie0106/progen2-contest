@@ -1,7 +1,0 @@
-{
-  "rocblas_version": "2.46.0.c2adc525-dirty",
-  "library": "/opt/dtk/lib/librocblas.so.4",
-  "implementation": "C++ persistent handle; SGEMM or explicit FP32 gemm_ex solution; same stream",
-  "no_fast_math": true,
-  "excluded_solution": 8880
-}
