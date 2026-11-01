@@ -1,0 +1,5 @@
+load,same,total,consistency_rate,A_vs_public_same,C_vs_public_same
+load1_b1_l32_g256,256,256,1.0,256,256
+load2_b8_l32_g256,2048,2048,1.0,2048,2048
+load3_b4_l32_g512,2048,2048,1.0,2048,2048
+load4_b4_l512_g64,256,256,1.0,256,256

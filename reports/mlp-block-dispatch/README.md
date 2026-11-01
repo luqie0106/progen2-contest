@@ -1,5 +1,7 @@
 # Block-local MLP dispatch — 实现与独立诊断
 
+完整Token最新状态：`20261101-175606@8d883c7` **TOKEN_PASS**，A/C与公开参考均4608/4608，全序列prefill/decode实际路由核查通过。建议进入正式24场景Gate2，但尚未执行；未合并，未测完整Benchmark。详见[Token验收报告](20261101-175606/REVIEW.md)。以下早期未测描述保留历史上下文。
+
 最新状态：`20261101-173124@3c7075a`真实DCU诊断已完成，原离线检查通过。12个decode完整block案例改善3.09%～3.39%；M32 prefill回退0.007%～0.064%，未出现旧约20%回退。判为局部性能候选；完整候选Token、正式Gate2、完整Benchmark仍NOT_RUN。详见[实测审查](20261101-173124/REVIEW.md)。下文初始未测描述保留实现建立时的历史边界。
 
 完整Token验收工具及执行步骤见 [TOKEN_ACCEPTANCE.md](TOKEN_ACCEPTANCE.md)。仅新增验收工具，计算候选未变；尚待服务器运行回传，当前Token判定INCONCLUSIVE。
