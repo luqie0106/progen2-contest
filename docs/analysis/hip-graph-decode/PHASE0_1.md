@@ -381,9 +381,10 @@ python -u tools/probe_hip_graph.py --device cuda:0 --scope mlp --output-root "$H
    Phase 4，用 `tools/profile_inference.py` / `tools/analyze_launch_overhead.py` 的
    `hipGraphLaunch` 计数确认（§8.5）。
 
-**状态（v2）**：能力门槛 **PASSED（探针级）**；数值门槛 **未定**——v1 的「根因是 rocBLAS GEMM
-非确定 / graph 不引入额外噪声」两个结论**撤回**，改由 Phase 2A 的逐算子定位 + ULP 分布判定（§8.3、§8.4）；
-Phase 2A 实验尚未运行。
+**状态（v3）**：能力门槛 **PASSED（探针级）**；数值/性能门槛 **Phase 2A v3 正式复测 PASS**
+（`decision=PROCEED_TO_27_LAYER`，全部门槛 true）。eager 非确定根因已定位到 `fc_out`（K=6144 的
+`Cijk_S` 归约），graph 未引入额外误差（近零过滤后分布一致）。证据与逐项门槛见 `PHASE2A_RESULTS.md` §11
+与 `PHASE2A_V3.md`；下一步 Phase 2B/3/4/5，本分支不自动实现 27 层、不合并、不跑完整生成。
 
 ---
 

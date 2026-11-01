@@ -10,8 +10,11 @@ integration/main/队友分支、不改模型执行路径、不实现 27 层、�
 ## 0. 状态
 
 v2 pilot 的证据保留在 `PHASE2A_RESULTS.md` 与服务器 `result.json`（`/root/hip-graph-phase2a/`），
-**未修改、未覆盖**。本文件是 pilot 之后、经 lcr 审查后的 **v3 判定协议与实现修复**；正式复测将写入
-**新的** `--output-root`，与 pilot 证据分开存放。
+**未修改、未覆盖**。本文件是 pilot 之后、经 lcr 审查后的 **v3 判定协议与实现修复**。
+
+**v3 正式复测（2026-11-01）已 PASS**：全部门槛 `true`、`decision=PROCEED_TO_27_LAYER`，
+产物 `/root/hip-graph-phase2a-v3/result.json`（schema `phase2a-v3`），运行提交 `4eb31f4`；
+关键数字与逐项门槛见 `PHASE2A_RESULTS.md` §11。
 
 ---
 
