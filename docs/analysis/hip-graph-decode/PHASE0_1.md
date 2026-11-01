@@ -45,7 +45,7 @@
 
 **核对方法（可复算）**：`git ls-remote https://github.com/luqie0106/progen2-contest.git refs/heads/integration/fp32-optimized`
 返回 `6587f9b7f9d90c3483c4c3f4627e0d6da8a55e56`；`git log --oneline 40c8d8c..origin/integration/fp32-optimized`
-列出上述 56 个提交；`git diff --stat 40c8d8c..origin/integration/fp32-optimized` 显示 184 个文件变更。
+列出上述 55 个提交；`git diff --stat 40c8d8c..origin/integration/fp32-optimized` 显示 184 个文件变更。
 v1 的「基点 = `40c8d8c`」只对应当时的会话时点，**不是**当前 integration 状态。
 
 ### 当前入口链（v2）
@@ -280,7 +280,7 @@ v1 写「81 个 kernel launch/token 可摊薄 replay 开销」会让人误读成
 
 | 方案 | 每 token host 调用（MLP 部分） | 说明 |
 |---|---|---|
-| Eager（现状） | 81 × `hipLaunchKernel` | 27 ×（fc_in + GELU + fc_out）；dropout p=0 不产生 kernel |
+| Eager（现状） | 81 × `hipLaunchKernel` | 27 ×（fc_in + GELU + fc_out）；两个 Linear 是含 bias 的 addmm，各 1 kernel；dropout p=0 不产生 kernel |
 | **每层一张图 + 输入拷贝（本阶段方案）** | **27 × `hipGraphLaunch` + 27 × D2D copy = 54** | 图内 81 个 kernel 仍由设备端 graph 调度执行，但不再逐 kernel 走 host launch API |
 | 每层一张图 + 静态 ln_1 输出（未做） | 27 × `hipGraphLaunch` = 27 | 需要让 ln_1 直接写静态缓冲（改 LayerNorm 输出路径），本阶段不做 |
 | 整个 Block / 整个模型一张图（不可行） | — | 需把 Attention（动态 KV cat、变长 SDPA）纳入图；本阶段明确排除 |

@@ -63,7 +63,7 @@
 
 | 组 | 调用 | 每次 host 调用 | 用途 |
 |---|---|---|---|
-| **G0 Eager** | `y = mlp(x)` | 3 × `hipLaunchKernel` | 现状基准 |
+| **G0 Eager** | `y = mlp(x)` | 3 × `hipLaunchKernel`（2 个 addmm + 1 个 Triton GELU；dropout 恒等） | 现状基准 |
 | **G1 Eager+copy** | `static_in.copy_(x); y = mlp(static_in)` | 3 launch + 1 D2D copy | 把「输入拷贝」成本单独暴露；判断拷贝是否吃掉收益 |
 | **G2 Graph+copy** | `static_in.copy_(x); graph.replay()` | 1 `hipGraphLaunch` + 1 copy | 真实集成方案的成本 |
 | **G3 Graph 无输入更新** | `graph.replay()` | 1 `hipGraphLaunch` | replay 纯成本（下界）；若它都不比 G0 便宜，方案必败 |
