@@ -35,8 +35,8 @@
 |---|---|
 | 新分支 | `feat/hip-graph-decode`（tracking `origin/feat/hip-graph-decode`） |
 | v1 基点（当时 integration HEAD） | `40c8d8c` — "Record original Baseline versus FP32 integration ABBA results" |
-| v2 基点（2026-11-01 核对的 integration 实际 HEAD） | **`6587f9b`** — "Revert \"Document native MLP session review with original JSON and logs\"" |
-| 当前 HEAD | `168999d` — "Merge remote-tracking branch 'origin/integration/fp32-optimized' into feat/hip-graph-decode" |
+| v2 基点（2026-11-01 核对的 integration 实际 HEAD） | **`6587f9b`** — Revert "Document native MLP session review with original JSON and logs" |
+| 当前 HEAD | `1a96396`（合并 `168999d` + 报告/脚本提交 `ffd6523`/`1a96396`，已推送） |
 | 相对旧基点新增的 integration 关键提交 | `11e27f8`（grouped QKV 合并）、`677a2d8`（Q/K Joint RoPE 合并）、`8a0d526`/`bf92288`/`b717e71`/`91f387a`/`6587f9b`（证据归档与文档） |
 | main / integration / MLP / 队友分支 | **均未修改**（只在本地分支合并、只读 `git show` 核对其内容） |
 | Worktree | 本地未使用；服务器 Phase 2A 使用 `git worktree add --detach`，避免切换主工作区分支 |
@@ -93,6 +93,10 @@ baseline.solution.Solution            # 模型加载 + generate() 主循环 + �
 FP32 优化入口 = `rope_fp32_fused_mlp`（`PROGEN_ATTENTION_BACKEND=sdpa-math`、
 `PROGEN_QKV_LAYOUT=native`、`PROGEN_MLP_VARIANT=custom-gelu`、`PROGEN_MLP_DTYPE=float32`）。
 `rope_sdpa` 是其 SDPA 基类，默认 `sdpa-auto`，组合里固定为 `sdpa-math`。
+
+> 【v2 修订】以上是 v1 时点（`40c8d8c`）的入口。当前 integration（`6587f9b`）在它之上又叠了
+> `attention_rope_layout → qkv_fp32_optimized → qk_joint_rope`，完整链见 §1；本节描述的是这条链
+> 下段的 MLP/RoPE/SDPA 组合，仍然成立。
 
 ### 2.2 自回归生成主循环（`baseline/solution.py` `generate`）
 
