@@ -1,5 +1,7 @@
 # Block-local MLP dispatch — 实现与独立诊断
 
+下一阶段完整模型 A1/C1/C2/A2 工具及冻结协议已准备，真实DCU尚未运行，见 [FULL_MODEL_ABBA.md](FULL_MODEL_ABBA.md)。直接复用原Benchmark计时/一致率规则，保留每次完整输出；不改候选、不自动重跑或合并。
+
 当前状态：预注册独立复测 `stability-repeat01@c4673e1` **GATE2_PASS**，24/24案例、48/48scope通过，原检查器本地完整复核通过。完整Block decode改善3.122%～3.361%，隔离MLP改善21.432%～22.414%。独立复核接受R1作为新轮Gate2证据，可准备完整模型ABBA，尚未运行。原轮 `20261101-181601@6e64094` 的 **GATE2_FAILURE** 永久保留；不宣称跨会话整体稳定通过，不自动重跑或合并。详见[两轮对照审查](stability-repeat01/REVIEW.md)。以下为历史记录。
 
 完整Token最新状态：`20261101-175606@8d883c7` **TOKEN_PASS**，A/C与公开参考均4608/4608，全序列prefill/decode实际路由核查通过。建议进入正式24场景Gate2，但尚未执行；未合并，未测完整Benchmark。详见[Token验收报告](20261101-175606/REVIEW.md)。以下早期未测描述保留历史上下文。
