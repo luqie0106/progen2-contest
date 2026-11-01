@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 from datetime import datetime, timezone
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -69,6 +70,7 @@ def main():
               "git_branch": git_output("branch", "--show-current") or None,
               "device": torch.cuda.get_device_name(device), "torch": torch.__version__, "hip": torch.version.hip,
               "warmup_per_load": args.warmup, "repeat_per_load": args.repeat,
+              "quant_suite_id": os.environ.get("QUANT_SUITE_ID"),
               "started_utc": datetime.now(timezone.utc).isoformat(), "status": "running", "loads": []}
 
     def save():

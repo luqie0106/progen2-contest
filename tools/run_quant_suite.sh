@@ -8,8 +8,7 @@
 #   WARMUP=1 REPEAT=1 bash tools/run_quant_suite.sh linear-bf16   # quick check
 #
 # Results land in $OUT (default /root/run/q/<name>/<timestamp>/result.json).
-# A configuration that already produced a result.json is skipped, so the script
-# can be re-run after an interruption without repeating finished work.
+# Only completed results with the current experiment identity are reused.
 set -u
 
 cd "$(dirname "$0")/.." || exit 1
@@ -29,7 +28,22 @@ SUITE=(
   "6-attn-bf16     attn   bf16"
 )
 
-selected=("$@")
+selected=()
+for arg in "$@"; do
+  matched=0
+  for entry in "${SUITE[@]}"; do
+    read -r name scope dtype <<< "$entry"
+    if [ "$arg" = "$name" ] || [ "$arg" = "${name#*-}" ]; then
+      selected+=("$name")
+      matched=1
+      break
+    fi
+  done
+  if [ "$matched" -eq 0 ]; then
+    echo "Unknown configuration: $arg" >&2
+    exit 2
+  fi
+done
 
 wanted() {
   [ ${#selected[@]} -eq 0 ] && return 0
@@ -40,26 +54,26 @@ wanted() {
   return 1
 }
 
-done_already() {
-  ls "$OUT/$1"/*/result.json >/dev/null 2>&1
-}
-
 mkdir -p "$OUT"
 
 echo "output=$OUT warmup=$WARMUP repeat=$REPEAT log=$LOG"
 echo "configs: ${selected[*]:-all}"
 
+manifest=$(mktemp) || exit 1
+trap 'rm -f "$manifest"' EXIT
 failed=0
 for entry in "${SUITE[@]}"; do
   read -r name scope dtype <<< "$entry"
   wanted "$name" || continue
-  if done_already "$name"; then
-    echo "===== SKIP $name (result.json already present) ====="
+  identity=$(python tools/quant_suite_results.py identity "$scope" "$dtype" "$WARMUP" "$REPEAT") || exit 1
+  printf '%s %s\n' "$name" "$identity" >> "$manifest"
+  if python tools/quant_suite_results.py find "$OUT/$name" "$identity" >/dev/null; then
+    echo "===== SKIP $name (matching completed experiment) ====="
     continue
   fi
   echo ""
   echo "===== $name : scope=$scope dtype=$dtype ====="
-  PROGEN_QUANT_SCOPE="$scope" PROGEN_QUANT_DTYPE="$dtype" \
+  QUANT_SUITE_ID="$identity" PROGEN_QUANT_SCOPE="$scope" PROGEN_QUANT_DTYPE="$dtype" \
     python -u tools/benchmark_inference.py --submission quant_components \
       --warmup "$WARMUP" --repeat "$REPEAT" --output-root "$OUT/$name" \
     2>&1 | tee -a "$LOG"
@@ -73,40 +87,6 @@ done
 
 echo ""
 echo "===== summary ====="
-python - "$OUT" <<'PY'
-import json
-import pathlib
-import sys
-
-root = pathlib.Path(sys.argv[1])
-rows = []
-for config in sorted(p for p in root.iterdir() if p.is_dir()):
-    if config.name.startswith("smoke"):
-        continue
-    for result in sorted(config.glob("*/result.json")):
-        data = json.loads(result.read_text())
-        if data.get("status") != "completed":
-            continue
-        for load in data["loads"]:
-            runs = load["runs"]
-            if not runs:
-                continue
-            avg = sum(r["time_s"] for r in runs) / len(runs)
-            acc = min(r["consistency_rate"] for r in runs) * 100
-            rows.append((config.name, load["load_id"], avg, acc))
-        break  # one result directory per config is enough
-
-if not rows:
-    print("no completed result.json found")
-    raise SystemExit(0)
-
-print("%-16s %-20s %10s %8s" % ("config", "load", "avg_s", "acc"))
-last = None
-for name, load, avg, acc in rows:
-    if last is not None and name != last:
-        print("")
-    last = name
-    print("%-16s %-20s %10.4f %7.2f%%" % (name, load, avg, acc))
-PY
+python tools/quant_suite_results.py summary "$OUT" "$manifest" || failed=1
 
 exit "$failed"

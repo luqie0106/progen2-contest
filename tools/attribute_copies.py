@@ -153,7 +153,7 @@ def innermost(scope_list, start, end, pid=None, tid=None):
     candidates.sort(key=lambda s: s["dur"])
     best = candidates[0]
     ambiguous = len(candidates) > 1 and candidates[1]["dur"] == best["dur"]
-    return best["name"], ("B" if ambiguous else "A")
+    return (None, "B") if ambiguous else (best["name"], "A")
 
 
 def module_group(name):
@@ -229,7 +229,9 @@ def attribute(events):
             cpu_name, cpu_grade = innermost(module_cpu, op_start, op_end, pid, tid)
             gpu_name, _ = innermost(module_gpu, start, end, pid, tid)
             row["module_path"] = cpu_name
-            if cpu_name and gpu_name == cpu_name:
+            if cpu_grade == "B":
+                row["module_evidence"] = "cpu-B-ambiguous"
+            elif cpu_name and gpu_name == cpu_name:
                 row["module_evidence"] = "cpu-" + cpu_grade + "+gpu-agree"
             elif cpu_name:
                 row["module_evidence"] = "cpu-" + cpu_grade
