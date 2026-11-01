@@ -1,0 +1,642 @@
+{
+  "source": "saved failure tensors and existing compiler cache only; no device execution",
+  "failure_tensors_sha256": "9c4c33f61c8d3b07638f6dfe71d66cf8748eb0be2dc8bd99cebb9295ef23c985",
+  "coordinate": [
+    0,
+    10,
+    14,
+    16
+  ],
+  "rows": [
+    {
+      "key": 0,
+      "fp64_score": 38.21683051772901,
+      "fp64_probability": 8.584713163641358e-49,
+      "scaled_operands_fp64_score": 38.21683143154211,
+      "scaled_operands_fp64_probability": 8.584803450348601e-49,
+      "illustrative_f32_scores": {
+        "sequential_products_f32": 38.21684265136719,
+        "reverse_products_f32": 38.21683883666992,
+        "pairwise_products_f32": 38.21683120727539
+      }
+    },
+    {
+      "key": 1,
+      "fp64_score": 148.2568998610273,
+      "fp64_probability": 0.5290792057801254,
+      "scaled_operands_fp64_score": 148.25688957595665,
+      "scaled_operands_fp64_probability": 0.529078845059284,
+      "illustrative_f32_scores": {
+        "sequential_products_f32": 148.25686645507812,
+        "reverse_products_f32": 148.2569122314453,
+        "pairwise_products_f32": 148.25689697265625
+      }
+    },
+    {
+      "key": 2,
+      "fp64_score": -8.667154508443133,
+      "fp64_probability": 3.7348210887267084e-69,
+      "scaled_operands_fp64_score": -8.667157812966567,
+      "scaled_operands_fp64_probability": 3.7348446135317474e-69,
+      "illustrative_f32_scores": {
+        "sequential_products_f32": -8.667156219482422,
+        "reverse_products_f32": -8.667149543762207,
+        "pairwise_products_f32": -8.667152404785156
+      }
+    },
+    {
+      "key": 3,
+      "fp64_score": -59.07880599636771,
+      "fp64_probability": 4.77273957351555e-91,
+      "scaled_operands_fp64_score": -59.078804352907405,
+      "scaled_operands_fp64_probability": 4.7727932515826103e-91,
+      "illustrative_f32_scores": {
+        "sequential_products_f32": -59.07880783081055,
+        "reverse_products_f32": -59.078800201416016,
+        "pairwise_products_f32": -59.07880783081055
+      }
+    },
+    {
+      "key": 4,
+      "fp64_score": -45.67775007045258,
+      "fp64_probability": 3.1533514576704025e-85,
+      "scaled_operands_fp64_score": -45.67775220201832,
+      "scaled_operands_fp64_probability": 3.15337501870125e-85,
+      "illustrative_f32_scores": {
+        "sequential_products_f32": -45.6777458190918,
+        "reverse_products_f32": -45.67774200439453,
+        "pairwise_products_f32": -45.67774963378906
+      }
+    },
+    {
+      "key": 5,
+      "fp64_score": 9.116154593026998,
+      "fp64_probability": 1.9745258106998008e-61,
+      "scaled_operands_fp64_score": 9.116153008066899,
+      "scaled_operands_fp64_probability": 1.9745416431439748e-61,
+      "illustrative_f32_scores": {
+        "sequential_products_f32": 9.116154670715332,
+        "reverse_products_f32": 9.11614990234375,
+        "pairwise_products_f32": 9.116150856018066
+      }
+    },
+    {
+      "key": 6,
+      "fp64_score": 23.329494450825315,
+      "fp64_probability": 2.9392591903013025e-55,
+      "scaled_operands_fp64_score": 23.329492579459238,
+      "scaled_operands_fp64_probability": 2.9392819164898907e-55,
+      "illustrative_f32_scores": {
+        "sequential_products_f32": 23.329496383666992,
+        "reverse_products_f32": 23.32950210571289,
+        "pairwise_products_f32": 23.329492568969727
+      }
+    },
+    {
+      "key": 7,
+      "fp64_score": 57.28622008323108,
+      "fp64_probability": 1.642314965765079e-40,
+      "scaled_operands_fp64_score": 57.28621239606711,
+      "scaled_operands_fp64_probability": 1.642318112635017e-40,
+      "illustrative_f32_scores": {
+        "sequential_products_f32": 57.28620910644531,
+        "reverse_products_f32": 57.28620910644531,
+        "pairwise_products_f32": 57.286216735839844
+      }
+    },
+    {
+      "key": 8,
+      "fp64_score": -49.00190637047245,
+      "fp64_probability": 1.1352973909026223e-86,
+      "scaled_operands_fp64_score": -49.00190339173463,
+      "scaled_operands_fp64_probability": 1.1353116753251295e-86,
+      "illustrative_f32_scores": {
+        "sequential_products_f32": -49.00189971923828,
+        "reverse_products_f32": -49.00191879272461,
+        "pairwise_products_f32": -49.00190734863281
+      }
+    },
+    {
+      "key": 9,
+      "fp64_score": 60.3327371642178,
+      "fp64_probability": 3.455747541707235e-39,
+      "scaled_operands_fp64_score": 60.332734400637975,
+      "scaled_operands_fp64_probability": 3.455771178067051e-39,
+      "illustrative_f32_scores": {
+        "sequential_products_f32": 60.33273696899414,
+        "reverse_products_f32": 60.33275604248047,
+        "pairwise_products_f32": 60.332740783691406
+      }
+    },
+    {
+      "key": 10,
+      "fp64_score": 26.312625972319264,
+      "fp64_probability": 5.804909366437667e-54,
+      "scaled_operands_fp64_score": 26.312627106706294,
+      "scaled_operands_fp64_probability": 5.804971697959414e-54,
+      "illustrative_f32_scores": {
+        "sequential_products_f32": 26.3126220703125,
+        "reverse_products_f32": 26.3126277923584,
+        "pairwise_products_f32": 26.3126277923584
+      }
+    },
+    {
+      "key": 11,
+      "fp64_score": 13.474704226711882,
+      "fp64_probability": 1.542967825688679e-59,
+      "scaled_operands_fp64_score": 13.474706742706553,
+      "scaled_operands_fp64_probability": 1.542986525453757e-59,
+      "illustrative_f32_scores": {
+        "sequential_products_f32": 13.474699974060059,
+        "reverse_products_f32": 13.47469711303711,
+        "pairwise_products_f32": 13.474699974060059
+      }
+    },
+    {
+      "key": 12,
+      "fp64_score": -17.58604441968797,
+      "fp64_probability": 4.998562528955602e-73,
+      "scaled_operands_fp64_score": -17.58604567751229,
+      "scaled_operands_fp64_probability": 4.998604244414496e-73,
+      "illustrative_f32_scores": {
+        "sequential_products_f32": -17.586044311523438,
+        "reverse_products_f32": -17.58604621887207,
+        "pairwise_products_f32": -17.586044311523438
+      }
+    },
+    {
+      "key": 13,
+      "fp64_score": 28.979117282813135,
+      "fp64_probability": 8.352911991060942e-53,
+      "scaled_operands_fp64_score": 28.979115451221524,
+      "scaled_operands_fp64_probability": 8.352976907547061e-53,
+      "illustrative_f32_scores": {
+        "sequential_products_f32": 28.97913360595703,
+        "reverse_products_f32": 28.979114532470703,
+        "pairwise_products_f32": 28.979114532470703
+      }
+    },
+    {
+      "key": 14,
+      "fp64_score": 23.047743541820374,
+      "fp64_probability": 2.2175581642461167e-55,
+      "scaled_operands_fp64_score": 23.047740551227616,
+      "scaled_operands_fp64_probability": 2.217572828314413e-55,
+      "illustrative_f32_scores": {
+        "sequential_products_f32": 23.04773712158203,
+        "reverse_products_f32": 23.047739028930664,
+        "pairwise_products_f32": 23.047740936279297
+      }
+    },
+    {
+      "key": 15,
+      "fp64_score": -22.587710753047087,
+      "fp64_probability": 3.3623973935056795e-75,
+      "scaled_operands_fp64_score": -22.587707016975816,
+      "scaled_operands_fp64_probability": 3.362442246006583e-75,
+      "illustrative_f32_scores": {
+        "sequential_products_f32": -22.587703704833984,
+        "reverse_products_f32": -22.58770179748535,
+        "pairwise_products_f32": -22.587705612182617
+      }
+    },
+    {
+      "key": 16,
+      "fp64_score": 36.038376340097855,
+      "fp64_probability": 9.719303872125917e-50,
+      "scaled_operands_fp64_score": 36.03836923308061,
+      "scaled_operands_fp64_probability": 9.719328134097808e-50,
+      "illustrative_f32_scores": {
+        "sequential_products_f32": 36.038368225097656,
+        "reverse_products_f32": 36.03837203979492,
+        "pairwise_products_f32": 36.03837585449219
+      }
+    },
+    {
+      "key": 17,
+      "fp64_score": 77.50694482977127,
+      "fp64_probability": 9.93586376250701e-32,
+      "scaled_operands_fp64_score": 77.50694395057772,
+      "scaled_operands_fp64_probability": 9.935950444225091e-32,
+      "illustrative_f32_scores": {
+        "sequential_products_f32": 77.50694274902344,
+        "reverse_products_f32": 77.50694274902344,
+        "pairwise_products_f32": 77.50695037841797
+      }
+    },
+    {
+      "key": 18,
+      "fp64_score": -48.43494887571103,
+      "fp64_probability": 2.0014103955310597e-86,
+      "scaled_operands_fp64_score": -48.43494349413123,
+      "scaled_operands_fp64_probability": 2.001440386611057e-86,
+      "illustrative_f32_scores": {
+        "sequential_products_f32": -48.434967041015625,
+        "reverse_products_f32": -48.4349479675293,
+        "pairwise_products_f32": -48.43494415283203
+      }
+    },
+    {
+      "key": 19,
+      "fp64_score": -49.68332244574972,
+      "fp64_probability": 5.743470548225373e-87,
+      "scaled_operands_fp64_score": -49.68331963182173,
+      "scaled_operands_fp64_probability": 5.743541866539843e-87,
+      "illustrative_f32_scores": {
+        "sequential_products_f32": -49.683326721191406,
+        "reverse_products_f32": -49.683292388916016,
+        "pairwise_products_f32": -49.683326721191406
+      }
+    },
+    {
+      "key": 20,
+      "fp64_score": 59.45490716630507,
+      "fp64_probability": 1.4364988531694186e-39,
+      "scaled_operands_fp64_score": 59.45490437280435,
+      "scaled_operands_fp64_probability": 1.4365086354436454e-39,
+      "illustrative_f32_scores": {
+        "sequential_products_f32": 59.45492935180664,
+        "reverse_products_f32": 59.45487976074219,
+        "pairwise_products_f32": 59.45490646362305
+      }
+    },
+    {
+      "key": 21,
+      "fp64_score": 148.14045162774076,
+      "fp64_probability": 0.47092079421966754,
+      "scaled_operands_fp64_score": 148.14044279045038,
+      "scaled_operands_fp64_probability": 0.4709211549405089,
+      "illustrative_f32_scores": {
+        "sequential_products_f32": 148.1404571533203,
+        "reverse_products_f32": 148.14044189453125,
+        "pairwise_products_f32": 148.1404571533203
+      }
+    },
+    {
+      "key": 22,
+      "fp64_score": 52.45007959467275,
+      "fp64_probability": 1.3036089172474751e-42,
+      "scaled_operands_fp64_score": 52.45007931654666,
+      "scaled_operands_fp64_probability": 1.3036210736586696e-42,
+      "illustrative_f32_scores": {
+        "sequential_products_f32": 52.4500846862793,
+        "reverse_products_f32": 52.45008087158203,
+        "pairwise_products_f32": 52.4500846862793
+      }
+    },
+    {
+      "key": 23,
+      "fp64_score": 21.094713917268283,
+      "fp64_probability": 3.145466258151967e-56,
+      "scaled_operands_fp64_score": 21.094710039680464,
+      "scaled_operands_fp64_probability": 3.145484268176856e-56,
+      "illustrative_f32_scores": {
+        "sequential_products_f32": 21.094707489013672,
+        "reverse_products_f32": 21.094707489013672,
+        "pairwise_products_f32": 21.094707489013672
+      }
+    },
+    {
+      "key": 24,
+      "fp64_score": 119.68786009672377,
+      "fp64_probability": 2.0708296284194841e-13,
+      "scaled_operands_fp64_score": 119.68784887877136,
+      "scaled_operands_fp64_probability": 2.0708262847118838e-13,
+      "illustrative_f32_scores": {
+        "sequential_products_f32": 119.68783569335938,
+        "reverse_products_f32": 119.68785858154297,
+        "pairwise_products_f32": 119.68785858154297
+      }
+    },
+    {
+      "key": 25,
+      "fp64_score": 44.244003729399026,
+      "fp64_probability": 3.558720304235897e-46,
+      "scaled_operands_fp64_score": 44.243999813208106,
+      "scaled_operands_fp64_probability": 3.5587405430548165e-46,
+      "illustrative_f32_scores": {
+        "sequential_products_f32": 44.24399185180664,
+        "reverse_products_f32": 44.24400329589844,
+        "pairwise_products_f32": 44.2440071105957
+      }
+    },
+    {
+      "key": 26,
+      "fp64_score": -27.514957798386973,
+      "fp64_probability": 2.4365360284668182e-77,
+      "scaled_operands_fp64_score": -27.514957627710245,
+      "scaled_operands_fp64_probability": 2.4365598431823045e-77,
+      "illustrative_f32_scores": {
+        "sequential_products_f32": -27.514965057373047,
+        "reverse_products_f32": -27.51495933532715,
+        "pairwise_products_f32": -27.514963150024414
+      }
+    },
+    {
+      "key": 27,
+      "fp64_score": -91.19726627509657,
+      "fp64_probability": 5.369052755254555e-105,
+      "scaled_operands_fp64_score": -91.19726140687015,
+      "scaled_operands_fp64_probability": 5.3691304541012155e-105,
+      "illustrative_f32_scores": {
+        "sequential_products_f32": -91.19725799560547,
+        "reverse_products_f32": -91.19729614257812,
+        "pairwise_products_f32": -91.197265625
+      }
+    },
+    {
+      "key": 28,
+      "fp64_score": -27.770050733873763,
+      "fp64_probability": 1.8879365018843456e-77,
+      "scaled_operands_fp64_score": -27.77005156043281,
+      "scaled_operands_fp64_probability": 1.8879530718499732e-77,
+      "illustrative_f32_scores": {
+        "sequential_products_f32": -27.77004623413086,
+        "reverse_products_f32": -27.77004623413086,
+        "pairwise_products_f32": -27.770050048828125
+      }
+    },
+    {
+      "key": 29,
+      "fp64_score": 96.76177410879615,
+      "fp64_probability": 2.2880827862685854e-23,
+      "scaled_operands_fp64_score": 96.76176798646348,
+      "scaled_operands_fp64_probability": 2.2880907509794058e-23,
+      "illustrative_f32_scores": {
+        "sequential_products_f32": 96.76175689697266,
+        "reverse_products_f32": 96.7617416381836,
+        "pairwise_products_f32": 96.76177215576172
+      }
+    },
+    {
+      "key": 30,
+      "fp64_score": 13.856250586587404,
+      "fp64_probability": 2.25974975945683e-59,
+      "scaled_operands_fp64_score": 13.856249869593498,
+      "scaled_operands_fp64_probability": 2.2597698403301376e-59,
+      "illustrative_f32_scores": {
+        "sequential_products_f32": 13.856263160705566,
+        "reverse_products_f32": 13.856247901916504,
+        "pairwise_products_f32": 13.856249809265137
+      }
+    },
+    {
+      "key": 31,
+      "fp64_score": 50.96826164767106,
+      "fp64_probability": 2.962115338328039e-43,
+      "scaled_operands_fp64_score": 50.9682601411968,
+      "scaled_operands_fp64_probability": 2.9621393220992562e-43,
+      "illustrative_f32_scores": {
+        "sequential_products_f32": 50.968257904052734,
+        "reverse_products_f32": 50.968265533447266,
+        "pairwise_products_f32": 50.96826171875
+      }
+    }
+  ],
+  "sensitivity": {
+    "v_key1_d16": -2.9254255294799805,
+    "v_key21_d16": 2.1558008193969727,
+    "derivative_d_output_d_score_gap": -1.2660099011570964,
+    "observed_candidate_minus_reference": 7.742643356323242e-05,
+    "two_key_linearized_gap_shift": -6.115784204567982e-05,
+    "caveat": "Local two-key linearization, FP64 model; not an observed GPU score error"
+  },
+  "f32_model_gap_shifts": {
+    "sequential_products_f32": -3.893152873502004e-05,
+    "reverse_products_f32": 2.2103627514979962e-05,
+    "pairwise_products_f32": -8.413950610020038e-06
+  },
+  "compiler_cache": [
+    {
+      "directory": "data/fp32-flash-attention/20261101T014445Z-correctness-t8v7b9hk/triton/POUKVm6i9MyP8mFJtA7zApL2-12jV50-AwiGeuo7vH8",
+      "files": {
+        "_prefill.json": {
+          "sha256": "e889f5115de6436d528090ce3f22023f6b947f5bb238cf214fb2eba82f22e6b1",
+          "bytes": 889
+        },
+        "_prefill.ttir": {
+          "sha256": "e14c4c107638b009edb356036776f79c8d8fb04b5cf2d7f068e4fbbf832b4119",
+          "bytes": 20780
+        },
+        "_prefill.ttgir": {
+          "sha256": "5d0e943907ea3a2670c6a25e9f63497a6b3006c3314e6082f44f42ca9888b7af",
+          "bytes": 27000
+        },
+        "_prefill.llir": {
+          "sha256": "c42e16cf3437e251a82189502f7de0b7dd88276f8e508950b7d2dfc5a6cf1812",
+          "bytes": 75215
+        },
+        "_prefill.amdgcn": {
+          "sha256": "5ac3408d40680e059f0bfe1821d539861e0dcbb4cb30c5b3cb5b5efeacf561c8",
+          "bytes": 60322
+        }
+      },
+      "has_scf_for": false,
+      "inferred_specialization": "unmasked L32",
+      "asm_static_opcodes": {
+        "v_and_b32_e32": 12,
+        "v_lshlrev_b32_e32": 37,
+        "v_or_b32_e32": 56,
+        "v_or3_b32": 8,
+        "v_lshrrev_b32_e32": 3,
+        "v_cmp_gt_u32_e32": 1,
+        "v_mul_u32_u24_e32": 5,
+        "v_cmp_gt_i32_e64": 3,
+        "v_mov_b32_e32": 96,
+        "v_mov_b64_e32": 22,
+        "v_lshlrev_b64": 1,
+        "v_add_co_u32_e64": 2,
+        "v_addc_co_u32_e64": 2,
+        "v_add_u32_e32": 24,
+        "v_lshl_add_u32": 14,
+        "v_xor_b32_e32": 39,
+        "v_add3_u32": 14,
+        "v_bfe_u32": 1,
+        "v_lshl_or_b32": 13,
+        "v_mmac_16x16x8_f32": 64,
+        "v_mul_f32_e32": 59,
+        "v_cndmask_b32_e64": 17,
+        "v_max_f32_e32": 6,
+        "v_max3_f32": 3,
+        "v_sub_f32_e32": 9,
+        "v_cmp_gt_f32_e32": 5,
+        "v_cndmask_b32_e32": 11,
+        "v_add_f32_e32": 19,
+        "v_exp_f32_e32": 9,
+        "v_cmp_gt_f32_e64": 4,
+        "v_cmp_lt_f32_e32": 1,
+        "v_div_scale_f32": 64,
+        "v_rcp_f32_e32": 32,
+        "v_fma_f32": 96,
+        "v_fmac_f32_e32": 64,
+        "v_div_fmas_f32": 32,
+        "v_div_fixup_f32": 32,
+        "v_add_lshl_u32": 1
+      },
+      "cache_metadata": {
+        "hash": "3ce50a566ea2f4cc8ff26149b40ef30292f6fb5da3579d3e0308867aea3bbc7f",
+        "target": {
+          "backend": "hip",
+          "arch": "gfx936",
+          "warp_size": 64
+        },
+        "num_warps": 4,
+        "waves_per_eu": 1,
+        "num_stages": 1,
+        "reorder_instr": 0,
+        "num_ctas": 1,
+        "num_ldmatrixes": 0,
+        "extern_libs": [
+          [
+            "ocml",
+            "/opt/conda/lib/python3.10/site-packages/triton/backends/amd/lib/ocml.bc"
+          ],
+          [
+            "ockl",
+            "/opt/conda/lib/python3.10/site-packages/triton/backends/amd/lib/ockl.bc"
+          ]
+        ],
+        "cluster_dims": [
+          1,
+          1,
+          1
+        ],
+        "debug": null,
+        "arch": "gfx936",
+        "supported_fp8_dtypes": [
+          "fp8e5"
+        ],
+        "deprecated_fp8_dtypes": [],
+        "default_dot_input_precision": "ieee",
+        "allowed_dot_input_precisions": [
+          "ieee"
+        ],
+        "enable_fp_fusion": false,
+        "matrix_instr_nonkdim": 0,
+        "kpack": 1,
+        "allow_flush_denorm": false,
+        "max_num_imprecise_acc_default": 0,
+        "backend_name": "hip",
+        "instruction_sched_variant": "default",
+        "warp_size": 64,
+        "shared": 16384,
+        "name": "_prefill"
+      }
+    },
+    {
+      "directory": "data/fp32-flash-attention/20261101T014445Z-correctness-t8v7b9hk/triton/REQYL54fnuOVNpR_xQ5TkUPfr4GTKl01HydhJNPS7NQ",
+      "files": {
+        "_prefill.json": {
+          "sha256": "653140b18e3fc3392b11956714d9c819d3d39ec21e026594e0795b9ef434c437",
+          "bytes": 889
+        },
+        "_prefill.ttir": {
+          "sha256": "53db89addd8c5f0a61949da774600bead1c745ddb7eb1e69a66db4090ed595f6",
+          "bytes": 23111
+        },
+        "_prefill.ttgir": {
+          "sha256": "c670c98ef5526914ff0ef558a80f19cc8d5dabbd84fa2ea4ebd565d03d5c8bdc",
+          "bytes": 30941
+        },
+        "_prefill.llir": {
+          "sha256": "de32575ace4d2c7b407a8919f89848062c4c58643b4bbe02e368173890e6b842",
+          "bytes": 78693
+        },
+        "_prefill.amdgcn": {
+          "sha256": "6c92d3c54c19478b72c21b96b3cd2002a9000fbf0d8afdca74d86ff59de24128",
+          "bytes": 65518
+        }
+      },
+      "has_scf_for": true,
+      "inferred_specialization": "causal L32",
+      "asm_static_opcodes": {
+        "v_and_b32_e32": 13,
+        "v_lshlrev_b32_e32": 36,
+        "v_lshrrev_b32_e32": 5,
+        "v_or_b32_e32": 81,
+        "v_or3_b32": 7,
+        "v_cmp_gt_i32_e32": 1,
+        "v_cmp_gt_i32_e64": 1,
+        "v_cmp_gt_u32_e64": 1,
+        "v_mov_b32_e32": 127,
+        "v_mul_u32_u24_e32": 6,
+        "v_mov_b64_e32": 22,
+        "v_add_u32_e32": 23,
+        "v_lshl_add_u32": 31,
+        "v_xor_b32_e32": 39,
+        "v_add3_u32": 13,
+        "v_lshl_or_b32": 13,
+        "v_mmac_16x16x8_f32": 64,
+        "v_cmp_le_u32_e64": 8,
+        "v_mul_f32_e32": 59,
+        "v_cndmask_b32_e64": 16,
+        "v_max_f32_e32": 3,
+        "v_max3_f32": 4,
+        "v_cndmask_b32_e32": 12,
+        "v_sub_f32_e32": 9,
+        "v_cmp_gt_f32_e32": 5,
+        "v_add_f32_e32": 19,
+        "v_exp_f32_e32": 9,
+        "v_cmp_gt_f32_e64": 4,
+        "v_cmp_lt_f32_e32": 1,
+        "v_div_scale_f32": 64,
+        "v_rcp_f32_e32": 32,
+        "v_fma_f32": 96,
+        "v_fmac_f32_e32": 64,
+        "v_div_fmas_f32": 32,
+        "v_div_fixup_f32": 32,
+        "v_add_lshl_u32": 1
+      },
+      "cache_metadata": {
+        "hash": "4444182f9e1f9ee39536947fc50e539143dfaf81932a5d351f276124d3d2ecd4",
+        "target": {
+          "backend": "hip",
+          "arch": "gfx936",
+          "warp_size": 64
+        },
+        "num_warps": 4,
+        "waves_per_eu": 1,
+        "num_stages": 1,
+        "reorder_instr": 0,
+        "num_ctas": 1,
+        "num_ldmatrixes": 0,
+        "extern_libs": [
+          [
+            "ocml",
+            "/opt/conda/lib/python3.10/site-packages/triton/backends/amd/lib/ocml.bc"
+          ],
+          [
+            "ockl",
+            "/opt/conda/lib/python3.10/site-packages/triton/backends/amd/lib/ockl.bc"
+          ]
+        ],
+        "cluster_dims": [
+          1,
+          1,
+          1
+        ],
+        "debug": null,
+        "arch": "gfx936",
+        "supported_fp8_dtypes": [
+          "fp8e5"
+        ],
+        "deprecated_fp8_dtypes": [],
+        "default_dot_input_precision": "ieee",
+        "allowed_dot_input_precisions": [
+          "ieee"
+        ],
+        "enable_fp_fusion": false,
+        "matrix_instr_nonkdim": 0,
+        "kpack": 1,
+        "allow_flush_denorm": false,
+        "max_num_imprecise_acc_default": 0,
+        "backend_name": "hip",
+        "instruction_sched_variant": "default",
+        "warp_size": 64,
+        "shared": 16384,
+        "name": "_prefill"
+      }
+    }
+  ],
+  "caveat": "Rounded-product CPU order models do not emulate GPU MMAC/FMA, and none of these scores are vendor/native intermediate observations."
+}
