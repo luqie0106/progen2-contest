@@ -37,9 +37,15 @@ Preregistered incremental rule, following the existing joint-QK/MLP rule:
 all four loads must satisfy C1 mean < B1 mean, C2 mean < B2 mean and
 max(all ten C samples) < min(all ten B samples). This also rejects any per-load
 mean regression. No post-hoc outlier deletion, bootstrap significance or minimum
-percentage claim. Aggregate is a ratio of sums of four load means, not a mean of
-percentages. Report B/A, C/A and, separately, C/B. Only C/B determines incremental
-candidate status. Even PERFORMANCE_CANDIDATE requires a separate merge review.
+percentage claim. The frozen raw report retains a ratio of sums of load means
+as a diagnostic only; it is not the contest scoring rule or ranking criterion.
+Present B/A, C/A and C/B per load. Official performance points are the sum of four
+independent `10 * eligible_field_best_time_i / team_time_i` scores (see
+`docs/SUBMISSION.md`). Do not substitute original baseline time or the minimum
+ABCCBA sample for the field-best time. Field-best times and official evaluator
+timings are needed for actual points. For the same reference, per-load C/B score
+ratio is B_time/C_time. Only C/B determines incremental candidate status. Even
+PERFORMANCE_CANDIDATE requires a separate merge review.
 
 Runtime, model/tokenizer hashes, native library hashes, source identity, complete
 outputs, raw JSON, logs and manifest are saved. Offline review requires the exact
@@ -71,6 +77,8 @@ set -o pipefail
 python -u tools/mlp_integration_abccba.py run --out "$RUN_DIR" 2>&1 | tee "${RUN_DIR}.log"
 python tools/mlp_integration_abccba.py review --out "$RUN_DIR" > "${RUN_DIR}.offline-review.json"
 cat "${RUN_DIR}.offline-review.json"
+python tools/report_mlp_integration_abccba.py --out "$RUN_DIR" > "${RUN_DIR}.per-load.md"
+cat "${RUN_DIR}.per-load.md"
 tar -czf "${RUN_DIR}.tar.gz" "$RUN_DIR" "${RUN_DIR}.log" "${RUN_DIR}.offline-review.json"
 ```
 
