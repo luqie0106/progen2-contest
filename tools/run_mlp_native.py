@@ -11,6 +11,7 @@ import tarfile
 import tempfile
 import traceback
 from mlp_native_common import BASE, ROOT, git, sha, sources, write
+from mlp_native_environment import launch_environment
 sys.path.insert(0,str(ROOT))
 
 
@@ -49,11 +50,16 @@ def main():
         write(out/'manifest-screen.json',old)
     write(out/'manifest.json',manifest)
     def run(name,argv):
-        row=dict(name=name,argv=[sys.executable]+argv);manifest['processes'].append(row)
+        child_env=launch_environment(os.environ)
+        controls=('PYTORCH_TUNABLEOP_ENABLED','PYTORCH_TUNABLEOP_TUNING')
+        row=dict(name=name,argv=[sys.executable]+argv,
+                 inherited_tunable_env={k:os.environ.get(k) for k in controls},
+                 child_tunable_env={k:child_env[k] for k in controls})
+        manifest['processes'].append(row)
         write(out/'manifest.json',manifest)
         print('BEGIN '+name,flush=True)
         with open(out/(name+'.stdout'),'w') as stdout,open(out/(name+'.stderr'),'w') as stderr:
-            result=subprocess.run(row['argv'],cwd=ROOT,stdout=stdout,stderr=stderr)
+            result=subprocess.run(row['argv'],cwd=ROOT,stdout=stdout,stderr=stderr,env=child_env)
         row['exit_code']=result.returncode;write(out/'manifest.json',manifest)
         print('END '+name+' exit='+str(result.returncode),flush=True)
         if result.returncode:raise RuntimeError('Stage failed: '+name+'; inspect its stdout/stderr')

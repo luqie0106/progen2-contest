@@ -17,6 +17,34 @@ def rows(a=100,b=90,blocks=8):
 
 
 class Gates(unittest.TestCase):
+    def test_launch_disables_tunable_before_import_without_mutating_parent(self):
+        from mlp_native_environment import launch_environment
+        import subprocess
+        for original in ({}, {'PYTORCH_TUNABLEOP_ENABLED':'1','PYTORCH_TUNABLEOP_TUNING':'1'},
+                         {'PYTORCH_TUNABLEOP_ENABLED':'0'}):
+            parent=dict(original,LD_PRELOAD='/preserved/libffi.so',OTHER='preserved')
+            before=parent.copy();child=launch_environment(parent)
+            self.assertEqual(parent,before)
+            self.assertEqual(child['PYTORCH_TUNABLEOP_ENABLED'],'0')
+            self.assertEqual(child['PYTORCH_TUNABLEOP_TUNING'],'0')
+            self.assertEqual(child['LD_PRELOAD'],parent['LD_PRELOAD'])
+            self.assertEqual(child['OTHER'],'preserved')
+        # An actual fresh interpreter must see controls before any Torch import.
+        env=launch_environment(__import__('os').environ)
+        code="import os,json,sys; print(json.dumps([os.environ['PYTORCH_TUNABLEOP_ENABLED'],os.environ['PYTORCH_TUNABLEOP_TUNING'],'torch' in sys.modules]))"
+        result=subprocess.check_output([sys.executable,'-c',code],env=env,text=True)
+        self.assertEqual(json.loads(result),['0','0',False])
+
+    def test_server_tuning_true_remains_rejected(self):
+        from mlp_native_environment import require_runtime
+        from types import SimpleNamespace
+        torch=SimpleNamespace(version=SimpleNamespace(hip='6.1.25065'),
+                              cuda=SimpleNamespace(is_available=lambda:True))
+        record=dict(precision={'allow_tf32':False,'matmul_precision':'highest'},
+                    tunable={'binding':True,'enabled':False,'tuning':True})
+        with self.assertRaisesRegex(RuntimeError,'TunableOp/search disabled'):
+            require_runtime(torch,record)
+
     def test_stable_win_and_regression(self):
         self.assertTrue(paired(rows())['stable_positive'])
         self.assertFalse(paired(rows(90,100))['stable_positive'])

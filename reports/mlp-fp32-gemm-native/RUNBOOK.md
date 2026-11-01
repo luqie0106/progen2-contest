@@ -24,6 +24,8 @@ MAX_JOBS=1 python -u tools/run_mlp_native.py --stage all
 
 首次本地分支不存在时，`git switch`在fetch后通常自动追踪同名远端；若Git因多远端歧义拒绝，使用`git switch --track origin/exp/mlp-fp32-gemm-native`。不要加`--force`。
 
+启动器在每个实验子进程导入Torch之前显式设置`PYTORCH_TUNABLEOP_ENABLED=0`和`PYTORCH_TUNABLEOP_TUNING=0`；原继承值及子进程值写入manifest，不更改父shell或逐模块切换。仍检查实际native binding的状态，未生效就停止。
+
 程序打印`SESSION=/本轮实际路径`、各阶段BEGIN/END、最后`ARTIFACT=...tar.gz`。screen子进程的编译与逐候选进度在`screen.stdout/stderr`，不是程序卡死时自动重跑。完整流程可耗时数分钟或更久，取决于实际候选数；只做固定一次枚举、pilot和最多两次候选确认，不自动重试或搜索新参数。
 
 只想先筛选、不自动启动模型阶段：

@@ -7,6 +7,13 @@ import sys
 from mlp_native_common import sha
 
 
+def launch_environment(parent):
+    """Freeze the experimental default before Torch import, never per call."""
+    child = dict(parent)
+    child.update(PYTORCH_TUNABLEOP_ENABLED='0', PYTORCH_TUNABLEOP_TUNING='0')
+    return child
+
+
 def environment(torch):
     record=dict(python=sys.version,platform=platform.platform(),torch=torch.__version__,
                 torch_git=torch.version.git_version,hip=torch.version.hip,
