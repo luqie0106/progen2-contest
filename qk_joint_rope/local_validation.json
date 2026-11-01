@@ -1,0 +1,30 @@
+{
+  "status": "CPU_VALIDATION_PASSED",
+  "experiment_decision": "INCONCLUSIVE",
+  "hardware_validated": false,
+  "torch": "2.4.1",
+  "hip": null,
+  "kernel_cases": 64,
+  "candidate_runs_per_case": 3,
+  "cpu_attention_forward_cases": 8,
+  "rejection_cases": 7,
+  "workflow_synthetic_tests": 10,
+  "parent_grouped_qkv_cpu_check": "passed",
+  "kernel_comparisons": 128,
+  "bitwise_equal": true,
+  "inputs_unchanged": true,
+  "independent_output_storages": true,
+  "commands": [
+    "tools/check_qk_joint_rope.py --device cpu --output data/qk-joint-rope/local-final",
+    "tools/check_qkv_fp32_optimized.py",
+    "tools/check_qk_joint_rope_workflow.py"
+  ],
+  "result_sha256": "59e2571335daa628bf65a9443bb292077824c2b01331b31b8a38efcd9c96a1de",
+  "runtime_source_sha256": {
+    "qk_joint_rope/kernel.py": "5683a551b78542c45e5482749dd659c2eb9ed09e9c58eae2be9b908f4607db33",
+    "qk_joint_rope/solution.py": "81c42113636a9adcb88156ae56ef452ff2f65dbb70f2fca9c7159a346e0442aa",
+    "qk_joint_rope/__init__.py": "aa9d6219a6379d0c03888376c3e9cdcb9b7b4d38b7c367ea667cdc54933c5357",
+    "qk_joint_rope/core.py": "6d06881695d378e9e79e1051eb10e1c8aabeaccfb99cb9d79f417b937febbd0e"
+  },
+  "scope": "CPU execution of actual joint AST and original rotary AST; CPU mock constructors/Attention only. No Triton compile, HIP, full-model generation or performance result."
+}
