@@ -1,5 +1,7 @@
 # Block-local MLP dispatch：正式24场景Gate2
 
+**最新实测结论：GATE2_FAILURE。** `20261101-181601@6e64094`完整结束并通过离线完整性核对；23/24案例、47/48scope通过。唯一失败为M128第13层prefill隔离MLP回退1.020128%，超过原1%上限。局部数值384/384通过，全部decode均获稳定收益；仍暂停晋级完整模型ABBA，不自动重跑。详见[实测审查](20261101-181601/REVIEW.md)。下文保留实施前的协议及历史未测状态。
+
 状态：实现及本地协议检查完成，**真实DCU Gate2未运行，当前INCONCLUSIVE**。用户已批准从TOKEN_PASS进入本阶段；本地无Torch/HIP/DCU，由用户在服务器执行。本轮不搜索solution、不修改计算候选、不运行完整模型Benchmark/ABBA或Profiler、不合并integration/main。
 
 ## 前置证据与冻结实现

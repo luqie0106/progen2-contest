@@ -1,5 +1,7 @@
 # Block-local MLP dispatch — 实现与独立诊断
 
+当前晋级状态：`20261101-181601@6e64094` **GATE2_FAILURE**。23/24案例、47/48scope通过，唯一失败为M128第13层prefill的隔离MLP均值回退1.020128%（上限1%）；384/384局部数值通过，全部decode通过。暂停完整模型ABBA晋级，见[Gate2审查](20261101-181601/REVIEW.md)。TOKEN_PASS仍保留，但不覆盖本轮性能门槛失败。
+
 完整Token最新状态：`20261101-175606@8d883c7` **TOKEN_PASS**，A/C与公开参考均4608/4608，全序列prefill/decode实际路由核查通过。建议进入正式24场景Gate2，但尚未执行；未合并，未测完整Benchmark。详见[Token验收报告](20261101-175606/REVIEW.md)。以下早期未测描述保留历史上下文。
 
 用户已批准Gate2，独立24案例、两scope的固定门槛及服务器步骤见 [GATE2.md](GATE2.md)。已新增工具，真实DCU运行与最终Gate2判定仍待回传；不自动运行完整模型ABBA。
