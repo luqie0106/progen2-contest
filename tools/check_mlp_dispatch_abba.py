@@ -4,12 +4,16 @@ from datetime import datetime,timedelta,timezone
 from pathlib import Path
 import tempfile
 import unittest
+import argparse
+import sys
 
 from mlp_native_common import ROOT,sha,write
 from mlp_dispatch_abba_common import CONFIG,TOKEN_SESSION,read,summarize,unpack_gate2
 from review_mlp_dispatch_abba import review
 from run_mlp_block_dispatch import checkout_identity
 from run_mlp_dispatch_tokens import verify_implementation
+
+GATE2_ARCHIVE=ROOT/'data/stability-repeat01.raw-results.tar.gz'
 
 
 def times(a=10.,c=9.):
@@ -36,7 +40,7 @@ class EvidenceTests(unittest.TestCase):
     def setUpClass(cls):
         cls.temp=tempfile.TemporaryDirectory();cls.root=Path(cls.temp.name)
         root=cls.root
-        prior=unpack_gate2(ROOT/'data/stability-repeat01.raw-results.tar.gz',root/'gate2-prerequisite')
+        prior=unpack_gate2(GATE2_ARCHIVE,root/'gate2-prerequisite')
         from review_mlp_dispatch_gate2 import review as gate_review
         write(root/'gate2-review.json',gate_review(prior))
         before=dict(checkout_identity(),worktree='')
@@ -137,4 +141,9 @@ class EvidenceTests(unittest.TestCase):
         finally:path.write_bytes(old)
 
 
-if __name__=='__main__':unittest.main()
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(add_help=False)
+    parser.add_argument('--gate2-archive',type=Path,default=GATE2_ARCHIVE)
+    args,remaining=parser.parse_known_args()
+    GATE2_ARCHIVE=args.gate2_archive.resolve()
+    unittest.main(argv=[sys.argv[0],*remaining])

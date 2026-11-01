@@ -12,7 +12,7 @@
 
 ## 前置证据与运行身份
 
-本轮要求本地存在服务器原回传包 `data/stability-repeat01.raw-results.tar.gz`，SHA256 必须为 `9eddca3cd9355e438695fffa486c6a9f0f01d31857d16c9da174c91dd54695b0`。只读解到本轮 `gate2-prerequisite/`，原完整 checker 重新核对全部证据、48 scope 原计时与 TOKEN_PASS 前置；不是仅信任 PASS 标志。
+本轮要求存在服务器原回传包，服务器实际路径为 `results/mlp-dispatch-gate2/stability-repeat01.raw-results.tar.gz`，本地审查副本位于 `data/`。使用 `--gate2-archive` 显式指定路径，不搬动原包、不自动搜旧结果。SHA256 必须为 `9eddca3cd9355e438695fffa486c6a9f0f01d31857d16c9da174c91dd54695b0`。只读解到本轮 `gate2-prerequisite/`，原完整 checker 重新核对全部证据、48 scope 原计时与 TOKEN_PASS 前置；不是仅信任 PASS 标志。
 
 前后及每进程之间保存并核对分支、HEAD、源码哈希与完整工作区条目；仅保留既有 checkout 规则允许的根目录未跟踪数据包等。禁止 reset/stash/覆盖已有结果。运行提交在最终交付中给出，所有新增工具随该提交冻结。
 
@@ -78,15 +78,17 @@ git pull --ff-only origin feat/mlp-block-dispatch || exit 1
 git log -1 --format='%H %s'
 ls -lh tools/run_mlp_dispatch_abba.py tools/mlp_dispatch_abba_worker.py \
   tools/mlp_dispatch_abba_common.py tools/review_mlp_dispatch_abba.py \
-  tools/check_mlp_dispatch_abba.py data/stability-repeat01.raw-results.tar.gz || exit 1
-python tools/check_mlp_dispatch_abba.py || exit 1
+  tools/check_mlp_dispatch_abba.py \
+  results/mlp-dispatch-gate2/stability-repeat01.raw-results.tar.gz || exit 1
+GATE2_ARCHIVE=results/mlp-dispatch-gate2/stability-repeat01.raw-results.tar.gz
+python tools/check_mlp_dispatch_abba.py --gate2-archive "$GATE2_ARCHIVE" || exit 1
 git diff --check || exit 1
 mkdir -p results/mlp-dispatch-abba || exit 1
 RUN=results/mlp-dispatch-abba/full-model01
 for FILE in "$RUN" "$RUN.log" "$RUN.offline-review.json" "${RUN}.raw-results.tar.gz"; do
   if test -e "$FILE"; then echo "路径已存在，停止：$FILE"; exit 1; fi
 done
-python -u tools/run_mlp_dispatch_abba.py --out "$RUN" > "$RUN.log" 2>&1
+python -u tools/run_mlp_dispatch_abba.py --gate2-archive "$GATE2_ARCHIVE" --out "$RUN" > "$RUN.log" 2>&1
 RUN_EXIT=$?
 python tools/review_mlp_dispatch_abba.py "$RUN" > "$RUN.offline-review.json" 2>&1
 REVIEW_EXIT=$?
