@@ -297,5 +297,66 @@ python -u tools/probe_hip_graph.py --device cuda:0 --scope mlp --output-root "$H
 4. **今天不实现**：Phase 2+ 的代码、数值/状态验证、三级性能测试与正式 ABBA 均在服务器
    capture 能力经 §6 探针确认后另行推进。
 
-最终状态判定（暂记）：**等待设备能力确认**；在 §6 通过前不给出 `UNSUPPORTED` /
-`PERFORMANCE_CANDIDATE` 等结论，也不修改模型执行路径。
+最终状态判定（已更新）：**能力门槛 PASSED，数值门槛判为「逐位不可达，需 Token 一致率」**。
+设备实测证据与判读见 §8。
+
+---
+
+## 8. 服务器探针实测结果（2026-11-01，gfx936 / BW）
+
+### 8.1 环境与产物
+
+- 环境：Torch 2.4.1 / HIP 6.1.25065 / 设备 `BW` / `cuda:0`；`cudagraph_class`、`graph_context`、
+  `graphs_module` 均为 `true`。
+- 探针：`tools/probe_hip_graph.py`；primitive 产物 `$HOME/hip-graph-probe/result.json`，
+  mlp 产物 `$HOME/hip-graph-mlp/result.json`（服务器 `root` 下）。
+- 运行分支为服务器主工作区当前分支 `feat/mlp-native-routing-overhead`（未切分支，仅用
+  `git show origin/feat/hip-graph-decode:tools/probe_hip_graph.py > ...` 新增一个未跟踪文件）。
+
+### 8.2 primitive 探针（全部 passed）
+
+| 探针 | 关键字段 | 结果 |
+|---|---|---|
+| gemm | `graph_wrote_output` / `matches_eager` / `replay_deterministic` | true / true / true；8/8 逐位一致，`max_abs_diff=0` |
+| triton | 同上 | true / true / true；8/8 逐位一致 |
+| alloc_during_capture | `allocation_during_capture` | `handled_by_graph_pool` |
+| sync_during_capture | `sync_during_capture` | `raised`（"operation not permitted when stream is capturing"） |
+
+判读：rocBLAS GEMM 与 Triton HIP kernel 均被**真实 capture 并 replay**（NaN 哨兵被覆盖，
+`graph_wrote_output=true`，排除空图假通过）；capture 期间 `torch.empty_like` 由 graph 私有
+内存池处理；capture 期间 `.item()` 被正确阻断，证明 capture 确已生效。
+
+### 8.3 mlp 探针（stage 2，真实 ProGenMLP + FusedNewGELU）
+
+| 字段 | 值 | 含义 |
+|---|---|---|
+| `capture_works` | true | 真实 MLP 链捕获/回放机械成功 |
+| `capture_s` | ≈ 0.116 s | 单次捕获耗时 |
+| `graph_wrote_output` | true | replay 真实写输出（非空图） |
+| `responds_to_input` | true | 不同输入产生不同输出 |
+| `matches_eager` | false | 与 eager 非逐位一致 |
+| replay vs eager `max_abs_diff` | ≈ 5.96e-8 ~ 1.19e-7 | **≈ 1 ULP** |
+| `replay_deterministic` | false | 同输入两次 replay 也不同 |
+| `eager_deterministic` | **false** | **eager 自身同输入两次即不同** |
+| `eager_vs_eager_max_abs_diff` | ≈ 5.96e-8 | 与 replay vs eager 同量级 |
+
+判读：
+
+1. **capture 能力对真实 MLP 链成立**：无分配/同步错误，graph 真实写入输出并响应输入。
+2. **逐位一致不可达，根因是 rocBLAS GEMM 自身非确定性**：eager 同输入两次运行已差 ≈1 ULP
+   （`eager_deterministic=false`）；graph replay 与 eager 的差（≈5.96e-8~1.19e-7）与 eager
+   自身差（≈5.96e-8）同量级，说明 **graph 未引入额外数值噪声**。
+3. 因此验收不能走逐位，必须沿用 Token 一致率；与本仓库既有 FP32 结论一致（logits 自比较
+   本就存在 ~1e-4~3.6e-4 的 run-to-run 波动）。
+4. 先前出现的 `UserWarning: The CUDA Graph is empty` 已确认来自负对照（`.item()` 抛错导致空图，
+   已静音），并非正探针空捕。
+
+### 8.4 状态更新与 Phase 2 入口
+
+- **Phase 0 能力门槛：PASSED** —— Graph API 可用、capture/replay 真实发生、rocBLAS GEMM 与
+  Triton kernel 均可捕获、分配走 graph 池、同步被阻断。
+- **数值门槛：逐位不可达（eager 本身非确定）**；Phase 3 数值验证以 Token 一致率为准，局部比较
+  报告 ULP 级差值而非要求 bitwise。
+- Phase 2 可进入：按 §5.4 实现 `PROGEN_HIP_GRAPH=0/1` 的 MLP 子图原型（默认 `0` 保持 Eager）。
+  由于 §8.3 已排除「分配/同步/Triton/rocBLAS 不可捕获」这三类硬阻断，Phase 2 的主要风险转移到
+  「输入拷贝开销 vs 摊薄收益」与「完整生成 Token 一致性」，而非 capture 本身。
