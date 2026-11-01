@@ -24,7 +24,7 @@ summary 身份记录与 `reports/fp32_integration_current_state.md` 相符；历
 
 ## 空闲、分配与关键路径
 
-B1 窗口405656.007 us、设备 busy并集53282.274 us；B8为402017.247/72834.642 us。空闲存在，但无显式 prefill/decode 标记，不能称为 decode bubbles。当前离线脚本没有逐条证明最终 residual Add 到下一 LN 之间的间隙归因，该边界可消除空闲时长 Unknown。不能把总体 idle 全归到 LN。
+B1 窗口405656.007 us、设备 busy并集53282.274 us；B8为402017.247/72834.642 us。空闲存在，但无显式 prefill/decode 标记，不能称为 decode bubbles。补充审查已逐条定位 Add 到下一 LN 的观测间隙，见下文；该边界可消除空闲时长仍为 Unknown。不能把总体 idle 全归到 LN。
 
 源 Add 产生 t/y 两个逻辑 Tensor，t 仅供第二次 Add 消费，故有消除物化的静态依据。Trace 有 aten::empty（LN 汇总672次），但没有本轮可验证的分配地址和内存流量，不能声称全部 empty 都可消除或属于输出 y。mean/rstd 输出和缓存分配也需区分。y 仍供下层 residual 使用，必须保留。
 
@@ -40,3 +40,21 @@ LN/Add 是前向依赖链上的必要结果；它们对完整生成延迟的贡�
 |B4/P512/G64|1.512332|无|Unknown|
 
 四负载原路径均通过历史公开参考 Token 检查，但没有任何候选融合的结果。不能外推后续长 KV 或其他负载性能。
+
+
+## 补充：逐 Block 边界核对
+
+在已提交的原始 Trace 上，以同步 CPU ProGenBlock 范围定位每层恰好两次 Add launch，再通过唯一 Runtime correlation 匹配 GPU Kernel。下一 LN launch 必须属于唯一且正确的 CPU LayerNorm 范围：层0–25对应下一层 ln_1，层26对应 ln_f。校验三个Kernel同stream。CPU范围只标识同步模块所属，不用GPU异步时间猜测模块归属。
+
+每侧216组（27层×8生成步骤），共432行完整样本保存在 boundary_samples.csv，包含各次correlation、CPU范围、第一/第二Add设备与API时长、间隙及其他已捕获设备活动并集。核对通过不代表已获取Tensor地址或数据流；Add→LN的值依赖仍来自源码。
+
+|窗口|第一次Add GPU累计 us|第二次Add GPU累计 us|双Add间隙中位 us|最终Add→LN间隙中位 us|最终Add→LN间隙累计 us|
+|---|---:|---:|---:|---:|---:|
+|B1|863.680|843.360|8.480469|132.000244|28688.633789|
+|B8|635.519|529.120|9.279785|130.559570|27351.640625|
+
+第二Add的Runtime API累计B1=780.941 us、B8=736.463 us。它比第一Add的1662.873/1550.235 us小，不能用总Add API均值代表被省掉的那一次。融合后唯一Kernel的API时间可能也变化。
+
+正间隙内未观察到其他已捕获Kernel、memcpy或memset，因此它们是捕获窗口内的设备空闲证据，不证明物理设备完全空闲。B8双Add间隙有3条为 -0.00048828125 us；单独保留原始有符号gap与timestamp_overlap，计算非负idle时截零。该亚纳秒量级重叠仅能说明时间戳分辨率/表示存在限制，本轮不据此认定Kernel并发。
+
+较长的Add→LN间隙穿过Block退出/下层进入和模块Hook，且LN仍需调度、归约及双输出处理。双Add间隙也受Python和Profiler扰动。以上累计及中位值不是可消除延迟，不能加到设备/host时间上推导加速；纯decode和无Hook时间仍Unknown。补充证据强化双Add作为较小验证边界的选择，仍不足以批准Triton LN融合。

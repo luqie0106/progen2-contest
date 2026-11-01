@@ -25,3 +25,7 @@
 阅读顺序：forward_graph.md → trace_evidence.md → fusion_candidates.md → numerical_risks.md → next_experiment_decision.md。
 
 离线复算：在仓库根目录运行 `python reports/fp32-residual-layernorm/analyze_evidence.py`。脚本只读取固定提交中的原包与汇总，生成 evidence_analysis.json；无需设备、外网或 Torch。
+
+## 切换与补充审查记录
+
+共享工作区其他任务转为idle后，按用户授权备份并校验冲突文件，已切换到本审查分支。初始分支及保护记录仍保留。补充审查新增 boundary_samples.csv（432行），复算两次Add及下一LN的时序；详细限制见 trace_evidence.md。结论和唯一下一实验不变。

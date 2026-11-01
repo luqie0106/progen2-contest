@@ -196,7 +196,93 @@
           "dcu_self_us_per_generation_step": 188.56
         }
       ],
-      "normalization": "All /token values divide by 8 generation steps (prefill included), not batch*8 output positions"
+      "normalization": "All /token values divide by 8 generation steps (prefill included), not batch*8 output positions",
+      "boundary_summary": {
+        "first_add_gpu_us": {
+          "count": 216,
+          "sum_us": 863.6800000000001,
+          "median_us": 4.32,
+          "min_us": 2.24,
+          "max_us": 4.64
+        },
+        "second_add_gpu_us": {
+          "count": 216,
+          "sum_us": 843.36,
+          "median_us": 4.16,
+          "min_us": 2.24,
+          "max_us": 4.48
+        },
+        "first_add_api_us": {
+          "count": 216,
+          "sum_us": 1662.873,
+          "median_us": 7.705,
+          "min_us": 7.05,
+          "max_us": 8.25
+        },
+        "second_add_api_us": {
+          "count": 216,
+          "sum_us": 780.941,
+          "median_us": 3.58,
+          "min_us": 3.36,
+          "max_us": 11.6
+        },
+        "add_to_add_gap_us": {
+          "count": 216,
+          "sum_us": 1896.01318359375,
+          "median_us": 8.48046875,
+          "min_us": 7.52001953125,
+          "max_us": 16.16015625
+        },
+        "add_to_add_timestamp_overlap_us": {
+          "count": 216,
+          "sum_us": 0,
+          "median_us": 0.0,
+          "min_us": 0,
+          "max_us": 0
+        },
+        "add_to_add_other_device_busy_us": {
+          "count": 216,
+          "sum_us": 0,
+          "median_us": 0.0,
+          "min_us": 0,
+          "max_us": 0
+        },
+        "add_to_add_captured_idle_us": {
+          "count": 216,
+          "sum_us": 1896.01318359375,
+          "median_us": 8.48046875,
+          "min_us": 7.52001953125,
+          "max_us": 16.16015625
+        },
+        "add_to_ln_gap_us": {
+          "count": 216,
+          "sum_us": 28688.6337890625,
+          "median_us": 132.000244140625,
+          "min_us": 111.35986328125,
+          "max_us": 154.080078125
+        },
+        "add_to_ln_timestamp_overlap_us": {
+          "count": 216,
+          "sum_us": 0,
+          "median_us": 0.0,
+          "min_us": 0,
+          "max_us": 0
+        },
+        "add_to_ln_other_device_busy_us": {
+          "count": 216,
+          "sum_us": 0,
+          "median_us": 0.0,
+          "min_us": 0,
+          "max_us": 0
+        },
+        "add_to_ln_captured_idle_us": {
+          "count": 216,
+          "sum_us": 28688.6337890625,
+          "median_us": 132.000244140625,
+          "min_us": 111.35986328125,
+          "max_us": 154.080078125
+        }
+      }
     },
     "8": {
       "trace": "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/profile-B8/raw/20261031T132245Z-integration-fp32-optimized-s7zc3rg7/load2_b8_l32_g256.trace.json",
@@ -385,7 +471,93 @@
           "dcu_self_us_per_generation_step": 137.599875
         }
       ],
-      "normalization": "All /token values divide by 8 generation steps (prefill included), not batch*8 output positions"
+      "normalization": "All /token values divide by 8 generation steps (prefill included), not batch*8 output positions",
+      "boundary_summary": {
+        "first_add_gpu_us": {
+          "count": 216,
+          "sum_us": 635.519,
+          "median_us": 2.72,
+          "min_us": 2.4,
+          "max_us": 5.28
+        },
+        "second_add_gpu_us": {
+          "count": 216,
+          "sum_us": 529.12,
+          "median_us": 2.24,
+          "min_us": 2.08,
+          "max_us": 4.16
+        },
+        "first_add_api_us": {
+          "count": 216,
+          "sum_us": 1550.235,
+          "median_us": 7.18,
+          "min_us": 6.61,
+          "max_us": 7.97
+        },
+        "second_add_api_us": {
+          "count": 216,
+          "sum_us": 736.463,
+          "median_us": 3.4,
+          "min_us": 3.03,
+          "max_us": 3.93
+        },
+        "add_to_add_gap_us": {
+          "count": 216,
+          "sum_us": 1780.9345703125,
+          "median_us": 9.27978515625,
+          "min_us": -0.00048828125,
+          "max_us": 18.240234375
+        },
+        "add_to_add_timestamp_overlap_us": {
+          "count": 216,
+          "sum_us": 0.00146484375,
+          "median_us": 0.0,
+          "min_us": 0,
+          "max_us": 0.00048828125
+        },
+        "add_to_add_other_device_busy_us": {
+          "count": 216,
+          "sum_us": 0,
+          "median_us": 0.0,
+          "min_us": 0,
+          "max_us": 0
+        },
+        "add_to_add_captured_idle_us": {
+          "count": 216,
+          "sum_us": 1780.93603515625,
+          "median_us": 9.27978515625,
+          "min_us": 0,
+          "max_us": 18.240234375
+        },
+        "add_to_ln_gap_us": {
+          "count": 216,
+          "sum_us": 27351.640625,
+          "median_us": 130.5595703125,
+          "min_us": 53.759765625,
+          "max_us": 147.68017578125
+        },
+        "add_to_ln_timestamp_overlap_us": {
+          "count": 216,
+          "sum_us": 0,
+          "median_us": 0.0,
+          "min_us": 0,
+          "max_us": 0
+        },
+        "add_to_ln_other_device_busy_us": {
+          "count": 216,
+          "sum_us": 0,
+          "median_us": 0.0,
+          "min_us": 0,
+          "max_us": 0
+        },
+        "add_to_ln_captured_idle_us": {
+          "count": 216,
+          "sum_us": 27351.640625,
+          "median_us": 130.5595703125,
+          "min_us": 53.759765625,
+          "max_us": 147.68017578125
+        }
+      }
     }
   }
 }
