@@ -1,0 +1,391 @@
+{
+  "baseline": "8a0d526b5f7ce49a30736d05c841aee093e30c01",
+  "run_commit": "11e27f85bf3e64202c0e3772bf19571eae762a28",
+  "environment": [
+    "2.4.1",
+    "6.1.25065",
+    "BW"
+  ],
+  "archive_sha256": "ead39ce86e9b8acbf73b5c4dcc14a33160484e6ad91d8e443084e07af0eb0f75",
+  "profiles": {
+    "1": {
+      "trace": "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/profile-B1/raw/20261031T132220Z-integration-fp32-optimized-vxcrxwni/load1_b1_l32_g256.trace.json",
+      "trace_sha256": "7af86d82cf3778311b8b998091a916de115873fa7403acafcc03691a3fc403ab",
+      "operators": {
+        "aten::native_layer_norm": {
+          "launches": 224,
+          "kernels": 224,
+          "api_wall_us": 2085.176,
+          "gpu_us": 1596.32,
+          "kernel_names": {
+            "void at::native::(anonymous namespace)::vectorized_layer_norm_kernel<float, float>(int, float, float const*, float const*, float const*, float*, float*, float*)": 224
+          }
+        },
+        "aten::add": {
+          "launches": 432,
+          "kernels": 432,
+          "api_wall_us": 2443.814,
+          "gpu_us": 1707.04,
+          "kernel_names": {
+            "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, at::detail::Array<char*, 3> >(int, at::native::CUDAFunctor_add<float>, at::detail::Array<char*, 3>)": 432
+          }
+        }
+      },
+      "timeline": {
+        "window_start_us": 2595925746685.409,
+        "window_end_us": 2595926152341.416,
+        "window_us": 405656.0068359375,
+        "any_device_busy_us": 53282.2744140625,
+        "device_idle_us": 352373.732421875,
+        "device_busy_fraction": 0.13134841717162554,
+        "kernel_busy_us": 52309.93310546875,
+        "activity_counts": {
+          "gpu_memcpy": 387,
+          "kernel": 4332
+        },
+        "exact_duplicates_removed": 0,
+        "host_runtime_api_count": 6880,
+        "host_runtime_api_counts": {
+          "hipMemcpyWithStream": 2,
+          "hipLaunchKernel": 1967,
+          "hipExtModuleLaunchKernel": 1717,
+          "hipPointerGetAttribute": 2160,
+          "hipModuleLaunchKernel": 648,
+          "hipMemcpyAsync": 385,
+          "hipDeviceSynchronize": 1
+        },
+        "host_runtime_union_us": 37071.9404296875,
+        "idle_gap_count": 4424,
+        "idle_gap_median_us": 49.43994140625,
+        "idle_gap_p90_us": 183.1843261718753,
+        "idle_gap_p99_us": 218.16618652343735,
+        "largest_idle_gaps": [
+          {
+            "start_us": 2595926131910.338,
+            "end_us": 2595926152341.416,
+            "duration_us": 20431.078125
+          },
+          {
+            "start_us": 2595925746685.409,
+            "end_us": 2595925751379.303,
+            "duration_us": 4693.89404296875
+          },
+          {
+            "start_us": 2595925751797.703,
+            "end_us": 2595925752181.223,
+            "duration_us": 383.52001953125
+          },
+          {
+            "start_us": 2595925752436.263,
+            "end_us": 2595925752710.183,
+            "duration_us": 273.919921875
+          },
+          {
+            "start_us": 2595925755418.182,
+            "end_us": 2595925755690.342,
+            "duration_us": 272.15966796875
+          },
+          {
+            "start_us": 2595925751381.3833,
+            "end_us": 2595925751649.223,
+            "duration_us": 267.83984375
+          },
+          {
+            "start_us": 2595926050943.719,
+            "end_us": 2595926051194.919,
+            "duration_us": 251.19970703125
+          },
+          {
+            "start_us": 2595925811899.5977,
+            "end_us": 2595925812126.798,
+            "duration_us": 227.2001953125
+          },
+          {
+            "start_us": 2595926011897.4956,
+            "end_us": 2595926012123.094,
+            "duration_us": 225.5986328125
+          },
+          {
+            "start_us": 2595925823894.417,
+            "end_us": 2595925824119.057,
+            "duration_us": 224.64013671875
+          },
+          {
+            "start_us": 2595925806778.64,
+            "end_us": 2595925807003.12,
+            "duration_us": 224.47998046875
+          },
+          {
+            "start_us": 2595925763898.178,
+            "end_us": 2595925764122.498,
+            "duration_us": 224.31982421875
+          },
+          {
+            "start_us": 2595925971875.496,
+            "end_us": 2595925972099.816,
+            "duration_us": 224.31982421875
+          },
+          {
+            "start_us": 2595925872797.758,
+            "end_us": 2595925873021.758,
+            "duration_us": 224.0
+          },
+          {
+            "start_us": 2595925877926.5557,
+            "end_us": 2595925878150.395,
+            "duration_us": 223.83935546875
+          },
+          {
+            "start_us": 2595926023791.25,
+            "end_us": 2595926024014.77,
+            "duration_us": 223.52001953125
+          },
+          {
+            "start_us": 2595925907936.868,
+            "end_us": 2595925908160.228,
+            "duration_us": 223.35986328125
+          },
+          {
+            "start_us": 2595925835902.573,
+            "end_us": 2595925836125.932,
+            "duration_us": 223.35888671875
+          },
+          {
+            "start_us": 2595925830755.855,
+            "end_us": 2595925830979.055,
+            "duration_us": 223.2001953125
+          },
+          {
+            "start_us": 2595925988877.409,
+            "end_us": 2595925989100.449,
+            "duration_us": 223.0400390625
+          }
+        ],
+        "decode_bubble_status": "Unknown: no explicit prefill/decode boundaries in this profiler; gaps cannot be called decode bubbles",
+        "scope": "contest_generate including logging/sync; captured timeline occupancy, not physical device utilization"
+      },
+      "module_rows": [
+        {
+          "group": "ProGenBlock",
+          "rows": 27,
+          "calls": 216,
+          "cpu_self_us": 30061.3989999996,
+          "dcu_self_us": 1598.08,
+          "cpu_total_us": 367314.9459999997,
+          "dcu_total_us": 46944.943999999996,
+          "attribution_status": [
+            "cpu_scope_tree;dcu_partial"
+          ],
+          "missing_dcu_rows": 0,
+          "cpu_self_us_per_generation_step": 3757.67487499995,
+          "dcu_self_us_per_generation_step": 199.76
+        },
+        {
+          "group": "LayerNorm",
+          "rows": 28,
+          "calls": 224,
+          "cpu_self_us": 20516.7749999999,
+          "dcu_self_us": 1508.48,
+          "cpu_total_us": 20516.7749999999,
+          "dcu_total_us": 1508.48,
+          "attribution_status": [
+            "cpu_scope_tree;dcu_partial"
+          ],
+          "missing_dcu_rows": 0,
+          "cpu_self_us_per_generation_step": 2564.5968749999874,
+          "dcu_self_us_per_generation_step": 188.56
+        }
+      ],
+      "normalization": "All /token values divide by 8 generation steps (prefill included), not batch*8 output positions"
+    },
+    "8": {
+      "trace": "data/fp32-current/batch.8ByxOJ/session-4ttwak0u/profile-B8/raw/20261031T132245Z-integration-fp32-optimized-s7zc3rg7/load2_b8_l32_g256.trace.json",
+      "trace_sha256": "397599419d00fea754b6c7dc1aa1f8d459d87dbaac11d7bffc3b2d4fc99dce41",
+      "operators": {
+        "aten::native_layer_norm": {
+          "launches": 224,
+          "kernels": 224,
+          "api_wall_us": 2005.475,
+          "gpu_us": 1843.04,
+          "kernel_names": {
+            "void at::native::(anonymous namespace)::vectorized_layer_norm_kernel<float, float>(int, float, float const*, float const*, float const*, float*, float*, float*)": 224
+          }
+        },
+        "aten::add": {
+          "launches": 432,
+          "kernels": 432,
+          "api_wall_us": 2286.698,
+          "gpu_us": 1164.6390000000001,
+          "kernel_names": {
+            "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, at::detail::Array<char*, 3> >(int, at::native::CUDAFunctor_add<float>, at::detail::Array<char*, 3>)": 432
+          }
+        }
+      },
+      "timeline": {
+        "window_start_us": 2595950280348.008,
+        "window_end_us": 2595950682365.255,
+        "window_us": 402017.2470703125,
+        "any_device_busy_us": 72834.64208984375,
+        "device_idle_us": 329182.60498046875,
+        "device_busy_fraction": 0.18117292882487956,
+        "kernel_busy_us": 72811.9619140625,
+        "activity_counts": {
+          "gpu_memcpy": 2,
+          "kernel": 4609
+        },
+        "exact_duplicates_removed": 0,
+        "host_runtime_api_count": 6772,
+        "host_runtime_api_counts": {
+          "hipMemcpyWithStream": 2,
+          "hipLaunchKernel": 2433,
+          "hipExtModuleLaunchKernel": 1528,
+          "hipPointerGetAttribute": 2160,
+          "hipModuleLaunchKernel": 648,
+          "hipDeviceSynchronize": 1
+        },
+        "host_runtime_union_us": 35411.48486328125,
+        "idle_gap_count": 4307,
+        "idle_gap_median_us": 47.83984375,
+        "idle_gap_p90_us": 149.82412109375002,
+        "idle_gap_p99_us": 213.42075195312486,
+        "largest_idle_gaps": [
+          {
+            "start_us": 2595950661523.239,
+            "end_us": 2595950682365.255,
+            "duration_us": 20842.01611328125
+          },
+          {
+            "start_us": 2595950280348.008,
+            "end_us": 2595950286629.107,
+            "duration_us": 6281.09912109375
+          },
+          {
+            "start_us": 2595950287076.9473,
+            "end_us": 2595950287448.627,
+            "duration_us": 371.6796875
+          },
+          {
+            "start_us": 2595950351909.144,
+            "end_us": 2595950352201.144,
+            "duration_us": 292.0
+          },
+          {
+            "start_us": 2595950286631.347,
+            "end_us": 2595950286909.587,
+            "duration_us": 278.23974609375
+          },
+          {
+            "start_us": 2595950287757.427,
+            "end_us": 2595950288010.067,
+            "duration_us": 252.64013671875
+          },
+          {
+            "start_us": 2595950431944.2573,
+            "end_us": 2595950432169.057,
+            "duration_us": 224.7998046875
+          },
+          {
+            "start_us": 2595950385787.854,
+            "end_us": 2595950386009.454,
+            "duration_us": 221.60009765625
+          },
+          {
+            "start_us": 2595950601791.01,
+            "end_us": 2595950602012.45,
+            "duration_us": 221.4404296875
+          },
+          {
+            "start_us": 2595950484736.059,
+            "end_us": 2595950484957.499,
+            "duration_us": 221.43994140625
+          },
+          {
+            "start_us": 2595950473871.605,
+            "end_us": 2595950474091.765,
+            "duration_us": 220.16015625
+          },
+          {
+            "start_us": 2595950374843.5376,
+            "end_us": 2595950375063.378,
+            "duration_us": 219.84033203125
+          },
+          {
+            "start_us": 2595950565855.181,
+            "end_us": 2595950566074.701,
+            "duration_us": 219.52001953125
+          },
+          {
+            "start_us": 2595950591765.253,
+            "end_us": 2595950591984.133,
+            "duration_us": 218.8798828125
+          },
+          {
+            "start_us": 2595950379879.696,
+            "end_us": 2595950380098.256,
+            "duration_us": 218.56005859375
+          },
+          {
+            "start_us": 2595950478069.8438,
+            "end_us": 2595950478288.244,
+            "duration_us": 218.400390625
+          },
+          {
+            "start_us": 2595950369795.379,
+            "end_us": 2595950370013.779,
+            "duration_us": 218.39990234375
+          },
+          {
+            "start_us": 2595950395889.6113,
+            "end_us": 2595950396108.011,
+            "duration_us": 218.39990234375
+          },
+          {
+            "start_us": 2595950364754.421,
+            "end_us": 2595950364972.501,
+            "duration_us": 218.080078125
+          },
+          {
+            "start_us": 2595950576736.1377,
+            "end_us": 2595950576954.058,
+            "duration_us": 217.92041015625
+          }
+        ],
+        "decode_bubble_status": "Unknown: no explicit prefill/decode boundaries in this profiler; gaps cannot be called decode bubbles",
+        "scope": "contest_generate including logging/sync; captured timeline occupancy, not physical device utilization"
+      },
+      "module_rows": [
+        {
+          "group": "LayerNorm",
+          "rows": 28,
+          "calls": 224,
+          "cpu_self_us": 20142.310999999787,
+          "dcu_self_us": 1785.9200000000003,
+          "cpu_total_us": 20142.310999999787,
+          "dcu_total_us": 1785.9200000000003,
+          "attribution_status": [
+            "cpu_scope_tree;dcu_partial"
+          ],
+          "missing_dcu_rows": 0,
+          "cpu_self_us_per_generation_step": 2517.7888749999734,
+          "dcu_self_us_per_generation_step": 223.24000000000004
+        },
+        {
+          "group": "ProGenBlock",
+          "rows": 27,
+          "calls": 216,
+          "cpu_self_us": 29096.190000000424,
+          "dcu_self_us": 1100.799,
+          "cpu_total_us": 361758.9889999999,
+          "dcu_total_us": 65099.18399999999,
+          "attribution_status": [
+            "cpu_scope_tree;dcu_partial"
+          ],
+          "missing_dcu_rows": 0,
+          "cpu_self_us_per_generation_step": 3637.023750000053,
+          "dcu_self_us_per_generation_step": 137.599875
+        }
+      ],
+      "normalization": "All /token values divide by 8 generation steps (prefill included), not batch*8 output positions"
+    }
+  }
+}

@@ -1,0 +1,17 @@
+# 唯一下一项最小实验
+
+最终决策 **NEED MORE EVIDENCE**，不是批准开始Triton Residual+LayerNorm实现。本轮已完成离线审查，以下仅为下一阶段方案，不执行DCU。
+
+下一项仅做 **Block0 双Add边界的固定真实输入验证与微计时**：在确认的FP32集成身份下，从B1/P32/G256的首个decode步骤提取 transformer.h.0 的 Attention输出a、MLP输出m、原输入x，shape=[1,1,1536]。完整记录dtype、stride、storage_offset、对齐、别名和权重/源码SHA；参考为原独立执行的 `(a+m)+x`，不改Attention/QKV/MLP GEMM/LN。
+
+下一阶段若获准实现，候选只输出y，用一个逐元素FP32 Kernel严格执行两次加法，保留中间FP32舍入，禁重结合，不做任何LN归约。禁止覆盖输入。非连续/偏移输入必须显式支持或回退。理由：独立Add已由Runtime→GPU关系证实，原临时t只有一个消费者，而LN归约顺序尚不清楚。
+
+验收顺序：
+
+1. 相同固定输入重复原参考，核查参考自身可重复；候选逐元素bit模式与参考完全一致。记录allclose、bitwise、ULP为独立字段；加入取消相消、大/小幅值、符号零、非有限边界样本检查。候选不得用FP64或改变舍入。
+2. 先编译/预热，计时外同步并检查输出。分别报告设备事件时间及同步端到端微调用时间；ABBA重复，完整记录所有样本、进程环境和异常。核实2→1 Kernel及t不再物化，不能只看ATen数量。
+3. 首个shape失败或收益落在噪声内则No-Go，不启动LN融合。通过才扩展B8 decode及B1/B8 prefill真实stride，再到四负载完整Token一致检查和未采集Profiler的ABBA计时。只在全部通过后考虑集成，不能自动merge。
+
+这项最小实验不能直接给跨层LN融合盖章。跨层 Add+LN 的后续门槛是拿到目标build的原生归约语义，以及该边界真实形状、双消费者输出需求和精确时序；未满足前不开始编写其Kernel。独立LN不是首项，因为原实现已是单Kernel且数值风险高。
+
+本轮没有产生任何候选GPU代码、服务器运行、模型/benchmark/测试逻辑修改。
