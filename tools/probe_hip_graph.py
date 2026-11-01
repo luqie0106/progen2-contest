@@ -348,7 +348,10 @@ def probe_real_mlp(device, *, warmup=5, replays=8):
     out_static = torch.empty(b, 1, config.n_embd, device=device, dtype=torch.float32)
 
     def run():
-        return mlp(x_static)
+        # FusedNewGELU refuses to run with autograd enabled; the real generate()
+        # path executes under torch.inference_mode(), mirror that here.
+        with torch.no_grad():
+            return mlp(x_static)
 
     for _ in range(warmup):
         out_static.copy_(run())
