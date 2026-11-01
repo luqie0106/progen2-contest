@@ -1,0 +1,812 @@
+[
+  {
+    "trace": "isolated_00.json",
+    "scope": "isolated::merge",
+    "kernel": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1})",
+    "duration_us": 5.44,
+    "correlation": 53178,
+    "cpu_op": "aten::copy_",
+    "launch": "hipLaunchKernel"
+  },
+  {
+    "trace": "isolated_00.json",
+    "scope": "isolated::linear",
+    "kernel": "Cijk_Alik_Bljk_SB_MT32x32x32_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU1_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_16_1_WGM8",
+    "duration_us": 34.72,
+    "correlation": 53189,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "isolated_01.json",
+    "scope": "isolated::merge",
+    "kernel": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1})",
+    "duration_us": 5.28,
+    "correlation": 53210,
+    "cpu_op": "aten::copy_",
+    "launch": "hipLaunchKernel"
+  },
+  {
+    "trace": "isolated_01.json",
+    "scope": "isolated::linear",
+    "kernel": "Cijk_Alik_Bljk_SB_MT32x32x32_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU1_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_16_1_WGM8",
+    "duration_us": 33.92,
+    "correlation": 53221,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "isolated_02.json",
+    "scope": "isolated::merge",
+    "kernel": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1})",
+    "duration_us": 5.6,
+    "correlation": 53242,
+    "cpu_op": "aten::copy_",
+    "launch": "hipLaunchKernel"
+  },
+  {
+    "trace": "isolated_02.json",
+    "scope": "isolated::linear",
+    "kernel": "Cijk_Alik_Bljk_SB_MT32x32x32_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU1_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_16_1_WGM8",
+    "duration_us": 33.76,
+    "correlation": 53253,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "isolated_03.json",
+    "scope": "isolated::linear",
+    "kernel": "Cijk_S",
+    "duration_us": 4.0,
+    "correlation": 53270,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "isolated_03.json",
+    "scope": "isolated::linear",
+    "kernel": "Cijk_Alik_Bljk_SB_MT32x16x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU4_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+    "duration_us": 16.96,
+    "correlation": 53271,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "isolated_04.json",
+    "scope": "isolated::linear",
+    "kernel": "Cijk_S",
+    "duration_us": 4.48,
+    "correlation": 53288,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "isolated_04.json",
+    "scope": "isolated::linear",
+    "kernel": "Cijk_Alik_Bljk_SB_MT32x16x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU4_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+    "duration_us": 17.44,
+    "correlation": 53289,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "isolated_05.json",
+    "scope": "isolated::linear",
+    "kernel": "Cijk_S",
+    "duration_us": 3.84,
+    "correlation": 53306,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "isolated_05.json",
+    "scope": "isolated::linear",
+    "kernel": "Cijk_Alik_Bljk_SB_MT32x16x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU4_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+    "duration_us": 16.8,
+    "correlation": 53307,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "isolated_06.json",
+    "scope": "isolated::merge",
+    "kernel": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1})",
+    "duration_us": 11.2,
+    "correlation": 53328,
+    "cpu_op": "aten::copy_",
+    "launch": "hipLaunchKernel"
+  },
+  {
+    "trace": "isolated_06.json",
+    "scope": "isolated::linear",
+    "kernel": "Cijk_Alik_Bljk_SB_MT64x32x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW4_GSU1_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW4_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT4_4_TLM0_USFGRO0_VAW1_VSn1_VW4_WG16_8_1_WGM1",
+    "duration_us": 80.96,
+    "correlation": 53339,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "isolated_07.json",
+    "scope": "isolated::merge",
+    "kernel": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1})",
+    "duration_us": 10.24,
+    "correlation": 53360,
+    "cpu_op": "aten::copy_",
+    "launch": "hipLaunchKernel"
+  },
+  {
+    "trace": "isolated_07.json",
+    "scope": "isolated::linear",
+    "kernel": "Cijk_Alik_Bljk_SB_MT64x32x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW4_GSU1_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW4_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT4_4_TLM0_USFGRO0_VAW1_VSn1_VW4_WG16_8_1_WGM1",
+    "duration_us": 67.84,
+    "correlation": 53371,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "isolated_08.json",
+    "scope": "isolated::merge",
+    "kernel": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1})",
+    "duration_us": 10.4,
+    "correlation": 53392,
+    "cpu_op": "aten::copy_",
+    "launch": "hipLaunchKernel"
+  },
+  {
+    "trace": "isolated_08.json",
+    "scope": "isolated::linear",
+    "kernel": "Cijk_Alik_Bljk_SB_MT64x32x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW4_GSU1_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW4_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT4_4_TLM0_USFGRO0_VAW1_VSn1_VW4_WG16_8_1_WGM1",
+    "duration_us": 125.12,
+    "correlation": 53403,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "isolated_09.json",
+    "scope": "isolated::linear",
+    "kernel": "Cijk_Alik_Bljk_SB_MT32x16x32_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU1_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+    "duration_us": 32.0,
+    "correlation": 53420,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "isolated_10.json",
+    "scope": "isolated::linear",
+    "kernel": "Cijk_Alik_Bljk_SB_MT32x16x32_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU1_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+    "duration_us": 30.56,
+    "correlation": 53437,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "isolated_11.json",
+    "scope": "isolated::linear",
+    "kernel": "Cijk_Alik_Bljk_SB_MT32x16x32_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU1_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+    "duration_us": 29.44,
+    "correlation": 53454,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "isolated_12.json",
+    "scope": "isolated::merge",
+    "kernel": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1})",
+    "duration_us": 5.44,
+    "correlation": 53475,
+    "cpu_op": "aten::copy_",
+    "launch": "hipLaunchKernel"
+  },
+  {
+    "trace": "isolated_12.json",
+    "scope": "isolated::linear",
+    "kernel": "Cijk_Alik_Bljk_SB_MT32x32x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU1_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU32_SUM0_SUS256_SVW4_TT2_4_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+    "duration_us": 88.32,
+    "correlation": 53486,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "isolated_13.json",
+    "scope": "isolated::merge",
+    "kernel": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1})",
+    "duration_us": 7.36,
+    "correlation": 53507,
+    "cpu_op": "aten::copy_",
+    "launch": "hipLaunchKernel"
+  },
+  {
+    "trace": "isolated_13.json",
+    "scope": "isolated::linear",
+    "kernel": "Cijk_Alik_Bljk_SB_MT32x32x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU1_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU32_SUM0_SUS256_SVW4_TT2_4_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+    "duration_us": 71.52,
+    "correlation": 53518,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "isolated_14.json",
+    "scope": "isolated::merge",
+    "kernel": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1})",
+    "duration_us": 7.2,
+    "correlation": 53539,
+    "cpu_op": "aten::copy_",
+    "launch": "hipLaunchKernel"
+  },
+  {
+    "trace": "isolated_14.json",
+    "scope": "isolated::linear",
+    "kernel": "Cijk_Alik_Bljk_SB_MT32x32x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU1_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU32_SUM0_SUS256_SVW4_TT2_4_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+    "duration_us": 176.64,
+    "correlation": 53550,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "isolated_15.json",
+    "scope": "isolated::linear",
+    "kernel": "Cijk_S",
+    "duration_us": 5.92,
+    "correlation": 53567,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "isolated_15.json",
+    "scope": "isolated::linear",
+    "kernel": "Cijk_Alik_Bljk_SB_MT32x16x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU4_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+    "duration_us": 17.12,
+    "correlation": 53568,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "isolated_16.json",
+    "scope": "isolated::linear",
+    "kernel": "Cijk_S",
+    "duration_us": 6.56,
+    "correlation": 53585,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "isolated_16.json",
+    "scope": "isolated::linear",
+    "kernel": "Cijk_Alik_Bljk_SB_MT32x16x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU4_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+    "duration_us": 17.6,
+    "correlation": 53586,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "isolated_17.json",
+    "scope": "isolated::linear",
+    "kernel": "Cijk_S",
+    "duration_us": 6.08,
+    "correlation": 53603,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "isolated_17.json",
+    "scope": "isolated::linear",
+    "kernel": "Cijk_Alik_Bljk_SB_MT32x16x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU4_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+    "duration_us": 16.96,
+    "correlation": 53604,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "isolated_18.json",
+    "scope": "isolated::merge",
+    "kernel": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1})",
+    "duration_us": 51.52,
+    "correlation": 53625,
+    "cpu_op": "aten::copy_",
+    "launch": "hipLaunchKernel"
+  },
+  {
+    "trace": "isolated_18.json",
+    "scope": "isolated::linear",
+    "kernel": "Cijk_Alik_Bljk_SB_MT128x128x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW4_GSU1_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW4_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT4_8_TLM0_USFGRO0_VAW1_VSn1_VW4_WG32_16_1_WGM8",
+    "duration_us": 269.92,
+    "correlation": 53636,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "isolated_19.json",
+    "scope": "isolated::merge",
+    "kernel": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1})",
+    "duration_us": 51.36,
+    "correlation": 53657,
+    "cpu_op": "aten::copy_",
+    "launch": "hipLaunchKernel"
+  },
+  {
+    "trace": "isolated_19.json",
+    "scope": "isolated::linear",
+    "kernel": "Cijk_Alik_Bljk_SB_MT128x128x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW4_GSU1_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW4_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT4_8_TLM0_USFGRO0_VAW1_VSn1_VW4_WG32_16_1_WGM8",
+    "duration_us": 268.96,
+    "correlation": 53668,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "isolated_20.json",
+    "scope": "isolated::merge",
+    "kernel": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1})",
+    "duration_us": 51.68,
+    "correlation": 53689,
+    "cpu_op": "aten::copy_",
+    "launch": "hipLaunchKernel"
+  },
+  {
+    "trace": "isolated_20.json",
+    "scope": "isolated::linear",
+    "kernel": "Cijk_Alik_Bljk_SB_MT128x128x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW4_GSU1_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW4_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT4_8_TLM0_USFGRO0_VAW1_VSn1_VW4_WG32_16_1_WGM8",
+    "duration_us": 269.44,
+    "correlation": 53700,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "isolated_21.json",
+    "scope": "isolated::linear",
+    "kernel": "Cijk_S",
+    "duration_us": 5.6,
+    "correlation": 53717,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "isolated_21.json",
+    "scope": "isolated::linear",
+    "kernel": "Cijk_Alik_Bljk_SB_MT32x16x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU4_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+    "duration_us": 17.44,
+    "correlation": 53718,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "isolated_22.json",
+    "scope": "isolated::linear",
+    "kernel": "Cijk_S",
+    "duration_us": 5.44,
+    "correlation": 53735,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "isolated_22.json",
+    "scope": "isolated::linear",
+    "kernel": "Cijk_Alik_Bljk_SB_MT32x16x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU4_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+    "duration_us": 17.28,
+    "correlation": 53736,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "isolated_23.json",
+    "scope": "isolated::linear",
+    "kernel": "Cijk_S",
+    "duration_us": 6.4,
+    "correlation": 53753,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "isolated_23.json",
+    "scope": "isolated::linear",
+    "kernel": "Cijk_Alik_Bljk_SB_MT32x16x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU4_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+    "duration_us": 16.96,
+    "correlation": 53754,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "load1_b1_l32_g256.json",
+    "scope": "outproj_probe::merge::transformer.h.0.attn",
+    "kernel": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1})",
+    "duration_us": 4.16,
+    "correlation": 223,
+    "cpu_op": "aten::copy_",
+    "launch": "hipLaunchKernel"
+  },
+  {
+    "trace": "load1_b1_l32_g256.json",
+    "scope": "outproj_probe::linear::transformer.h.0.attn",
+    "kernel": "Cijk_Alik_Bljk_SB_MT32x32x32_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU1_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_16_1_WGM8",
+    "duration_us": 32.8,
+    "correlation": 234,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "load1_b1_l32_g256.json",
+    "scope": "outproj_probe::merge::transformer.h.13.attn",
+    "kernel": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1})",
+    "duration_us": 3.84,
+    "correlation": 3551,
+    "cpu_op": "aten::copy_",
+    "launch": "hipLaunchKernel"
+  },
+  {
+    "trace": "load1_b1_l32_g256.json",
+    "scope": "outproj_probe::linear::transformer.h.13.attn",
+    "kernel": "Cijk_Alik_Bljk_SB_MT32x32x32_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU1_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_16_1_WGM8",
+    "duration_us": 32.32,
+    "correlation": 3562,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "load1_b1_l32_g256.json",
+    "scope": "outproj_probe::merge::transformer.h.26.attn",
+    "kernel": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1})",
+    "duration_us": 4.16,
+    "correlation": 6879,
+    "cpu_op": "aten::copy_",
+    "launch": "hipLaunchKernel"
+  },
+  {
+    "trace": "load1_b1_l32_g256.json",
+    "scope": "outproj_probe::linear::transformer.h.26.attn",
+    "kernel": "Cijk_Alik_Bljk_SB_MT32x32x32_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU1_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_16_1_WGM8",
+    "duration_us": 30.88,
+    "correlation": 6890,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "load1_b1_l32_g256.json",
+    "scope": "outproj_probe::linear::transformer.h.0.attn",
+    "kernel": "Cijk_S",
+    "duration_us": 5.12,
+    "correlation": 7211,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "load1_b1_l32_g256.json",
+    "scope": "outproj_probe::linear::transformer.h.0.attn",
+    "kernel": "Cijk_Alik_Bljk_SB_MT32x16x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU4_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+    "duration_us": 18.72,
+    "correlation": 7212,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "load1_b1_l32_g256.json",
+    "scope": "outproj_probe::linear::transformer.h.13.attn",
+    "kernel": "Cijk_S",
+    "duration_us": 4.48,
+    "correlation": 9694,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "load1_b1_l32_g256.json",
+    "scope": "outproj_probe::linear::transformer.h.13.attn",
+    "kernel": "Cijk_Alik_Bljk_SB_MT32x16x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU4_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+    "duration_us": 17.28,
+    "correlation": 9695,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "load1_b1_l32_g256.json",
+    "scope": "outproj_probe::linear::transformer.h.26.attn",
+    "kernel": "Cijk_S",
+    "duration_us": 4.48,
+    "correlation": 12177,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "load1_b1_l32_g256.json",
+    "scope": "outproj_probe::linear::transformer.h.26.attn",
+    "kernel": "Cijk_Alik_Bljk_SB_MT32x16x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU4_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+    "duration_us": 17.28,
+    "correlation": 12178,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "load2_b8_l32_g256.json",
+    "scope": "outproj_probe::merge::transformer.h.0.attn",
+    "kernel": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1})",
+    "duration_us": 7.52,
+    "correlation": 12606,
+    "cpu_op": "aten::copy_",
+    "launch": "hipLaunchKernel"
+  },
+  {
+    "trace": "load2_b8_l32_g256.json",
+    "scope": "outproj_probe::linear::transformer.h.0.attn",
+    "kernel": "Cijk_Alik_Bljk_SB_MT64x32x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW4_GSU1_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW4_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT4_4_TLM0_USFGRO0_VAW1_VSn1_VW4_WG16_8_1_WGM1",
+    "duration_us": 122.72,
+    "correlation": 12617,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "load2_b8_l32_g256.json",
+    "scope": "outproj_probe::merge::transformer.h.13.attn",
+    "kernel": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1})",
+    "duration_us": 6.88,
+    "correlation": 16441,
+    "cpu_op": "aten::copy_",
+    "launch": "hipLaunchKernel"
+  },
+  {
+    "trace": "load2_b8_l32_g256.json",
+    "scope": "outproj_probe::linear::transformer.h.13.attn",
+    "kernel": "Cijk_Alik_Bljk_SB_MT64x32x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW4_GSU1_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW4_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT4_4_TLM0_USFGRO0_VAW1_VSn1_VW4_WG16_8_1_WGM1",
+    "duration_us": 276.96,
+    "correlation": 16452,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "load2_b8_l32_g256.json",
+    "scope": "outproj_probe::merge::transformer.h.26.attn",
+    "kernel": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1})",
+    "duration_us": 6.72,
+    "correlation": 20276,
+    "cpu_op": "aten::copy_",
+    "launch": "hipLaunchKernel"
+  },
+  {
+    "trace": "load2_b8_l32_g256.json",
+    "scope": "outproj_probe::linear::transformer.h.26.attn",
+    "kernel": "Cijk_Alik_Bljk_SB_MT64x32x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW4_GSU1_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW4_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT4_4_TLM0_USFGRO0_VAW1_VSn1_VW4_WG16_8_1_WGM1",
+    "duration_us": 281.76,
+    "correlation": 20287,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "load2_b8_l32_g256.json",
+    "scope": "outproj_probe::linear::transformer.h.0.attn",
+    "kernel": "Cijk_Alik_Bljk_SB_MT32x16x32_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU1_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+    "duration_us": 29.12,
+    "correlation": 20608,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "load2_b8_l32_g256.json",
+    "scope": "outproj_probe::linear::transformer.h.13.attn",
+    "kernel": "Cijk_Alik_Bljk_SB_MT32x16x32_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU1_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+    "duration_us": 28.48,
+    "correlation": 23182,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "load2_b8_l32_g256.json",
+    "scope": "outproj_probe::linear::transformer.h.26.attn",
+    "kernel": "Cijk_Alik_Bljk_SB_MT32x16x32_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU1_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+    "duration_us": 28.32,
+    "correlation": 25756,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "load3_b4_l32_g512.json",
+    "scope": "outproj_probe::merge::transformer.h.0.attn",
+    "kernel": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1})",
+    "duration_us": 5.28,
+    "correlation": 26196,
+    "cpu_op": "aten::copy_",
+    "launch": "hipLaunchKernel"
+  },
+  {
+    "trace": "load3_b4_l32_g512.json",
+    "scope": "outproj_probe::linear::transformer.h.0.attn",
+    "kernel": "Cijk_Alik_Bljk_SB_MT32x32x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU1_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU32_SUM0_SUS256_SVW4_TT2_4_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+    "duration_us": 176.48,
+    "correlation": 26207,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "load3_b4_l32_g512.json",
+    "scope": "outproj_probe::merge::transformer.h.13.attn",
+    "kernel": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1})",
+    "duration_us": 4.96,
+    "correlation": 30031,
+    "cpu_op": "aten::copy_",
+    "launch": "hipLaunchKernel"
+  },
+  {
+    "trace": "load3_b4_l32_g512.json",
+    "scope": "outproj_probe::linear::transformer.h.13.attn",
+    "kernel": "Cijk_Alik_Bljk_SB_MT32x32x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU1_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU32_SUM0_SUS256_SVW4_TT2_4_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+    "duration_us": 188.32,
+    "correlation": 30042,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "load3_b4_l32_g512.json",
+    "scope": "outproj_probe::merge::transformer.h.26.attn",
+    "kernel": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1})",
+    "duration_us": 4.96,
+    "correlation": 33866,
+    "cpu_op": "aten::copy_",
+    "launch": "hipLaunchKernel"
+  },
+  {
+    "trace": "load3_b4_l32_g512.json",
+    "scope": "outproj_probe::linear::transformer.h.26.attn",
+    "kernel": "Cijk_Alik_Bljk_SB_MT32x32x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU1_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU32_SUM0_SUS256_SVW4_TT2_4_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+    "duration_us": 198.24,
+    "correlation": 33877,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "load3_b4_l32_g512.json",
+    "scope": "outproj_probe::linear::transformer.h.0.attn",
+    "kernel": "Cijk_S",
+    "duration_us": 6.08,
+    "correlation": 34198,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "load3_b4_l32_g512.json",
+    "scope": "outproj_probe::linear::transformer.h.0.attn",
+    "kernel": "Cijk_Alik_Bljk_SB_MT32x16x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU4_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+    "duration_us": 20.16,
+    "correlation": 34199,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "load3_b4_l32_g512.json",
+    "scope": "outproj_probe::linear::transformer.h.13.attn",
+    "kernel": "Cijk_S",
+    "duration_us": 5.6,
+    "correlation": 36785,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "load3_b4_l32_g512.json",
+    "scope": "outproj_probe::linear::transformer.h.13.attn",
+    "kernel": "Cijk_Alik_Bljk_SB_MT32x16x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU4_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+    "duration_us": 19.36,
+    "correlation": 36786,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "load3_b4_l32_g512.json",
+    "scope": "outproj_probe::linear::transformer.h.26.attn",
+    "kernel": "Cijk_S",
+    "duration_us": 5.28,
+    "correlation": 39372,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "load3_b4_l32_g512.json",
+    "scope": "outproj_probe::linear::transformer.h.26.attn",
+    "kernel": "Cijk_Alik_Bljk_SB_MT32x16x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU4_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+    "duration_us": 19.84,
+    "correlation": 39373,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "load4_b4_l512_g64.json",
+    "scope": "outproj_probe::merge::transformer.h.0.attn",
+    "kernel": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1})",
+    "duration_us": 43.84,
+    "correlation": 39813,
+    "cpu_op": "aten::copy_",
+    "launch": "hipLaunchKernel"
+  },
+  {
+    "trace": "load4_b4_l512_g64.json",
+    "scope": "outproj_probe::linear::transformer.h.0.attn",
+    "kernel": "Cijk_Alik_Bljk_SB_MT128x128x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW4_GSU1_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW4_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT4_8_TLM0_USFGRO0_VAW1_VSn1_VW4_WG32_16_1_WGM8",
+    "duration_us": 240.96,
+    "correlation": 39824,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "load4_b4_l512_g64.json",
+    "scope": "outproj_probe::merge::transformer.h.13.attn",
+    "kernel": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1})",
+    "duration_us": 43.68,
+    "correlation": 43648,
+    "cpu_op": "aten::copy_",
+    "launch": "hipLaunchKernel"
+  },
+  {
+    "trace": "load4_b4_l512_g64.json",
+    "scope": "outproj_probe::linear::transformer.h.13.attn",
+    "kernel": "Cijk_Alik_Bljk_SB_MT128x128x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW4_GSU1_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW4_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT4_8_TLM0_USFGRO0_VAW1_VSn1_VW4_WG32_16_1_WGM8",
+    "duration_us": 240.799,
+    "correlation": 43659,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "load4_b4_l512_g64.json",
+    "scope": "outproj_probe::merge::transformer.h.26.attn",
+    "kernel": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1})",
+    "duration_us": 43.68,
+    "correlation": 47483,
+    "cpu_op": "aten::copy_",
+    "launch": "hipLaunchKernel"
+  },
+  {
+    "trace": "load4_b4_l512_g64.json",
+    "scope": "outproj_probe::linear::transformer.h.26.attn",
+    "kernel": "Cijk_Alik_Bljk_SB_MT128x128x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW4_GSU1_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW4_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT4_8_TLM0_USFGRO0_VAW1_VSn1_VW4_WG32_16_1_WGM8",
+    "duration_us": 240.8,
+    "correlation": 47494,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "load4_b4_l512_g64.json",
+    "scope": "outproj_probe::linear::transformer.h.0.attn",
+    "kernel": "Cijk_S",
+    "duration_us": 5.76,
+    "correlation": 47814,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "load4_b4_l512_g64.json",
+    "scope": "outproj_probe::linear::transformer.h.0.attn",
+    "kernel": "Cijk_Alik_Bljk_SB_MT32x16x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU4_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+    "duration_us": 17.76,
+    "correlation": 47815,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "load4_b4_l512_g64.json",
+    "scope": "outproj_probe::linear::transformer.h.13.attn",
+    "kernel": "Cijk_S",
+    "duration_us": 5.92,
+    "correlation": 50401,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "load4_b4_l512_g64.json",
+    "scope": "outproj_probe::linear::transformer.h.13.attn",
+    "kernel": "Cijk_Alik_Bljk_SB_MT32x16x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU4_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+    "duration_us": 18.4,
+    "correlation": 50402,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "load4_b4_l512_g64.json",
+    "scope": "outproj_probe::linear::transformer.h.26.attn",
+    "kernel": "Cijk_S",
+    "duration_us": 6.08,
+    "correlation": 52988,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  },
+  {
+    "trace": "load4_b4_l512_g64.json",
+    "scope": "outproj_probe::linear::transformer.h.26.attn",
+    "kernel": "Cijk_Alik_Bljk_SB_MT32x16x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU4_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+    "duration_us": 18.24,
+    "correlation": 52989,
+    "cpu_op": "aten::mm",
+    "launch": "hipExtModuleLaunchKernel"
+  }
+]
