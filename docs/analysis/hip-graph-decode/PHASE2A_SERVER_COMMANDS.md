@@ -102,7 +102,7 @@ echo "CHECK_EXIT=$?"
 下面**一条命令**在同一 shell 里完成全部关键步骤（避免跨行/跨粘贴变量丢失），直接整行复制粘贴：
 
 ```bash
-set -o pipefail; OUT=$(mktemp -d /root/hip-graph-phase2a-audit-XXXXXX); echo "OUT_DIR=$OUT"; cd /root/hipgraph-phase2a && python -u tools/phase2a_mlp_graph_bench.py --model-dir /public/home/xdzs2026_b0651/progen2-contest/progen2/checkpoints/progen2-medium --output-root "$OUT" --batches 1,8 2>&1 | tee "$OUT/run.log"; PIPE_RC=("${PIPESTATUS[@]}"); echo "RUN_EXIT=${PIPE_RC[0]} TEE_EXIT=${PIPE_RC[1]}"; echo "OUT_DIR=$OUT"; sha256sum "$OUT/result.json" "$OUT/run.log"; echo "----EVIDENCE----"; sed -n '/BEGIN_PHASE2A_EVIDENCE/,/END_PHASE2A_EVIDENCE/p' "$OUT/run.log"
+set -o pipefail; OUT=$(mktemp -d /root/hip-graph-phase2a-audit-XXXXXX); echo "OUT_DIR=$OUT"; cd /root/hipgraph-phase2a && python -u tools/phase2a_mlp_graph_bench.py --model-dir /public/home/xdzs2026_b0651/progen2-contest/progen2/checkpoints/progen2-medium --output-root "$OUT" --batches 1,8 2>&1 | tee "$OUT/run.log"; PIPE_RC=("${PIPESTATUS[@]}"); printf 'RUN_EXIT=%s TEE_EXIT=%s OUT_DIR=%s\n' "${PIPE_RC[0]}" "${PIPE_RC[1]}" "$OUT" | tee -a "$OUT/run.log"; sha256sum "$OUT/result.json" "$OUT/run.log"; echo "----EVIDENCE----"; sed -n '/BEGIN_PHASE2A_EVIDENCE/,/END_PHASE2A_EVIDENCE/p' "$OUT/run.log"
 ```
 
 预期：`RUN_EXIT=0`；`OUT_DIR=/root/hip-graph-phase2a-audit-XXXXXX`；随后两行 sha256；再 `----EVIDENCE----` 后是证据块 JSON。
@@ -111,6 +111,7 @@ set -o pipefail; OUT=$(mktemp -d /root/hip-graph-phase2a-audit-XXXXXX); echo "OU
 > - `PIPE_RC=("${PIPESTATUS[@]}")` 必须在管道结束后**立即**执行（中间不能插任何命令，含 `echo`），否则 PIPESTATUS 会被覆盖。
 > - `${PIPE_RC[0]}` = Python 退出码、`${PIPE_RC[1]}` = tee 退出码。写 `RUN_EXIT=$?` 会取到 `tee` 的退出码，把 Python 崩溃误判为成功。
 > - **不要加 `set -e`**：加了会在 Python 失败时于采集退出码之前就退出 shell。本命令只用 `set -o pipefail`，管道失败不会中断后续采集。
+> - `RUN_EXIT`/`TEE_EXIT`/`OUT_DIR` 已用 `tee -a` **追加落盘**进 `run.log`（可被 `grep RUN_EXIT` 检索）；旧命令只 `echo` 到终端、没进 `run.log`，正是上次 `run.log` 无退出码行的原因。
 
 ---
 
@@ -147,7 +148,7 @@ python -c "import torch,sys; print(torch.__version__, torch.version.hip, torch.c
 ```
 
 ```bash
-cd /root/hipgraph-phase2a && python tools/validate_phase2a_v3.py "$OUT/result.json" --verbose 2>&1 | tee "$OUT/validator.log"; PIPE_RC=("${PIPESTATUS[@]}"); echo "VALIDATE_EXIT=${PIPE_RC[0]} TEE_EXIT=${PIPE_RC[1]}"
+cd /root/hipgraph-phase2a && python tools/validate_phase2a_v3.py "$OUT/result.json" --verbose 2>&1 | tee "$OUT/validator.log"; PIPE_RC=("${PIPESTATUS[@]}"); printf 'VALIDATE_EXIT=%s TEE_EXIT=%s\n' "${PIPE_RC[0]}" "${PIPE_RC[1]}" | tee -a "$OUT/validator.log"
 ```
 
 ```bash
