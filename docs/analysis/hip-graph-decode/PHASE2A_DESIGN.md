@@ -231,13 +231,15 @@ Profiler 计数、capture/内存数据与门槛判定；不剔除任何样本。
 
 ```bash
 cd /public/home/xdzs2026_b0651/progen2-contest
-git fetch origin feat/hip-graph-decode
+git fetch origin feat/hip-graph-decode:refs/remotes/origin/feat/hip-graph-decode
+git rev-parse origin/feat/hip-graph-decode
 test -d "$HOME/hipgraph-phase2a" && git worktree remove --force "$HOME/hipgraph-phase2a"
 git worktree add --detach "$HOME/hipgraph-phase2a" origin/feat/hip-graph-decode
 ls -la /public/home/xdzs2026_b0651/progen2-contest/progen2/checkpoints/progen2-medium
 ```
 
-第 5 条用于确认权重文件（`pytorch_model.bin` 或 `model.safetensors`）确实在主工作区；若不在该路径，
+第 3 条应打印本次推送的 HEAD（即包含本文件的提交，可用 `git log -1 --format=%H` 对照）；第 6 条用于
+确认权重文件（`pytorch_model.bin` 或 `model.safetensors`）确实在主工作区；若不在该路径，
 把 `--model-dir` 换成实际目录。
 
 ### 7.2 运行
