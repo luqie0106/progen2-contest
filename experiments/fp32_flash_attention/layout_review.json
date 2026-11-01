@@ -1,0 +1,471 @@
+{
+  "status": "INCOMPLETE",
+  "stage1_complete": true,
+  "operator_correctness_tested": false,
+  "timing_tested": false,
+  "identical_layout_records": true,
+  "runs": [
+    {
+      "run": "20261101T011650Z-layout-h11w39iw",
+      "archive_sha256": "a031d34b4d65b9881e7f3c1cfd799131edf05ed85e3b2163cc3dfe9066211983",
+      "archived_files": 8,
+      "source_files_checked": 13,
+      "layout_records": 31,
+      "completed": true,
+      "runtime": {
+        "torch": "2.4.1",
+        "hip": "6.1.25065",
+        "device": "_CudaDeviceProperties(name='BW', major=9, minor=3, gcnArchName='gfx936:sramecc+:xnack-', total_memory=65520MB, multi_processor_count=80)",
+        "architecture": "gfx936:sramecc+:xnack-",
+        "default_dtype": "torch.float32",
+        "scale": 0.10206206890174671,
+        "scale_hex": "0x1.a20bd60185886p-4",
+        "scale_type": "float",
+        "scale_attn": 9.797959327697754,
+        "heads": 16,
+        "head_dim": 96,
+        "dropout": 0.0,
+        "loads": [
+          {
+            "id": "load1_b1_l32_g256",
+            "batch_size": 1,
+            "prefix_tokens": 32,
+            "new_tokens": 256,
+            "actual_prefix_lengths": [
+              32
+            ]
+          },
+          {
+            "id": "load2_b8_l32_g256",
+            "batch_size": 8,
+            "prefix_tokens": 32,
+            "new_tokens": 256,
+            "actual_prefix_lengths": [
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32
+            ]
+          },
+          {
+            "id": "load3_b4_l32_g512",
+            "batch_size": 4,
+            "prefix_tokens": 32,
+            "new_tokens": 512,
+            "actual_prefix_lengths": [
+              32,
+              32,
+              32,
+              32
+            ]
+          },
+          {
+            "id": "load4_b4_l512_g64",
+            "batch_size": 4,
+            "prefix_tokens": 512,
+            "new_tokens": 64,
+            "actual_prefix_lengths": [
+              512,
+              512,
+              512,
+              512
+            ]
+          }
+        ],
+        "scope": "One random-weight Attention instance using reviewed integration installers. Not full-model execution, operator acceptance, or performance evidence."
+      },
+      "coverage": [
+        [
+          1,
+          32,
+          32
+        ],
+        [
+          1,
+          1,
+          33
+        ],
+        [
+          1,
+          512,
+          512
+        ],
+        [
+          1,
+          1,
+          513
+        ],
+        [
+          1,
+          1,
+          32
+        ],
+        [
+          1,
+          1,
+          64
+        ],
+        [
+          1,
+          1,
+          128
+        ],
+        [
+          1,
+          1,
+          256
+        ],
+        [
+          1,
+          1,
+          512
+        ],
+        [
+          1,
+          1,
+          544
+        ],
+        [
+          4,
+          32,
+          32
+        ],
+        [
+          4,
+          1,
+          33
+        ],
+        [
+          4,
+          512,
+          512
+        ],
+        [
+          4,
+          1,
+          513
+        ],
+        [
+          4,
+          1,
+          32
+        ],
+        [
+          4,
+          1,
+          64
+        ],
+        [
+          4,
+          1,
+          128
+        ],
+        [
+          4,
+          1,
+          256
+        ],
+        [
+          4,
+          1,
+          512
+        ],
+        [
+          4,
+          1,
+          544
+        ],
+        [
+          4,
+          1,
+          575
+        ],
+        [
+          8,
+          32,
+          32
+        ],
+        [
+          8,
+          1,
+          33
+        ],
+        [
+          8,
+          512,
+          512
+        ],
+        [
+          8,
+          1,
+          513
+        ],
+        [
+          8,
+          1,
+          32
+        ],
+        [
+          8,
+          1,
+          64
+        ],
+        [
+          8,
+          1,
+          128
+        ],
+        [
+          8,
+          1,
+          256
+        ],
+        [
+          8,
+          1,
+          512
+        ],
+        [
+          8,
+          1,
+          544
+        ]
+      ]
+    },
+    {
+      "run": "20261101T011708Z-layout-21nnptjh",
+      "archive_sha256": "3a81edb119aac7a05ba647ecb2973c7c19c112ae0e73eefc2cc7a9d18181310b",
+      "archived_files": 8,
+      "source_files_checked": 13,
+      "layout_records": 31,
+      "completed": true,
+      "runtime": {
+        "torch": "2.4.1",
+        "hip": "6.1.25065",
+        "device": "_CudaDeviceProperties(name='BW', major=9, minor=3, gcnArchName='gfx936:sramecc+:xnack-', total_memory=65520MB, multi_processor_count=80)",
+        "architecture": "gfx936:sramecc+:xnack-",
+        "default_dtype": "torch.float32",
+        "scale": 0.10206206890174671,
+        "scale_hex": "0x1.a20bd60185886p-4",
+        "scale_type": "float",
+        "scale_attn": 9.797959327697754,
+        "heads": 16,
+        "head_dim": 96,
+        "dropout": 0.0,
+        "loads": [
+          {
+            "id": "load1_b1_l32_g256",
+            "batch_size": 1,
+            "prefix_tokens": 32,
+            "new_tokens": 256,
+            "actual_prefix_lengths": [
+              32
+            ]
+          },
+          {
+            "id": "load2_b8_l32_g256",
+            "batch_size": 8,
+            "prefix_tokens": 32,
+            "new_tokens": 256,
+            "actual_prefix_lengths": [
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32
+            ]
+          },
+          {
+            "id": "load3_b4_l32_g512",
+            "batch_size": 4,
+            "prefix_tokens": 32,
+            "new_tokens": 512,
+            "actual_prefix_lengths": [
+              32,
+              32,
+              32,
+              32
+            ]
+          },
+          {
+            "id": "load4_b4_l512_g64",
+            "batch_size": 4,
+            "prefix_tokens": 512,
+            "new_tokens": 64,
+            "actual_prefix_lengths": [
+              512,
+              512,
+              512,
+              512
+            ]
+          }
+        ],
+        "scope": "One random-weight Attention instance using reviewed integration installers. Not full-model execution, operator acceptance, or performance evidence."
+      },
+      "coverage": [
+        [
+          1,
+          32,
+          32
+        ],
+        [
+          1,
+          1,
+          33
+        ],
+        [
+          1,
+          512,
+          512
+        ],
+        [
+          1,
+          1,
+          513
+        ],
+        [
+          1,
+          1,
+          32
+        ],
+        [
+          1,
+          1,
+          64
+        ],
+        [
+          1,
+          1,
+          128
+        ],
+        [
+          1,
+          1,
+          256
+        ],
+        [
+          1,
+          1,
+          512
+        ],
+        [
+          1,
+          1,
+          544
+        ],
+        [
+          4,
+          32,
+          32
+        ],
+        [
+          4,
+          1,
+          33
+        ],
+        [
+          4,
+          512,
+          512
+        ],
+        [
+          4,
+          1,
+          513
+        ],
+        [
+          4,
+          1,
+          32
+        ],
+        [
+          4,
+          1,
+          64
+        ],
+        [
+          4,
+          1,
+          128
+        ],
+        [
+          4,
+          1,
+          256
+        ],
+        [
+          4,
+          1,
+          512
+        ],
+        [
+          4,
+          1,
+          544
+        ],
+        [
+          4,
+          1,
+          575
+        ],
+        [
+          8,
+          32,
+          32
+        ],
+        [
+          8,
+          1,
+          33
+        ],
+        [
+          8,
+          512,
+          512
+        ],
+        [
+          8,
+          1,
+          513
+        ],
+        [
+          8,
+          1,
+          32
+        ],
+        [
+          8,
+          1,
+          64
+        ],
+        [
+          8,
+          1,
+          128
+        ],
+        [
+          8,
+          1,
+          256
+        ],
+        [
+          8,
+          1,
+          512
+        ],
+        [
+          8,
+          1,
+          544
+        ]
+      ]
+    }
+  ]
+}

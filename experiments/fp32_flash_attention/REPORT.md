@@ -1,3 +1,5 @@
+> Latest stage: [STAGE1_COMPLETE.md](STAGE1_COMPLETE.md). Two target layout probes completed with identical31-record layouts; compatibility stage is complete. Standalone prototype and frozen185-case numerical handoff are prepared, but target prototype compilation/correctness/performance remain untested. Overall verdict INCOMPLETE.
+
 > Latest: [LAYOUT_ATTEMPT_1.md](LAYOUT_ATTEMPT_1.md). The first layout run stopped before Torch import on an unnecessary kfd/fuser prerequisite. The corrected probe uses standard-library proc-fd inspection; no target layouts or new-kernel results are available yet.
 
 > Update after server source return: see [STAGE1_REVIEW.md](STAGE1_REVIEW.md) and `source_review.json` for current findings. The initial source-collection checkpoint follows below. Runtime layout validation is still pending.
