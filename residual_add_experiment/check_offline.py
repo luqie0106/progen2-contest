@@ -20,6 +20,7 @@ from residual_add_experiment.review import review
 from residual_add_experiment.nan_probe import cases, make_inputs, tensor_bits, propagation, observe
 from residual_add_experiment.extended_check import generate_bits, guarded_inputs, CANARY
 from residual_add_experiment.review_extended import analyze as analyze_extended
+from residual_add_experiment.review_extended import validate_regeneration
 
 
 class Pointer:
@@ -63,6 +64,14 @@ class Language:
 
 
 class Offline(unittest.TestCase):
+    def test_cross_version_seed_is_not_input_payload(self):
+        validate_regeneration([False, False, False], False, 'random_bits')
+        with self.assertRaisesRegex(ValueError, 'Generator mismatch'):
+            validate_regeneration([False, True, True], True, 'random_bits')
+        with self.assertRaisesRegex(ValueError, 'Generator mismatch'):
+            validate_regeneration([False, True, True], False, 'extreme_pairs')
+        validate_regeneration([True, True, True], True, 'finite_bits')
+
     def test_extended_input_families(self):
         for family in ('random_bits', 'finite_bits', 'nan_payloads', 'extreme_pairs'):
             bits = generate_bits(torch, 1536, family, 20261101)

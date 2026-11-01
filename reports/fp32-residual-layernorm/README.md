@@ -35,3 +35,5 @@
 4096组传播矩阵已审查：1552组NaN位模式差异，原生右NaN优先与候选左NaN优先的分阶段经验模型均无例外（限已测域）。当前候选仍NO-GO for timing。详见nan_propagation_hQ4K4b_review.md。
 
 修正版nan-right.ANvHcx矩阵与edge全部逐位通过，原依赖门误判已对真实产物离线复核通过。整体状态NEED MORE EVIDENCE，尚无性能或完整Token验收，详见nan_right_ANvHcx_review.md。
+
+扩展原包extended.vI9djg的60组配置零位差异，源码/600文件及完整Tensor已独立复核；GO仅限进入真实输入复核和微计时准备，整体仍NEED MORE EVIDENCE。跨Torch版本seed重放限制已显式记录，详见extended_vI9djg_review.md。

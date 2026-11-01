@@ -50,3 +50,8 @@
 ## 扩展数值工具已准备
 
 按用户继续指令，准备extended模式：60组配置覆盖3个shape、4类位模式和5组offset，各3次观察，保存完整storage/outputs和每组编译产物。16项CPU工具检查通过，目标扩展未运行。当前Kernel不变，严格验收门不放宽，不进入计时；服务器步骤见实验README扩展小节。回传原包后先做CPU离线复核，再决定是否开始真实输入复核与微计时。
+
+
+## 扩展验证已通过：下一阶段有限GO
+
+extended.vI9djg共60组、1,259,520个元素三元组零差异，三次重复、input storage/canary、编译门及44源码/600文件哈希通过。GO仅限准备nan-right真实Block0固定输入复核及微计时，不是集成或完整Token验收。replay仍默认original，下一步须加入显式variant与身份记录，再在同提交下重新capture/replay。尚未运行真实候选回放或计时，详见extended_vI9djg_review.md。

@@ -215,6 +215,9 @@ exit "$status"
 BASH
 ```
 
-下载此次extended原包后回传。`review_extended.py --archive <原包> --out <新的复核.json>`在CPU上检查源码/文件哈希、60组覆盖、重复性、原包记录的编译门、offset/stride/canary和完整Tensor位模式；还核对保存输入与同seed生成器一致。它需要CPU PyTorch来读取可信本工具生成的torch文件，不访问GPU。未完成或失败原包不能被当作通过；失败原包应先读取result.json及extended.log定位。
+下载此次extended原包后回传。`review_extended.py --archive <原包> --out <新的复核.json>`在CPU上检查源码/文件哈希、60组覆盖、重复性、原包记录的编译门、offset/stride/canary和完整Tensor位模式；还检查原输入族性质、跨offset数据相同，以及seed在相同Torch版本上的重建一致性；跨版本重建差异单独记录，不替代原始Tensor位模式证据。它需要CPU PyTorch来读取可信本工具生成的torch文件，不访问GPU。未完成或失败原包不能被当作通过；失败原包应先读取result.json及extended.log定位。
 
 本地16项CPU工具检查通过，含输入族/信号NaN位保留/真实offset/canary检查，以及失败原包拒收。尚未运行新的目标扩展实验。即便60组通过，仍是局部合成数值证据，真实输入复核、微计时、四负载完整Token和端到端收益均待后续阶段。
+
+
+最新扩展原包extended.vI9djg全部60组通过且CPU完整位模式复核通过；跨Torch版本seed差异已在报告中单列。无需重跑扩展验证。下一步有限GO仅为nan-right真实Block0输入与微计时工具准备，旧replay仍默认original，不能当作修正版成绩。报告见reports/fp32-residual-layernorm/extended_vI9djg_review.md。

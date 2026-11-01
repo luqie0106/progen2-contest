@@ -17,6 +17,11 @@ def digest(blob):
     return hashlib.sha256(blob).hexdigest()
 
 
+def validate_regeneration(regenerated, same_torch_version, family):
+    if not all(regenerated) and (same_torch_version or family == 'extreme_pairs'):
+        raise ValueError('Generator mismatch on same Torch version or nonrandom extreme family')
+
+
 def analyze(path):
     import torch
     with tarfile.open(path) as archive:
@@ -46,6 +51,10 @@ def analyze(path):
         expected_keys = [(list(shape), family, list(offset)) for shape in SHAPES for family in FAMILIES for offset in OFFSETS]
         if len(cases) != 60 or [(c['shape'], c['family'], c['requested_offsets']) for c in cases] != expected_keys:
             raise ValueError('Case coverage/order mismatch')
+        generator_checks = []
+        input_fingerprints = {}
+        pointer_remainders = set()
+        same_torch_version = torch.__version__ == result['environment']['torch']
         for index, case in enumerate(cases):
             prefix = f'case-{index:03d}/'
             if json.loads(read(prefix + 'case.json')) != case:
@@ -67,21 +76,43 @@ def analyze(path):
                 raise ValueError('Serialized outputs fail independent bit comparison')
             n = inputs['a'].numel()
             generated = generate_bits(torch, n, case['family'], case['seed'])
+            regenerated = []
             for col, name in enumerate(('a', 'm', 'x')):
                 tensor = inputs[name]
                 if (list(tensor.shape) != case['shape'] or tensor.storage_offset() != case['requested_offsets'][col]
                         or list(tensor.stride()) != case['inputs'][col]['stride'] or not tensor.is_contiguous()):
                     raise ValueError('Saved input layout mismatch')
-                if not torch.equal(tensor.view(torch.int32).flatten(), generated[col]):
-                    raise ValueError('Saved input differs from deterministic integer generator')
+                bits = tensor.view(torch.int32).flatten()
+                regenerated.append(bool(torch.equal(bits, generated[col])))
+                # Stored, hashed bit patterns are authoritative for numerical verification.
+                # A seed alone is not a cross-PyTorch-version replay format.
+                fingerprint = digest(bits.numpy().tobytes())
+                key = (tuple(case['shape']), case['family'], col)
+                if key in input_fingerprints and input_fingerprints[key] != fingerprint:
+                    raise ValueError('Same input family differs across requested offsets')
+                input_fingerprints[key] = fingerprint
+                unsigned = bits.to(torch.int64) & 0xffffffff
+                if case['family'] == 'finite_bits' and bool(((unsigned & 0x7f800000) == 0x7f800000).any()):
+                    raise ValueError('Nonfinite value in finite input family')
+                if case['family'] == 'nan_payloads' and not bool(((unsigned & 0x7f800000 == 0x7f800000) &
+                                                                 (unsigned & 0x007fffff != 0)).all()):
+                    raise ValueError('Non-NaN value in NaN payload family')
+                pointer_remainders.add(case['inputs'][col]['ptr_mod_256'])
                 full = tensor.view(torch.int32).as_strided((tensor.untyped_storage().nbytes() // 4,), (1,), 0)
                 offset = tensor.storage_offset()
                 if not bool(torch.all(full[:offset] == CANARY)) or not bool(torch.all(full[offset + n:] == CANARY)):
                     raise ValueError('Saved input guard mismatch')
+            validate_regeneration(regenerated, same_torch_version, case['family'])
+            generator_checks.append({'case': index, 'local_regeneration_equal': regenerated})
         return {'status': 'offline_checks_passed', 'archive_sha256': digest(Path(path).read_bytes()),
                 'run_commit': result['provenance']['commit'], 'verified_cases': len(cases),
                 'verified_source_files': len(result['provenance']['source_sha256']),
                 'verified_files': len(entries), 'variant': result['variant'],
+                'server_torch': result['environment']['torch'], 'reviewer_torch': torch.__version__,
+                'same_torch_version': same_torch_version, 'generator_checks': generator_checks,
+                'cross_version_seed_replay_limitation': not all(all(c['local_regeneration_equal']) for c in generator_checks),
+                'input_evidence': 'Original hashed tensor bit patterns; family invariants and equality across offsets verified',
+                'observed_input_ptr_mod_256': sorted(pointer_remainders),
                 'decision': 'NEED MORE EVIDENCE: synthetic tests only; real input and timing pending'}
 
 

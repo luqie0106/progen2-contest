@@ -1,0 +1,508 @@
+{
+  "status": "offline_checks_passed",
+  "archive_sha256": "39d88c37e6c006efc684d09f9bf0d53a01d2df085995910e5fddfd4435a17f7a",
+  "run_commit": "707fbfe5baf25793775c565a3b11306793c1a0eb",
+  "verified_cases": 60,
+  "verified_source_files": 44,
+  "verified_files": 600,
+  "variant": "nan-right",
+  "server_torch": "2.4.1",
+  "reviewer_torch": "2.11.0+cpu",
+  "same_torch_version": false,
+  "generator_checks": [
+    {
+      "case": 0,
+      "local_regeneration_equal": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "case": 1,
+      "local_regeneration_equal": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "case": 2,
+      "local_regeneration_equal": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "case": 3,
+      "local_regeneration_equal": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "case": 4,
+      "local_regeneration_equal": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "case": 5,
+      "local_regeneration_equal": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "case": 6,
+      "local_regeneration_equal": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "case": 7,
+      "local_regeneration_equal": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "case": 8,
+      "local_regeneration_equal": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "case": 9,
+      "local_regeneration_equal": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "case": 10,
+      "local_regeneration_equal": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "case": 11,
+      "local_regeneration_equal": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "case": 12,
+      "local_regeneration_equal": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "case": 13,
+      "local_regeneration_equal": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "case": 14,
+      "local_regeneration_equal": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "case": 15,
+      "local_regeneration_equal": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "case": 16,
+      "local_regeneration_equal": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "case": 17,
+      "local_regeneration_equal": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "case": 18,
+      "local_regeneration_equal": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "case": 19,
+      "local_regeneration_equal": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "case": 20,
+      "local_regeneration_equal": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "case": 21,
+      "local_regeneration_equal": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "case": 22,
+      "local_regeneration_equal": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "case": 23,
+      "local_regeneration_equal": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "case": 24,
+      "local_regeneration_equal": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "case": 25,
+      "local_regeneration_equal": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "case": 26,
+      "local_regeneration_equal": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "case": 27,
+      "local_regeneration_equal": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "case": 28,
+      "local_regeneration_equal": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "case": 29,
+      "local_regeneration_equal": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "case": 30,
+      "local_regeneration_equal": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "case": 31,
+      "local_regeneration_equal": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "case": 32,
+      "local_regeneration_equal": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "case": 33,
+      "local_regeneration_equal": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "case": 34,
+      "local_regeneration_equal": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "case": 35,
+      "local_regeneration_equal": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "case": 36,
+      "local_regeneration_equal": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "case": 37,
+      "local_regeneration_equal": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "case": 38,
+      "local_regeneration_equal": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "case": 39,
+      "local_regeneration_equal": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "case": 40,
+      "local_regeneration_equal": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "case": 41,
+      "local_regeneration_equal": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "case": 42,
+      "local_regeneration_equal": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "case": 43,
+      "local_regeneration_equal": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "case": 44,
+      "local_regeneration_equal": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "case": 45,
+      "local_regeneration_equal": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "case": 46,
+      "local_regeneration_equal": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "case": 47,
+      "local_regeneration_equal": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "case": 48,
+      "local_regeneration_equal": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "case": 49,
+      "local_regeneration_equal": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "case": 50,
+      "local_regeneration_equal": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "case": 51,
+      "local_regeneration_equal": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "case": 52,
+      "local_regeneration_equal": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "case": 53,
+      "local_regeneration_equal": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "case": 54,
+      "local_regeneration_equal": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "case": 55,
+      "local_regeneration_equal": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "case": 56,
+      "local_regeneration_equal": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "case": 57,
+      "local_regeneration_equal": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "case": 58,
+      "local_regeneration_equal": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "case": 59,
+      "local_regeneration_equal": [
+        true,
+        true,
+        true
+      ]
+    }
+  ],
+  "cross_version_seed_replay_limitation": true,
+  "input_evidence": "Original hashed tensor bit patterns; family invariants and equality across offsets verified",
+  "observed_input_ptr_mod_256": [
+    0,
+    4,
+    8,
+    12,
+    16,
+    20,
+    28,
+    32,
+    48
+  ],
+  "decision": "NEED MORE EVIDENCE: synthetic tests only; real input and timing pending"
+}
