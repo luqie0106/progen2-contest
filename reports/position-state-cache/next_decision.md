@@ -1,21 +1,13 @@
 # 当前决策与下一步
 
-> 后续服务器证据：`session-83f1hg7s`的A/B完整四负载各4608/4608，micro已完成；A1在预热前停止，尚无端到端成绩。以下首次交付状态保留作历史记录，最新结论与修复见[服务器故障复核](server_session_review.md)。
+**MICROBENCH_GAIN_ONLY。保留独立分支，不合并、不默认启用。**
 
-**当前：NEED_MORE_EVIDENCE。保留独立原型，等待服务器完整生成验收；不合入集成分支、不默认启用。**
+第二轮`session-1p01qmt3@e34c174`已完成全流程：数值A/B各4608/4608，正式80次共92160/92160，源码身份与输出离线复核通过。详细证据见[第二轮DCU复核](benchmark_review.md)。
 
-## 已有依据
+- **Confirmed**：位置命中微基准host enqueue中位数约快40%；扩容更慢。原型与FP32计算边界保持原审查范围。
+- **Confirmed**：B1两组配对均更快、均值约−1.50%；B8约+0.32%，长生成约+0.60%，长上下文约−0.29%且两组方向不一致。
+- **Confirmed**：四负载均值之和只下降0.013%，不足以视为整体优化成功。此口径不是官方得分。
+- **Unknown**：更多独立会话后的稳定性、亚百分比变化原因及完整模型实际launch差额；本轮未采集整模型Profiler。
+- **Contradicted**：微基准更快就必然带来各负载端到端加速，或Token相同就足以判ACCEPT。
 
-- **Confirmed**：位置值、dtype/device/shape/stride在本地CPU20组测试完全相同；原始小模型16组forward的hidden/KV完全相同；源码变换只涉及两行整数构造。
-- **Confirmed**：候选沿用原generate与token选择、RoPE offset、mask、KV、SDPA Math、MLP/GELU，不新增同步。
-- **Inferred**：缓存命中可能消除每forward一次arange launch；额外Python函数和view创建可能抵消部分收益。
-- **Unknown**：完整四负载候选Token一致率、实际DCU launch变化、微基准收益、正常完整生成收益及测量噪声。
-- **Contradicted**：CPU局部通过即可视为比赛验收，或历史arange Duration可直接推算端到端加速。
-
-## 服务器下一步
-
-按RUNBOOK拉取`feat/position-state-cache`。确认无其他正式DCU测试后，运行一次完整流程：实际源码/环境身份 → 位置数值 → A/B四负载完整生成 → 数值gate → 微基准 → 原Benchmark ABBA → 离线summary。Profiler可选，保持8 Token小窗口。
-
-若数值失败，立即停止并交回当轮manifest、日志和outputs.json；先定位最早Token与其有效Position，再在需要时做单独逐层诊断，不调容差或自动换计算路线。若微基准也无收益，或端到端差异长期被噪声覆盖，放弃该候选即可，无需扩展成通用状态管理框架。
-
-本轮没有因原型容易实现就推断它一定值得集成，也没有混入Static KV、Sampler选择融合、Flash Attention或其他新特性。
+不建议为此继续扩展通用位置/缓存框架。若要追查B1的定向收益，可在新独立会话复测B1并保留长生成作为回退检查；不自动运行，不混入其他特性，不归因于未经证实的环境或kernel因素。当前以完整四负载为目标时，暂缓集成。

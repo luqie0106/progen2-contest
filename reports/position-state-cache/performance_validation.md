@@ -1,26 +1,25 @@
 # 性能验证与证据边界
 
-> 后续服务器证据：`session-83f1hg7s`的A/B完整四负载各4608/4608，micro已完成；A1在预热前停止，尚无端到端成绩。以下首次交付状态保留作历史记录，最新结论与修复见[服务器故障复核](server_session_review.md)。
-
 ## 本轮结果
 
-**NEED_MORE_EVIDENCE**。微基准、实际Host/Device开销变化及完整四负载Benchmark均未执行；本地没有DCU，完整生成数值门禁尚未满足。因此不标记MICROBENCH_GAIN_ONLY、NO_PERFORMANCE_GAIN或ACCEPT。
+**MICROBENCH_GAIN_ONLY，暂不合并。** 第二轮`session-1p01qmt3@e34c174`真实DCU微基准与80次完整ABBA全部完成，原始输出/计时已离线复核；原session未回写。详见[第二轮DCU复核](benchmark_review.md)、[逐次测量CSV](review-session-1p01qmt3/measurements.csv)及[audit.json](review-session-1p01qmt3/audit.json)。
 
-| 指标 | 本轮证据 |
+| 指标 | 实际证据与边界 |
 |---|---|
-| 命中避免arange构造 | Confirmed：源码与CPU命中期间arange抛错测试 |
-| DCU Kernel Launch实际减少 | Unknown：当前候选未采集 |
-| CPU时间 / GPU时间 / Copy / 同步变化 | Unknown：未测量 |
-| 单操作加速 | Unknown：微基准未执行 |
-| 四负载逐次时间、均值及变化 | Unknown：Benchmark未执行 |
-| 收益超过噪声、两轮方向一致 | Unknown：没有本轮硬件数据 |
-| 扩容实测成本 | Unknown：只验证正确性，没有计时 |
+| Position正确性 | GPU位置检查通过；数值A/B各4608/4608；正式80次共92160/92160 |
+| 命中微基准 | host enqueue中位约29.3–29.8µs降至17.5–17.8µs，约快40% |
+| 扩容成本 | 约35.2–35.7µs，高于原arange；生产context limit1024已预分配8KiB |
+| launch API | 单操作Profiler原/hit/growth为1/0/1；hit为not_observed，不把API计数当设备kernel类别数 |
+| B1/P32/G256 | 完整生成均值约−1.50%，两对均更快 |
+| B8/P32/G256 | 约+0.32%，两对方向不一致 |
+| B4/P32/G512 | 约+0.60%，两对均更慢 |
+| B4/P512/G64 | 约−0.29%，两对方向不一致 |
+| 四负载均值和 | 25.358885→25.355587s，仅−0.013%，不是官方比赛得分 |
+| 更多会话稳定性 / 原因归属 | Unknown，只有两个进程配对，无新整模型Profiler，不能确定亚百分比变化根因 |
 
-**Confirmed（历史，不是本次A/B）：** 审查报告固定`4327624`中offline_audit.json复核的集成N1运行于`11e27f8`、Torch2.4.1/HIP6.1.25065/device BW；B1/B8 G8分别有8条arange launch，累计设备Duration 17.76/17.44µs。原始包为`reports/fp32-current-evidence/artifacts/batch.8ByxOJ.tar.gz`，哈希`ead39ce86e9b8acbf73b5c4dcc14a33160484e6ad91d8e443084e07af0eb0f75`。这说明原路径确实发过kernel，不能预测本候选端到端收益。
+**Confirmed：** 局部微基准收益成立，完整负载改善不统一。**Contradicted：** 少一个位置launch必然改善所有负载。原型不应据此默认启用。
 
-历史含prefill的8步采集约把生成+同步耗时放大至2倍；arange设备Duration、主机API墙钟和设备idle不能相加为收益。**Contradicted：** 依据少几个kernel即可声称完整推理优化成功。
-
-## 已准备的测量流程（未运行）
+## 本轮实际测量流程
 
 ### Position微基准
 

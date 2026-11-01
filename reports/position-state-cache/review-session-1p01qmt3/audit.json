@@ -1,0 +1,4042 @@
+{
+  "status": "offline_checks_passed",
+  "decision": "MICROBENCH_GAIN_ONLY",
+  "source_commit": "e34c174eb9429f9756983f357f47f69ca677f71e",
+  "source_files_checked": 127,
+  "session": "/Users/hualaiwu/Documents/progen2_contest/data/position-state-cache 2/session-1p01qmt3",
+  "environment": {
+    "torch": "2.4.1",
+    "hip": "6.1.25065",
+    "device": "BW"
+  },
+  "numerical_positions_per_side": [
+    4608,
+    4608
+  ],
+  "benchmark_measurements": 80,
+  "benchmark_same": 92160,
+  "benchmark_total": 92160,
+  "loads": [
+    {
+      "load": "load1_b1_l32_g256",
+      "A_mean_s": 5.968324391916394,
+      "B_mean_s": 5.878998899110593,
+      "time_change_pct": -1.4966594799502686,
+      "process_pair_change_pct": [
+        -1.8243937875302985,
+        -1.1663541848370707
+      ],
+      "stage_means_s": {
+        "A1": 5.991642878437415,
+        "B1": 5.8823317179922014,
+        "B2": 5.875666080228984,
+        "A2": 5.945005905395374
+      },
+      "A_stdev_s": 0.024989316733545035,
+      "B_stdev_s": 0.006806685688330127,
+      "A_process_drift_pct": -0.7783670353564864,
+      "B_process_drift_pct": -0.11331625081307806
+    },
+    {
+      "load": "load2_b8_l32_g256",
+      "A_mean_s": 5.941811541328207,
+      "B_mean_s": 5.9610715648159385,
+      "time_change_pct": 0.32414396440831883,
+      "process_pair_change_pct": [
+        0.6510171066298254,
+        -0.001429380573336747
+      ],
+      "stage_means_s": {
+        "A1": 5.9299743249546735,
+        "B1": 5.9685794722288845,
+        "B2": 5.953563657402992,
+        "A2": 5.95364875770174
+      },
+      "A_stdev_s": 0.013344904269573524,
+      "B_stdev_s": 0.01213425695546026,
+      "A_process_drift_pct": 0.39923330945024205,
+      "B_process_drift_pct": -0.25158104865251607
+    },
+    {
+      "load": "load3_b4_l32_g512",
+      "A_mean_s": 11.92193182350602,
+      "B_mean_s": 11.993159006419592,
+      "time_change_pct": 0.597446655190037,
+      "process_pair_change_pct": [
+        0.6134110506088586,
+        0.581389269948307
+      ],
+      "stage_means_s": {
+        "A1": 11.95655258181505,
+        "B1": 12.029895396623761,
+        "B2": 11.956422616215423,
+        "A2": 11.887311065196991
+      },
+      "A_stdev_s": 0.04764348781558249,
+      "B_stdev_s": 0.06939916193194157,
+      "A_process_drift_pct": -0.5791093724069718,
+      "B_process_drift_pct": -0.6107516149222558
+    },
+    {
+      "load": "load4_b4_l512_g64",
+      "A_mean_s": 1.5268176759127527,
+      "B_mean_s": 1.5223575514974073,
+      "time_change_pct": -0.2921189927067802,
+      "process_pair_change_pct": [
+        0.03904660052125308,
+        -0.6210619868217138
+      ],
+      "stage_means_s": {
+        "A1": 1.5216768495738506,
+        "B1": 1.522271012654528,
+        "B2": 1.5224440903402865,
+        "A2": 1.5319585022516549
+      },
+      "A_stdev_s": 0.005658758904716165,
+      "B_stdev_s": 0.010298010844268271,
+      "A_process_drift_pct": 0.6756791154891806,
+      "B_process_drift_pct": 0.011369702524688385
+    }
+  ],
+  "overall": {
+    "A_sum_load_means_s": 25.358885432663374,
+    "B_sum_load_means_s": 25.355587021843533,
+    "time_change_pct": -0.013006923465153086
+  },
+  "micro": [
+    {
+      "mode": "arange",
+      "offset": 0,
+      "length": 32,
+      "repeat": 50,
+      "wall_samples": [
+        {
+          "enqueue_us": 76.52,
+          "completed_us": 124.3
+        },
+        {
+          "enqueue_us": 35.03,
+          "completed_us": 75.57
+        },
+        {
+          "enqueue_us": 31.33,
+          "completed_us": 70.15
+        },
+        {
+          "enqueue_us": 31.581,
+          "completed_us": 69.761
+        },
+        {
+          "enqueue_us": 29.26,
+          "completed_us": 66.95
+        },
+        {
+          "enqueue_us": 29.95,
+          "completed_us": 66.361
+        },
+        {
+          "enqueue_us": 30.01,
+          "completed_us": 66.91
+        },
+        {
+          "enqueue_us": 30.21,
+          "completed_us": 66.31
+        },
+        {
+          "enqueue_us": 31.19,
+          "completed_us": 69.03
+        },
+        {
+          "enqueue_us": 29.04,
+          "completed_us": 66.19
+        },
+        {
+          "enqueue_us": 29.95,
+          "completed_us": 69.121
+        },
+        {
+          "enqueue_us": 29.44,
+          "completed_us": 67.17
+        },
+        {
+          "enqueue_us": 29.93,
+          "completed_us": 66.37
+        },
+        {
+          "enqueue_us": 29.36,
+          "completed_us": 67.34
+        },
+        {
+          "enqueue_us": 29.18,
+          "completed_us": 68.99
+        },
+        {
+          "enqueue_us": 29.481,
+          "completed_us": 67.361
+        },
+        {
+          "enqueue_us": 29.77,
+          "completed_us": 66.8
+        },
+        {
+          "enqueue_us": 29.25,
+          "completed_us": 65.31
+        },
+        {
+          "enqueue_us": 29.22,
+          "completed_us": 64.5
+        },
+        {
+          "enqueue_us": 29.8,
+          "completed_us": 65.38
+        },
+        {
+          "enqueue_us": 29.32,
+          "completed_us": 65.1
+        },
+        {
+          "enqueue_us": 30.09,
+          "completed_us": 65.96
+        },
+        {
+          "enqueue_us": 29.21,
+          "completed_us": 65.431
+        },
+        {
+          "enqueue_us": 28.98,
+          "completed_us": 65.0
+        },
+        {
+          "enqueue_us": 29.66,
+          "completed_us": 66.12
+        },
+        {
+          "enqueue_us": 28.72,
+          "completed_us": 64.49
+        },
+        {
+          "enqueue_us": 29.5,
+          "completed_us": 65.48
+        },
+        {
+          "enqueue_us": 29.601,
+          "completed_us": 65.551
+        },
+        {
+          "enqueue_us": 28.96,
+          "completed_us": 67.89
+        },
+        {
+          "enqueue_us": 29.45,
+          "completed_us": 66.27
+        },
+        {
+          "enqueue_us": 29.04,
+          "completed_us": 64.93
+        },
+        {
+          "enqueue_us": 28.94,
+          "completed_us": 64.38
+        },
+        {
+          "enqueue_us": 28.901,
+          "completed_us": 66.111
+        },
+        {
+          "enqueue_us": 29.39,
+          "completed_us": 65.23
+        },
+        {
+          "enqueue_us": 29.05,
+          "completed_us": 65.13
+        },
+        {
+          "enqueue_us": 28.89,
+          "completed_us": 70.27
+        },
+        {
+          "enqueue_us": 29.32,
+          "completed_us": 65.28
+        },
+        {
+          "enqueue_us": 29.351,
+          "completed_us": 64.771
+        },
+        {
+          "enqueue_us": 28.86,
+          "completed_us": 64.51
+        },
+        {
+          "enqueue_us": 29.19,
+          "completed_us": 64.95
+        },
+        {
+          "enqueue_us": 29.0,
+          "completed_us": 65.37
+        },
+        {
+          "enqueue_us": 29.2,
+          "completed_us": 64.71
+        },
+        {
+          "enqueue_us": 29.411,
+          "completed_us": 65.541
+        },
+        {
+          "enqueue_us": 29.13,
+          "completed_us": 64.94
+        },
+        {
+          "enqueue_us": 29.36,
+          "completed_us": 65.721
+        },
+        {
+          "enqueue_us": 29.03,
+          "completed_us": 66.37
+        },
+        {
+          "enqueue_us": 29.25,
+          "completed_us": 65.34
+        },
+        {
+          "enqueue_us": 28.91,
+          "completed_us": 65.06
+        },
+        {
+          "enqueue_us": 29.44,
+          "completed_us": 64.67
+        },
+        {
+          "enqueue_us": 29.01,
+          "completed_us": 72.981
+        }
+      ],
+      "cpu_process_us": [
+        83.23,
+        37.32,
+        33.5,
+        33.78,
+        31.25,
+        32.13,
+        32.27,
+        32.349,
+        33.57,
+        31.22,
+        32.07,
+        31.71,
+        32.14,
+        31.47,
+        31.309,
+        31.86,
+        31.86,
+        31.4,
+        31.31,
+        31.96,
+        31.25,
+        32.28,
+        31.69,
+        31.23,
+        31.72,
+        30.76,
+        31.619,
+        31.84,
+        31.18,
+        31.78,
+        31.21,
+        31.03,
+        31.15,
+        31.52,
+        31.36,
+        30.98,
+        31.54,
+        31.4,
+        30.919,
+        31.42,
+        31.22,
+        31.25,
+        31.59,
+        31.32,
+        31.44,
+        31.21,
+        31.61,
+        31.12,
+        31.53,
+        31.01
+      ],
+      "cuda_event_span_us": [
+        119.83799934387207,
+        74.5600014925003,
+        60.32000109553337,
+        59.51999872922897,
+        56.96000158786774,
+        56.48000165820122,
+        56.96000158786774,
+        56.63999915122986,
+        59.20000001788139,
+        56.48000165820122,
+        59.36000123620033,
+        57.5999990105629,
+        56.8000003695488,
+        57.11999908089638,
+        55.1999993622303,
+        58.400001376867294,
+        57.28000029921532,
+        55.84000051021576,
+        55.36000058054924,
+        56.0000017285347,
+        55.67999929189682,
+        56.48000165820122,
+        56.63999915122986,
+        55.52000179886818,
+        56.63999915122986,
+        55.1999993622303,
+        56.0000017285347,
+        56.32000043988228,
+        55.52000179886818,
+        57.28000029921532,
+        55.36000058054924,
+        55.1999993622303,
+        56.48000165820122,
+        55.67999929189682,
+        55.51899969577789,
+        54.71999943256378,
+        55.84000051021576,
+        55.36000058054924,
+        54.88000065088272,
+        55.52000179886818,
+        56.0000017285347,
+        55.1999993622303,
+        56.32000043988228,
+        55.52000179886818,
+        56.48000165820122,
+        56.8000003695488,
+        56.0000017285347,
+        55.67999929189682,
+        55.1999993622303,
+        55.52000179886818
+      ],
+      "median_enqueue_us": 29.3355,
+      "median_completed_us": 65.84049999999999,
+      "median_cpu_process_us": 31.494999999999997,
+      "median_device_event_span_us": 56.16000108420849,
+      "live_allocation_delta_bytes": 512,
+      "retained_table_bytes": 32,
+      "kernel_launch_api_count": 1,
+      "kernel_launch_api_counts": {
+        "hipLaunchKernel": 1
+      },
+      "graph_launch_api_count": 0,
+      "graph_launch_api_counts": {},
+      "launch_api_status": "observed",
+      "launch_api_count_basis": "Observed CPU runtime API calls from key_averages; not device kernel activities or successful launches. Unlisted APIs are not counted; no calls observed does not prove zero launches."
+    },
+    {
+      "mode": "hit",
+      "offset": 0,
+      "length": 32,
+      "repeat": 50,
+      "wall_samples": [
+        {
+          "enqueue_us": 22.26,
+          "completed_us": 61.58
+        },
+        {
+          "enqueue_us": 19.93,
+          "completed_us": 54.71
+        },
+        {
+          "enqueue_us": 18.571,
+          "completed_us": 53.801
+        },
+        {
+          "enqueue_us": 17.97,
+          "completed_us": 51.34
+        },
+        {
+          "enqueue_us": 18.03,
+          "completed_us": 51.73
+        },
+        {
+          "enqueue_us": 17.73,
+          "completed_us": 51.89
+        },
+        {
+          "enqueue_us": 18.12,
+          "completed_us": 51.76
+        },
+        {
+          "enqueue_us": 18.03,
+          "completed_us": 51.761
+        },
+        {
+          "enqueue_us": 17.6,
+          "completed_us": 51.34
+        },
+        {
+          "enqueue_us": 18.36,
+          "completed_us": 54.71
+        },
+        {
+          "enqueue_us": 17.41,
+          "completed_us": 51.82
+        },
+        {
+          "enqueue_us": 17.97,
+          "completed_us": 51.32
+        },
+        {
+          "enqueue_us": 17.73,
+          "completed_us": 51.53
+        },
+        {
+          "enqueue_us": 17.67,
+          "completed_us": 50.9
+        },
+        {
+          "enqueue_us": 17.12,
+          "completed_us": 50.24
+        },
+        {
+          "enqueue_us": 16.94,
+          "completed_us": 50.171
+        },
+        {
+          "enqueue_us": 17.6,
+          "completed_us": 51.4
+        },
+        {
+          "enqueue_us": 17.98,
+          "completed_us": 52.07
+        },
+        {
+          "enqueue_us": 17.83,
+          "completed_us": 51.91
+        },
+        {
+          "enqueue_us": 17.35,
+          "completed_us": 50.48
+        },
+        {
+          "enqueue_us": 17.59,
+          "completed_us": 51.37
+        },
+        {
+          "enqueue_us": 17.25,
+          "completed_us": 50.04
+        },
+        {
+          "enqueue_us": 17.5,
+          "completed_us": 50.87
+        },
+        {
+          "enqueue_us": 17.29,
+          "completed_us": 50.381
+        },
+        {
+          "enqueue_us": 17.41,
+          "completed_us": 63.85
+        },
+        {
+          "enqueue_us": 18.24,
+          "completed_us": 51.89
+        },
+        {
+          "enqueue_us": 17.72,
+          "completed_us": 50.81
+        },
+        {
+          "enqueue_us": 17.73,
+          "completed_us": 51.37
+        },
+        {
+          "enqueue_us": 17.03,
+          "completed_us": 50.12
+        },
+        {
+          "enqueue_us": 17.51,
+          "completed_us": 50.73
+        },
+        {
+          "enqueue_us": 17.94,
+          "completed_us": 50.77
+        },
+        {
+          "enqueue_us": 17.301,
+          "completed_us": 50.341
+        },
+        {
+          "enqueue_us": 18.34,
+          "completed_us": 53.0
+        },
+        {
+          "enqueue_us": 18.15,
+          "completed_us": 51.29
+        },
+        {
+          "enqueue_us": 17.97,
+          "completed_us": 51.17
+        },
+        {
+          "enqueue_us": 17.53,
+          "completed_us": 50.7
+        },
+        {
+          "enqueue_us": 17.51,
+          "completed_us": 50.66
+        },
+        {
+          "enqueue_us": 17.75,
+          "completed_us": 51.06
+        },
+        {
+          "enqueue_us": 17.88,
+          "completed_us": 51.35
+        },
+        {
+          "enqueue_us": 17.79,
+          "completed_us": 50.761
+        },
+        {
+          "enqueue_us": 17.76,
+          "completed_us": 51.36
+        },
+        {
+          "enqueue_us": 17.21,
+          "completed_us": 50.79
+        },
+        {
+          "enqueue_us": 17.49,
+          "completed_us": 51.09
+        },
+        {
+          "enqueue_us": 17.55,
+          "completed_us": 50.81
+        },
+        {
+          "enqueue_us": 17.55,
+          "completed_us": 50.73
+        },
+        {
+          "enqueue_us": 17.74,
+          "completed_us": 50.96
+        },
+        {
+          "enqueue_us": 17.68,
+          "completed_us": 51.44
+        },
+        {
+          "enqueue_us": 27.16,
+          "completed_us": 62.171
+        },
+        {
+          "enqueue_us": 17.54,
+          "completed_us": 50.71
+        },
+        {
+          "enqueue_us": 17.64,
+          "completed_us": 51.18
+        }
+      ],
+      "cpu_process_us": [
+        25.99,
+        21.97,
+        20.489,
+        20.02,
+        19.99,
+        19.89,
+        20.06,
+        19.91,
+        19.51,
+        20.15,
+        19.18,
+        19.92,
+        19.6,
+        19.41,
+        19.01,
+        18.839,
+        19.49,
+        20.01,
+        19.73,
+        19.33,
+        19.48,
+        19.18,
+        19.37,
+        19.16,
+        19.18,
+        20.33,
+        19.66,
+        19.71,
+        19.119,
+        19.53,
+        19.74,
+        19.18,
+        20.43,
+        20.19,
+        19.93,
+        19.53,
+        19.34,
+        19.7,
+        19.83,
+        19.62,
+        19.69,
+        19.11,
+        19.4,
+        19.52,
+        19.34,
+        19.5,
+        19.65,
+        32.02,
+        19.48,
+        19.529
+      ],
+      "cuda_event_span_us": [
+        54.55999821424484,
+        45.43999955058098,
+        44.64000090956688,
+        41.919998824596405,
+        42.399998754262924,
+        42.55999997258186,
+        42.24000126123428,
+        42.55999997258186,
+        41.919998824596405,
+        45.1200008392334,
+        42.399998754262924,
+        42.24000126123428,
+        42.24000126123428,
+        41.11900180578232,
+        40.95999896526337,
+        41.120000183582306,
+        42.080000042915344,
+        43.03999990224838,
+        42.55999997258186,
+        41.120000183582306,
+        42.24000126123428,
+        40.95999896526337,
+        41.600000113248825,
+        41.120000183582306,
+        54.55999821424484,
+        42.87999868392944,
+        41.600000113248825,
+        42.399998754262924,
+        40.95999896526337,
+        41.600000113248825,
+        41.600000113248825,
+        40.95999896526337,
+        43.99999976158142,
+        42.080000042915344,
+        41.919998824596405,
+        41.760001331567764,
+        41.439998894929886,
+        42.080000042915344,
+        42.24000126123428,
+        41.439998894929886,
+        42.080000042915344,
+        41.600000113248825,
+        41.919998824596405,
+        41.760001331567764,
+        41.280001401901245,
+        41.439998894929886,
+        41.919998824596405,
+        52.799999713897705,
+        41.439998894929886,
+        41.919998824596405
+      ],
+      "median_enqueue_us": 17.725,
+      "median_completed_us": 51.305,
+      "median_cpu_process_us": 19.61,
+      "median_device_event_span_us": 41.919998824596405,
+      "live_allocation_delta_bytes": 0,
+      "retained_table_bytes": 8192,
+      "kernel_launch_api_count": 0,
+      "kernel_launch_api_counts": {},
+      "graph_launch_api_count": 0,
+      "graph_launch_api_counts": {},
+      "launch_api_status": "not_observed",
+      "launch_api_count_basis": "Observed CPU runtime API calls from key_averages; not device kernel activities or successful launches. Unlisted APIs are not counted; no calls observed does not prove zero launches."
+    },
+    {
+      "mode": "growth",
+      "offset": 0,
+      "length": 32,
+      "repeat": 50,
+      "wall_samples": [
+        {
+          "enqueue_us": 40.32,
+          "completed_us": 81.74
+        },
+        {
+          "enqueue_us": 37.54,
+          "completed_us": 75.64
+        },
+        {
+          "enqueue_us": 37.21,
+          "completed_us": 76.85
+        },
+        {
+          "enqueue_us": 35.68,
+          "completed_us": 73.17
+        },
+        {
+          "enqueue_us": 35.34,
+          "completed_us": 73.01
+        },
+        {
+          "enqueue_us": 36.051,
+          "completed_us": 73.191
+        },
+        {
+          "enqueue_us": 35.45,
+          "completed_us": 72.91
+        },
+        {
+          "enqueue_us": 35.43,
+          "completed_us": 72.311
+        },
+        {
+          "enqueue_us": 35.31,
+          "completed_us": 72.43
+        },
+        {
+          "enqueue_us": 37.16,
+          "completed_us": 74.58
+        },
+        {
+          "enqueue_us": 35.89,
+          "completed_us": 73.21
+        },
+        {
+          "enqueue_us": 35.55,
+          "completed_us": 72.73
+        },
+        {
+          "enqueue_us": 35.281,
+          "completed_us": 73.031
+        },
+        {
+          "enqueue_us": 34.18,
+          "completed_us": 70.67
+        },
+        {
+          "enqueue_us": 34.92,
+          "completed_us": 71.671
+        },
+        {
+          "enqueue_us": 43.94,
+          "completed_us": 82.33
+        },
+        {
+          "enqueue_us": 35.37,
+          "completed_us": 73.09
+        },
+        {
+          "enqueue_us": 35.26,
+          "completed_us": 72.44
+        },
+        {
+          "enqueue_us": 35.21,
+          "completed_us": 72.54
+        },
+        {
+          "enqueue_us": 35.741,
+          "completed_us": 72.841
+        },
+        {
+          "enqueue_us": 34.98,
+          "completed_us": 71.93
+        },
+        {
+          "enqueue_us": 35.45,
+          "completed_us": 72.571
+        },
+        {
+          "enqueue_us": 35.91,
+          "completed_us": 73.6
+        },
+        {
+          "enqueue_us": 35.55,
+          "completed_us": 72.22
+        },
+        {
+          "enqueue_us": 34.7,
+          "completed_us": 72.18
+        },
+        {
+          "enqueue_us": 34.53,
+          "completed_us": 71.92
+        },
+        {
+          "enqueue_us": 34.73,
+          "completed_us": 71.37
+        },
+        {
+          "enqueue_us": 35.15,
+          "completed_us": 71.85
+        },
+        {
+          "enqueue_us": 34.811,
+          "completed_us": 79.091
+        },
+        {
+          "enqueue_us": 36.44,
+          "completed_us": 74.47
+        },
+        {
+          "enqueue_us": 34.87,
+          "completed_us": 71.89
+        },
+        {
+          "enqueue_us": 35.31,
+          "completed_us": 72.1
+        },
+        {
+          "enqueue_us": 34.93,
+          "completed_us": 71.63
+        },
+        {
+          "enqueue_us": 34.84,
+          "completed_us": 71.27
+        },
+        {
+          "enqueue_us": 35.06,
+          "completed_us": 72.74
+        },
+        {
+          "enqueue_us": 46.76,
+          "completed_us": 84.871
+        },
+        {
+          "enqueue_us": 36.12,
+          "completed_us": 73.08
+        },
+        {
+          "enqueue_us": 35.06,
+          "completed_us": 71.97
+        },
+        {
+          "enqueue_us": 34.48,
+          "completed_us": 71.16
+        },
+        {
+          "enqueue_us": 35.02,
+          "completed_us": 71.99
+        },
+        {
+          "enqueue_us": 34.87,
+          "completed_us": 72.56
+        },
+        {
+          "enqueue_us": 35.76,
+          "completed_us": 73.05
+        },
+        {
+          "enqueue_us": 36.171,
+          "completed_us": 73.421
+        },
+        {
+          "enqueue_us": 34.71,
+          "completed_us": 71.36
+        },
+        {
+          "enqueue_us": 34.49,
+          "completed_us": 72.06
+        },
+        {
+          "enqueue_us": 35.45,
+          "completed_us": 72.14
+        },
+        {
+          "enqueue_us": 35.01,
+          "completed_us": 72.35
+        },
+        {
+          "enqueue_us": 35.57,
+          "completed_us": 73.22
+        },
+        {
+          "enqueue_us": 35.82,
+          "completed_us": 82.33
+        },
+        {
+          "enqueue_us": 35.591,
+          "completed_us": 72.601
+        }
+      ],
+      "cpu_process_us": [
+        43.52,
+        39.919,
+        37.82,
+        37.91,
+        37.6,
+        38.41,
+        37.79,
+        37.68,
+        37.45,
+        39.33,
+        38.04,
+        37.78,
+        37.459,
+        36.37,
+        37.07,
+        55.66,
+        37.63,
+        37.34,
+        37.37,
+        38.029,
+        37.15,
+        37.59,
+        38.05,
+        37.71,
+        36.69,
+        36.75,
+        36.89,
+        37.29,
+        36.77,
+        38.76,
+        37.08,
+        37.51,
+        36.98,
+        37.04,
+        37.23,
+        47.67,
+        38.32,
+        37.29,
+        36.48,
+        37.11,
+        37.13,
+        37.89,
+        38.25,
+        36.97,
+        36.569,
+        37.72,
+        37.35,
+        38.02,
+        38.12,
+        38.04
+      ],
+      "cuda_event_span_us": [
+        73.60000163316727,
+        66.56000018119812,
+        75.68000257015228,
+        63.840001821517944,
+        63.519999384880066,
+        63.840001821517944,
+        63.519999384880066,
+        62.880001962184906,
+        63.35999816656113,
+        65.2799978852272,
+        63.840001821517944,
+        63.519999384880066,
+        63.680000603199005,
+        61.43999844789505,
+        62.24000081419945,
+        73.11999797821045,
+        63.680000603199005,
+        63.040003180503845,
+        63.19999694824219,
+        63.519999384880066,
+        62.72000074386597,
+        63.19999694824219,
+        64.31999802589417,
+        63.03899735212326,
+        62.72000074386597,
+        62.55999952554703,
+        62.07999959588051,
+        62.39999830722809,
+        62.07999959588051,
+        65.43999910354614,
+        62.39999830722809,
+        62.880001962184906,
+        62.24000081419945,
+        62.07999959588051,
+        63.040003180503845,
+        75.52000135183334,
+        63.519999384880066,
+        62.72000074386597,
+        61.43999844789505,
+        62.55999952554703,
+        63.1989985704422,
+        63.680000603199005,
+        64.31999802589417,
+        62.07999959588051,
+        62.39999830722809,
+        62.72000074386597,
+        63.040003180503845,
+        64.00000303983688,
+        72.95999675989151,
+        63.35999816656113
+      ],
+      "median_enqueue_us": 35.355000000000004,
+      "median_completed_us": 72.586,
+      "median_cpu_process_us": 37.595,
+      "median_device_event_span_us": 63.19999694824219,
+      "live_allocation_delta_bytes": 0,
+      "retained_table_bytes": 256,
+      "kernel_launch_api_count": 1,
+      "kernel_launch_api_counts": {
+        "hipLaunchKernel": 1
+      },
+      "graph_launch_api_count": 0,
+      "graph_launch_api_counts": {},
+      "launch_api_status": "observed",
+      "launch_api_count_basis": "Observed CPU runtime API calls from key_averages; not device kernel activities or successful launches. Unlisted APIs are not counted; no calls observed does not prove zero launches."
+    },
+    {
+      "mode": "arange",
+      "offset": 32,
+      "length": 1,
+      "repeat": 50,
+      "wall_samples": [
+        {
+          "enqueue_us": 33.91,
+          "completed_us": 74.42
+        },
+        {
+          "enqueue_us": 30.49,
+          "completed_us": 67.44
+        },
+        {
+          "enqueue_us": 30.71,
+          "completed_us": 67.88
+        },
+        {
+          "enqueue_us": 29.73,
+          "completed_us": 66.0
+        },
+        {
+          "enqueue_us": 38.63,
+          "completed_us": 77.19
+        },
+        {
+          "enqueue_us": 29.261,
+          "completed_us": 65.811
+        },
+        {
+          "enqueue_us": 29.56,
+          "completed_us": 65.91
+        },
+        {
+          "enqueue_us": 29.17,
+          "completed_us": 65.01
+        },
+        {
+          "enqueue_us": 29.2,
+          "completed_us": 65.4
+        },
+        {
+          "enqueue_us": 28.87,
+          "completed_us": 64.72
+        },
+        {
+          "enqueue_us": 29.37,
+          "completed_us": 65.69
+        },
+        {
+          "enqueue_us": 30.55,
+          "completed_us": 68.16
+        },
+        {
+          "enqueue_us": 29.15,
+          "completed_us": 64.981
+        },
+        {
+          "enqueue_us": 29.69,
+          "completed_us": 65.96
+        },
+        {
+          "enqueue_us": 29.9,
+          "completed_us": 66.5
+        },
+        {
+          "enqueue_us": 29.44,
+          "completed_us": 65.33
+        },
+        {
+          "enqueue_us": 29.24,
+          "completed_us": 65.49
+        },
+        {
+          "enqueue_us": 29.35,
+          "completed_us": 65.401
+        },
+        {
+          "enqueue_us": 30.65,
+          "completed_us": 68.06
+        },
+        {
+          "enqueue_us": 29.4,
+          "completed_us": 65.34
+        },
+        {
+          "enqueue_us": 29.33,
+          "completed_us": 65.23
+        },
+        {
+          "enqueue_us": 29.02,
+          "completed_us": 64.72
+        },
+        {
+          "enqueue_us": 28.99,
+          "completed_us": 64.861
+        },
+        {
+          "enqueue_us": 28.58,
+          "completed_us": 64.26
+        },
+        {
+          "enqueue_us": 29.22,
+          "completed_us": 65.4
+        },
+        {
+          "enqueue_us": 30.54,
+          "completed_us": 66.79
+        },
+        {
+          "enqueue_us": 29.24,
+          "completed_us": 64.9
+        },
+        {
+          "enqueue_us": 29.441,
+          "completed_us": 65.101
+        },
+        {
+          "enqueue_us": 28.8,
+          "completed_us": 64.51
+        },
+        {
+          "enqueue_us": 29.8,
+          "completed_us": 65.411
+        },
+        {
+          "enqueue_us": 29.63,
+          "completed_us": 65.45
+        },
+        {
+          "enqueue_us": 28.9,
+          "completed_us": 64.81
+        },
+        {
+          "enqueue_us": 31.05,
+          "completed_us": 68.57
+        },
+        {
+          "enqueue_us": 30.54,
+          "completed_us": 69.75
+        },
+        {
+          "enqueue_us": 28.981,
+          "completed_us": 64.941
+        },
+        {
+          "enqueue_us": 28.75,
+          "completed_us": 64.58
+        },
+        {
+          "enqueue_us": 28.95,
+          "completed_us": 65.05
+        },
+        {
+          "enqueue_us": 29.89,
+          "completed_us": 65.55
+        },
+        {
+          "enqueue_us": 29.12,
+          "completed_us": 65.24
+        },
+        {
+          "enqueue_us": 30.461,
+          "completed_us": 68.621
+        },
+        {
+          "enqueue_us": 29.23,
+          "completed_us": 65.96
+        },
+        {
+          "enqueue_us": 29.54,
+          "completed_us": 65.35
+        },
+        {
+          "enqueue_us": 34.45,
+          "completed_us": 71.09
+        },
+        {
+          "enqueue_us": 29.77,
+          "completed_us": 66.33
+        },
+        {
+          "enqueue_us": 29.22,
+          "completed_us": 64.76
+        },
+        {
+          "enqueue_us": 29.26,
+          "completed_us": 64.64
+        },
+        {
+          "enqueue_us": 29.36,
+          "completed_us": 65.721
+        },
+        {
+          "enqueue_us": 29.43,
+          "completed_us": 65.06
+        },
+        {
+          "enqueue_us": 29.25,
+          "completed_us": 64.91
+        },
+        {
+          "enqueue_us": 29.01,
+          "completed_us": 65.24
+        }
+      ],
+      "cpu_process_us": [
+        37.14,
+        32.9,
+        33.16,
+        32.0,
+        48.49,
+        31.6,
+        31.849,
+        31.27,
+        31.28,
+        31.21,
+        31.58,
+        32.98,
+        31.34,
+        31.879,
+        32.03,
+        31.68,
+        31.59,
+        31.54,
+        32.8,
+        31.64,
+        31.53,
+        31.16,
+        31.06,
+        30.66,
+        31.39,
+        32.739,
+        31.43,
+        31.65,
+        31.0,
+        32.02,
+        31.95,
+        31.08,
+        33.139,
+        33.41,
+        31.92,
+        30.93,
+        31.22,
+        31.98,
+        31.19,
+        32.599,
+        31.55,
+        31.64,
+        36.69,
+        32.12,
+        31.24,
+        31.55,
+        31.48,
+        31.49,
+        31.42,
+        31.29
+      ],
+      "cuda_event_span_us": [
+        66.0799965262413,
+        58.079998940229416,
+        58.559998869895935,
+        56.8000003695488,
+        67.6800012588501,
+        56.63999915122986,
+        56.637998670339584,
+        55.67999929189682,
+        56.0000017285347,
+        55.52000179886818,
+        56.0000017285347,
+        59.36000123620033,
+        55.67999929189682,
+        56.63999915122986,
+        57.28000029921532,
+        56.15999922156334,
+        56.15999922156334,
+        55.84000051021576,
+        58.88000130653381,
+        56.48000165820122,
+        56.15999922156334,
+        55.67999929189682,
+        55.67999929189682,
+        54.88000065088272,
+        56.15999922156334,
+        57.760000228881836,
+        55.67999929189682,
+        55.84000051021576,
+        55.36000058054924,
+        56.15999922156334,
+        56.48000165820122,
+        55.67999929189682,
+        59.039998799562454,
+        61.28000095486641,
+        56.48000165820122,
+        55.52000179886818,
+        56.0000017285347,
+        56.31899833679199,
+        56.0000017285347,
+        59.36000123620033,
+        56.63999915122986,
+        56.15999922156334,
+        61.59999966621399,
+        57.11999908089638,
+        55.52000179886818,
+        55.67999929189682,
+        56.48000165820122,
+        55.67999929189682,
+        56.0000017285347,
+        55.84000051021576
+      ],
+      "median_enqueue_us": 29.365000000000002,
+      "median_completed_us": 65.4005,
+      "median_cpu_process_us": 31.595,
+      "median_device_event_span_us": 56.15999922156334,
+      "live_allocation_delta_bytes": 512,
+      "retained_table_bytes": 32,
+      "kernel_launch_api_count": 1,
+      "kernel_launch_api_counts": {
+        "hipLaunchKernel": 1
+      },
+      "graph_launch_api_count": 0,
+      "graph_launch_api_counts": {},
+      "launch_api_status": "observed",
+      "launch_api_count_basis": "Observed CPU runtime API calls from key_averages; not device kernel activities or successful launches. Unlisted APIs are not counted; no calls observed does not prove zero launches."
+    },
+    {
+      "mode": "hit",
+      "offset": 32,
+      "length": 1,
+      "repeat": 50,
+      "wall_samples": [
+        {
+          "enqueue_us": 21.85,
+          "completed_us": 60.25
+        },
+        {
+          "enqueue_us": 18.24,
+          "completed_us": 52.38
+        },
+        {
+          "enqueue_us": 18.06,
+          "completed_us": 51.88
+        },
+        {
+          "enqueue_us": 18.44,
+          "completed_us": 51.88
+        },
+        {
+          "enqueue_us": 17.25,
+          "completed_us": 50.65
+        },
+        {
+          "enqueue_us": 17.49,
+          "completed_us": 51.1
+        },
+        {
+          "enqueue_us": 17.38,
+          "completed_us": 51.021
+        },
+        {
+          "enqueue_us": 17.62,
+          "completed_us": 51.05
+        },
+        {
+          "enqueue_us": 17.36,
+          "completed_us": 50.85
+        },
+        {
+          "enqueue_us": 17.241,
+          "completed_us": 50.351
+        },
+        {
+          "enqueue_us": 17.74,
+          "completed_us": 64.28
+        },
+        {
+          "enqueue_us": 17.39,
+          "completed_us": 50.68
+        },
+        {
+          "enqueue_us": 17.76,
+          "completed_us": 50.84
+        },
+        {
+          "enqueue_us": 17.63,
+          "completed_us": 51.21
+        },
+        {
+          "enqueue_us": 17.82,
+          "completed_us": 50.801
+        },
+        {
+          "enqueue_us": 17.04,
+          "completed_us": 50.04
+        },
+        {
+          "enqueue_us": 17.63,
+          "completed_us": 51.68
+        },
+        {
+          "enqueue_us": 17.25,
+          "completed_us": 49.97
+        },
+        {
+          "enqueue_us": 18.43,
+          "completed_us": 52.21
+        },
+        {
+          "enqueue_us": 17.46,
+          "completed_us": 50.37
+        },
+        {
+          "enqueue_us": 17.33,
+          "completed_us": 50.43
+        },
+        {
+          "enqueue_us": 17.78,
+          "completed_us": 50.84
+        },
+        {
+          "enqueue_us": 17.1,
+          "completed_us": 50.051
+        },
+        {
+          "enqueue_us": 17.8,
+          "completed_us": 50.52
+        },
+        {
+          "enqueue_us": 17.08,
+          "completed_us": 50.68
+        },
+        {
+          "enqueue_us": 17.1,
+          "completed_us": 50.02
+        },
+        {
+          "enqueue_us": 17.88,
+          "completed_us": 51.08
+        },
+        {
+          "enqueue_us": 17.65,
+          "completed_us": 50.83
+        },
+        {
+          "enqueue_us": 17.08,
+          "completed_us": 49.83
+        },
+        {
+          "enqueue_us": 17.25,
+          "completed_us": 50.02
+        },
+        {
+          "enqueue_us": 17.62,
+          "completed_us": 50.52
+        },
+        {
+          "enqueue_us": 16.78,
+          "completed_us": 49.78
+        },
+        {
+          "enqueue_us": 18.2,
+          "completed_us": 51.33
+        },
+        {
+          "enqueue_us": 17.65,
+          "completed_us": 64.191
+        },
+        {
+          "enqueue_us": 17.76,
+          "completed_us": 51.47
+        },
+        {
+          "enqueue_us": 17.28,
+          "completed_us": 50.63
+        },
+        {
+          "enqueue_us": 17.16,
+          "completed_us": 50.68
+        },
+        {
+          "enqueue_us": 17.15,
+          "completed_us": 50.41
+        },
+        {
+          "enqueue_us": 17.68,
+          "completed_us": 51.74
+        },
+        {
+          "enqueue_us": 16.9,
+          "completed_us": 49.92
+        },
+        {
+          "enqueue_us": 17.41,
+          "completed_us": 50.85
+        },
+        {
+          "enqueue_us": 19.03,
+          "completed_us": 52.67
+        },
+        {
+          "enqueue_us": 18.21,
+          "completed_us": 51.5
+        },
+        {
+          "enqueue_us": 17.45,
+          "completed_us": 51.69
+        },
+        {
+          "enqueue_us": 17.48,
+          "completed_us": 50.74
+        },
+        {
+          "enqueue_us": 17.65,
+          "completed_us": 51.07
+        },
+        {
+          "enqueue_us": 17.3,
+          "completed_us": 50.291
+        },
+        {
+          "enqueue_us": 17.76,
+          "completed_us": 51.09
+        },
+        {
+          "enqueue_us": 17.35,
+          "completed_us": 50.14
+        },
+        {
+          "enqueue_us": 18.93,
+          "completed_us": 53.4
+        }
+      ],
+      "cpu_process_us": [
+        24.769,
+        20.18,
+        20.03,
+        20.39,
+        19.2,
+        19.419,
+        19.46,
+        19.6,
+        19.38,
+        19.06,
+        19.73,
+        19.51,
+        19.59,
+        19.69,
+        19.74,
+        18.93,
+        19.67,
+        19.11,
+        20.48,
+        19.43,
+        19.16,
+        19.71,
+        18.92,
+        19.58,
+        18.96,
+        18.94,
+        19.929,
+        19.49,
+        19.03,
+        19.1,
+        19.4,
+        18.64,
+        20.1,
+        19.59,
+        19.83,
+        19.15,
+        19.04,
+        19.1,
+        19.51,
+        18.91,
+        19.24,
+        21.19,
+        20.16,
+        19.26,
+        19.37,
+        19.65,
+        19.32,
+        19.819,
+        19.51,
+        21.15
+      ],
+      "cuda_event_span_us": [
+        52.480001002550125,
+        43.198999017477036,
+        42.87999868392944,
+        42.87999868392944,
+        41.120000183582306,
+        41.439998894929886,
+        41.760001331567764,
+        41.919998824596405,
+        41.760001331567764,
+        41.280001401901245,
+        55.03999814391136,
+        41.760001331567764,
+        41.439998894929886,
+        41.919998824596405,
+        41.439998894929886,
+        40.800001472234726,
+        42.080000042915344,
+        40.95999896526337,
+        43.039001524448395,
+        40.95999896526337,
+        40.95999896526337,
+        41.600000113248825,
+        40.800001472234726,
+        41.280001401901245,
+        41.439998894929886,
+        40.95999896526337,
+        41.919998824596405,
+        41.760001331567764,
+        40.800001472234726,
+        40.800001472234726,
+        41.280001401901245,
+        40.47999903559685,
+        41.919998824596405,
+        54.88000065088272,
+        42.399998754262924,
+        41.280001401901245,
+        41.280001401901245,
+        40.95999896526337,
+        42.55999997258186,
+        40.64000025391579,
+        41.439998894929886,
+        43.68000105023384,
+        42.24000126123428,
+        42.55999997258186,
+        41.600000113248825,
+        41.760001331567764,
+        40.95999896526337,
+        41.919998824596405,
+        41.120000183582306,
+        44.319998472929
+      ],
+      "median_enqueue_us": 17.555,
+      "median_completed_us": 50.84,
+      "median_cpu_process_us": 19.5,
+      "median_device_event_span_us": 41.600000113248825,
+      "live_allocation_delta_bytes": 0,
+      "retained_table_bytes": 8192,
+      "kernel_launch_api_count": 0,
+      "kernel_launch_api_counts": {},
+      "graph_launch_api_count": 0,
+      "graph_launch_api_counts": {},
+      "launch_api_status": "not_observed",
+      "launch_api_count_basis": "Observed CPU runtime API calls from key_averages; not device kernel activities or successful launches. Unlisted APIs are not counted; no calls observed does not prove zero launches."
+    },
+    {
+      "mode": "growth",
+      "offset": 32,
+      "length": 1,
+      "repeat": 50,
+      "wall_samples": [
+        {
+          "enqueue_us": 41.841,
+          "completed_us": 83.971
+        },
+        {
+          "enqueue_us": 37.37,
+          "completed_us": 75.83
+        },
+        {
+          "enqueue_us": 36.93,
+          "completed_us": 74.731
+        },
+        {
+          "enqueue_us": 36.37,
+          "completed_us": 73.99
+        },
+        {
+          "enqueue_us": 37.04,
+          "completed_us": 74.901
+        },
+        {
+          "enqueue_us": 36.74,
+          "completed_us": 74.03
+        },
+        {
+          "enqueue_us": 35.8,
+          "completed_us": 73.48
+        },
+        {
+          "enqueue_us": 35.13,
+          "completed_us": 72.8
+        },
+        {
+          "enqueue_us": 35.44,
+          "completed_us": 72.94
+        },
+        {
+          "enqueue_us": 35.44,
+          "completed_us": 72.12
+        },
+        {
+          "enqueue_us": 35.33,
+          "completed_us": 85.32
+        },
+        {
+          "enqueue_us": 37.08,
+          "completed_us": 74.501
+        },
+        {
+          "enqueue_us": 35.43,
+          "completed_us": 72.94
+        },
+        {
+          "enqueue_us": 34.97,
+          "completed_us": 71.78
+        },
+        {
+          "enqueue_us": 35.51,
+          "completed_us": 74.22
+        },
+        {
+          "enqueue_us": 36.26,
+          "completed_us": 73.32
+        },
+        {
+          "enqueue_us": 35.361,
+          "completed_us": 72.641
+        },
+        {
+          "enqueue_us": 36.82,
+          "completed_us": 74.7
+        },
+        {
+          "enqueue_us": 34.9,
+          "completed_us": 72.031
+        },
+        {
+          "enqueue_us": 35.8,
+          "completed_us": 72.55
+        },
+        {
+          "enqueue_us": 35.37,
+          "completed_us": 71.9
+        },
+        {
+          "enqueue_us": 35.16,
+          "completed_us": 71.9
+        },
+        {
+          "enqueue_us": 34.95,
+          "completed_us": 71.6
+        },
+        {
+          "enqueue_us": 35.501,
+          "completed_us": 72.421
+        },
+        {
+          "enqueue_us": 35.78,
+          "completed_us": 73.28
+        },
+        {
+          "enqueue_us": 35.07,
+          "completed_us": 72.491
+        },
+        {
+          "enqueue_us": 35.75,
+          "completed_us": 72.86
+        },
+        {
+          "enqueue_us": 34.88,
+          "completed_us": 71.88
+        },
+        {
+          "enqueue_us": 35.07,
+          "completed_us": 71.95
+        },
+        {
+          "enqueue_us": 35.05,
+          "completed_us": 71.99
+        },
+        {
+          "enqueue_us": 34.59,
+          "completed_us": 81.75
+        },
+        {
+          "enqueue_us": 35.73,
+          "completed_us": 73.06
+        },
+        {
+          "enqueue_us": 35.37,
+          "completed_us": 73.051
+        },
+        {
+          "enqueue_us": 35.86,
+          "completed_us": 73.28
+        },
+        {
+          "enqueue_us": 35.62,
+          "completed_us": 72.35
+        },
+        {
+          "enqueue_us": 35.94,
+          "completed_us": 72.9
+        },
+        {
+          "enqueue_us": 35.74,
+          "completed_us": 72.2
+        },
+        {
+          "enqueue_us": 37.131,
+          "completed_us": 75.501
+        },
+        {
+          "enqueue_us": 35.97,
+          "completed_us": 73.38
+        },
+        {
+          "enqueue_us": 36.21,
+          "completed_us": 72.981
+        },
+        {
+          "enqueue_us": 36.99,
+          "completed_us": 74.98
+        },
+        {
+          "enqueue_us": 35.2,
+          "completed_us": 71.78
+        },
+        {
+          "enqueue_us": 35.75,
+          "completed_us": 73.83
+        },
+        {
+          "enqueue_us": 35.65,
+          "completed_us": 74.93
+        },
+        {
+          "enqueue_us": 35.25,
+          "completed_us": 71.85
+        },
+        {
+          "enqueue_us": 35.15,
+          "completed_us": 72.65
+        },
+        {
+          "enqueue_us": 35.431,
+          "completed_us": 72.421
+        },
+        {
+          "enqueue_us": 34.99,
+          "completed_us": 72.29
+        },
+        {
+          "enqueue_us": 35.26,
+          "completed_us": 71.791
+        },
+        {
+          "enqueue_us": 35.19,
+          "completed_us": 72.2
+        }
+      ],
+      "cpu_process_us": [
+        45.33,
+        39.94,
+        39.2,
+        38.92,
+        39.289,
+        39.25,
+        38.53,
+        37.48,
+        37.76,
+        37.62,
+        37.66,
+        39.65,
+        37.75,
+        37.159,
+        37.78,
+        38.39,
+        37.81,
+        39.01,
+        37.14,
+        38.02,
+        37.7,
+        37.4,
+        37.12,
+        37.7,
+        38.07,
+        37.34,
+        37.93,
+        37.08,
+        37.33,
+        37.229,
+        36.81,
+        38.07,
+        37.68,
+        38.27,
+        37.81,
+        38.12,
+        38.01,
+        39.34,
+        38.209,
+        38.36,
+        39.49,
+        37.39,
+        38.0,
+        37.7,
+        37.41,
+        37.24,
+        37.55,
+        37.019,
+        37.44,
+        37.34
+      ],
+      "cuda_event_span_us": [
+        75.52000135183334,
+        66.23999774456024,
+        65.60000032186508,
+        64.80000168085098,
+        65.92000275850296,
+        64.80000168085098,
+        64.31999802589417,
+        63.35999816656113,
+        63.680000603199005,
+        62.55999952554703,
+        75.99999755620956,
+        65.43999910354614,
+        63.680000603199005,
+        62.24000081419945,
+        64.799003303051,
+        64.00000303983688,
+        63.519999384880066,
+        65.2799978852272,
+        62.55999952554703,
+        63.19999694824219,
+        62.55999952554703,
+        62.24000081419945,
+        62.24000081419945,
+        63.040003180503845,
+        63.840001821517944,
+        63.19999694824219,
+        63.35999816656113,
+        62.55999952554703,
+        62.39999830722809,
+        62.3989999294281,
+        72.31999933719635,
+        63.680000603199005,
+        63.680000603199005,
+        64.00000303983688,
+        62.880001962184906,
+        63.519999384880066,
+        62.880001962184906,
+        65.92000275850296,
+        64.00000303983688,
+        63.519999384880066,
+        65.76000154018402,
+        62.39999830722809,
+        64.31999802589417,
+        63.35999816656113,
+        62.55999952554703,
+        63.35999816656113,
+        62.880001962184906,
+        62.880001962184906,
+        62.24000081419945,
+        62.55999952554703
+      ],
+      "median_enqueue_us": 35.5055,
+      "median_completed_us": 72.92,
+      "median_cpu_process_us": 37.769999999999996,
+      "median_device_event_span_us": 63.519999384880066,
+      "live_allocation_delta_bytes": 0,
+      "retained_table_bytes": 264,
+      "kernel_launch_api_count": 1,
+      "kernel_launch_api_counts": {
+        "hipLaunchKernel": 1
+      },
+      "graph_launch_api_count": 0,
+      "graph_launch_api_counts": {},
+      "launch_api_status": "observed",
+      "launch_api_count_basis": "Observed CPU runtime API calls from key_averages; not device kernel activities or successful launches. Unlisted APIs are not counted; no calls observed does not prove zero launches."
+    },
+    {
+      "mode": "arange",
+      "offset": 0,
+      "length": 512,
+      "repeat": 50,
+      "wall_samples": [
+        {
+          "enqueue_us": 34.22,
+          "completed_us": 73.88
+        },
+        {
+          "enqueue_us": 30.8,
+          "completed_us": 66.91
+        },
+        {
+          "enqueue_us": 31.14,
+          "completed_us": 67.47
+        },
+        {
+          "enqueue_us": 29.32,
+          "completed_us": 65.2
+        },
+        {
+          "enqueue_us": 29.96,
+          "completed_us": 65.55
+        },
+        {
+          "enqueue_us": 29.85,
+          "completed_us": 66.121
+        },
+        {
+          "enqueue_us": 29.61,
+          "completed_us": 64.82
+        },
+        {
+          "enqueue_us": 29.45,
+          "completed_us": 65.08
+        },
+        {
+          "enqueue_us": 29.42,
+          "completed_us": 65.1
+        },
+        {
+          "enqueue_us": 33.11,
+          "completed_us": 72.97
+        },
+        {
+          "enqueue_us": 30.2,
+          "completed_us": 65.86
+        },
+        {
+          "enqueue_us": 29.48,
+          "completed_us": 64.68
+        },
+        {
+          "enqueue_us": 29.34,
+          "completed_us": 66.591
+        },
+        {
+          "enqueue_us": 28.45,
+          "completed_us": 64.41
+        },
+        {
+          "enqueue_us": 28.91,
+          "completed_us": 64.58
+        },
+        {
+          "enqueue_us": 29.76,
+          "completed_us": 65.95
+        },
+        {
+          "enqueue_us": 30.53,
+          "completed_us": 68.27
+        },
+        {
+          "enqueue_us": 30.001,
+          "completed_us": 65.971
+        },
+        {
+          "enqueue_us": 29.75,
+          "completed_us": 65.79
+        },
+        {
+          "enqueue_us": 29.69,
+          "completed_us": 64.92
+        },
+        {
+          "enqueue_us": 29.3,
+          "completed_us": 65.07
+        },
+        {
+          "enqueue_us": 29.53,
+          "completed_us": 65.61
+        },
+        {
+          "enqueue_us": 29.451,
+          "completed_us": 65.261
+        },
+        {
+          "enqueue_us": 30.04,
+          "completed_us": 66.31
+        },
+        {
+          "enqueue_us": 30.31,
+          "completed_us": 65.85
+        },
+        {
+          "enqueue_us": 29.98,
+          "completed_us": 65.61
+        },
+        {
+          "enqueue_us": 29.8,
+          "completed_us": 65.97
+        },
+        {
+          "enqueue_us": 29.52,
+          "completed_us": 65.18
+        },
+        {
+          "enqueue_us": 29.78,
+          "completed_us": 65.73
+        },
+        {
+          "enqueue_us": 29.43,
+          "completed_us": 73.821
+        },
+        {
+          "enqueue_us": 30.25,
+          "completed_us": 76.58
+        },
+        {
+          "enqueue_us": 31.14,
+          "completed_us": 67.01
+        },
+        {
+          "enqueue_us": 29.8,
+          "completed_us": 65.57
+        },
+        {
+          "enqueue_us": 30.22,
+          "completed_us": 65.75
+        },
+        {
+          "enqueue_us": 29.19,
+          "completed_us": 64.69
+        },
+        {
+          "enqueue_us": 30.34,
+          "completed_us": 65.66
+        },
+        {
+          "enqueue_us": 40.371,
+          "completed_us": 78.141
+        },
+        {
+          "enqueue_us": 30.14,
+          "completed_us": 65.22
+        },
+        {
+          "enqueue_us": 30.24,
+          "completed_us": 65.68
+        },
+        {
+          "enqueue_us": 29.55,
+          "completed_us": 64.58
+        },
+        {
+          "enqueue_us": 29.0,
+          "completed_us": 64.71
+        },
+        {
+          "enqueue_us": 29.23,
+          "completed_us": 64.961
+        },
+        {
+          "enqueue_us": 29.47,
+          "completed_us": 64.99
+        },
+        {
+          "enqueue_us": 37.77,
+          "completed_us": 75.02
+        },
+        {
+          "enqueue_us": 30.01,
+          "completed_us": 65.21
+        },
+        {
+          "enqueue_us": 30.0,
+          "completed_us": 65.41
+        },
+        {
+          "enqueue_us": 29.691,
+          "completed_us": 65.171
+        },
+        {
+          "enqueue_us": 29.57,
+          "completed_us": 64.85
+        },
+        {
+          "enqueue_us": 30.16,
+          "completed_us": 64.62
+        },
+        {
+          "enqueue_us": 29.74,
+          "completed_us": 65.12
+        }
+      ],
+      "cpu_process_us": [
+        37.49,
+        33.05,
+        33.12,
+        31.48,
+        32.13,
+        32.099,
+        31.85,
+        31.63,
+        31.56,
+        35.28,
+        33.1,
+        31.6,
+        31.469,
+        30.64,
+        31.08,
+        31.94,
+        32.8,
+        32.21,
+        32.1,
+        31.89,
+        31.46,
+        31.74,
+        31.59,
+        32.3,
+        32.469,
+        32.21,
+        31.83,
+        31.6,
+        32.0,
+        31.51,
+        32.53,
+        33.489,
+        31.97,
+        32.57,
+        31.4,
+        32.5,
+        66.42,
+        32.27,
+        32.299,
+        31.8,
+        31.06,
+        31.33,
+        31.63,
+        59.03,
+        31.98,
+        31.96,
+        31.78,
+        31.72,
+        32.1,
+        31.75
+      ],
+      "cuda_event_span_us": [
+        65.76000154018402,
+        57.920001447200775,
+        58.240000158548355,
+        56.0000017285347,
+        56.0000017285347,
+        56.96000158786774,
+        55.52000179886818,
+        56.0000017285347,
+        55.84000051021576,
+        63.680000603199005,
+        57.440001517534256,
+        55.52000179886818,
+        57.5999990105629,
+        55.1999993622303,
+        55.52000179886818,
+        56.8000003695488,
+        59.20000001788139,
+        56.96000158786774,
+        56.48000165820122,
+        55.84000051021576,
+        55.67999929189682,
+        56.32000043988228,
+        55.84000051021576,
+        57.28000029921532,
+        56.63999915122986,
+        56.63999915122986,
+        56.96000158786774,
+        55.84000051021576,
+        56.63999915122986,
+        55.84000051021576,
+        67.52000004053116,
+        57.760000228881836,
+        56.48000165820122,
+        56.63900077342987,
+        55.52000179886818,
+        56.48000165820122,
+        68.96000355482101,
+        55.84000051021576,
+        56.15999922156334,
+        55.1999993622303,
+        55.52000179886818,
+        55.52000179886818,
+        56.0000017285347,
+        65.43999910354614,
+        56.0000017285347,
+        56.15999922156334,
+        56.0000017285347,
+        55.67999929189682,
+        55.03999814391136,
+        55.99899962544441
+      ],
+      "median_enqueue_us": 29.79,
+      "median_completed_us": 65.59,
+      "median_cpu_process_us": 31.965,
+      "median_device_event_span_us": 56.15999922156334,
+      "live_allocation_delta_bytes": 4096,
+      "retained_table_bytes": 32,
+      "kernel_launch_api_count": 1,
+      "kernel_launch_api_counts": {
+        "hipLaunchKernel": 1
+      },
+      "graph_launch_api_count": 0,
+      "graph_launch_api_counts": {},
+      "launch_api_status": "observed",
+      "launch_api_count_basis": "Observed CPU runtime API calls from key_averages; not device kernel activities or successful launches. Unlisted APIs are not counted; no calls observed does not prove zero launches."
+    },
+    {
+      "mode": "hit",
+      "offset": 0,
+      "length": 512,
+      "repeat": 50,
+      "wall_samples": [
+        {
+          "enqueue_us": 22.26,
+          "completed_us": 59.29
+        },
+        {
+          "enqueue_us": 19.18,
+          "completed_us": 53.09
+        },
+        {
+          "enqueue_us": 18.35,
+          "completed_us": 52.27
+        },
+        {
+          "enqueue_us": 18.32,
+          "completed_us": 52.31
+        },
+        {
+          "enqueue_us": 18.13,
+          "completed_us": 51.52
+        },
+        {
+          "enqueue_us": 17.88,
+          "completed_us": 51.04
+        },
+        {
+          "enqueue_us": 18.89,
+          "completed_us": 53.1
+        },
+        {
+          "enqueue_us": 18.271,
+          "completed_us": 52.191
+        },
+        {
+          "enqueue_us": 17.81,
+          "completed_us": 51.3
+        },
+        {
+          "enqueue_us": 17.57,
+          "completed_us": 50.62
+        },
+        {
+          "enqueue_us": 17.6,
+          "completed_us": 50.15
+        },
+        {
+          "enqueue_us": 17.41,
+          "completed_us": 50.65
+        },
+        {
+          "enqueue_us": 17.95,
+          "completed_us": 50.901
+        },
+        {
+          "enqueue_us": 17.55,
+          "completed_us": 69.2
+        },
+        {
+          "enqueue_us": 19.04,
+          "completed_us": 52.72
+        },
+        {
+          "enqueue_us": 17.25,
+          "completed_us": 50.68
+        },
+        {
+          "enqueue_us": 17.26,
+          "completed_us": 50.86
+        },
+        {
+          "enqueue_us": 17.98,
+          "completed_us": 50.91
+        },
+        {
+          "enqueue_us": 17.57,
+          "completed_us": 50.67
+        },
+        {
+          "enqueue_us": 17.55,
+          "completed_us": 50.41
+        },
+        {
+          "enqueue_us": 18.19,
+          "completed_us": 50.311
+        },
+        {
+          "enqueue_us": 28.43,
+          "completed_us": 65.12
+        },
+        {
+          "enqueue_us": 17.62,
+          "completed_us": 51.73
+        },
+        {
+          "enqueue_us": 17.39,
+          "completed_us": 50.67
+        },
+        {
+          "enqueue_us": 17.17,
+          "completed_us": 50.17
+        },
+        {
+          "enqueue_us": 17.22,
+          "completed_us": 49.49
+        },
+        {
+          "enqueue_us": 17.39,
+          "completed_us": 50.67
+        },
+        {
+          "enqueue_us": 17.39,
+          "completed_us": 50.3
+        },
+        {
+          "enqueue_us": 17.03,
+          "completed_us": 49.62
+        },
+        {
+          "enqueue_us": 18.39,
+          "completed_us": 51.8
+        },
+        {
+          "enqueue_us": 17.38,
+          "completed_us": 50.4
+        },
+        {
+          "enqueue_us": 17.401,
+          "completed_us": 50.041
+        },
+        {
+          "enqueue_us": 17.48,
+          "completed_us": 50.27
+        },
+        {
+          "enqueue_us": 18.22,
+          "completed_us": 51.67
+        },
+        {
+          "enqueue_us": 17.51,
+          "completed_us": 50.82
+        },
+        {
+          "enqueue_us": 17.65,
+          "completed_us": 50.94
+        },
+        {
+          "enqueue_us": 17.22,
+          "completed_us": 50.091
+        },
+        {
+          "enqueue_us": 17.93,
+          "completed_us": 51.99
+        },
+        {
+          "enqueue_us": 18.44,
+          "completed_us": 51.96
+        },
+        {
+          "enqueue_us": 18.441,
+          "completed_us": 51.651
+        },
+        {
+          "enqueue_us": 17.8,
+          "completed_us": 51.16
+        },
+        {
+          "enqueue_us": 18.65,
+          "completed_us": 51.27
+        },
+        {
+          "enqueue_us": 17.57,
+          "completed_us": 49.94
+        },
+        {
+          "enqueue_us": 17.62,
+          "completed_us": 50.17
+        },
+        {
+          "enqueue_us": 25.17,
+          "completed_us": 60.061
+        },
+        {
+          "enqueue_us": 18.13,
+          "completed_us": 51.49
+        },
+        {
+          "enqueue_us": 17.81,
+          "completed_us": 50.26
+        },
+        {
+          "enqueue_us": 17.521,
+          "completed_us": 50.331
+        },
+        {
+          "enqueue_us": 17.7,
+          "completed_us": 50.19
+        },
+        {
+          "enqueue_us": 17.92,
+          "completed_us": 50.37
+        }
+      ],
+      "cpu_process_us": [
+        25.12,
+        21.3,
+        20.47,
+        20.45,
+        20.1,
+        19.96,
+        20.96,
+        20.22,
+        19.71,
+        19.27,
+        19.469,
+        19.24,
+        19.69,
+        19.47,
+        20.96,
+        19.119,
+        19.06,
+        19.9,
+        19.49,
+        19.33,
+        20.08,
+        28.18,
+        20.07,
+        19.059,
+        18.99,
+        19.09,
+        19.28,
+        19.33,
+        18.87,
+        20.19,
+        19.17,
+        19.27,
+        19.3,
+        20.32,
+        19.34,
+        19.6,
+        19.12,
+        19.83,
+        20.39,
+        20.43,
+        19.68,
+        20.7,
+        19.4,
+        19.44,
+        31.26,
+        19.99,
+        19.55,
+        19.37,
+        19.52,
+        19.74
+      ],
+      "cuda_event_span_us": [
+        51.04000121355057,
+        43.83999854326248,
+        43.03999990224838,
+        43.03999990224838,
+        42.399998754262924,
+        41.760001331567764,
+        44.16000097990036,
+        43.03999990224838,
+        41.919998824596405,
+        40.95999896526337,
+        40.95999896526337,
+        41.439998894929886,
+        41.4390005171299,
+        40.95999896526337,
+        43.83999854326248,
+        41.439998894929886,
+        41.600000113248825,
+        41.439998894929886,
+        41.280001401901245,
+        40.95999896526337,
+        41.120000183582306,
+        55.84000051021576,
+        43.5199998319149,
+        41.280001401901245,
+        40.95999896526337,
+        40.16000032424927,
+        41.280001401901245,
+        40.95999896526337,
+        40.16000032424927,
+        42.55999997258186,
+        41.120000183582306,
+        40.95999896526337,
+        41.120000183582306,
+        42.55999997258186,
+        41.280001401901245,
+        41.600000113248825,
+        40.64000025391579,
+        43.03999990224838,
+        42.87999868392944,
+        42.55999997258186,
+        42.080000042915344,
+        42.24000126123428,
+        40.800001472234726,
+        40.63799977302551,
+        50.87999999523163,
+        41.760001331567764,
+        40.95999896526337,
+        40.95999896526337,
+        40.95999896526337,
+        41.120000183582306
+      ],
+      "median_enqueue_us": 17.75,
+      "median_completed_us": 50.8805,
+      "median_cpu_process_us": 19.64,
+      "median_device_event_span_us": 41.439998894929886,
+      "live_allocation_delta_bytes": 0,
+      "retained_table_bytes": 8192,
+      "kernel_launch_api_count": 0,
+      "kernel_launch_api_counts": {},
+      "graph_launch_api_count": 0,
+      "graph_launch_api_counts": {},
+      "launch_api_status": "not_observed",
+      "launch_api_count_basis": "Observed CPU runtime API calls from key_averages; not device kernel activities or successful launches. Unlisted APIs are not counted; no calls observed does not prove zero launches."
+    },
+    {
+      "mode": "growth",
+      "offset": 0,
+      "length": 512,
+      "repeat": 50,
+      "wall_samples": [
+        {
+          "enqueue_us": 40.74,
+          "completed_us": 81.72
+        },
+        {
+          "enqueue_us": 38.401,
+          "completed_us": 76.671
+        },
+        {
+          "enqueue_us": 36.16,
+          "completed_us": 74.39
+        },
+        {
+          "enqueue_us": 36.54,
+          "completed_us": 73.771
+        },
+        {
+          "enqueue_us": 35.53,
+          "completed_us": 73.66
+        },
+        {
+          "enqueue_us": 36.47,
+          "completed_us": 73.93
+        },
+        {
+          "enqueue_us": 36.2,
+          "completed_us": 74.09
+        },
+        {
+          "enqueue_us": 45.07,
+          "completed_us": 83.47
+        },
+        {
+          "enqueue_us": 36.02,
+          "completed_us": 73.66
+        },
+        {
+          "enqueue_us": 35.56,
+          "completed_us": 72.19
+        },
+        {
+          "enqueue_us": 35.761,
+          "completed_us": 73.011
+        },
+        {
+          "enqueue_us": 35.75,
+          "completed_us": 73.01
+        },
+        {
+          "enqueue_us": 35.1,
+          "completed_us": 71.531
+        },
+        {
+          "enqueue_us": 35.48,
+          "completed_us": 73.03
+        },
+        {
+          "enqueue_us": 36.99,
+          "completed_us": 74.25
+        },
+        {
+          "enqueue_us": 35.24,
+          "completed_us": 71.65
+        },
+        {
+          "enqueue_us": 35.3,
+          "completed_us": 71.62
+        },
+        {
+          "enqueue_us": 35.841,
+          "completed_us": 72.121
+        },
+        {
+          "enqueue_us": 35.62,
+          "completed_us": 72.42
+        },
+        {
+          "enqueue_us": 35.61,
+          "completed_us": 72.08
+        },
+        {
+          "enqueue_us": 35.55,
+          "completed_us": 72.44
+        },
+        {
+          "enqueue_us": 36.03,
+          "completed_us": 73.06
+        },
+        {
+          "enqueue_us": 34.89,
+          "completed_us": 71.43
+        },
+        {
+          "enqueue_us": 35.38,
+          "completed_us": 71.89
+        },
+        {
+          "enqueue_us": 34.951,
+          "completed_us": 72.031
+        },
+        {
+          "enqueue_us": 35.8,
+          "completed_us": 72.59
+        },
+        {
+          "enqueue_us": 35.43,
+          "completed_us": 72.16
+        },
+        {
+          "enqueue_us": 44.23,
+          "completed_us": 81.78
+        },
+        {
+          "enqueue_us": 36.19,
+          "completed_us": 73.82
+        },
+        {
+          "enqueue_us": 35.94,
+          "completed_us": 73.07
+        },
+        {
+          "enqueue_us": 36.13,
+          "completed_us": 73.64
+        },
+        {
+          "enqueue_us": 35.471,
+          "completed_us": 71.951
+        },
+        {
+          "enqueue_us": 35.12,
+          "completed_us": 72.85
+        },
+        {
+          "enqueue_us": 35.5,
+          "completed_us": 72.461
+        },
+        {
+          "enqueue_us": 36.65,
+          "completed_us": 74.48
+        },
+        {
+          "enqueue_us": 35.46,
+          "completed_us": 71.83
+        },
+        {
+          "enqueue_us": 35.46,
+          "completed_us": 71.86
+        },
+        {
+          "enqueue_us": 35.47,
+          "completed_us": 71.99
+        },
+        {
+          "enqueue_us": 35.311,
+          "completed_us": 71.661
+        },
+        {
+          "enqueue_us": 36.23,
+          "completed_us": 75.93
+        },
+        {
+          "enqueue_us": 36.14,
+          "completed_us": 86.201
+        },
+        {
+          "enqueue_us": 36.62,
+          "completed_us": 74.08
+        },
+        {
+          "enqueue_us": 34.86,
+          "completed_us": 71.83
+        },
+        {
+          "enqueue_us": 35.09,
+          "completed_us": 71.76
+        },
+        {
+          "enqueue_us": 35.02,
+          "completed_us": 71.94
+        },
+        {
+          "enqueue_us": 36.261,
+          "completed_us": 73.951
+        },
+        {
+          "enqueue_us": 35.67,
+          "completed_us": 72.34
+        },
+        {
+          "enqueue_us": 45.31,
+          "completed_us": 83.651
+        },
+        {
+          "enqueue_us": 36.23,
+          "completed_us": 73.71
+        },
+        {
+          "enqueue_us": 34.41,
+          "completed_us": 70.61
+        }
+      ],
+      "cpu_process_us": [
+        43.91,
+        40.73,
+        38.459,
+        38.6,
+        37.77,
+        38.73,
+        38.59,
+        78.61,
+        38.39,
+        37.83,
+        38.1,
+        38.099,
+        37.22,
+        37.65,
+        39.34,
+        37.52,
+        37.59,
+        38.13,
+        37.79,
+        37.83,
+        37.68,
+        38.4,
+        37.17,
+        37.82,
+        37.14,
+        38.05,
+        37.64,
+        79.108,
+        38.36,
+        38.29,
+        38.49,
+        37.63,
+        37.38,
+        37.76,
+        38.78,
+        37.75,
+        37.709,
+        37.77,
+        37.63,
+        38.48,
+        38.58,
+        38.97,
+        37.22,
+        37.239,
+        37.34,
+        38.37,
+        37.94,
+        60.03,
+        38.57,
+        36.69
+      ],
+      "cuda_event_span_us": [
+        73.43900203704834,
+        67.19999760389328,
+        64.96000289916992,
+        64.15999680757523,
+        64.15999680757523,
+        64.4799992442131,
+        64.96000289916992,
+        73.7600028514862,
+        64.31999802589417,
+        62.880001962184906,
+        64.00000303983688,
+        63.840001821517944,
+        62.24000081419945,
+        63.680000603199005,
+        64.96000289916992,
+        62.55999952554703,
+        62.39999830722809,
+        63.040003180503845,
+        63.19999694824219,
+        62.880001962184906,
+        63.040003180503845,
+        64.00000303983688,
+        61.91999837756157,
+        62.55999952554703,
+        62.39999830722809,
+        63.35999816656113,
+        62.880001962184906,
+        72.48000055551529,
+        64.64000046253204,
+        63.840001821517944,
+        64.4799992442131,
+        62.880001962184906,
+        63.35999816656113,
+        63.19999694824219,
+        64.96000289916992,
+        62.55999952554703,
+        62.72000074386597,
+        62.72000074386597,
+        62.55999952554703,
+        66.39999896287918,
+        64.80000168085098,
+        64.96000289916992,
+        62.72000074386597,
+        62.39999830722809,
+        62.39999830722809,
+        64.4799992442131,
+        62.880001962184906,
+        74.23900067806244,
+        64.4799992442131,
+        61.28000095486641
+      ],
+      "median_enqueue_us": 35.71,
+      "median_completed_us": 72.93,
+      "median_cpu_process_us": 37.995,
+      "median_device_event_span_us": 63.519999384880066,
+      "live_allocation_delta_bytes": 3584,
+      "retained_table_bytes": 4096,
+      "kernel_launch_api_count": 1,
+      "kernel_launch_api_counts": {
+        "hipLaunchKernel": 1
+      },
+      "graph_launch_api_count": 0,
+      "graph_launch_api_counts": {},
+      "launch_api_status": "observed",
+      "launch_api_count_basis": "Observed CPU runtime API calls from key_averages; not device kernel activities or successful launches. Unlisted APIs are not counted; no calls observed does not prove zero launches."
+    },
+    {
+      "mode": "arange",
+      "offset": 512,
+      "length": 1,
+      "repeat": 50,
+      "wall_samples": [
+        {
+          "enqueue_us": 33.4,
+          "completed_us": 73.59
+        },
+        {
+          "enqueue_us": 29.87,
+          "completed_us": 66.51
+        },
+        {
+          "enqueue_us": 30.43,
+          "completed_us": 66.12
+        },
+        {
+          "enqueue_us": 30.921,
+          "completed_us": 68.061
+        },
+        {
+          "enqueue_us": 29.84,
+          "completed_us": 65.94
+        },
+        {
+          "enqueue_us": 29.59,
+          "completed_us": 65.21
+        },
+        {
+          "enqueue_us": 29.9,
+          "completed_us": 65.28
+        },
+        {
+          "enqueue_us": 29.76,
+          "completed_us": 65.37
+        },
+        {
+          "enqueue_us": 28.881,
+          "completed_us": 64.561
+        },
+        {
+          "enqueue_us": 29.73,
+          "completed_us": 65.57
+        },
+        {
+          "enqueue_us": 30.17,
+          "completed_us": 65.44
+        },
+        {
+          "enqueue_us": 29.36,
+          "completed_us": 64.88
+        },
+        {
+          "enqueue_us": 29.45,
+          "completed_us": 64.98
+        },
+        {
+          "enqueue_us": 29.171,
+          "completed_us": 64.401
+        },
+        {
+          "enqueue_us": 28.92,
+          "completed_us": 64.77
+        },
+        {
+          "enqueue_us": 29.57,
+          "completed_us": 64.99
+        },
+        {
+          "enqueue_us": 29.44,
+          "completed_us": 64.44
+        },
+        {
+          "enqueue_us": 30.86,
+          "completed_us": 66.66
+        },
+        {
+          "enqueue_us": 29.64,
+          "completed_us": 64.81
+        },
+        {
+          "enqueue_us": 29.54,
+          "completed_us": 64.83
+        },
+        {
+          "enqueue_us": 29.26,
+          "completed_us": 64.141
+        },
+        {
+          "enqueue_us": 30.0,
+          "completed_us": 65.91
+        },
+        {
+          "enqueue_us": 29.22,
+          "completed_us": 64.37
+        },
+        {
+          "enqueue_us": 29.82,
+          "completed_us": 65.72
+        },
+        {
+          "enqueue_us": 30.41,
+          "completed_us": 66.39
+        },
+        {
+          "enqueue_us": 29.0,
+          "completed_us": 64.411
+        },
+        {
+          "enqueue_us": 29.03,
+          "completed_us": 63.9
+        },
+        {
+          "enqueue_us": 29.16,
+          "completed_us": 64.29
+        },
+        {
+          "enqueue_us": 28.86,
+          "completed_us": 64.12
+        },
+        {
+          "enqueue_us": 29.22,
+          "completed_us": 64.55
+        },
+        {
+          "enqueue_us": 29.12,
+          "completed_us": 64.551
+        },
+        {
+          "enqueue_us": 30.53,
+          "completed_us": 66.58
+        },
+        {
+          "enqueue_us": 28.66,
+          "completed_us": 64.16
+        },
+        {
+          "enqueue_us": 29.34,
+          "completed_us": 64.62
+        },
+        {
+          "enqueue_us": 28.39,
+          "completed_us": 63.35
+        },
+        {
+          "enqueue_us": 29.5,
+          "completed_us": 64.481
+        },
+        {
+          "enqueue_us": 29.12,
+          "completed_us": 64.27
+        },
+        {
+          "enqueue_us": 28.39,
+          "completed_us": 63.86
+        },
+        {
+          "enqueue_us": 29.88,
+          "completed_us": 66.52
+        },
+        {
+          "enqueue_us": 29.58,
+          "completed_us": 65.11
+        },
+        {
+          "enqueue_us": 30.071,
+          "completed_us": 66.021
+        },
+        {
+          "enqueue_us": 29.58,
+          "completed_us": 64.94
+        },
+        {
+          "enqueue_us": 29.21,
+          "completed_us": 64.441
+        },
+        {
+          "enqueue_us": 29.58,
+          "completed_us": 65.05
+        },
+        {
+          "enqueue_us": 29.54,
+          "completed_us": 64.8
+        },
+        {
+          "enqueue_us": 32.83,
+          "completed_us": 70.9
+        },
+        {
+          "enqueue_us": 29.03,
+          "completed_us": 63.79
+        },
+        {
+          "enqueue_us": 28.74,
+          "completed_us": 63.611
+        },
+        {
+          "enqueue_us": 29.04,
+          "completed_us": 64.12
+        },
+        {
+          "enqueue_us": 29.69,
+          "completed_us": 64.72
+        }
+      ],
+      "cpu_process_us": [
+        36.35,
+        32.09,
+        32.57,
+        33.01,
+        31.93,
+        31.65,
+        31.96,
+        31.88,
+        31.11,
+        31.86,
+        32.32,
+        31.6,
+        31.579,
+        31.19,
+        30.94,
+        31.7,
+        31.51,
+        32.94,
+        31.67,
+        31.59,
+        31.2,
+        32.17,
+        31.34,
+        32.07,
+        32.819,
+        31.22,
+        31.03,
+        31.27,
+        30.91,
+        31.239,
+        31.12,
+        33.07,
+        30.63,
+        31.53,
+        30.32,
+        31.56,
+        31.31,
+        30.48,
+        38.31,
+        31.75,
+        32.29,
+        31.729,
+        31.25,
+        31.66,
+        31.67,
+        37.71,
+        31.05,
+        30.74,
+        31.049,
+        31.7
+      ],
+      "cuda_event_span_us": [
+        65.2799978852272,
+        57.11999908089638,
+        56.63999915122986,
+        58.720000088214874,
+        56.63999915122986,
+        55.52000179886818,
+        55.84000051021576,
+        56.15999922156334,
+        55.03999814391136,
+        56.15999922156334,
+        55.84000051021576,
+        55.52000179886818,
+        55.52000179886818,
+        54.71999943256378,
+        55.52000179886818,
+        55.67999929189682,
+        55.03999814391136,
+        57.28000029921532,
+        55.1999993622303,
+        55.36000058054924,
+        54.55999821424484,
+        56.15999922156334,
+        54.88000065088272,
+        56.63999915122986,
+        56.96000158786774,
+        55.03999814391136,
+        54.55999821424484,
+        55.03999814391136,
+        54.71999943256378,
+        55.03999814391136,
+        55.03999814391136,
+        57.5999990105629,
+        54.55999821424484,
+        55.36000058054924,
+        53.92000079154968,
+        55.03999814391136,
+        55.03999814391136,
+        54.4000007212162,
+        66.0799965262413,
+        55.84000051021576,
+        56.48000165820122,
+        55.52000179886818,
+        55.1999993622303,
+        55.84000051021576,
+        55.52000179886818,
+        79.3600007891655,
+        54.71999943256378,
+        54.4000007212162,
+        54.71999943256378,
+        55.36000058054924
+      ],
+      "median_enqueue_us": 29.54,
+      "median_completed_us": 64.82,
+      "median_cpu_process_us": 31.625,
+      "median_device_event_span_us": 55.52000179886818,
+      "live_allocation_delta_bytes": 512,
+      "retained_table_bytes": 32,
+      "kernel_launch_api_count": 1,
+      "kernel_launch_api_counts": {
+        "hipLaunchKernel": 1
+      },
+      "graph_launch_api_count": 0,
+      "graph_launch_api_counts": {},
+      "launch_api_status": "observed",
+      "launch_api_count_basis": "Observed CPU runtime API calls from key_averages; not device kernel activities or successful launches. Unlisted APIs are not counted; no calls observed does not prove zero launches."
+    },
+    {
+      "mode": "hit",
+      "offset": 512,
+      "length": 1,
+      "repeat": 50,
+      "wall_samples": [
+        {
+          "enqueue_us": 21.9,
+          "completed_us": 59.01
+        },
+        {
+          "enqueue_us": 19.04,
+          "completed_us": 61.821
+        },
+        {
+          "enqueue_us": 19.35,
+          "completed_us": 53.04
+        },
+        {
+          "enqueue_us": 18.46,
+          "completed_us": 52.36
+        },
+        {
+          "enqueue_us": 17.54,
+          "completed_us": 51.01
+        },
+        {
+          "enqueue_us": 18.1,
+          "completed_us": 51.62
+        },
+        {
+          "enqueue_us": 18.0,
+          "completed_us": 50.6
+        },
+        {
+          "enqueue_us": 18.04,
+          "completed_us": 51.03
+        },
+        {
+          "enqueue_us": 17.6,
+          "completed_us": 51.31
+        },
+        {
+          "enqueue_us": 18.711,
+          "completed_us": 51.751
+        },
+        {
+          "enqueue_us": 17.81,
+          "completed_us": 51.04
+        },
+        {
+          "enqueue_us": 17.39,
+          "completed_us": 52.77
+        },
+        {
+          "enqueue_us": 18.06,
+          "completed_us": 51.7
+        },
+        {
+          "enqueue_us": 17.99,
+          "completed_us": 51.03
+        },
+        {
+          "enqueue_us": 17.28,
+          "completed_us": 50.07
+        },
+        {
+          "enqueue_us": 17.3,
+          "completed_us": 49.58
+        },
+        {
+          "enqueue_us": 17.33,
+          "completed_us": 63.64
+        },
+        {
+          "enqueue_us": 17.51,
+          "completed_us": 50.761
+        },
+        {
+          "enqueue_us": 17.23,
+          "completed_us": 49.72
+        },
+        {
+          "enqueue_us": 17.25,
+          "completed_us": 50.12
+        },
+        {
+          "enqueue_us": 17.67,
+          "completed_us": 51.02
+        },
+        {
+          "enqueue_us": 17.51,
+          "completed_us": 49.97
+        },
+        {
+          "enqueue_us": 16.83,
+          "completed_us": 49.12
+        },
+        {
+          "enqueue_us": 17.46,
+          "completed_us": 50.33
+        },
+        {
+          "enqueue_us": 18.26,
+          "completed_us": 53.5
+        },
+        {
+          "enqueue_us": 17.06,
+          "completed_us": 49.911
+        },
+        {
+          "enqueue_us": 17.3,
+          "completed_us": 50.26
+        },
+        {
+          "enqueue_us": 17.36,
+          "completed_us": 50.48
+        },
+        {
+          "enqueue_us": 17.191,
+          "completed_us": 49.631
+        },
+        {
+          "enqueue_us": 17.1,
+          "completed_us": 49.59
+        },
+        {
+          "enqueue_us": 17.1,
+          "completed_us": 49.87
+        },
+        {
+          "enqueue_us": 17.4,
+          "completed_us": 50.79
+        },
+        {
+          "enqueue_us": 18.16,
+          "completed_us": 52.18
+        },
+        {
+          "enqueue_us": 17.74,
+          "completed_us": 50.201
+        },
+        {
+          "enqueue_us": 17.45,
+          "completed_us": 50.02
+        },
+        {
+          "enqueue_us": 17.83,
+          "completed_us": 51.16
+        },
+        {
+          "enqueue_us": 17.08,
+          "completed_us": 49.681
+        },
+        {
+          "enqueue_us": 17.54,
+          "completed_us": 49.75
+        },
+        {
+          "enqueue_us": 17.54,
+          "completed_us": 50.07
+        },
+        {
+          "enqueue_us": 17.091,
+          "completed_us": 49.491
+        },
+        {
+          "enqueue_us": 17.21,
+          "completed_us": 50.02
+        },
+        {
+          "enqueue_us": 17.56,
+          "completed_us": 49.94
+        },
+        {
+          "enqueue_us": 17.57,
+          "completed_us": 49.84
+        },
+        {
+          "enqueue_us": 17.42,
+          "completed_us": 51.04
+        },
+        {
+          "enqueue_us": 17.18,
+          "completed_us": 49.75
+        },
+        {
+          "enqueue_us": 17.33,
+          "completed_us": 49.8
+        },
+        {
+          "enqueue_us": 17.38,
+          "completed_us": 49.9
+        },
+        {
+          "enqueue_us": 17.27,
+          "completed_us": 58.081
+        },
+        {
+          "enqueue_us": 18.2,
+          "completed_us": 50.97
+        },
+        {
+          "enqueue_us": 17.29,
+          "completed_us": 49.77
+        }
+      ],
+      "cpu_process_us": [
+        24.92,
+        48.19,
+        21.46,
+        20.49,
+        19.47,
+        20.11,
+        19.89,
+        19.98,
+        19.45,
+        20.57,
+        19.74,
+        19.51,
+        20.06,
+        19.99,
+        19.239,
+        19.08,
+        19.13,
+        19.61,
+        19.07,
+        19.17,
+        20.05,
+        19.42,
+        18.679,
+        19.27,
+        20.18,
+        18.94,
+        19.17,
+        19.36,
+        19.13,
+        19.01,
+        18.899,
+        19.34,
+        20.14,
+        19.76,
+        19.26,
+        19.9,
+        18.99,
+        19.38,
+        19.449,
+        18.99,
+        19.09,
+        19.51,
+        19.44,
+        19.36,
+        19.11,
+        19.36,
+        19.429,
+        19.19,
+        20.2,
+        19.17
+      ],
+      "cuda_event_span_us": [
+        51.04000121355057,
+        52.639998495578766,
+        43.83999854326248,
+        43.35999861359596,
+        41.600000113248825,
+        42.24000126123428,
+        41.280001401901245,
+        41.760001331567764,
+        41.919998824596405,
+        42.399998754262924,
+        41.919998824596405,
+        43.5199998319149,
+        42.24000126123428,
+        41.919998824596405,
+        40.32000154256821,
+        40.32000154256821,
+        54.07999828457832,
+        41.439998894929886,
+        40.16000032424927,
+        40.800001472234726,
+        42.080000042915344,
+        40.64000025391579,
+        39.68000039458275,
+        40.95999896526337,
+        44.16000097990036,
+        40.64000025391579,
+        40.64000025391579,
+        41.280001401901245,
+        40.64000025391579,
+        40.32000154256821,
+        40.47999903559685,
+        41.4390005171299,
+        42.7200011909008,
+        41.120000183582306,
+        40.64000025391579,
+        42.080000042915344,
+        40.47999903559685,
+        40.47999903559685,
+        40.95999896526337,
+        40.32000154256821,
+        40.95999896526337,
+        40.47999903559685,
+        40.64000025391579,
+        41.919998824596405,
+        40.47999903559685,
+        40.95999896526337,
+        40.95999896526337,
+        48.96000027656555,
+        41.760001331567764,
+        40.64000025391579
+      ],
+      "median_enqueue_us": 17.485,
+      "median_completed_us": 50.405,
+      "median_cpu_process_us": 19.424500000000002,
+      "median_device_event_span_us": 41.200000792741776,
+      "live_allocation_delta_bytes": 0,
+      "retained_table_bytes": 8192,
+      "kernel_launch_api_count": 0,
+      "kernel_launch_api_counts": {},
+      "graph_launch_api_count": 0,
+      "graph_launch_api_counts": {},
+      "launch_api_status": "not_observed",
+      "launch_api_count_basis": "Observed CPU runtime API calls from key_averages; not device kernel activities or successful launches. Unlisted APIs are not counted; no calls observed does not prove zero launches."
+    },
+    {
+      "mode": "growth",
+      "offset": 512,
+      "length": 1,
+      "repeat": 50,
+      "wall_samples": [
+        {
+          "enqueue_us": 40.56,
+          "completed_us": 82.03
+        },
+        {
+          "enqueue_us": 36.72,
+          "completed_us": 74.44
+        },
+        {
+          "enqueue_us": 35.28,
+          "completed_us": 73.46
+        },
+        {
+          "enqueue_us": 36.05,
+          "completed_us": 73.31
+        },
+        {
+          "enqueue_us": 47.4,
+          "completed_us": 87.08
+        },
+        {
+          "enqueue_us": 36.84,
+          "completed_us": 73.72
+        },
+        {
+          "enqueue_us": 35.001,
+          "completed_us": 71.471
+        },
+        {
+          "enqueue_us": 35.22,
+          "completed_us": 71.91
+        },
+        {
+          "enqueue_us": 35.22,
+          "completed_us": 72.291
+        },
+        {
+          "enqueue_us": 34.96,
+          "completed_us": 71.14
+        },
+        {
+          "enqueue_us": 36.07,
+          "completed_us": 73.92
+        },
+        {
+          "enqueue_us": 36.96,
+          "completed_us": 74.24
+        },
+        {
+          "enqueue_us": 34.62,
+          "completed_us": 71.07
+        },
+        {
+          "enqueue_us": 34.871,
+          "completed_us": 72.031
+        },
+        {
+          "enqueue_us": 35.39,
+          "completed_us": 71.55
+        },
+        {
+          "enqueue_us": 35.36,
+          "completed_us": 72.26
+        },
+        {
+          "enqueue_us": 35.78,
+          "completed_us": 71.97
+        },
+        {
+          "enqueue_us": 35.49,
+          "completed_us": 71.45
+        },
+        {
+          "enqueue_us": 35.471,
+          "completed_us": 72.311
+        },
+        {
+          "enqueue_us": 35.39,
+          "completed_us": 71.71
+        },
+        {
+          "enqueue_us": 34.62,
+          "completed_us": 71.081
+        },
+        {
+          "enqueue_us": 34.88,
+          "completed_us": 71.38
+        },
+        {
+          "enqueue_us": 35.1,
+          "completed_us": 71.22
+        },
+        {
+          "enqueue_us": 35.26,
+          "completed_us": 71.88
+        },
+        {
+          "enqueue_us": 34.68,
+          "completed_us": 83.88
+        },
+        {
+          "enqueue_us": 35.99,
+          "completed_us": 72.42
+        },
+        {
+          "enqueue_us": 35.36,
+          "completed_us": 72.21
+        },
+        {
+          "enqueue_us": 34.69,
+          "completed_us": 71.001
+        },
+        {
+          "enqueue_us": 35.13,
+          "completed_us": 71.64
+        },
+        {
+          "enqueue_us": 35.18,
+          "completed_us": 71.53
+        },
+        {
+          "enqueue_us": 34.98,
+          "completed_us": 71.21
+        },
+        {
+          "enqueue_us": 44.47,
+          "completed_us": 83.05
+        },
+        {
+          "enqueue_us": 35.24,
+          "completed_us": 72.27
+        },
+        {
+          "enqueue_us": 35.2,
+          "completed_us": 71.65
+        },
+        {
+          "enqueue_us": 35.1,
+          "completed_us": 71.771
+        },
+        {
+          "enqueue_us": 35.2,
+          "completed_us": 71.77
+        },
+        {
+          "enqueue_us": 35.03,
+          "completed_us": 71.88
+        },
+        {
+          "enqueue_us": 35.03,
+          "completed_us": 72.07
+        },
+        {
+          "enqueue_us": 36.8,
+          "completed_us": 73.88
+        },
+        {
+          "enqueue_us": 34.851,
+          "completed_us": 71.041
+        },
+        {
+          "enqueue_us": 35.09,
+          "completed_us": 71.95
+        },
+        {
+          "enqueue_us": 35.67,
+          "completed_us": 72.57
+        },
+        {
+          "enqueue_us": 34.91,
+          "completed_us": 71.52
+        },
+        {
+          "enqueue_us": 35.18,
+          "completed_us": 72.36
+        },
+        {
+          "enqueue_us": 34.6,
+          "completed_us": 71.35
+        },
+        {
+          "enqueue_us": 35.78,
+          "completed_us": 72.54
+        },
+        {
+          "enqueue_us": 35.181,
+          "completed_us": 71.261
+        },
+        {
+          "enqueue_us": 35.89,
+          "completed_us": 72.78
+        },
+        {
+          "enqueue_us": 35.12,
+          "completed_us": 71.771
+        },
+        {
+          "enqueue_us": 36.47,
+          "completed_us": 72.91
+        }
+      ],
+      "cpu_process_us": [
+        43.689,
+        39.13,
+        37.719,
+        38.37,
+        77.81,
+        39.25,
+        37.3,
+        37.51,
+        37.36,
+        37.179,
+        38.42,
+        39.17,
+        36.64,
+        37.04,
+        37.52,
+        37.62,
+        38.02,
+        37.72,
+        37.729,
+        37.71,
+        36.88,
+        37.06,
+        37.31,
+        37.52,
+        37.1,
+        38.379,
+        37.69,
+        36.89,
+        37.32,
+        37.33,
+        37.13,
+        59.94,
+        37.619,
+        37.54,
+        37.35,
+        37.47,
+        37.26,
+        37.34,
+        39.29,
+        36.91,
+        37.49,
+        37.88,
+        37.0,
+        37.49,
+        36.88,
+        38.01,
+        37.35,
+        38.04,
+        37.309,
+        38.79
+      ],
+      "cuda_event_span_us": [
+        73.44000041484833,
+        65.2799978852272,
+        63.840001821517944,
+        63.840001821517944,
+        77.91999727487564,
+        64.64000046253204,
+        62.24000081419945,
+        62.72000074386597,
+        62.880001962184906,
+        61.59999966621399,
+        64.4799992442131,
+        64.64000046253204,
+        61.43999844789505,
+        62.72000074386597,
+        62.24000081419945,
+        62.880001962184906,
+        62.72000074386597,
+        62.24000081419945,
+        63.040003180503845,
+        62.39999830722809,
+        61.76000088453293,
+        62.24000081419945,
+        62.07900121808052,
+        62.24000081419945,
+        74.72000271081924,
+        63.35999816656113,
+        62.880001962184906,
+        61.59999966621399,
+        62.39999830722809,
+        62.07999959588051,
+        61.59999966621399,
+        73.7600028514862,
+        63.19999694824219,
+        62.24000081419945,
+        62.24000081419945,
+        62.24000081419945,
+        62.39999830722809,
+        62.72000074386597,
+        64.47900086641312,
+        61.28000095486641,
+        62.39999830722809,
+        63.040003180503845,
+        62.07999959588051,
+        62.880001962184906,
+        61.59999966621399,
+        63.19999694824219,
+        61.76000088453293,
+        63.35999816656113,
+        62.39999830722809,
+        63.680000603199005
+      ],
+      "median_enqueue_us": 35.22,
+      "median_completed_us": 71.96000000000001,
+      "median_cpu_process_us": 37.515,
+      "median_device_event_span_us": 62.72000074386597,
+      "live_allocation_delta_bytes": 4096,
+      "retained_table_bytes": 4104,
+      "kernel_launch_api_count": 1,
+      "kernel_launch_api_counts": {
+        "hipLaunchKernel": 1
+      },
+      "graph_launch_api_count": 0,
+      "graph_launch_api_counts": {},
+      "launch_api_status": "observed",
+      "launch_api_count_basis": "Observed CPU runtime API calls from key_averages; not device kernel activities or successful launches. Unlisted APIs are not counted; no calls observed does not prove zero launches."
+    }
+  ],
+  "input_sha256": {
+    "manifest.json": "650233bb87939ff57842b55431b42a2e64348f71fc5af6ee9c3ded2e94c36ae0",
+    "numerical-A/runtime.json": "6d74c4a6d0e64ccce43291559cf98ff569982e107246f56b0c4e9697a1b3a83a",
+    "numerical-A/result.json": "1a0f5cf6ca817ab066d98e05517197fc1068098016b758963a33428f0ce0985b",
+    "numerical-A/outputs.json": "47abc433ad754f111ee00c5b8a0ab2a350710f884512473e239d44ef3fbcbd1e",
+    "numerical-B/runtime.json": "32e94408dc2a7261328fdec086b3e18040e4ac8ce4fd1d4d8f5b3b7182b807b6",
+    "numerical-B/result.json": "1a0f5cf6ca817ab066d98e05517197fc1068098016b758963a33428f0ce0985b",
+    "numerical-B/outputs.json": "47abc433ad754f111ee00c5b8a0ab2a350710f884512473e239d44ef3fbcbd1e",
+    "position-values.json": "1956fe0e0e652f32b41c681c4e2b3ee27f3dfc0b96c380a9991cdb1b57e4fce5",
+    "numerical_gate.json": "9c1259851b79491a08a4cd43909aad5a4e939cdacb15dab53a99bffe834b3efb",
+    "A1/runtime.json": "868386160db542d85f47b5998ca386443e70326225f4fbcbd5bfd5b85f169706",
+    "A1/raw/20261101T033354Z-feat-position-state-cache-8zo7n6cu/result.json": "5a7e8d7c6884dceff120cbafa7a7c123f559bb65ddb1070f8b3ff78cbfda2b0e",
+    "A1/outputs.json": "897c8ce617bca4eb216f26b9b253f32eb15dd6350919c951e717b7ac5556fcab",
+    "B1/runtime.json": "22db650503923063c46858c059f293eff93b3e7b742a0560e9c26a10191ff0e7",
+    "B1/raw/20261101T033734Z-feat-position-state-cache-u9pbeivt/result.json": "99cb60fa58cb5d596a9a412444fc3ff55ce7fa7b6005b08923f9311de73066f4",
+    "B1/outputs.json": "5bc8e9c4816fa2766538f036f2ced825894bea6a251f53691ca6a305f84b3a99",
+    "B2/runtime.json": "4d2b14ac2e679db09366a7228c409b757eb4efb79daa39b137232d9980e69625",
+    "B2/raw/20261101T034113Z-feat-position-state-cache-cbkcljl6/result.json": "d63105b29db575cc90c55ed65bb0daaceb191dec24007de6c09b3163a03895db",
+    "B2/outputs.json": "bd3e204702081a0ea37b9c344ed429de2dbfe79613d4c11f7f24985ea8e38b7f",
+    "A2/runtime.json": "8378878ccc0dc02a713e792ee5d92b7d2065db228b65a53cfe4d254bfce34016",
+    "A2/raw/20261101T034452Z-feat-position-state-cache-_z54ucrr/result.json": "ced83c301d7c31ad332d94963dc3af020c47a64fc1d26700df88d1c7dcef4d31",
+    "A2/outputs.json": "e0cade0d214e5194f88222a1630052df50055bb1455da41e16d16d075069c0a2",
+    "summary.json": "8f1f95af49f971f6c42daa095e0bf4ccd13b9fda27aec801fc2853637b5e7806",
+    "micro/result.json": "130f88ac81361eaebac491f6c03a65a13ec37ce5e79cef0204d2a62a19800ac9"
+  },
+  "limits": [
+    "Two process pairs; descriptive statistics only",
+    "No new inference or profiling",
+    "No complete-model profiler requested in this session; no bottleneck cause established"
+  ]
+}

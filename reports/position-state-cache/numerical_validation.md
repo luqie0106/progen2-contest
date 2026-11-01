@@ -1,10 +1,10 @@
 # 数值正确性验证
 
-> 后续服务器证据：`session-83f1hg7s`的A/B完整四负载各4608/4608，micro已完成；A1在预热前停止，尚无端到端成绩。以下首次交付状态保留作历史记录，最新结论与修复见[服务器故障复核](server_session_review.md)。
+> 第二轮`session-1p01qmt3`已完成：数值A/B各4608/4608，正式80次共92160/92160。详见[第二轮DCU复核](benchmark_review.md)。下文分别保留本地局部验证和真实DCU验证的证据边界。
 
-## 本轮实际执行
+## 本地位置测试（首次交付）
 
-**Confirmed：CPU局部验证通过。Unknown：完整DCU四负载生成。** 不将两者合并为一次“数值已验收”。
+**Confirmed：CPU局部验证通过；第二轮完整DCU验证也已通过，见下节。** 两项证据的范围分别记录。
 
 本地命令：
 
@@ -36,16 +36,16 @@ python3 tools/check_position_state_workflow.py
 
 本地离线workflow fixture测试还确认：完整输出与same/total标志冲突时门禁拒绝；Benchmark有不一致测量时汇总拒绝；全部80条虚拟ABBA行被保留，均值计算符合fixture预期。**这些fixture不是真实性能结果。**
 
-## 完整生成：尚未执行
+## 第二轮完整生成：已通过
 
 | 负载 | B | P | G | 候选same/total | 本轮状态 |
 |---|---:|---:|---:|---|---|
-| load1_b1_l32_g256 | 1 | 32 | 256 | 未测 / 256 | NOT_RUN |
-| load2_b8_l32_g256 | 8 | 32 | 256 | 未测 / 2048 | NOT_RUN |
-| load3_b4_l32_g512 | 4 | 32 | 512 | 未测 / 2048 | NOT_RUN |
-| load4_b4_l512_g64 | 4 | 512 | 64 | 未测 / 256 | NOT_RUN |
+| load1_b1_l32_g256 | 1 | 32 | 256 | 256/256 | PASS |
+| load2_b8_l32_g256 | 8 | 32 | 256 | 2048/2048 | PASS |
+| load3_b4_l32_g512 | 4 | 32 | 512 | 2048/2048 | PASS |
+| load4_b4_l512_g64 | 4 | 512 | 64 | 256/256 | PASS |
 
-服务器工具实现（尚未硬件执行）：先运行`check_position_state_cache --device cuda:0`，再在两个独立进程分别加载原集成A与候选B，按原官方输入、validate_prefixes/validate_outputs及逐字符规则检查四负载。保存所有输出、same/total和零基差异位置，并与彼此及公开参考双重比较。A/B各应4608/4608。
+第二轮`session-1p01qmt3@e34c174`实际执行：先运行`check_position_state_cache --device cuda:0`，再在两个独立进程分别加载原集成A与候选B，按原官方输入、validate_prefixes/validate_outputs及逐字符规则检查四负载。保存所有输出、same/total和零基差异位置，并与彼此及公开参考双重比较。A/B各应4608/4608。
 
 任一失败立即终止后续微基准/Benchmark，保存失败阶段与日志；不调容差、不自动重试。首个不同Token可由outputs.json直接定位。若出现真实失败，最早Position与Layer的进一步硬件诊断仍需失败产物和单独分析，本轮没有捏造层级定位结果或预先承诺问题不存在。
 
