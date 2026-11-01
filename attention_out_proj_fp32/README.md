@@ -4,6 +4,8 @@
 
 更新：首轮真实 DCU 包 `capture.IUOXOjWi` 已回传并独立复核，详见 [审核报告](evidence/IUOXOjWi/REPORT.md)。以下为原始采集方案；“没有 GPU 实测”描述交付时状态。现已确认采集窗口 decode layout 为 NO ISSUE、prefill 有复制，M=1/4 Default 自身存在逐位漂移；尚无候选 solution 或 A/B。
 
+P0 更新：24组shape-query成功，API各返回相同152索引；见 [solution inventory审核](evidence/IUOXOjWi/SOLUTION_INVENTORY_REVIEW.md)。已准备仅8候选的严格decode数值门，不自动扩大搜索或计时；目前候选GEMM尚未执行。
+
 分支 `feat/attention-out-proj-fp32`，已 fetch 核验最新集成基点 `6587f9b7f9d90c3483c4c3f4627e0d6da8a55e56`，feature 已 rebase 到该点。服务器必须先核验下方基点门；不能把未核验的运行称为最新 integration 实验。未修改任何已有模型、测试、benchmark 文件；只增加本目录。没有合并 integration/main。
 
 ## 源码边界

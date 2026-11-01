@@ -1,0 +1,56 @@
+{
+  "original_archive_sha256": "f703b49d8f278dd5aebe473ba03085a4036c566b938a7ab505233a2bb1be8223",
+  "commit": "195e71f76a42f0314155c6d509641c8fcb820718",
+  "status": "enumerated_only",
+  "cases": 24,
+  "unique_index_lists": 1,
+  "count_per_case": 152,
+  "selected_for_numerical_only": [
+    8880,
+    8958,
+    9187,
+    9325,
+    9452,
+    9599,
+    9751,
+    13246
+  ],
+  "selection_reason": "8 evenly spaced positions of common sorted P0 list; no performance ranking",
+  "by_M": {
+    "1": {
+      "cases": 3,
+      "median_count_query_host_us": 763.952,
+      "median_list_query_host_us": 639.402
+    },
+    "4": {
+      "cases": 6,
+      "median_count_query_host_us": 757.1175,
+      "median_list_query_host_us": 635.1965
+    },
+    "8": {
+      "cases": 3,
+      "median_count_query_host_us": 760.412,
+      "median_list_query_host_us": 635.792
+    },
+    "32": {
+      "cases": 3,
+      "median_count_query_host_us": 771.202,
+      "median_list_query_host_us": 642.681
+    },
+    "128": {
+      "cases": 3,
+      "median_count_query_host_us": 773.482,
+      "median_list_query_host_us": 631.081
+    },
+    "256": {
+      "cases": 3,
+      "median_count_query_host_us": 778.632,
+      "median_list_query_host_us": 630.141
+    },
+    "2048": {
+      "cases": 3,
+      "median_count_query_host_us": 809.582,
+      "median_list_query_host_us": 660.902
+    }
+  }
+}
