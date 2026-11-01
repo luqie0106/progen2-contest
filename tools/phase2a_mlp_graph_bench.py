@@ -943,11 +943,17 @@ def _summarize_dot(path):
 
 
 def run_fill_trace(args):
-    """Locate the extra int64 fill kernels seen during graph replay.
+    """Locate the extra fill kernels seen during graph replay, without debug mode.
 
-    Two independent observations: the captured graph's DOT dump (are the fills
-    inside the graph?) and a with_stack profile of replay (which Python frame
-    issued ``aten::fill_``, and on which tensor).
+    The ROCm ``CUDAGraph.debug_dump`` path releases the graph when the dump is
+    written; replaying afterwards crashes in C++. It also produced an empty DOT
+    file here. So this mode:
+      1. monkeypatches ``Tensor.fill_`` to see whether the fill is issued from
+         Python at all;
+      2. profiles replay with ``record_shapes=True`` (no stack) to get the
+         filled tensor's shape/dtype;
+      3. only then attempts ``with_stack=True`` and prints what it can, so a
+         hard crash in the stack path still leaves evidence 1 and 2 printed.
     """
     import torch
     from torch.profiler import ProfilerActivity, profile
@@ -962,8 +968,11 @@ def run_fill_trace(args):
         "purpose": "phase2a_fill_origin_trace_not_benchmark",
         "git_commit": _git("rev-parse", "HEAD"),
         "env": report_env(device),
-        "fill_events": [],
-        "dot": None,
+        "python_fill_calls": [],
+        "fill_events_record_shapes": [],
+        "cpu_ops_seen": [],
+        "stack_events": [],
+        "stack_error": None,
     }
     mlp, config, load_s, weight = load_real_mlp(Path(args.model_dir), device, args.layer)
     del weight
@@ -971,40 +980,76 @@ def run_fill_trace(args):
     source = torch.randn(batch, 1, config.n_embd, device=device, dtype=torch.float32)
     static_in = torch.empty_like(source)
     static_in.copy_(source)
-    dot_path = output_root / "graph.dot"
 
     with torch.inference_mode():
-        captured = capture_graph(mlp, static_in, device, warmup=args.warmup, debug_dump=dot_path)
+        captured = capture_graph(mlp, static_in, device, warmup=args.warmup)
         graph = captured["graph"]
-        result["debug_error"] = captured.get("debug_error")
-        if dot_path.exists():
-            result["dot"] = _summarize_dot(dot_path)
-        for _ in range(5):
-            graph.replay()
-        torch.cuda.synchronize(device)
-        with profile(activities=[ProfilerActivity.CPU, ProfilerActivity.CUDA],
-                     with_stack=True, record_shapes=True) as prof:
+
+        original_fill = torch.Tensor.fill_
+
+        def traced_fill(self, *fill_args, **fill_kwargs):
+            result["python_fill_calls"].append(
+                {"shape": list(self.shape), "dtype": str(self.dtype)})
+            return original_fill(self, *fill_args, **fill_kwargs)
+
+        result["python_patch_ok"] = False
+        try:
+            torch.Tensor.fill_ = traced_fill
+            result["python_patch_ok"] = True
+        except BaseException as exc:
+            result["python_patch_error"] = f"{type(exc).__name__}: {exc}"
+        try:
             for _ in range(3):
                 graph.replay()
             torch.cuda.synchronize(device)
+        finally:
+            if result["python_patch_ok"]:
+                torch.Tensor.fill_ = original_fill
+
+        with profile(activities=[ProfilerActivity.CPU, ProfilerActivity.CUDA],
+                     record_shapes=True) as prof:
+            for _ in range(5):
+                graph.replay()
+            torch.cuda.synchronize(device)
         for event in prof.events():
-            if "fill" not in event.key.lower():
-                continue
-            result["fill_events"].append({
-                "key": event.key,
-                "count": int(getattr(event, "count", 1)),
-                "duration_us": float(event.time_range.elapsed_us()),
-                "input_shapes": [str(shape) for shape in (getattr(event, "input_shapes", None) or [])],
-                "stack": _frames(event),
-            })
+            if "fill" in event.key.lower():
+                result["fill_events_record_shapes"].append({
+                    "key": event.key,
+                    "input_shapes": [str(shape) for shape in (getattr(event, "input_shapes", None) or [])],
+                    "duration_us": float(event.time_range.elapsed_us()),
+                    "count": int(getattr(event, "count", 1)),
+                })
         result["cpu_ops_seen"] = sorted({
             event.key for event in prof.events()
             if str(getattr(event, "device_type", "")).endswith("CPU") and event.key.startswith("aten::")})
-        prof.export_chrome_trace(str(output_root / "fill.trace.json"))
 
-    print("BEGIN_PHASE2A_FILL", flush=True)
-    print(json.dumps(result, ensure_ascii=False, indent=2), flush=True)
-    print("END_PHASE2A_FILL", flush=True)
+        # Print the safe evidence before attempting the stack path, which may
+        # abort the process inside ROCm tracing.
+        print("BEGIN_PHASE2A_FILL_BASIC", flush=True)
+        print(json.dumps(result, ensure_ascii=False, indent=2), flush=True)
+        print("END_PHASE2A_FILL_BASIC", flush=True)
+
+        print("BEGIN_PHASE2A_FILL_STACK_ATTEMPT", flush=True)
+        try:
+            with profile(activities=[ProfilerActivity.CPU, ProfilerActivity.CUDA],
+                         with_stack=True, record_shapes=True) as stacked:
+                for _ in range(2):
+                    graph.replay()
+                torch.cuda.synchronize(device)
+            for event in stacked.events():
+                if "fill" in event.key.lower():
+                    result["stack_events"].append({
+                        "key": event.key,
+                        "input_shapes": [str(shape) for shape in (getattr(event, "input_shapes", None) or [])],
+                        "stack": _frames(event),
+                    })
+        except BaseException as exc:
+            result["stack_error"] = f"{type(exc).__name__}: {exc}"
+        print("BEGIN_PHASE2A_FILL_STACK", flush=True)
+        print(json.dumps({"stack_events": result["stack_events"],
+                          "stack_error": result["stack_error"]}, ensure_ascii=False, indent=2), flush=True)
+        print("END_PHASE2A_FILL_STACK", flush=True)
+
     (output_root / "fill_trace.json").write_text(json.dumps(result, ensure_ascii=False, indent=2),
                                                  encoding="utf-8")
     print(f"Saved fill trace: {output_root / 'fill_trace.json'}", flush=True)
