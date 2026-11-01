@@ -1,0 +1,203 @@
+{
+  "archive_sha256": "d478c656f0904655137ab0d249ff52fdfd8e8477f7d8c28100439822d78d3a54",
+  "run_commit": "161fdfaff313ad62966434feb416bcc472a8d1c3",
+  "source_hashes_verified": 40,
+  "artifact_hashes_verified": 6,
+  "artifact_gate_passed": true,
+  "edge_0": {
+    "bitwise_equal": false,
+    "unequal_elements": 118,
+    "allclose_rtol_1e-5_atol_1e-8_equal_nan_false": false,
+    "finite_pair_count": 1182,
+    "nonfinite_actual": 354,
+    "nonfinite_reference": 354,
+    "max_abs_finite": 0.0,
+    "max_rel_finite": 0.0,
+    "max_ulp_finite": 0,
+    "finite_pair_bitwise_mismatches": 0,
+    "nan_pair_bitwise_mismatches": 118,
+    "mismatch_examples": [
+      {
+        "flat_index": 12,
+        "actual_bits": "7fc00001",
+        "reference_bits": "ffc00001",
+        "both_nan": true,
+        "input_bits_a_m_x": [
+          "7fc00001",
+          "ffc00001",
+          "3f800000"
+        ]
+      },
+      {
+        "flat_index": 25,
+        "actual_bits": "7fc00001",
+        "reference_bits": "ffc00001",
+        "both_nan": true,
+        "input_bits_a_m_x": [
+          "7fc00001",
+          "ffc00001",
+          "3f800000"
+        ]
+      },
+      {
+        "flat_index": 38,
+        "actual_bits": "7fc00001",
+        "reference_bits": "ffc00001",
+        "both_nan": true,
+        "input_bits_a_m_x": [
+          "7fc00001",
+          "ffc00001",
+          "3f800000"
+        ]
+      },
+      {
+        "flat_index": 51,
+        "actual_bits": "7fc00001",
+        "reference_bits": "ffc00001",
+        "both_nan": true,
+        "input_bits_a_m_x": [
+          "7fc00001",
+          "ffc00001",
+          "3f800000"
+        ]
+      },
+      {
+        "flat_index": 64,
+        "actual_bits": "7fc00001",
+        "reference_bits": "ffc00001",
+        "both_nan": true,
+        "input_bits_a_m_x": [
+          "7fc00001",
+          "ffc00001",
+          "3f800000"
+        ]
+      },
+      {
+        "flat_index": 77,
+        "actual_bits": "7fc00001",
+        "reference_bits": "ffc00001",
+        "both_nan": true,
+        "input_bits_a_m_x": [
+          "7fc00001",
+          "ffc00001",
+          "3f800000"
+        ]
+      },
+      {
+        "flat_index": 90,
+        "actual_bits": "7fc00001",
+        "reference_bits": "ffc00001",
+        "both_nan": true,
+        "input_bits_a_m_x": [
+          "7fc00001",
+          "ffc00001",
+          "3f800000"
+        ]
+      },
+      {
+        "flat_index": 103,
+        "actual_bits": "7fc00001",
+        "reference_bits": "ffc00001",
+        "both_nan": true,
+        "input_bits_a_m_x": [
+          "7fc00001",
+          "ffc00001",
+          "3f800000"
+        ]
+      },
+      {
+        "flat_index": 116,
+        "actual_bits": "7fc00001",
+        "reference_bits": "ffc00001",
+        "both_nan": true,
+        "input_bits_a_m_x": [
+          "7fc00001",
+          "ffc00001",
+          "3f800000"
+        ]
+      },
+      {
+        "flat_index": 129,
+        "actual_bits": "7fc00001",
+        "reference_bits": "ffc00001",
+        "both_nan": true,
+        "input_bits_a_m_x": [
+          "7fc00001",
+          "ffc00001",
+          "3f800000"
+        ]
+      },
+      {
+        "flat_index": 142,
+        "actual_bits": "7fc00001",
+        "reference_bits": "ffc00001",
+        "both_nan": true,
+        "input_bits_a_m_x": [
+          "7fc00001",
+          "ffc00001",
+          "3f800000"
+        ]
+      },
+      {
+        "flat_index": 155,
+        "actual_bits": "7fc00001",
+        "reference_bits": "ffc00001",
+        "both_nan": true,
+        "input_bits_a_m_x": [
+          "7fc00001",
+          "ffc00001",
+          "3f800000"
+        ]
+      },
+      {
+        "flat_index": 168,
+        "actual_bits": "7fc00001",
+        "reference_bits": "ffc00001",
+        "both_nan": true,
+        "input_bits_a_m_x": [
+          "7fc00001",
+          "ffc00001",
+          "3f800000"
+        ]
+      },
+      {
+        "flat_index": 181,
+        "actual_bits": "7fc00001",
+        "reference_bits": "ffc00001",
+        "both_nan": true,
+        "input_bits_a_m_x": [
+          "7fc00001",
+          "ffc00001",
+          "3f800000"
+        ]
+      },
+      {
+        "flat_index": 194,
+        "actual_bits": "7fc00001",
+        "reference_bits": "ffc00001",
+        "both_nan": true,
+        "input_bits_a_m_x": [
+          "7fc00001",
+          "ffc00001",
+          "3f800000"
+        ]
+      },
+      {
+        "flat_index": 207,
+        "actual_bits": "7fc00001",
+        "reference_bits": "ffc00001",
+        "both_nan": true,
+        "input_bits_a_m_x": [
+          "7fc00001",
+          "ffc00001",
+          "3f800000"
+        ]
+      }
+    ]
+  },
+  "other_edges": {
+    "edge_1": true,
+    "edge_2": true
+  },
+  "decision": "NO-GO for timing under current strict bitwise gate; no new hardware experiment"
+}

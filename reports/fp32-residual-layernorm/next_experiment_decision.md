@@ -20,3 +20,8 @@
 ## 后续阶段准备状态（2026-11-01）
 
 以上为离线审查阶段的决定。用户随后明确授权进入实现与验证脚本准备阶段，已新增独立 `residual_add_experiment/`，含顺序双Add候选、真实输入采集器、固定输入回放与ABBA计时、编译/Trace证据保存和离线审查器。未改集成入口；未运行DCU；尚无目标编译、位一致或加速结论。服务器操作见 `residual_add_experiment/README.md`，本地工具检查见 `residual_add_experiment/LOCAL_CHECKS.md`。此准备工作不改变本审查的NEED MORE EVIDENCE结论。
+
+
+## diagnostic.9THfbp后的决定
+
+目标编译检查已通过，之前真实Block0首decode的1536元素逐位一致，但合成edge_0有118个NaN对位差异，16条保存实例只差符号位。当前候选NO-GO for timing，不再重复capture/replay。下一项最小诊断改为分别记录原生Add的中间t与最终y，覆盖NaN输入槽/符号/payload/quiet与signaling组合，以建立参考传播规则；尚未实现或运行。详见 diagnostic_9THfbp_review.md。全位模式门未放宽。

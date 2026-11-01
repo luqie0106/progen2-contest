@@ -1,6 +1,6 @@
 # FP32 双 Add：独立最小实验
 
-用户已确认进入实现与验证脚本准备阶段。本目录不被任何集成入口导入，不替换 Block.forward，不改 Attention、QKV、MLP GEMM 或 LayerNorm。当前没有目标 DCU 编译、位一致或加速成绩；结论仍为 **NEED MORE EVIDENCE**。
+用户已确认进入实现与验证脚本准备阶段。本目录不被任何集成入口导入，不替换 Block.forward，不改 Attention、QKV、MLP GEMM 或 LayerNorm。已获得目标 DCU 编译产物和单个真实输入的逐位通过证据；合成NaN输入仍有严格位差异，尚无加速成绩。当前候选 **NO-GO for timing**，详见 reports/fp32-residual-layernorm/diagnostic_9THfbp_review.md。
 
 ## 实验内容
 
@@ -89,3 +89,8 @@ printf 'DIAGNOSTIC_ARCHIVE=%s.tar.gz\n' "$diag_parent"
 ```
 
 回传该新诊断原包。diagnose不做计时，不宣告GO；严格逐位验收规则未变。旧session目录及失败状态保留。
+
+
+## 最新诊断结论
+
+diagnostic.9THfbp的编译门全部通过；edge_0仍有118个NaN对位差异，保存的16条实例只差NaN符号位。此项未被豁免。不要再运行相同capture/replay/diagnose来重复已知失败，也不进入计时。下一项应先建立原生Add的NaN传播规则；本轮仅归档和解释回传证据。
