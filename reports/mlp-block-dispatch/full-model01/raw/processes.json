@@ -1,0 +1,62 @@
+[
+  {
+    "stage": "A1",
+    "argv": [
+      "/opt/conda/bin/python",
+      "-u",
+      "/public/home/xdzs2026_b0651/progen2-contest/tools/mlp_dispatch_abba_worker.py",
+      "--side",
+      "A",
+      "--out",
+      "/public/home/xdzs2026_b0651/progen2-contest/results/mlp-dispatch-abba/full-model01/A1"
+    ],
+    "started_utc": "2026-11-01T11:31:57.313352+00:00",
+    "exit_code": 0,
+    "finished_utc": "2026-11-01T11:35:31.988921+00:00"
+  },
+  {
+    "stage": "C1",
+    "argv": [
+      "/opt/conda/bin/python",
+      "-u",
+      "/public/home/xdzs2026_b0651/progen2-contest/tools/mlp_dispatch_abba_worker.py",
+      "--side",
+      "C",
+      "--out",
+      "/public/home/xdzs2026_b0651/progen2-contest/results/mlp-dispatch-abba/full-model01/C1"
+    ],
+    "started_utc": "2026-11-01T11:35:32.228342+00:00",
+    "exit_code": 0,
+    "finished_utc": "2026-11-01T11:39:02.566829+00:00"
+  },
+  {
+    "stage": "C2",
+    "argv": [
+      "/opt/conda/bin/python",
+      "-u",
+      "/public/home/xdzs2026_b0651/progen2-contest/tools/mlp_dispatch_abba_worker.py",
+      "--side",
+      "C",
+      "--out",
+      "/public/home/xdzs2026_b0651/progen2-contest/results/mlp-dispatch-abba/full-model01/C2"
+    ],
+    "started_utc": "2026-11-01T11:39:02.800163+00:00",
+    "exit_code": 0,
+    "finished_utc": "2026-11-01T11:42:30.884736+00:00"
+  },
+  {
+    "stage": "A2",
+    "argv": [
+      "/opt/conda/bin/python",
+      "-u",
+      "/public/home/xdzs2026_b0651/progen2-contest/tools/mlp_dispatch_abba_worker.py",
+      "--side",
+      "A",
+      "--out",
+      "/public/home/xdzs2026_b0651/progen2-contest/results/mlp-dispatch-abba/full-model01/A2"
+    ],
+    "started_utc": "2026-11-01T11:42:31.122287+00:00",
+    "exit_code": 0,
+    "finished_utc": "2026-11-01T11:46:01.834112+00:00"
+  }
+]

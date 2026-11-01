@@ -1,0 +1,352 @@
+{
+  "decision": "PERFORMANCE_CANDIDATE",
+  "archive": "data/full-model01.raw-results.tar.gz",
+  "archive_sha256": "cefcfe30db1e196ae8af39500fcc9fc5dcc37ee1aef9a9c78367078069430715",
+  "session": "results/mlp-dispatch-abba/full-model01",
+  "runtime_head": "f4c29c5eb105757cab7aa4517f520af90057d7bb",
+  "branch": "feat/mlp-block-dispatch",
+  "git_source_blobs_verified": 211,
+  "evidence_files_verified": 102,
+  "prerequisite_evidence_files_verified": 48,
+  "identity_before_after_equal": true,
+  "local_matches_runner_and_server_review": true,
+  "float_comparison": "Existing review_mlp_block_dispatch.equal; verdicts/counts exact, floating roundoff only",
+  "processes": [
+    {
+      "stage": "A1",
+      "argv": [
+        "/opt/conda/bin/python",
+        "-u",
+        "/public/home/xdzs2026_b0651/progen2-contest/tools/mlp_dispatch_abba_worker.py",
+        "--side",
+        "A",
+        "--out",
+        "/public/home/xdzs2026_b0651/progen2-contest/results/mlp-dispatch-abba/full-model01/A1"
+      ],
+      "started_utc": "2026-11-01T11:31:57.313352+00:00",
+      "exit_code": 0,
+      "finished_utc": "2026-11-01T11:35:31.988921+00:00"
+    },
+    {
+      "stage": "C1",
+      "argv": [
+        "/opt/conda/bin/python",
+        "-u",
+        "/public/home/xdzs2026_b0651/progen2-contest/tools/mlp_dispatch_abba_worker.py",
+        "--side",
+        "C",
+        "--out",
+        "/public/home/xdzs2026_b0651/progen2-contest/results/mlp-dispatch-abba/full-model01/C1"
+      ],
+      "started_utc": "2026-11-01T11:35:32.228342+00:00",
+      "exit_code": 0,
+      "finished_utc": "2026-11-01T11:39:02.566829+00:00"
+    },
+    {
+      "stage": "C2",
+      "argv": [
+        "/opt/conda/bin/python",
+        "-u",
+        "/public/home/xdzs2026_b0651/progen2-contest/tools/mlp_dispatch_abba_worker.py",
+        "--side",
+        "C",
+        "--out",
+        "/public/home/xdzs2026_b0651/progen2-contest/results/mlp-dispatch-abba/full-model01/C2"
+      ],
+      "started_utc": "2026-11-01T11:39:02.800163+00:00",
+      "exit_code": 0,
+      "finished_utc": "2026-11-01T11:42:30.884736+00:00"
+    },
+    {
+      "stage": "A2",
+      "argv": [
+        "/opt/conda/bin/python",
+        "-u",
+        "/public/home/xdzs2026_b0651/progen2-contest/tools/mlp_dispatch_abba_worker.py",
+        "--side",
+        "A",
+        "--out",
+        "/public/home/xdzs2026_b0651/progen2-contest/results/mlp-dispatch-abba/full-model01/A2"
+      ],
+      "started_utc": "2026-11-01T11:42:31.122287+00:00",
+      "exit_code": 0,
+      "finished_utc": "2026-11-01T11:46:01.834112+00:00"
+    }
+  ],
+  "measured_calls": 80,
+  "warmup_calls": 48,
+  "report": {
+    "decision": "PERFORMANCE_CANDIDATE",
+    "errors": [],
+    "same": 92160,
+    "total": 92160,
+    "A_C_same": 46080,
+    "A_C_total": 46080,
+    "first_difference": null,
+    "ORIGINAL_GATE2": "GATE2_FAILURE",
+    "REPEAT_GATE2": "GATE2_PASS",
+    "profiler": "NOT_RUN",
+    "merge": "NOT_DONE",
+    "loads": [
+      {
+        "load": "load1_b1_l32_g256",
+        "times": {
+          "A1": [
+            5.456611471017823,
+            5.43664993182756,
+            5.438487367937341,
+            5.440304252784699,
+            5.445233927806839
+          ],
+          "C1": [
+            5.2997391691897064,
+            5.281810065964237,
+            5.301719145150855,
+            5.345364143839106,
+            5.3397273670416325
+          ],
+          "C2": [
+            5.337787517113611,
+            5.352642962010577,
+            5.3382159390021116,
+            5.344198935898021,
+            5.3485793001018465
+          ],
+          "A2": [
+            5.396588630974293,
+            5.402229427127168,
+            5.412591456901282,
+            5.40596830798313,
+            5.412184461019933
+          ]
+        },
+        "A_mean_s": 5.424684923538007,
+        "C_mean_s": 5.32897845453117,
+        "reduction_percent": 1.764277010662152,
+        "A_stdev_s": 0.02099120059685122,
+        "C_stdev_s": 0.024823126284274948,
+        "A_cv": 0.003869570471414707,
+        "C_cv": 0.004658139734674311,
+        "paired_C_minus_A_s": [
+          -0.1297854120377453,
+          -0.061627525975927355
+        ],
+        "separated_samples": true
+      },
+      {
+        "load": "load2_b8_l32_g256",
+        "times": {
+          "A1": [
+            5.5503365870099515,
+            5.547785158967599,
+            5.5414842998143286,
+            5.5386013521347195,
+            5.549152642954141
+          ],
+          "C1": [
+            5.3821459820028394,
+            5.39416247792542,
+            5.392875163815916,
+            5.394684438826516,
+            5.380161727080122
+          ],
+          "C2": [
+            5.26506957388483,
+            5.275082434061915,
+            5.275834074942395,
+            5.273599269101396,
+            5.27122216206044
+          ],
+          "A2": [
+            5.400388014968485,
+            5.4104571340139955,
+            5.41886425903067,
+            5.428439576877281,
+            5.41911718994379
+          ]
+        },
+        "A_mean_s": 5.480462621571496,
+        "C_mean_s": 5.330483730370179,
+        "reduction_percent": 2.736610055709332,
+        "A_stdev_s": 0.06897141088202537,
+        "C_stdev_s": 0.06172427235235908,
+        "A_cv": 0.012584961461200177,
+        "C_cv": 0.011579487992935419,
+        "paired_C_minus_A_s": [
+          -0.15666605024598557,
+          -0.1432917321566496
+        ],
+        "separated_samples": true
+      },
+      {
+        "load": "load3_b4_l32_g512",
+        "times": {
+          "A1": [
+            11.051964390091598,
+            11.047473585931584,
+            11.029547034064308,
+            11.053099247161299,
+            11.064814951037988
+          ],
+          "C1": [
+            10.844751802040264,
+            10.861109861871228,
+            10.860587609000504,
+            10.859753027092665,
+            10.865841835038736
+          ],
+          "C2": [
+            10.634510283824056,
+            10.637478422839195,
+            10.656594150001183,
+            10.65964333806187,
+            10.646058079088107
+          ],
+          "A2": [
+            10.958027239888906,
+            10.952332652872428,
+            10.964605768909678,
+            10.992663271958008,
+            10.980166414985433
+          ]
+        },
+        "A_mean_s": 11.009469455690123,
+        "C_mean_s": 10.75263284088578,
+        "reduction_percent": 2.3328700428120963,
+        "A_stdev_s": 0.044327953656261805,
+        "C_stdev_s": 0.11187321485196651,
+        "A_cv": 0.004026347848519748,
+        "C_cv": 0.01040426251946222,
+        "paired_C_minus_A_s": [
+          -0.19097101464867627,
+          -0.3227022149600085
+        ],
+        "separated_samples": true
+      },
+      {
+        "load": "load4_b4_l512_g64",
+        "times": {
+          "A1": [
+            1.4321265928447247,
+            1.4313771810848266,
+            1.4361218949779868,
+            1.43025241792202,
+            1.431040839990601
+          ],
+          "C1": [
+            1.3728387590963393,
+            1.370937443105504,
+            1.3719188058748841,
+            1.3730136291123927,
+            1.3911021130625159
+          ],
+          "C2": [
+            1.3840373130515218,
+            1.3653932469896972,
+            1.367752964841202,
+            1.3660093899816275,
+            1.3673510840162635
+          ],
+          "A2": [
+            1.4230518771801144,
+            1.4256631250027567,
+            1.4253733640071005,
+            1.4272528891451657,
+            1.4205569801852107
+          ]
+        },
+        "A_mean_s": 1.4282817162340506,
+        "C_mean_s": 1.3730354749131948,
+        "reduction_percent": 3.8680213219086546,
+        "A_stdev_s": 0.0047226004138875115,
+        "C_stdev_s": 0.008307416015086045,
+        "A_cv": 0.003306490841554416,
+        "C_cv": 0.006050401586026939,
+        "paired_C_minus_A_s": [
+          -0.05622163531370461,
+          -0.05427084732800713
+        ],
+        "separated_samples": true
+      }
+    ],
+    "A_sum_means_s": 23.342898717033677,
+    "C_sum_means_s": 22.785130500700326,
+    "reduction_percent": 2.3894556674160516,
+    "decision_rule": "Existing joint-QK conservative rule: both process pairs faster and all C samples below all A samples in every load"
+  },
+  "post_hoc_diagnostics": [
+    {
+      "load": "load1_b1_l32_g256",
+      "label": "POST-HOC DIAGNOSTIC",
+      "stage_means_s": {
+        "A1": 5.443457390274853,
+        "C1": 5.313671978237108,
+        "C2": 5.344284930825234,
+        "A2": 5.405912456801161
+      },
+      "pair_reduction_percent": [
+        2.3842459439402774,
+        1.1400022932001819
+      ],
+      "A2_vs_A1_percent": -0.6897258632127534,
+      "C2_vs_C1_percent": 0.5761167176578708,
+      "min_A_minus_max_C_s": 0.043945668963715434
+    },
+    {
+      "load": "load2_b8_l32_g256",
+      "label": "POST-HOC DIAGNOSTIC",
+      "stage_means_s": {
+        "A1": 5.545472008176148,
+        "C1": 5.388805957930162,
+        "C2": 5.272161502810195,
+        "A2": 5.4154532349668445
+      },
+      "pair_reduction_percent": [
+        2.8251165999034877,
+        2.6459785716813955
+      ],
+      "A2_vs_A1_percent": -2.344593445203691,
+      "C2_vs_C1_percent": -2.164569591679466,
+      "min_A_minus_max_C_s": 0.0057035761419683695
+    },
+    {
+      "load": "load3_b4_l32_g512",
+      "label": "POST-HOC DIAGNOSTIC",
+      "stage_means_s": {
+        "A1": 11.049379841657355,
+        "C1": 10.85840882700868,
+        "C2": 10.646856854762882,
+        "A2": 10.96955906972289
+      },
+      "pair_reduction_percent": [
+        1.7283414760409843,
+        2.941797504429322
+      ],
+      "A2_vs_A1_percent": -0.7224004702375386,
+      "C2_vs_C1_percent": -1.9482778334850792,
+      "min_A_minus_max_C_s": 0.08649081783369184
+    },
+    {
+      "load": "load4_b4_l512_g64",
+      "label": "POST-HOC DIAGNOSTIC",
+      "stage_means_s": {
+        "A1": 1.4321837853640318,
+        "C1": 1.3759621500503272,
+        "C2": 1.3701087997760624,
+        "A2": 1.4243796471040695
+      },
+      "pair_reduction_percent": [
+        3.925588034737748,
+        3.810139202588725
+      ],
+      "A2_vs_A1_percent": -0.5449117871404119,
+      "C2_vs_C1_percent": -0.4254005296621455,
+      "min_A_minus_max_C_s": 0.02945486712269485
+    }
+  ],
+  "limitation": "One ABBA group, two fresh processes per side; not cross-session stability or an official score",
+  "merge": "NOT_DONE",
+  "profiler": "NOT_RUN",
+  "script": "tools/archive_mlp_dispatch_abba.py",
+  "script_sha256": "49b880d41632e2ad755873baa18c2814d194b27c9601b2feb206a574c95f158b"
+}

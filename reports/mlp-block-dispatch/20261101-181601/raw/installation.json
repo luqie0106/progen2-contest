@@ -1,0 +1,6 @@
+{
+  "blocks": 27,
+  "parameter_sharing": true,
+  "phase_selection": "Actual block; mlp_bound selection explicitly outside timing",
+  "all_numerical_before_timing": true
+}

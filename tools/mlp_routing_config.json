@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "base": "f54b779abca3d333de582f37a2a2d889c02c636c",
+  "modes": ["A", "B", "C", "B_no_counts", "C_no_counts", "B_inline", "C_inline", "C_run"],
+  "layers": [0, 13, 26],
+  "M": [1, 4, 8, 32, 128, 256, 2048],
+  "targets": ["MLP", "fc_in", "fc_out"],
+  "scopes": ["gate2", "phase_envelope"],
+  "warmup": 8,
+  "blocks": 12,
+  "repeats": 16,
+  "bootstrap": 3000,
+  "seed": 20261101,
+  "routes": {"fc_in": {"1": 9751, "4": 9639, "8": 8957}, "fc_out": {"1": 10354, "4": 8891, "8": 9465}}
+}

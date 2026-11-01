@@ -1,0 +1,10 @@
+START A1 log=/public/home/xdzs2026_b0651/progen2-contest/results/mlp-dispatch-abba/full-model01/A1.log
+FINISH A1 exit=0
+START C1 log=/public/home/xdzs2026_b0651/progen2-contest/results/mlp-dispatch-abba/full-model01/C1.log
+FINISH C1 exit=0
+START C2 log=/public/home/xdzs2026_b0651/progen2-contest/results/mlp-dispatch-abba/full-model01/C2.log
+FINISH C2 exit=0
+START A2 log=/public/home/xdzs2026_b0651/progen2-contest/results/mlp-dispatch-abba/full-model01/A2.log
+FINISH A2 exit=0
+EXACT_RUN=/public/home/xdzs2026_b0651/progen2-contest/results/mlp-dispatch-abba/full-model01
+PERFORMANCE_CANDIDATE
