@@ -1,0 +1,46 @@
+# Graph GEMM attribution — frozen ceef0bc3
+
+## Decision
+Prioritize joined projection, fc_out, then out_proj for **bandwidth/reuse investigation (B)**, ordered by weight traffic, not proven kernel time. No matrix qualifies for A (proven compute-efficiency opportunity). QK/PV are B by shape but C for measured attribution; do not prioritize a new Attention GEMM without its time. lm_head is small (32 vocabulary) and presently low priority. This is a theoretical shortlist, not authorization to implement candidates.
+
+## Provenance and attribution
+Base aa391b6; execution ceef0bc3da79cf440129612a297a276400dd06f9. Remote integration now 3321e466a48562fc950f95c0ad7b91ebb06f97cc; graph-dataflow-premerge aa391b66ee79db241e5aca3e4d20dd5df660fed0. Existing checkout and other worktrees were untouched. Actual entry metadata: graph_dataflow_fusion/solution.py. Environment evidence: Torch 2.4.1, HIP 6.1.25065, BW gfx936, 80 CUs, FP32 highest, TF32 false.
+
+Archive: Desktop/运行结果/decode-profile-20261102T135822Z-3C0Xng(1).tar; extracted locally under run/, not committed. Script consumes both decode.trace.json files. Audit JSON records actual categories, correlation join results and top kernel names/times. CSV in this archive is decode.trace.kernels.csv, not graph-kernels.csv.
+
+|B|family|calls in 16 steps|ms/step supplied|matrix mapping|confidence|
+|--|--|--:|--:|--|--|
+|1|MT64x16x16 GSU1|432|2.123|unresolved candidate set below|no unique attribution|
+|1|MT32x32x16 GSU8|432|1.203|unresolved candidate set below|no unique attribution|
+|4|MT64x16x16 GSU1 WGM8|432|2.135|unresolved candidate set below|no unique attribution|
+|4|MT64x16x16 GSU8 WGM1|432|1.293|unresolved candidate set below|no unique attribution|
+
+Candidate set: joined, fc_out, out_proj, QK/PV; auxiliary split-reduction kernels must remain separate. 432=27 layers ×16 replays is compatible with one per-layer operation, but cannot select its identity. lm_head is once per step, so a sole lm_head interpretation is incompatible with 432 calls under this window. Matrix bucket totals 4.519/5.460 ms include helpers and Attention.
+
+Actual verification: B1 8816 and B4 9264 kernels join by correlation to hipGraphLaunch; 32 kernels each join hipLaunchKernel. Host APIs contain no BLAS calls or capture begin/end (hipStreamIsCapturing is merely a query). Kernel args expose only External id, correlation, device, kind, stream. No launch dimensions or graph-node handles. ac2g flow events cannot recover absent matrix parameters: their links ultimately identify graph submission. Capture host operations are outside this replay profile. Thus no trustworthy family→shape mapping or node utilization is available.
+
+Frozen source: cross_module_gemm/solution.py concatenates qkv weight (3W,W) and fc_in (4W,W); _joined_tail calls original activation and fc_out. graph_dataflow_fusion/solution.py calls out_proj, SDPA and lm_head. Config W=1536, heads=16, head width=96, layers=27, vocab=32. Request diagnostics confirm capacities 288/544. Full capacity math SDPA is distinct from current visible prefix.
+
+## Shape Roofline
+shapes.csv is authoritative numeric table: per layer, per step except lm_head (once). FLOPs=2MNK; bytes=4(MK+KN+MN)×head batch. Linear weights=4KN once shared across batch. QK/PV have no persistent weights; their K/V operands are activation traffic, not zero traffic. B1 is GEMV-like, B4 small-M GEMM; QK/PV are strided/head batched GEMMs with M=1.
+
+|node|B1 FLOPs|B4 FLOPs|weight bytes|B1 total bytes|B4 total bytes|AI B1 / B4|
+|--|--:|--:|--:|--:|--:|--|
+|joined B×10752×1536|33030144|132120576|66060288|66109440|66256896|0.4996 /1.9941|
+|fc_out B×1536×6144|18874368|75497472|37748736|37779456|37871616|0.4996 /1.9935|
+|out_proj B×1536×1536|4718592|18874368|9437184|9449472|9486336|0.4993 /1.9896|
+|QK head batch 16B, 1×C×96|884736|6684672|0|1794048|13533184|0.4932 /0.4939|
+|PV head batch 16B, 1×96×C|884736|6684672|0|1794048|13533184|0.4932 /0.4939|
+|lm_head B×32×1536|98304|393216|196608|202880|221696|0.4845 /1.7737|
+
+These are compulsory logical operand bytes, NOT demonstrated HBM reads. Cache residency, repeated reads, GSU workspace and copies can alter actual traffic. Biases, GELU, normalization, residuals, softmax, masking and RoPE are outside individual GEMM bounds. Joined writes its packed output; fc_out reads the activated 6144-wide intermediate. Unfused activation adds at least one read+write (8B×6144 bytes). Materialized QK score/probability tensors require at least a score write, softmax read/write and PV read: the pair's table already includes score write and probability read; softmax alone adds at least 8×16B×C bytes, excluding masking/scaling passes. Do not sum per-node bytes as compulsory HBM bandwidth.
+
+Let P_SIMD be verified standard FP32 SIMD FLOP/s, P_matrix(mode) the verified matrix mode peak, and W the verified sustained bandwidth at the modeled memory level. Per row: compute bound time F/P_path; bandwidth bound time bytes/W; throughput ceiling min(P_path,AI×W). With W in TB/s, bandwidth ceilings in TFLOP/s are approximately 0.5W (B1 Linear), 2W (B4 Linear), 0.494W (Attention). Ridge point P_path/W decides classification. No verified BW board clocks/bandwidth specification or instruction disassembly is present; do not substitute another gfx9 board's peaks. Kernel names alone do not prove SIMD vs matrix instructions. FP32 highest/TF32 false does not identify every vendor implementation path. Accordingly numeric compute peaks and numeric utilization are intentionally unavailable.
+
+No reliable node time means measured node TFLOP/s has no finite useful upper bound from these aggregates; only formal lower bounds F/T_bucket when assuming inclusion, which are not performance estimates. Neither 4.519 nor 5.460 ms may be assigned to an individual Linear. B1/B4 profiler device timings are instrumented, not ordinary benchmark latency.
+
+## Remaining evidence / minimal optional collection
+Existing out-proj rocBLAS header archive is a different run/candidate and cannot establish this graph mapping. No same-run rocBLAS shape log is in the decoded archive. A minimal next collection should use the exact frozen entry/settings, B1 and B4, one capture and one replay after normal initialization, enabling ROCBLAS_LAYER=1 with a per-process ROCBLAS_LOG_TRACE_PATH. Capture logs can establish API shapes/transposes/strides but alone do NOT map replay families. Require either graph node→captured launch metadata (shape-call ordinal, kernel identity, node handle), or a bounded eager execution of the same captured step with explicit BLAS-call/kernel correlation; check identical selected kernel names before extrapolation. Stop if capture logging is suppressed. This needs model loading plus two captures and a few steps; startup dominates, wall cost is unknown until environment access. No full profiler rerun, no automatic DCU execution. Missing capture parameters and node identity cannot be reconstructed from replay graph correlation.
+
+## Reproduce
+From worktree root: `python tools/analyze_graph_gemm.py` (Python standard library only). Place the original archive contents under run/ first. Outputs: shapes.csv and trace-audit.json. No model, benchmark or precision code changes.

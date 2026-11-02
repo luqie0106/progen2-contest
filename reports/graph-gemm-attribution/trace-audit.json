@@ -1,0 +1,188 @@
+{
+  "1": {
+    "categories": {
+      "cpu_op": 32,
+      "cuda_runtime": 100,
+      "ac2g": 9412,
+      "kernel": 8848,
+      "gpu_memcpy": 464,
+      "none": 36,
+      "Trace": 1
+    },
+    "kernel_host_links": {
+      "hipLaunchKernel": 32,
+      "hipGraphLaunch": 8816
+    },
+    "host_names": {
+      "hipStreamIsCapturing": 32,
+      "hipLaunchKernel": 32,
+      "hipGraphLaunch": 16,
+      "hipDriverGetVersion": 16,
+      "hipEventSynchronize": 1,
+      "hipEventElapsedTime": 2,
+      "hipDeviceSynchronize": 1
+    },
+    "kernel_arg_keys": [
+      "External id",
+      "correlation",
+      "device",
+      "kind",
+      "stream"
+    ],
+    "top_kernels": [
+      {
+        "name": "Cijk_Alik_Bljk_SB_MT64x16x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU1_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT4_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+        "calls": 432,
+        "us_per_step": 2122.7090624999955
+      },
+      {
+        "name": "Cijk_Alik_Bljk_SB_MT32x32x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU8_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_4_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+        "calls": 432,
+        "us_per_step": 1202.5293124999969
+      },
+      {
+        "name": "Cijk_Alik_Bljk_SB_MT32x16x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU4_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+        "calls": 432,
+        "us_per_step": 515.4298124999992
+      },
+      {
+        "name": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, at::detail::Array<char*, 3> >(int, at::native::CUDAFunctor_add<float>, at::detail::Array<char*, 3>)",
+        "calls": 1296,
+        "us_per_step": 396.479812500005
+      },
+      {
+        "name": "Cijk_S",
+        "calls": 880,
+        "us_per_step": 266.5999375000032
+      },
+      {
+        "name": "void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, at::detail::Array<char*, 2> >(int, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, at::detail::Array<char*, 2>)",
+        "calls": 864,
+        "us_per_step": 261.8099375000021
+      },
+      {
+        "name": "Cijk_Ailk_Bljk_SB_MT16x16x32_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS1_GRVW2_GSU1_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM1_USFGRO0_VAW1_VSn1_VW2_WG8_8_1_WGM1",
+        "calls": 432,
+        "us_per_step": 251.57993750000105
+      },
+      {
+        "name": "void at::native::(anonymous namespace)::vectorized_layer_norm_kernel<float, float>(int, float, float const*, float const*, float const*, float*, float*, float*)",
+        "calls": 448,
+        "us_per_step": 180.2498125
+      },
+      {
+        "name": "void (anonymous namespace)::softmax_warp_forward<float, float, float, 9, false, false>(float*, float const*, int, int, int, bool const*, int, bool)",
+        "calls": 432,
+        "us_per_step": 154.52000000000012
+      },
+      {
+        "name": "Cijk_Alik_Bljk_SB_MT16x16x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU1_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG8_8_1_WGM1",
+        "calls": 432,
+        "us_per_step": 151.09999999999968
+      },
+      {
+        "name": "void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::masked_fill_kernel(at::TensorIterator&, c10::Scalar const&)::{lambda()#1}::operator()() const::{lambda()#7}::operator()() const::{lambda(float, bool)#1}, at::detail::Array<char*, 3> >(int, at::native::(anonymous namespace)::masked_fill_kernel(at::TensorIterator&, c10::Scalar const&)::{lambda()#1}::operator()() const::{lambda()#7}::operator()() const::{lambda(float, bool)#1}, at::detail::Array<char*, 3>)",
+        "calls": 432,
+        "us_per_step": 133.0198125000001
+      },
+      {
+        "name": "void at::native::vectorized_elementwise_kernel<4, at::native::logical_not_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#10}::operator()() const::{lambda(bool)#1}, at::detail::Array<char*, 2> >(int, at::native::logical_not_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#10}::operator()() const::{lambda(bool)#1}, at::detail::Array<char*, 2>)",
+        "calls": 432,
+        "us_per_step": 132.97000000000023
+      }
+    ]
+  },
+  "4": {
+    "categories": {
+      "cpu_op": 32,
+      "cuda_runtime": 100,
+      "ac2g": 9412,
+      "kernel": 9296,
+      "gpu_memcpy": 16,
+      "none": 36,
+      "Trace": 1
+    },
+    "kernel_host_links": {
+      "hipLaunchKernel": 32,
+      "hipGraphLaunch": 9264
+    },
+    "host_names": {
+      "hipStreamIsCapturing": 32,
+      "hipLaunchKernel": 32,
+      "hipGraphLaunch": 16,
+      "hipDriverGetVersion": 16,
+      "hipEventSynchronize": 1,
+      "hipEventElapsedTime": 2,
+      "hipDeviceSynchronize": 1
+    },
+    "kernel_arg_keys": [
+      "External id",
+      "correlation",
+      "device",
+      "kind",
+      "stream"
+    ],
+    "top_kernels": [
+      {
+        "name": "Cijk_Alik_Bljk_SB_MT64x16x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU1_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT4_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM8",
+        "calls": 432,
+        "us_per_step": 2134.779625
+      },
+      {
+        "name": "Cijk_Alik_Bljk_SB_MT64x16x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU8_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT4_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+        "calls": 432,
+        "us_per_step": 1293.2195000000017
+      },
+      {
+        "name": "void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, at::detail::Array<char*, 2> >(int, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, at::detail::Array<char*, 2>)",
+        "calls": 864,
+        "us_per_step": 754.2594374999969
+      },
+      {
+        "name": "Cijk_Alik_Bljk_SB_MT32x16x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS1_GRVW2_GSU1_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK0_SU32_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM8",
+        "calls": 432,
+        "us_per_step": 631.0396249999998
+      },
+      {
+        "name": "Cijk_Ailk_Bljk_SB_MT64x16x32_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS1_GRVW2_GSU1_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG32_8_1_WGM8",
+        "calls": 432,
+        "us_per_step": 605.8297499999983
+      },
+      {
+        "name": "Cijk_Alik_Bljk_SB_MT32x16x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU4_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+        "calls": 432,
+        "us_per_step": 487.85975000000013
+      },
+      {
+        "name": "Cijk_S",
+        "calls": 880,
+        "us_per_step": 298.28968750000035
+      },
+      {
+        "name": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::CUDAFunctor_add<float> >(at::TensorIteratorBase&, at::native::CUDAFunctor_add<float> const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::CUDAFunctor_add<float> >(at::TensorIteratorBase&, at::native::CUDAFunctor_add<float> const&)::{lambda(int)#1})",
+        "calls": 864,
+        "us_per_step": 266.30000000000194
+      },
+      {
+        "name": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, at::detail::Array<char*, 3> >(int, at::native::CUDAFunctor_add<float>, at::detail::Array<char*, 3>)",
+        "calls": 864,
+        "us_per_step": 264.3098750000024
+      },
+      {
+        "name": "void (anonymous namespace)::softmax_warp_forward<float, float, float, 10, false, false>(float*, float const*, int, int, int, bool const*, int, bool)",
+        "calls": 432,
+        "us_per_step": 231.6198750000002
+      },
+      {
+        "name": "void at::native::(anonymous namespace)::vectorized_layer_norm_kernel<float, float>(int, float, float const*, float const*, float const*, float*, float*, float*)",
+        "calls": 448,
+        "us_per_step": 193.66981250000063
+      },
+      {
+        "name": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1})",
+        "calls": 448,
+        "us_per_step": 137.9900000000001
+      }
+    ]
+  }
+}
