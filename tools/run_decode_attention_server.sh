@@ -8,6 +8,10 @@ chmod 777 "$RESULTS"
 CAMPAIGN=$(mktemp -d "$RESULTS/graph-decode-attention.XXXXXX")
 chmod 777 "$CAMPAIGN"
 WORKTREE="$CAMPAIGN/worktree"
+mkdir -p "$CAMPAIGN/tmp"
+chmod 777 "$CAMPAIGN/tmp"
+export TMPDIR="$CAMPAIGN/tmp"
+export PYTHONDONTWRITEBYTECODE=1
 export PROGEN_ATTENTION_CAMPAIGN="$CAMPAIGN"
 printf 'CAMPAIGN=%s\n' "$CAMPAIGN"
 finish() {
