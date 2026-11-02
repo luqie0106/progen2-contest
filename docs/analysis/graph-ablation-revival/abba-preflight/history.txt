@@ -1,0 +1,4 @@
+efbf8757051a5863fa69c6272e1b68bded62b815 50a15d612d1c240e2a80bd1d5b169dbef4c4ce9a
+Archive Graph ablation screens and independently recompute DCU evidence
+f98e6f4cf3dd3dade921986814881c8eaf08ff02 efbf8757051a5863fa69c6272e1b68bded62b815
+Include complete original worker logs and retain only decoded evidence
