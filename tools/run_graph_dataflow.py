@@ -44,13 +44,13 @@ def reuse_gate(folder):
     return old
 
 
-def main(out, reused_gate=None, formal_only=False):
+def main(out, reused_gate=None, formal_only=False, premerge=False):
     out.mkdir(parents=True, exist_ok=False)
     status = dict(decision='FAILED', candidate='A-rope-direct-kv',
                   screen_rule='any load reduction >=2%; no load regression >=1%',
                   formal_rule='each load >=1% reduction; both mirrored pairs positive; max(B)<min(A)',
                   premerge='NOT_RUN', automatic_retry=False,
-                  run_kind='user-requested-confirmation-abba' if formal_only else 'initial-screen-and-abba')
+                  run_kind='premerge-combination' if premerge else ('user-requested-confirmation-abba' if formal_only else 'initial-screen-and-abba'))
     gate_folder = reused_gate if reused_gate is not None else out/'gate'
     def run(name, mode, side='B'):
         folder = out/name
@@ -81,12 +81,24 @@ def main(out, reused_gate=None, formal_only=False):
                                         current_sha=subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
                                         changes='benchmark compile observer and gate reuse only; computation identical')
             write(out/'gate-reuse.json', status['reused_gate'])
+        if premerge:
+            with (out/'existing-token-check.log').open('w') as log:
+                subprocess.run([sys.executable, str(ROOT/'tools/check_graph_dataflow.py'),
+                                '--requests', str(gate_folder/'requests.json')],
+                               cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, check=True)
+            status['existing_full_token_graph'] = 'PASS: four loads; 4608/4608 tokens; offline requests.json check'
         if not formal_only:
             a = samples(run('screen-A', 'screen', 'A'))
             b = samples(run('screen-B', 'screen', 'B'))
             reduction = {k:100*(1-S.mean(b[k])/S.mean(a[k])) for k in a}
             status['screen_reduction_percent'] = reduction
-            if max(reduction.values()) < 2 or min(reduction.values()) <= -1:
+            screen_pass = max(reduction.values()) >= 2 and min(reduction.values()) > -1
+            if premerge:
+                status['decision'] = 'PREMERGE_VALIDATION_PASS' if screen_pass else 'PREMERGE_VALIDATION_FAIL'
+                status['premerge'] = 'PASS' if screen_pass else 'FAIL'
+                status['scope'] = 'four-load full Token/Graph + end-to-end screen; not another independent ABBA'
+                return
+            if not screen_pass:
                 status['decision'] = 'NO_GO_A'
                 return
         legs = {name:samples(run(name,'abba',name[0])) for name in ('A1','B1','B2','A2')}
@@ -116,5 +128,6 @@ if __name__ == '__main__':
                         ('graph-dataflow-'+datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')))
     parser.add_argument('--reuse-gate', type=Path, help='Explicit passed gate; unchanged compute sources required')
     parser.add_argument('--formal-only', action='store_true', help='Run only the explicitly requested ABBA; skip screen')
+    parser.add_argument('--premerge', action='store_true', help='Combination full Token/Graph/performance screen only; reuse existing gate')
     args = parser.parse_args()
-    main(args.out.resolve(), args.reuse_gate.resolve() if args.reuse_gate else None, args.formal_only)
+    main(args.out.resolve(), args.reuse_gate.resolve() if args.reuse_gate else None, args.formal_only, args.premerge)

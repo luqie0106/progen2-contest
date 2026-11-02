@@ -1,3 +1,16 @@
+# Graph dataflow 预合并工作区（尚未集成）
+
+本 `exp/graph-dataflow-premerge` 工作区的候选入口为
+`graph_dataflow_fusion/solution.py`；最新 integration 对照仍为
+`cross_module_gemm/solution.py@3321e466a48562fc950f95c0ad7b91ebb06f97cc`。
+保留完整 Cross-module GEMM + Full-step Graph 组合。
+用户授权带 Load 4 严格样本分离失败记录推进预合并；其确认轮平均降时为
+4.166381%，不是平均回退。两轮正式结果仍保留 NO_GO_A，不改写成通过。
+组合 Token/Graph/端到端快筛尚待 DCU 执行；integration/main 未合入。
+证据、风险及复用说明见 `reports/graph-dataflow-fusion/PREMERGE.md`。
+
+---
+
 # 当前 FP32 integration 入口：跨模块 GEMM
 
 当前分支：`integration/fp32-optimized`。执行入口：**`cross_module_gemm/solution.py`**。

@@ -75,3 +75,20 @@ for batch, capacity in ((1, 288), (8, 288), (4, 544), (4, 576)):
         assert len(set(addresses)) == batch*heads*width
 print('PASS: step differs only in direct RoPE/KV region; cache address mapping is unique/in bounds')
 print('CPU structural check only: no Triton compile, device numerical, Graph, Token or performance proof')
+
+# Optional read-only confirmation of the existing hardware requests, no DCU use.
+if __name__ == '__main__':
+    import argparse
+    import json
+    from full_step_graph_common import check_progress
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--requests', type=Path)
+    args = parser.parse_args()
+    if args.requests:
+        requests = json.loads(args.requests.read_text())
+        cases = json.loads((ROOT/'public_test_data/public_cases.json').read_text())['loads']
+        for row, case in zip(requests[:4], cases):
+            assert row['outputs'] == case['reference_outputs'], case['id']
+            check_progress(row['diagnostics'], 'C', case['batch_size'], case['prefix_tokens'], case['new_tokens'])
+        assert len(requests) >= 4, 'Missing full-load requests'
+        print('EXISTING_FULL_TOKEN_GRAPH_PASS: four loads, 4608/4608 generated tokens; no DCU rerun')
