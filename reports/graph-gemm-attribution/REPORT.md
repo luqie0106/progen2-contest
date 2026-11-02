@@ -8,7 +8,7 @@ Base aa391b6; execution ceef0bc3da79cf440129612a297a276400dd06f9. Remote integra
 
 Archive: Desktop/运行结果/decode-profile-20261102T135822Z-3C0Xng(1).tar; extracted locally under run/, not committed. Script consumes both decode.trace.json files. Audit JSON records actual categories, correlation join results and top kernel names/times. CSV in this archive is decode.trace.kernels.csv, not graph-kernels.csv.
 
-|B|family|calls in 16 steps|ms/step supplied|matrix mapping|confidence|
+|B|family|calls in 16 steps|ms/step verified from Trace|matrix mapping|confidence|
 |--|--|--:|--:|--|--|
 |1|MT64x16x16 GSU1|432|2.123|unresolved candidate set below|no unique attribution|
 |1|MT32x32x16 GSU8|432|1.203|unresolved candidate set below|no unique attribution|
@@ -40,7 +40,9 @@ Let P_SIMD be verified standard FP32 SIMD FLOP/s, P_matrix(mode) the verified ma
 No reliable node time means measured node TFLOP/s has no finite useful upper bound from these aggregates; only formal lower bounds F/T_bucket when assuming inclusion, which are not performance estimates. Neither 4.519 nor 5.460 ms may be assigned to an individual Linear. B1/B4 profiler device timings are instrumented, not ordinary benchmark latency.
 
 ## Remaining evidence / minimal optional collection
-Existing out-proj rocBLAS header archive is a different run/candidate and cannot establish this graph mapping. No same-run rocBLAS shape log is in the decoded archive. A minimal next collection should use the exact frozen entry/settings, B1 and B4, one capture and one replay after normal initialization, enabling ROCBLAS_LAYER=1 with a per-process ROCBLAS_LOG_TRACE_PATH. Capture logs can establish API shapes/transposes/strides but alone do NOT map replay families. Require either graph node→captured launch metadata (shape-call ordinal, kernel identity, node handle), or a bounded eager execution of the same captured step with explicit BLAS-call/kernel correlation; check identical selected kernel names before extrapolation. Stop if capture logging is suppressed. This needs model loading plus two captures and a few steps; startup dominates, wall cost is unknown until environment access. No full profiler rerun, no automatic DCU execution. Missing capture parameters and node identity cannot be reconstructed from replay graph correlation.
+The inspected out-proj rocBLAS archive contains API headers, not shape-call logs; it cannot establish this graph mapping. No same-run rocBLAS shape log is in the decoded archive. A minimal next collection should use the exact frozen entry/settings, B1 and B4, one capture and one replay after normal initialization, enabling ROCBLAS_LAYER=1 with a per-process ROCBLAS_LOG_TRACE_PATH. Capture logs can establish API shapes/transposes/strides but alone do NOT map replay families. Require either graph node→captured launch metadata (shape-call ordinal, kernel identity, node handle), or a bounded eager execution of the same captured step with explicit BLAS-call/kernel correlation; check identical selected kernel names before extrapolation. Stop if capture logging is suppressed. This needs model loading plus two captures and a few steps; startup dominates, wall cost is unknown until environment access. No full profiler rerun, no automatic DCU execution. Missing capture parameters and node identity cannot be reconstructed from replay graph correlation.
 
 ## Reproduce
 From worktree root: `python tools/analyze_graph_gemm.py` (Python standard library only). Place the original archive contents under run/ first. Outputs: shapes.csv and trace-audit.json. No model, benchmark or precision code changes.
+
+Audit supplement: Trace SHA256, flow phases and CPU operator names are in trace-audit.json. CPU operators are replay-side fills, not matrix calls. Frozen graph/joined source files have no diff from aa391b6 to ceef0bc3. Raw evidence remains untracked.
