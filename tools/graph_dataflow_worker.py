@@ -71,7 +71,7 @@ def observe(solution, out, torch):
     return records
 
 
-def main(args):
+def main(args, entries=('cross_module_gemm', 'graph_dataflow_fusion'), extra_sources=(), setup=None):
     out = args.out
     out.mkdir(parents=True, exist_ok=False)
     status = dict(passed=False, mode=args.mode)
@@ -82,8 +82,10 @@ def main(args):
                  'graph_dataflow_fusion/solution.py', 'tools/graph_dataflow_worker.py',
                  'tools/run_graph_dataflow.py', 'tools/benchmark_inference.py', 'public_test.py']
         write(out/'identity.json', dict(commit=subprocess.check_output(['git','rev-parse','HEAD'], cwd=ROOT,text=True).strip(),
-              sources={p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in paths}))
+              sources={p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in [*paths, *extra_sources]}))
         torch, contest, env = runtime(out)
+        if setup is not None:
+            setup(out)
         if args.mode == 'gate':
             from graph_dataflow_fusion.solution import Solution
             solution = Solution(ROOT/'progen2/checkpoints/progen2-medium', ROOT/'progen2/tokenizer.json', 'cuda:0')
@@ -186,7 +188,7 @@ def main(args):
                 return value
             contest.load_solution = load
             contest.validate_outputs = checked
-            entry = 'cross_module_gemm' if args.side == 'A' else 'graph_dataflow_fusion'
+            entry = entries[0] if args.side == 'A' else entries[1]
             warmup, repeat = (1, 2) if args.mode == 'screen' else (3, 5)
             sys.argv = ['benchmark_inference.py', '--submission', str(ROOT/entry), '--device', 'cuda:0',
                         '--warmup', str(warmup), '--repeat', str(repeat), '--output-root', str(out/'benchmark')]
@@ -200,6 +202,11 @@ def main(args):
             if any(not r['exact_match'] for load in result['loads'] for r in load['runs']):
                 raise ValueError('Measured Token failure')
         status['passed'] = True
+    except BaseException as exc:
+        status['error'] = str(exc)
+        if 'Token failure' in str(exc) or 'Nonfinite logits' in str(exc):
+            status['failure_kind'] = 'NUMERICAL_FAILURE'
+        raise
     finally:
         write(out/'status.json', status)
 
