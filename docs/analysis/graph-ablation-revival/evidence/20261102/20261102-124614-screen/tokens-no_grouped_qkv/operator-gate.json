@@ -1,0 +1,602 @@
+[
+  {
+    "batch": 1,
+    "position": 0,
+    "mode": "eager",
+    "graph_bitwise": true,
+    "query_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 0
+  },
+  {
+    "batch": 1,
+    "position": 0,
+    "mode": "graph",
+    "graph_bitwise": true,
+    "query_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 0
+  },
+  {
+    "batch": 1,
+    "position": 31,
+    "mode": "eager",
+    "graph_bitwise": true,
+    "query_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 0
+  },
+  {
+    "batch": 1,
+    "position": 31,
+    "mode": "graph",
+    "graph_bitwise": true,
+    "query_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 0
+  },
+  {
+    "batch": 1,
+    "position": 287,
+    "mode": "eager",
+    "graph_bitwise": true,
+    "query_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 0
+  },
+  {
+    "batch": 1,
+    "position": 287,
+    "mode": "graph",
+    "graph_bitwise": true,
+    "query_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 0
+  },
+  {
+    "batch": 1,
+    "position": 575,
+    "mode": "eager",
+    "graph_bitwise": true,
+    "query_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 0
+  },
+  {
+    "batch": 1,
+    "position": 575,
+    "mode": "graph",
+    "graph_bitwise": true,
+    "query_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 0
+  },
+  {
+    "batch": 1,
+    "position": 1023,
+    "mode": "eager",
+    "graph_bitwise": true,
+    "query_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 0
+  },
+  {
+    "batch": 1,
+    "position": 1023,
+    "mode": "graph",
+    "graph_bitwise": true,
+    "query_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 0
+  },
+  {
+    "batch": 4,
+    "position": 0,
+    "mode": "eager",
+    "graph_bitwise": true,
+    "query_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 0
+  },
+  {
+    "batch": 4,
+    "position": 0,
+    "mode": "graph",
+    "graph_bitwise": true,
+    "query_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 0
+  },
+  {
+    "batch": 4,
+    "position": 31,
+    "mode": "eager",
+    "graph_bitwise": true,
+    "query_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 0
+  },
+  {
+    "batch": 4,
+    "position": 31,
+    "mode": "graph",
+    "graph_bitwise": true,
+    "query_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 0
+  },
+  {
+    "batch": 4,
+    "position": 287,
+    "mode": "eager",
+    "graph_bitwise": true,
+    "query_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 0
+  },
+  {
+    "batch": 4,
+    "position": 287,
+    "mode": "graph",
+    "graph_bitwise": true,
+    "query_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 0
+  },
+  {
+    "batch": 4,
+    "position": 575,
+    "mode": "eager",
+    "graph_bitwise": true,
+    "query_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 0
+  },
+  {
+    "batch": 4,
+    "position": 575,
+    "mode": "graph",
+    "graph_bitwise": true,
+    "query_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 0
+  },
+  {
+    "batch": 4,
+    "position": 1023,
+    "mode": "eager",
+    "graph_bitwise": true,
+    "query_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 0
+  },
+  {
+    "batch": 4,
+    "position": 1023,
+    "mode": "graph",
+    "graph_bitwise": true,
+    "query_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 0
+  },
+  {
+    "batch": 8,
+    "position": 0,
+    "mode": "eager",
+    "graph_bitwise": true,
+    "query_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 0
+  },
+  {
+    "batch": 8,
+    "position": 0,
+    "mode": "graph",
+    "graph_bitwise": true,
+    "query_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 0
+  },
+  {
+    "batch": 8,
+    "position": 31,
+    "mode": "eager",
+    "graph_bitwise": true,
+    "query_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 0
+  },
+  {
+    "batch": 8,
+    "position": 31,
+    "mode": "graph",
+    "graph_bitwise": true,
+    "query_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 0
+  },
+  {
+    "batch": 8,
+    "position": 287,
+    "mode": "eager",
+    "graph_bitwise": true,
+    "query_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 0
+  },
+  {
+    "batch": 8,
+    "position": 287,
+    "mode": "graph",
+    "graph_bitwise": true,
+    "query_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 0
+  },
+  {
+    "batch": 8,
+    "position": 575,
+    "mode": "eager",
+    "graph_bitwise": true,
+    "query_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 0
+  },
+  {
+    "batch": 8,
+    "position": 575,
+    "mode": "graph",
+    "graph_bitwise": true,
+    "query_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 0
+  },
+  {
+    "batch": 8,
+    "position": 1023,
+    "mode": "eager",
+    "graph_bitwise": true,
+    "query_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 0
+  },
+  {
+    "batch": 8,
+    "position": 1023,
+    "mode": "graph",
+    "graph_bitwise": true,
+    "query_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 0
+  }
+]

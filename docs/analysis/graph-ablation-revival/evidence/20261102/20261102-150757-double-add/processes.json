@@ -1,0 +1,74 @@
+[
+  {
+    "name": "tokens-control",
+    "variant": "control",
+    "argv": [
+      "/opt/conda/bin/python",
+      "-u",
+      "/public/home/xdzs2026_b0651/progen2-contest/tools/graph_ablation_worker.py",
+      "--out",
+      "/public/home/xdzs2026_b0651/progen2-contest/results/graph-ablation/20261102-150757-double-add/tokens-control",
+      "--mode",
+      "tokens",
+      "--phase",
+      "screen"
+    ],
+    "started_utc": "2026-11-02T07:07:58.199761+00:00",
+    "exit_code": 0,
+    "finished_utc": "2026-11-02T07:08:39.845049+00:00"
+  },
+  {
+    "name": "tokens-revive_double_add",
+    "variant": "revive_double_add",
+    "argv": [
+      "/opt/conda/bin/python",
+      "-u",
+      "/public/home/xdzs2026_b0651/progen2-contest/tools/graph_ablation_worker.py",
+      "--out",
+      "/public/home/xdzs2026_b0651/progen2-contest/results/graph-ablation/20261102-150757-double-add/tokens-revive_double_add",
+      "--mode",
+      "tokens",
+      "--phase",
+      "screen"
+    ],
+    "started_utc": "2026-11-02T07:08:40.035584+00:00",
+    "exit_code": 0,
+    "finished_utc": "2026-11-02T07:09:25.159967+00:00"
+  },
+  {
+    "name": "revive_double_add-A1",
+    "variant": "control",
+    "argv": [
+      "/opt/conda/bin/python",
+      "-u",
+      "/public/home/xdzs2026_b0651/progen2-contest/tools/graph_ablation_worker.py",
+      "--out",
+      "/public/home/xdzs2026_b0651/progen2-contest/results/graph-ablation/20261102-150757-double-add/revive_double_add-A1",
+      "--mode",
+      "bench",
+      "--phase",
+      "screen"
+    ],
+    "started_utc": "2026-11-02T07:09:27.085810+00:00",
+    "exit_code": 0,
+    "finished_utc": "2026-11-02T07:10:28.318592+00:00"
+  },
+  {
+    "name": "revive_double_add-B1",
+    "variant": "revive_double_add",
+    "argv": [
+      "/opt/conda/bin/python",
+      "-u",
+      "/public/home/xdzs2026_b0651/progen2-contest/tools/graph_ablation_worker.py",
+      "--out",
+      "/public/home/xdzs2026_b0651/progen2-contest/results/graph-ablation/20261102-150757-double-add/revive_double_add-B1",
+      "--mode",
+      "bench",
+      "--phase",
+      "screen"
+    ],
+    "started_utc": "2026-11-02T07:10:28.581370+00:00",
+    "exit_code": 0,
+    "finished_utc": "2026-11-02T07:11:29.380601+00:00"
+  }
+]

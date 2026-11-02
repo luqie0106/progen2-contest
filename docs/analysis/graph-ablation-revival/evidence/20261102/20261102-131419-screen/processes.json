@@ -1,0 +1,290 @@
+[
+  {
+    "name": "tokens-control",
+    "variant": "control",
+    "argv": [
+      "/opt/conda/bin/python",
+      "-u",
+      "/public/home/xdzs2026_b0651/progen2-contest/tools/graph_ablation_worker.py",
+      "--out",
+      "/public/home/xdzs2026_b0651/progen2-contest/results/graph-ablation/20261102-131419-screen/tokens-control",
+      "--mode",
+      "tokens",
+      "--phase",
+      "screen"
+    ],
+    "started_utc": "2026-11-02T05:14:20.028789+00:00",
+    "exit_code": 0,
+    "finished_utc": "2026-11-02T05:14:59.368983+00:00"
+  },
+  {
+    "name": "tokens-no_native_mlp",
+    "variant": "no_native_mlp",
+    "argv": [
+      "/opt/conda/bin/python",
+      "-u",
+      "/public/home/xdzs2026_b0651/progen2-contest/tools/graph_ablation_worker.py",
+      "--out",
+      "/public/home/xdzs2026_b0651/progen2-contest/results/graph-ablation/20261102-131419-screen/tokens-no_native_mlp",
+      "--mode",
+      "tokens",
+      "--phase",
+      "screen"
+    ],
+    "started_utc": "2026-11-02T05:14:59.553701+00:00",
+    "exit_code": 0,
+    "finished_utc": "2026-11-02T05:15:39.153385+00:00"
+  },
+  {
+    "name": "tokens-no_custom_gelu",
+    "variant": "no_custom_gelu",
+    "argv": [
+      "/opt/conda/bin/python",
+      "-u",
+      "/public/home/xdzs2026_b0651/progen2-contest/tools/graph_ablation_worker.py",
+      "--out",
+      "/public/home/xdzs2026_b0651/progen2-contest/results/graph-ablation/20261102-131419-screen/tokens-no_custom_gelu",
+      "--mode",
+      "tokens",
+      "--phase",
+      "screen"
+    ],
+    "started_utc": "2026-11-02T05:15:39.774905+00:00",
+    "exit_code": 0,
+    "finished_utc": "2026-11-02T05:16:19.616840+00:00"
+  },
+  {
+    "name": "tokens-no_joint",
+    "variant": "no_joint",
+    "argv": [
+      "/opt/conda/bin/python",
+      "-u",
+      "/public/home/xdzs2026_b0651/progen2-contest/tools/graph_ablation_worker.py",
+      "--out",
+      "/public/home/xdzs2026_b0651/progen2-contest/results/graph-ablation/20261102-131419-screen/tokens-no_joint",
+      "--mode",
+      "tokens",
+      "--phase",
+      "screen"
+    ],
+    "started_utc": "2026-11-02T05:16:20.184833+00:00",
+    "exit_code": 0,
+    "finished_utc": "2026-11-02T05:16:59.700989+00:00"
+  },
+  {
+    "name": "tokens-no_expanded",
+    "variant": "no_expanded",
+    "argv": [
+      "/opt/conda/bin/python",
+      "-u",
+      "/public/home/xdzs2026_b0651/progen2-contest/tools/graph_ablation_worker.py",
+      "--out",
+      "/public/home/xdzs2026_b0651/progen2-contest/results/graph-ablation/20261102-131419-screen/tokens-no_expanded",
+      "--mode",
+      "tokens",
+      "--phase",
+      "screen"
+    ],
+    "started_utc": "2026-11-02T05:17:00.323765+00:00",
+    "exit_code": 0,
+    "finished_utc": "2026-11-02T05:17:39.772886+00:00"
+  },
+  {
+    "name": "tokens-no_grouped_qkv",
+    "variant": "no_grouped_qkv",
+    "argv": [
+      "/opt/conda/bin/python",
+      "-u",
+      "/public/home/xdzs2026_b0651/progen2-contest/tools/graph_ablation_worker.py",
+      "--out",
+      "/public/home/xdzs2026_b0651/progen2-contest/results/graph-ablation/20261102-131419-screen/tokens-no_grouped_qkv",
+      "--mode",
+      "tokens",
+      "--phase",
+      "screen"
+    ],
+    "started_utc": "2026-11-02T05:17:40.335715+00:00",
+    "exit_code": 0,
+    "finished_utc": "2026-11-02T05:18:20.216000+00:00"
+  },
+  {
+    "name": "no_native_mlp-A1",
+    "variant": "control",
+    "argv": [
+      "/opt/conda/bin/python",
+      "-u",
+      "/public/home/xdzs2026_b0651/progen2-contest/tools/graph_ablation_worker.py",
+      "--out",
+      "/public/home/xdzs2026_b0651/progen2-contest/results/graph-ablation/20261102-131419-screen/no_native_mlp-A1",
+      "--mode",
+      "bench",
+      "--phase",
+      "screen"
+    ],
+    "started_utc": "2026-11-02T05:18:20.848680+00:00",
+    "exit_code": 0,
+    "finished_utc": "2026-11-02T05:19:21.742178+00:00"
+  },
+  {
+    "name": "no_native_mlp-B1",
+    "variant": "no_native_mlp",
+    "argv": [
+      "/opt/conda/bin/python",
+      "-u",
+      "/public/home/xdzs2026_b0651/progen2-contest/tools/graph_ablation_worker.py",
+      "--out",
+      "/public/home/xdzs2026_b0651/progen2-contest/results/graph-ablation/20261102-131419-screen/no_native_mlp-B1",
+      "--mode",
+      "bench",
+      "--phase",
+      "screen"
+    ],
+    "started_utc": "2026-11-02T05:19:22.005513+00:00",
+    "exit_code": 0,
+    "finished_utc": "2026-11-02T05:20:23.469301+00:00"
+  },
+  {
+    "name": "no_custom_gelu-A1",
+    "variant": "control",
+    "argv": [
+      "/opt/conda/bin/python",
+      "-u",
+      "/public/home/xdzs2026_b0651/progen2-contest/tools/graph_ablation_worker.py",
+      "--out",
+      "/public/home/xdzs2026_b0651/progen2-contest/results/graph-ablation/20261102-131419-screen/no_custom_gelu-A1",
+      "--mode",
+      "bench",
+      "--phase",
+      "screen"
+    ],
+    "started_utc": "2026-11-02T05:20:23.726270+00:00",
+    "exit_code": 0,
+    "finished_utc": "2026-11-02T05:21:24.837385+00:00"
+  },
+  {
+    "name": "no_custom_gelu-B1",
+    "variant": "no_custom_gelu",
+    "argv": [
+      "/opt/conda/bin/python",
+      "-u",
+      "/public/home/xdzs2026_b0651/progen2-contest/tools/graph_ablation_worker.py",
+      "--out",
+      "/public/home/xdzs2026_b0651/progen2-contest/results/graph-ablation/20261102-131419-screen/no_custom_gelu-B1",
+      "--mode",
+      "bench",
+      "--phase",
+      "screen"
+    ],
+    "started_utc": "2026-11-02T05:21:25.103035+00:00",
+    "exit_code": 0,
+    "finished_utc": "2026-11-02T05:22:28.529036+00:00"
+  },
+  {
+    "name": "no_joint-A1",
+    "variant": "control",
+    "argv": [
+      "/opt/conda/bin/python",
+      "-u",
+      "/public/home/xdzs2026_b0651/progen2-contest/tools/graph_ablation_worker.py",
+      "--out",
+      "/public/home/xdzs2026_b0651/progen2-contest/results/graph-ablation/20261102-131419-screen/no_joint-A1",
+      "--mode",
+      "bench",
+      "--phase",
+      "screen"
+    ],
+    "started_utc": "2026-11-02T05:22:28.794647+00:00",
+    "exit_code": 0,
+    "finished_utc": "2026-11-02T05:23:30.179148+00:00"
+  },
+  {
+    "name": "no_joint-B1",
+    "variant": "no_joint",
+    "argv": [
+      "/opt/conda/bin/python",
+      "-u",
+      "/public/home/xdzs2026_b0651/progen2-contest/tools/graph_ablation_worker.py",
+      "--out",
+      "/public/home/xdzs2026_b0651/progen2-contest/results/graph-ablation/20261102-131419-screen/no_joint-B1",
+      "--mode",
+      "bench",
+      "--phase",
+      "screen"
+    ],
+    "started_utc": "2026-11-02T05:23:30.427241+00:00",
+    "exit_code": 0,
+    "finished_utc": "2026-11-02T05:24:31.456510+00:00"
+  },
+  {
+    "name": "no_expanded-A1",
+    "variant": "control",
+    "argv": [
+      "/opt/conda/bin/python",
+      "-u",
+      "/public/home/xdzs2026_b0651/progen2-contest/tools/graph_ablation_worker.py",
+      "--out",
+      "/public/home/xdzs2026_b0651/progen2-contest/results/graph-ablation/20261102-131419-screen/no_expanded-A1",
+      "--mode",
+      "bench",
+      "--phase",
+      "screen"
+    ],
+    "started_utc": "2026-11-02T05:24:31.706610+00:00",
+    "exit_code": 0,
+    "finished_utc": "2026-11-02T05:25:31.869397+00:00"
+  },
+  {
+    "name": "no_expanded-B1",
+    "variant": "no_expanded",
+    "argv": [
+      "/opt/conda/bin/python",
+      "-u",
+      "/public/home/xdzs2026_b0651/progen2-contest/tools/graph_ablation_worker.py",
+      "--out",
+      "/public/home/xdzs2026_b0651/progen2-contest/results/graph-ablation/20261102-131419-screen/no_expanded-B1",
+      "--mode",
+      "bench",
+      "--phase",
+      "screen"
+    ],
+    "started_utc": "2026-11-02T05:25:32.105964+00:00",
+    "exit_code": 0,
+    "finished_utc": "2026-11-02T05:26:33.185445+00:00"
+  },
+  {
+    "name": "no_grouped_qkv-A1",
+    "variant": "control",
+    "argv": [
+      "/opt/conda/bin/python",
+      "-u",
+      "/public/home/xdzs2026_b0651/progen2-contest/tools/graph_ablation_worker.py",
+      "--out",
+      "/public/home/xdzs2026_b0651/progen2-contest/results/graph-ablation/20261102-131419-screen/no_grouped_qkv-A1",
+      "--mode",
+      "bench",
+      "--phase",
+      "screen"
+    ],
+    "started_utc": "2026-11-02T05:26:33.437844+00:00",
+    "exit_code": 0,
+    "finished_utc": "2026-11-02T05:27:34.244049+00:00"
+  },
+  {
+    "name": "no_grouped_qkv-B1",
+    "variant": "no_grouped_qkv",
+    "argv": [
+      "/opt/conda/bin/python",
+      "-u",
+      "/public/home/xdzs2026_b0651/progen2-contest/tools/graph_ablation_worker.py",
+      "--out",
+      "/public/home/xdzs2026_b0651/progen2-contest/results/graph-ablation/20261102-131419-screen/no_grouped_qkv-B1",
+      "--mode",
+      "bench",
+      "--phase",
+      "screen"
+    ],
+    "started_utc": "2026-11-02T05:27:34.486759+00:00",
+    "exit_code": 0,
+    "finished_utc": "2026-11-02T05:28:36.864048+00:00"
+  }
+]

@@ -1,0 +1,13 @@
+    PID    PPID STAT     ELAPSED COMMAND
+      1       0 Ss      23:12:38 sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups
+  13581       1 Ss      01:43:54 sshd: root@pts/0
+  13592   13581 Ss+     01:43:54 -bash
+  13612       1 Ss      01:43:52 sshd: root@pts/1
+  13623   13612 Ss+     01:43:52 -bash
+  14035       1 Ss         34:24 sshd: root@pts/2
+  14046   14035 Ss+        34:24 -bash
+  15294       1 Ss         06:15 sshd: root@pts/3
+  15305   15294 Ss         06:15 -bash
+  15353   15305 S+         06:04 python -u tools/run_graph_ablation.py --phase screen --out results/graph-ablation/20261102-131419-screen
+  15354   15305 S+         06:04 tee results/graph-ablation/20261102-131419-screen.log
+  15748   15353 R+         00:00 ps -eo pid,ppid,stat,etime,args

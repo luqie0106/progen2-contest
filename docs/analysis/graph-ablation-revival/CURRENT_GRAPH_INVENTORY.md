@@ -16,3 +16,6 @@ UNCERTAIN：新候选最终实际 Kernel 名称/launch 数、Graph 内特性独�
 历史 Graph 的 B1/B8 均值约 1.915/2.395s；合并前两会话约 1.951/2.375s 和 1.953/2.399s。它们来自不同冻结轮次，不能混作本轮 control，也不能从差值断言 B8 负优化。相对什么 baseline 的“约4×”未在本轮建立同轮原始对照，因此不作为接受结论。
 
 原 Graph 的 CPU 离线重算结果保存为 ANCHOR_OFFLINE_REVIEW.json；它支持既有归档可复算，不代表新候选已通过。后续 integration 合并回归被用户明确免除，是 NOT_RUN，不能改写成设备 PASS。
+
+
+本轮新增真实设备证据已回传：见REVIEW_20261102.md。当前ACTIVE安装与直接Decode调用路径的源码身份、捕获/回放、公共Token及生命周期已核对；五项关闭与独立双Add数值门通过。各项Graph边际收益仍只有screen，统一标INCONCLUSIVE，未做ABBA或Kernel级归因。

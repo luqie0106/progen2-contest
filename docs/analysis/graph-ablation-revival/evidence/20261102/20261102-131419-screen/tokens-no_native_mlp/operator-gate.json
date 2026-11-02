@@ -1,0 +1,662 @@
+[
+  {
+    "batch": 1,
+    "position": 0,
+    "mode": "eager",
+    "graph_bitwise": true,
+    "evidence": "numerical/rope-B1-P0-eager.json",
+    "evidence_sha256": "1b331455d3f050b1df0028058f66237d9b232011675d845ac1db7ccd34a7eace",
+    "query_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 3072
+  },
+  {
+    "batch": 1,
+    "position": 0,
+    "mode": "graph",
+    "graph_bitwise": true,
+    "evidence": "numerical/rope-B1-P0-graph.json",
+    "evidence_sha256": "a2f8b7e33c11f35d5bd9aca465b35310d5b4b1ffa77eb797e08641e564d627cd",
+    "query_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 3072
+  },
+  {
+    "batch": 1,
+    "position": 31,
+    "mode": "eager",
+    "graph_bitwise": true,
+    "evidence": "numerical/rope-B1-P31-eager.json",
+    "evidence_sha256": "e19813a68391020a340aa2340f7703aed3fa8a8d505ad0e8f23a6d430223a9a6",
+    "query_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 3072
+  },
+  {
+    "batch": 1,
+    "position": 31,
+    "mode": "graph",
+    "graph_bitwise": true,
+    "evidence": "numerical/rope-B1-P31-graph.json",
+    "evidence_sha256": "78ad8b4326fd4a90994afe199070eb8d7d1205844b91aad2126bd7502a5a2cd5",
+    "query_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 3072
+  },
+  {
+    "batch": 1,
+    "position": 287,
+    "mode": "eager",
+    "graph_bitwise": true,
+    "evidence": "numerical/rope-B1-P287-eager.json",
+    "evidence_sha256": "ff7acadbe28687e29c1208023a2c099a9006d7fb813fde92e5dccc5d151c133c",
+    "query_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 3072
+  },
+  {
+    "batch": 1,
+    "position": 287,
+    "mode": "graph",
+    "graph_bitwise": true,
+    "evidence": "numerical/rope-B1-P287-graph.json",
+    "evidence_sha256": "2570d8756092d2e09fb6c0047c2de4cb066e86a3befbee2a38cab737580288f9",
+    "query_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 3072
+  },
+  {
+    "batch": 1,
+    "position": 575,
+    "mode": "eager",
+    "graph_bitwise": true,
+    "evidence": "numerical/rope-B1-P575-eager.json",
+    "evidence_sha256": "6c52af10d045eebe834e88a5d9e2f531ab1faf848c8698291eb385a4b3d2b6de",
+    "query_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 3072
+  },
+  {
+    "batch": 1,
+    "position": 575,
+    "mode": "graph",
+    "graph_bitwise": true,
+    "evidence": "numerical/rope-B1-P575-graph.json",
+    "evidence_sha256": "a59efcc8e9293a121968f268cc18a6972301e69c91b8f3d02cdc052cf868c8c9",
+    "query_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 3072
+  },
+  {
+    "batch": 1,
+    "position": 1023,
+    "mode": "eager",
+    "graph_bitwise": true,
+    "evidence": "numerical/rope-B1-P1023-eager.json",
+    "evidence_sha256": "a0ff552a6a90ee3e6b84bf2fac1fbe06b04344f77edfa47c760c4b8243769dc7",
+    "query_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 3072
+  },
+  {
+    "batch": 1,
+    "position": 1023,
+    "mode": "graph",
+    "graph_bitwise": true,
+    "evidence": "numerical/rope-B1-P1023-graph.json",
+    "evidence_sha256": "df9002df2a83ae5675e8864142f114c06dd6270359c0edff82cf12cde10f3823",
+    "query_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      1536,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 3072
+  },
+  {
+    "batch": 4,
+    "position": 0,
+    "mode": "eager",
+    "graph_bitwise": true,
+    "evidence": "numerical/rope-B4-P0-eager.json",
+    "evidence_sha256": "0168ca70c3495f351403b51e7ade6846292a9194bda09d0c545ce90393ac7069",
+    "query_stride": [
+      4608,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      4608,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 3072
+  },
+  {
+    "batch": 4,
+    "position": 0,
+    "mode": "graph",
+    "graph_bitwise": true,
+    "evidence": "numerical/rope-B4-P0-graph.json",
+    "evidence_sha256": "12e996c774b21141778908ed1464d7afdb561457487ce98c0506c414a9c454f8",
+    "query_stride": [
+      4608,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      4608,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 3072
+  },
+  {
+    "batch": 4,
+    "position": 31,
+    "mode": "eager",
+    "graph_bitwise": true,
+    "evidence": "numerical/rope-B4-P31-eager.json",
+    "evidence_sha256": "f1d95ce4feba54271d44f70b2f27d6a00602b7b6517c6b745b3f7ec3e102101f",
+    "query_stride": [
+      4608,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      4608,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 3072
+  },
+  {
+    "batch": 4,
+    "position": 31,
+    "mode": "graph",
+    "graph_bitwise": true,
+    "evidence": "numerical/rope-B4-P31-graph.json",
+    "evidence_sha256": "be33dc109a707791d119a1813eaab20c49f56b62f692073aa8f9b1d803ceac30",
+    "query_stride": [
+      4608,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      4608,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 3072
+  },
+  {
+    "batch": 4,
+    "position": 287,
+    "mode": "eager",
+    "graph_bitwise": true,
+    "evidence": "numerical/rope-B4-P287-eager.json",
+    "evidence_sha256": "10db1662a8162fa17b3d23fac4fa94a23d15555211571f56dafa4ab574705b81",
+    "query_stride": [
+      4608,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      4608,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 3072
+  },
+  {
+    "batch": 4,
+    "position": 287,
+    "mode": "graph",
+    "graph_bitwise": true,
+    "evidence": "numerical/rope-B4-P287-graph.json",
+    "evidence_sha256": "28bea42ffdb4b456dae88c1b3792b70a399e05e5d60a960d6add620e1596bcab",
+    "query_stride": [
+      4608,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      4608,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 3072
+  },
+  {
+    "batch": 4,
+    "position": 575,
+    "mode": "eager",
+    "graph_bitwise": true,
+    "evidence": "numerical/rope-B4-P575-eager.json",
+    "evidence_sha256": "9def47f2aa8353a8ec53bfb0429e7c4c1fed74bac6f5a2d5aaa525b584ff9194",
+    "query_stride": [
+      4608,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      4608,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 3072
+  },
+  {
+    "batch": 4,
+    "position": 575,
+    "mode": "graph",
+    "graph_bitwise": true,
+    "evidence": "numerical/rope-B4-P575-graph.json",
+    "evidence_sha256": "e746661c9a0cfda41a2c1f562fa56386123941a399ea1af4fba14e781a9c0ff6",
+    "query_stride": [
+      4608,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      4608,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 3072
+  },
+  {
+    "batch": 4,
+    "position": 1023,
+    "mode": "eager",
+    "graph_bitwise": true,
+    "evidence": "numerical/rope-B4-P1023-eager.json",
+    "evidence_sha256": "3c89d7eb6dd21c472d376884c200105ba9c609735922c0bfef8245652a94d485",
+    "query_stride": [
+      4608,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      4608,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 3072
+  },
+  {
+    "batch": 4,
+    "position": 1023,
+    "mode": "graph",
+    "graph_bitwise": true,
+    "evidence": "numerical/rope-B4-P1023-graph.json",
+    "evidence_sha256": "d7274c6abe466a7070481fe8a83a4baaaae67d8b5578e64ebc2bcf5b7ecbd201",
+    "query_stride": [
+      4608,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      4608,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 3072
+  },
+  {
+    "batch": 8,
+    "position": 0,
+    "mode": "eager",
+    "graph_bitwise": true,
+    "evidence": "numerical/rope-B8-P0-eager.json",
+    "evidence_sha256": "fa16c37abe6fceadc80a33a8f1c6b0ee173011c822ff29f965d097b56cad29f2",
+    "query_stride": [
+      4608,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      4608,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 3072
+  },
+  {
+    "batch": 8,
+    "position": 0,
+    "mode": "graph",
+    "graph_bitwise": true,
+    "evidence": "numerical/rope-B8-P0-graph.json",
+    "evidence_sha256": "9b4cbd4577e9eb2d2f55c738b7043a3e46ccdc0c1e98eb383fa422e0edef4d6c",
+    "query_stride": [
+      4608,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      4608,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 3072
+  },
+  {
+    "batch": 8,
+    "position": 31,
+    "mode": "eager",
+    "graph_bitwise": true,
+    "evidence": "numerical/rope-B8-P31-eager.json",
+    "evidence_sha256": "7cc971009450dd658e14c9b07112ee295ee67f8210ec1f856948bc7de03bc07d",
+    "query_stride": [
+      4608,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      4608,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 3072
+  },
+  {
+    "batch": 8,
+    "position": 31,
+    "mode": "graph",
+    "graph_bitwise": true,
+    "evidence": "numerical/rope-B8-P31-graph.json",
+    "evidence_sha256": "599aa70dda0443c79006530f2a7100e2f55ec6da887cf431d62cc2da78702568",
+    "query_stride": [
+      4608,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      4608,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 3072
+  },
+  {
+    "batch": 8,
+    "position": 287,
+    "mode": "eager",
+    "graph_bitwise": true,
+    "evidence": "numerical/rope-B8-P287-eager.json",
+    "evidence_sha256": "08882ec4e75eb5b0149f4a8f64ac2c56dbc03355cd3822b7251fbb69213787d4",
+    "query_stride": [
+      4608,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      4608,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 3072
+  },
+  {
+    "batch": 8,
+    "position": 287,
+    "mode": "graph",
+    "graph_bitwise": true,
+    "evidence": "numerical/rope-B8-P287-graph.json",
+    "evidence_sha256": "27ac02ac6520fe48b5e388ef9e1e86d2b9600395982e2b938e2d1e7f7ff0d164",
+    "query_stride": [
+      4608,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      4608,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 3072
+  },
+  {
+    "batch": 8,
+    "position": 575,
+    "mode": "eager",
+    "graph_bitwise": true,
+    "evidence": "numerical/rope-B8-P575-eager.json",
+    "evidence_sha256": "58c99554348a6d83a16b76103b49a01712419b1f20b19792e7322c4e48814bb4",
+    "query_stride": [
+      4608,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      4608,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 3072
+  },
+  {
+    "batch": 8,
+    "position": 575,
+    "mode": "graph",
+    "graph_bitwise": true,
+    "evidence": "numerical/rope-B8-P575-graph.json",
+    "evidence_sha256": "cc3b984bee72ab53833e882cecd9e05d525f465ba51ed943fcadb5fe6b9c048a",
+    "query_stride": [
+      4608,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      4608,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 3072
+  },
+  {
+    "batch": 8,
+    "position": 1023,
+    "mode": "eager",
+    "graph_bitwise": true,
+    "evidence": "numerical/rope-B8-P1023-eager.json",
+    "evidence_sha256": "f9c7a587b8d785ec3122c8b2cea7d254a5467a81fa664b6ed945d393f73e1b32",
+    "query_stride": [
+      4608,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      4608,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 3072
+  },
+  {
+    "batch": 8,
+    "position": 1023,
+    "mode": "graph",
+    "graph_bitwise": true,
+    "evidence": "numerical/rope-B8-P1023-graph.json",
+    "evidence_sha256": "ffd7c189275c8e7e660d75786c8821bf87dabdd5e82920399cda94f97aef4ef3",
+    "query_stride": [
+      4608,
+      1536,
+      96,
+      1
+    ],
+    "key_stride": [
+      4608,
+      1536,
+      96,
+      1
+    ],
+    "query_offset": 0,
+    "key_offset": 3072
+  }
+]

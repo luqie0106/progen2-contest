@@ -1,0 +1,2 @@
+# Preserve returned evidence bytes and keep generated data out of textual diffs.
+evidence/** -text -diff

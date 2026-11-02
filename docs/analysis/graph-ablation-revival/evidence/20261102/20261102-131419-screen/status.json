@@ -1,0 +1,17 @@
+{
+  "no_native_mlp": {
+    "status": "COMPLETED"
+  },
+  "no_custom_gelu": {
+    "status": "COMPLETED"
+  },
+  "no_joint": {
+    "status": "COMPLETED"
+  },
+  "no_expanded": {
+    "status": "COMPLETED"
+  },
+  "no_grouped_qkv": {
+    "status": "COMPLETED"
+  }
+}

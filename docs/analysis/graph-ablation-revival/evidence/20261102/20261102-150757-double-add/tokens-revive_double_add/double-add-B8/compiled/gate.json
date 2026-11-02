@@ -1,0 +1,28 @@
+{
+  "checks": {
+    "llvm_present": true,
+    "machine_present": true,
+    "at_least_two_fp32_fadds": true,
+    "relaxed_add_absent": true,
+    "at_least_two_machine_adds": true,
+    "no_fp64_add": true,
+    "fusion_disabled": true,
+    "flush_denorm_disabled": true,
+    "reorder_disabled": true,
+    "two_fadds_connected_via_select_bitcast_v1_lane0_and_stored": true,
+    "two_selects_present": true,
+    "two_nan_unsigned_checks": true,
+    "two_quiet_bit_ors": true
+  },
+  "passed": true,
+  "variant": "nan-right",
+  "note": "Not formal equivalence; inspect dependent adds and denorm mode in target ISA.",
+  "files_sha256": {
+    "kernel.llir": "7be7e3cbf7bdaa9276b5e2cd3bbc7afd42efa3d50201afc818608487f0429469",
+    "kernel.amdgcn": "b5a6fa6a51460c918f9fa3fe875ac4a72626a7048900fc5ff3cb52790481781e",
+    "kernel.hsaco": "56453b1dd51e663ba72a1e449eb93e4727e83ff6e14b291be4ba5706d12a93c4",
+    "kernel.ttir": "82a271287b3bcab9b57140cc06213d995b644bc77125d69832c1df9ab6e1f1c8",
+    "kernel.ttgir": "d4150336afdc8007dec85e52662e2269411072952f937dcb8ad38abddb793286",
+    "metadata.json": "004d1c172cfe2176b29ccbe2b66dd1139ddf5bcbc72bdb7f4996d52d18fcaa16"
+  }
+}

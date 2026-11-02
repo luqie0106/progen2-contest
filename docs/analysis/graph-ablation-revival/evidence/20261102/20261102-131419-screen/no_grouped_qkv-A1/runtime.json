@@ -1,0 +1,263 @@
+{
+  "variant": "control",
+  "max_positions": 1024,
+  "plans": [
+    {
+      "fc_in": "LinearPlan",
+      "fc_out": "LinearPlan",
+      "activation": "FusedNewGELU"
+    },
+    {
+      "fc_in": "LinearPlan",
+      "fc_out": "LinearPlan",
+      "activation": "FusedNewGELU"
+    },
+    {
+      "fc_in": "LinearPlan",
+      "fc_out": "LinearPlan",
+      "activation": "FusedNewGELU"
+    },
+    {
+      "fc_in": "LinearPlan",
+      "fc_out": "LinearPlan",
+      "activation": "FusedNewGELU"
+    },
+    {
+      "fc_in": "LinearPlan",
+      "fc_out": "LinearPlan",
+      "activation": "FusedNewGELU"
+    },
+    {
+      "fc_in": "LinearPlan",
+      "fc_out": "LinearPlan",
+      "activation": "FusedNewGELU"
+    },
+    {
+      "fc_in": "LinearPlan",
+      "fc_out": "LinearPlan",
+      "activation": "FusedNewGELU"
+    },
+    {
+      "fc_in": "LinearPlan",
+      "fc_out": "LinearPlan",
+      "activation": "FusedNewGELU"
+    },
+    {
+      "fc_in": "LinearPlan",
+      "fc_out": "LinearPlan",
+      "activation": "FusedNewGELU"
+    },
+    {
+      "fc_in": "LinearPlan",
+      "fc_out": "LinearPlan",
+      "activation": "FusedNewGELU"
+    },
+    {
+      "fc_in": "LinearPlan",
+      "fc_out": "LinearPlan",
+      "activation": "FusedNewGELU"
+    },
+    {
+      "fc_in": "LinearPlan",
+      "fc_out": "LinearPlan",
+      "activation": "FusedNewGELU"
+    },
+    {
+      "fc_in": "LinearPlan",
+      "fc_out": "LinearPlan",
+      "activation": "FusedNewGELU"
+    },
+    {
+      "fc_in": "LinearPlan",
+      "fc_out": "LinearPlan",
+      "activation": "FusedNewGELU"
+    },
+    {
+      "fc_in": "LinearPlan",
+      "fc_out": "LinearPlan",
+      "activation": "FusedNewGELU"
+    },
+    {
+      "fc_in": "LinearPlan",
+      "fc_out": "LinearPlan",
+      "activation": "FusedNewGELU"
+    },
+    {
+      "fc_in": "LinearPlan",
+      "fc_out": "LinearPlan",
+      "activation": "FusedNewGELU"
+    },
+    {
+      "fc_in": "LinearPlan",
+      "fc_out": "LinearPlan",
+      "activation": "FusedNewGELU"
+    },
+    {
+      "fc_in": "LinearPlan",
+      "fc_out": "LinearPlan",
+      "activation": "FusedNewGELU"
+    },
+    {
+      "fc_in": "LinearPlan",
+      "fc_out": "LinearPlan",
+      "activation": "FusedNewGELU"
+    },
+    {
+      "fc_in": "LinearPlan",
+      "fc_out": "LinearPlan",
+      "activation": "FusedNewGELU"
+    },
+    {
+      "fc_in": "LinearPlan",
+      "fc_out": "LinearPlan",
+      "activation": "FusedNewGELU"
+    },
+    {
+      "fc_in": "LinearPlan",
+      "fc_out": "LinearPlan",
+      "activation": "FusedNewGELU"
+    },
+    {
+      "fc_in": "LinearPlan",
+      "fc_out": "LinearPlan",
+      "activation": "FusedNewGELU"
+    },
+    {
+      "fc_in": "LinearPlan",
+      "fc_out": "LinearPlan",
+      "activation": "FusedNewGELU"
+    },
+    {
+      "fc_in": "LinearPlan",
+      "fc_out": "LinearPlan",
+      "activation": "FusedNewGELU"
+    },
+    {
+      "fc_in": "LinearPlan",
+      "fc_out": "LinearPlan",
+      "activation": "FusedNewGELU"
+    }
+  ],
+  "rope": "full_step_graph.kernel.apply_joint_position",
+  "step_code_sha256": "cf9252ed9f8d5333347d082f6676e166ba4ba70e69a729119961c7e1af00b1c4",
+  "native": {
+    "path": "/opt/dtk/lib/librocblas.so.4",
+    "sha256": "780e85e3f096b8da569d37df54b82adfe16e93404ecd6874441fd41499f7863f",
+    "version": "2.46.0.c2adc525-dirty"
+  },
+  "metadata": {
+    "team_name": "graph_ablation_revival",
+    "precision": "fp32",
+    "description": "Grouped FP32 integration with optional single-launch Q/K full-head RoPE",
+    "rope_cache": true,
+    "rope_cached_modules": 27,
+    "rope_max_positions": 1024,
+    "rope_table_count": 1,
+    "rope_table_bytes": 393216,
+    "rope_prepared_in_init": true,
+    "attention_backend": "sdpa-math",
+    "qkv_layout": "native",
+    "patched_attention_modules": 27,
+    "rope_expanded": true,
+    "rope_table_format": "position,effective_rotary_dim",
+    "rope_growth": "geometric; preserve existing prefix",
+    "rope_lifecycle": "model instance; clear explicitly after migration",
+    "rope_fp32_fused": true,
+    "rope_kernel": "triton_hip_single_launch",
+    "rope_fusion_options": {
+      "enable_fp_fusion": false,
+      "allow_flush_denorm": false,
+      "reorder_instr": 0,
+      "num_warps": 4,
+      "num_stages": 1
+    },
+    "mlp_variant": "custom-gelu",
+    "mlp_dtype": "float32",
+    "patched_mlp_modules": 27,
+    "mlp_fusion_installed": true,
+    "compile_enabled": false,
+    "kv_cache_optimization": true,
+    "numerical_acceptance": "requires_combined_dcu_validation",
+    "rope_full_head_output": true,
+    "qkv_grouped": true,
+    "grouped_modules": 27,
+    "qkv_projection_layout": "grouped-q-v-k",
+    "qkv_head_split": "view",
+    "qk_joint_rope": true,
+    "joint_rope_modules": 27,
+    "mlp_block_dispatch": 27,
+    "mlp_dispatch_precision": "fp32",
+    "mlp_dispatch_solutions": "frozen-decode-M1-M4-M8",
+    "full_step_decode_mode": "graph",
+    "full_step_graph": false,
+    "static_kv": true,
+    "device_position": true,
+    "merged_qkv_mlp_gemm": false,
+    "prefill_path": "unchanged current-combination model.forward",
+    "decode_path": "direct grouped QKV / device-position joint RoPE / fixed-capacity math SDPA / frozen native MLP",
+    "graph_fallback": false,
+    "graph_experiment_variant": "control",
+    "experiment_scope": "decode-only; frozen integrated prefill",
+    "decode_native_mlp": true,
+    "decode_custom_gelu": true,
+    "decode_grouped_qkv": true,
+    "decode_joint_rope": true,
+    "decode_expanded_tables": true
+  },
+  "step_names": [
+    "_clean",
+    "_counter",
+    "_decode_logits",
+    "_input",
+    "_key",
+    "_keys",
+    "_last_logits",
+    "_mlp_decode",
+    "_position",
+    "_rope",
+    "_tokens",
+    "_values",
+    "_visible",
+    "add_",
+    "allowed_ids",
+    "argmax",
+    "attn",
+    "blocks",
+    "contiguous",
+    "copy_",
+    "cos",
+    "drop",
+    "enumerate",
+    "functional",
+    "head_width",
+    "heads",
+    "index_copy_",
+    "index_fill_",
+    "index_select",
+    "lm_head",
+    "ln_1",
+    "ln_f",
+    "model",
+    "out_proj",
+    "qkv_proj",
+    "resid_dropout",
+    "scaled_dot_product_attention",
+    "scales",
+    "sin",
+    "split",
+    "torch",
+    "torch.nn",
+    "transformer",
+    "transpose",
+    "view",
+    "width",
+    "wte"
+  ],
+  "spare_qkv_bytes": 764411904,
+  "model_source_sha256": "34fc2e84dae2d8558c0acc3bcbb0bcc7a7420cce885de6ddb780e3e57ecb5e10",
+  "assets": {
+    "config.json": "47b1053ce3bcf31e58566330b07c6cae8c75a9e532cae68a695d7126cc61d9c8",
+    "pytorch_model.bin": "545f4d3e0072c0f422c90e221100d0ebe756989d0f09af3ede57736680adb9e2"
+  },
+  "tokenizer_sha256": "e56176ef2390f7a0ec29930aaa41983406085e026cb6f99f8a6e180b3b3a56bc"
+}
