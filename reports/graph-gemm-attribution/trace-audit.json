@@ -1,5 +1,13 @@
 {
   "1": {
+    "trace_sha256": "b3900f6ee7bf1743afdf2a5eabfcd9b841501c532d77fa19976c87f52516ab39",
+    "flow_phases": {
+      "f": 9380,
+      "s": 32
+    },
+    "cpu_op_names": {
+      "aten::fill_": 32
+    },
     "categories": {
       "cpu_op": 32,
       "cuda_runtime": 100,
@@ -93,6 +101,14 @@
     ]
   },
   "4": {
+    "trace_sha256": "451d3c8935e499bc05a448cf309519c846c91d29d4e07f40b6a042a59626d89f",
+    "flow_phases": {
+      "f": 9380,
+      "s": 32
+    },
+    "cpu_op_names": {
+      "aten::fill_": 32
+    },
     "categories": {
       "cpu_op": 32,
       "cuda_runtime": 100,
