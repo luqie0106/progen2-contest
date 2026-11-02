@@ -44,12 +44,13 @@ def reuse_gate(folder):
     return old
 
 
-def main(out, reused_gate=None):
+def main(out, reused_gate=None, formal_only=False):
     out.mkdir(parents=True, exist_ok=False)
     status = dict(decision='FAILED', candidate='A-rope-direct-kv',
                   screen_rule='any load reduction >=2%; no load regression >=1%',
                   formal_rule='each load >=1% reduction; both mirrored pairs positive; max(B)<min(A)',
-                  premerge='NOT_RUN', automatic_retry=False)
+                  premerge='NOT_RUN', automatic_retry=False,
+                  run_kind='user-requested-confirmation-abba' if formal_only else 'initial-screen-and-abba')
     gate_folder = reused_gate if reused_gate is not None else out/'gate'
     def run(name, mode, side='B'):
         folder = out/name
@@ -80,16 +81,17 @@ def main(out, reused_gate=None):
                                         current_sha=subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
                                         changes='benchmark compile observer and gate reuse only; computation identical')
             write(out/'gate-reuse.json', status['reused_gate'])
-        a = samples(run('screen-A', 'screen', 'A'))
-        b = samples(run('screen-B', 'screen', 'B'))
-        reduction = {k:100*(1-S.mean(b[k])/S.mean(a[k])) for k in a}
-        status['screen_reduction_percent'] = reduction
-        if max(reduction.values()) < 2 or min(reduction.values()) <= -1:
-            status['decision'] = 'NO_GO_A'
-            return
+        if not formal_only:
+            a = samples(run('screen-A', 'screen', 'A'))
+            b = samples(run('screen-B', 'screen', 'B'))
+            reduction = {k:100*(1-S.mean(b[k])/S.mean(a[k])) for k in a}
+            status['screen_reduction_percent'] = reduction
+            if max(reduction.values()) < 2 or min(reduction.values()) <= -1:
+                status['decision'] = 'NO_GO_A'
+                return
         legs = {name:samples(run(name,'abba',name[0])) for name in ('A1','B1','B2','A2')}
         rows = []
-        for k in a:
+        for k in legs['A1']:
             aa = legs['A1'][k]+legs['A2'][k]; bb = legs['B1'][k]+legs['B2'][k]
             reduction = 100*(1-S.mean(bb)/S.mean(aa))
             passed = (reduction >= 1 and max(bb)<min(aa)
@@ -113,5 +115,6 @@ if __name__ == '__main__':
     parser.add_argument('--out', type=Path, default=Path('/public/home/xdzs2026_b0651/results')/
                         ('graph-dataflow-'+datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')))
     parser.add_argument('--reuse-gate', type=Path, help='Explicit passed gate; unchanged compute sources required')
+    parser.add_argument('--formal-only', action='store_true', help='Run only the explicitly requested ABBA; skip screen')
     args = parser.parse_args()
-    main(args.out.resolve(), args.reuse_gate.resolve() if args.reuse_gate else None)
+    main(args.out.resolve(), args.reuse_gate.resolve() if args.reuse_gate else None, args.formal_only)
