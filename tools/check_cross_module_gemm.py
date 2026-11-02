@@ -87,6 +87,107 @@ def gate_order():
     print('PASS: full Token prerequisite rejects mismatch and wrong gate; fixtures, not hardware evidence')
 
 
+def formal_policy():
+    from cross_module_gemm_abba import summarize, review, CONFIG, ORDER
+    good={str(i):{stage:([2.]*5 if stage[0]=='A' else [1.8]*5) for stage in ORDER} for i in range(4)}
+    assert summarize(good)['decision']=='FORMAL_ABBA_PASS'
+    bad=copy.deepcopy(good);bad['3']['B2']=[2.1]*5
+    assert summarize(bad)['decision']=='NO_GO'
+    bad=copy.deepcopy(good);bad['0']['B1'][0]=float('nan')
+    try:summarize(bad)
+    except ValueError:pass
+    else:raise AssertionError('Nonfinite timing accepted')
+    cases=json.loads((ROOT/'public_test_data/public_cases.json').read_text())['loads']
+    with tempfile.TemporaryDirectory() as tmp:
+        root=Path(tmp);ident={'commit':'fixture'}
+        def put(folder,name,value):
+            folder.mkdir(parents=True,exist_ok=True)
+            (folder/name).write_text(json.dumps(value))
+        put(root,'config.json',CONFIG);put(root,'identity.json',ident);put(root,'identity-after.json',ident)
+        put(root,'processes.json',[dict(stage=s,exit_code=0) for s in ORDER])
+        for stage in ORDER:
+            folder=root/stage
+            put(folder,'identity.json',ident)
+            put(folder,'status.json',dict(passed=True,mode='abba',side=stage[0]))
+            put(folder,'environment.json',{})
+            put(folder,'runtime.json',{k:'same' for k in ('native_sha256','native_version','extension_sha256','tokenizer_sha256')})
+            diagnostics=[dict(kind='capture',calls=dict(joined=108,tail=108,old_qkv=0,old_mlp=0)) for _ in cases]
+            raw=[]
+            for case in cases:
+                b,l,g=(case[k] for k in ('batch_size','prefix_tokens','new_tokens'))
+                diag=dict(request=dict(batch=b,prefix=l,generated=g),mode='graph',capacity=l+g,
+                          replay_calls=g-1,counter=g,position=l+g-1,visible=l+g-1,all_kv_fp32=True,
+                          graph_present=True,kv_pointers=list(range(54)),capture_count=1,graph_object_id=1)
+                diagnostics += [dict(kind='request',load=case['id'],phase=phase,
+                                     outputs=case['reference_outputs'],diagnostics=diag)
+                                for phase in ['warmup']*3+['measured']*5]
+                raw.append(dict(load_id=case['id'],runs=[dict(time_s=2. if stage[0]=='A' else 1.8,
+                               exact_match=True,same=b*g,total=b*g) for _ in range(5)]))
+            put(folder,'diagnostics.json',diagnostics)
+            put(folder/'benchmark'/'current','result.json',dict(status='completed',git_commit='fixture',
+                submission='/fixture/'+('full_step_graph' if stage[0]=='A' else 'cross_module_gemm'),
+                warmup_per_load=3,repeat_per_load=5,loads=raw))
+        assert review(root)['decision']=='FORMAL_ABBA_PASS'
+        target=root/'B2';d=json.loads((target/'diagnostics.json').read_text())
+        d[-1]['outputs']=['incorrect'];put(target,'diagnostics.json',d)
+        try:review(root)
+        except ValueError:pass
+        else:raise AssertionError('Formal Token mismatch accepted')
+        d[-1]['outputs']=cases[-1]['reference_outputs']
+        d[-1]['diagnostics']=dict(d[-1]['diagnostics'],capture_count=9);put(target,'diagnostics.json',d)
+        try:review(root)
+        except ValueError:pass
+        else:raise AssertionError('Measured Graph recapture accepted')
+    print('PASS: four-load formal policy and evidence fixtures; reject weak gain, nonfinite timing, Token mismatch and measured recapture')
+
+
+def formal_worker_flow():
+    import types
+    import cross_module_gemm_worker as worker
+    from types import SimpleNamespace as NS
+    cases=json.loads((ROOT/'public_test_data/public_cases.json').read_text())['loads']
+    active={};graph=object()
+    def diagnostic():
+        c=active['case'];b,l,g=(c[k] for k in ('batch_size','prefix_tokens','new_tokens'))
+        return dict(request=dict(batch=b,prefix=l,generated=g),mode='graph',capacity=l+g,
+                    replay_calls=g-1,counter=g,position=l+g-1,visible=l+g-1,all_kv_fp32=True,
+                    graph_present=True,kv_pointers=list(range(54)),capture_count=active['index'])
+    solution=NS(metadata={},diagnostics=diagnostic,_request={},_graph=graph,_last_logits=None)
+    cuda=NS(**{name:(lambda:0) for name in ('reset_peak_memory_stats','synchronize','memory_allocated',
+               'memory_reserved','max_memory_allocated','max_memory_reserved')})
+    torch=NS(cuda=cuda,isfinite=lambda x:NS(all=lambda:True))
+    contest=types.ModuleType('public_test')
+    contest.load_solution=lambda *args,**kwargs:solution
+    contest.validate_outputs=lambda value,*args:value
+    def benchmark(*args,**kwargs):
+        assert sys.argv[sys.argv.index('--warmup')+1]=='3'
+        assert sys.argv[sys.argv.index('--repeat')+1]=='5' and '--load' not in sys.argv
+        contest.load_solution()
+        rows=[]
+        for index,c in enumerate(cases):
+            active.update(case=c,index=index+1);solution._request={'prefix':c['prefix_tokens']}
+            contest.validate_outputs(c['reference_outputs'],c['batch_size'],c['new_tokens'])
+            for phase in range(8):
+                contest.validate_outputs(c['reference_outputs'],c['batch_size'],c['new_tokens'])
+            rows.append(dict(load_id=c['id'],runs=[dict(exact_match=True,same=1,total=1)]*5))
+        root=Path(sys.argv[sys.argv.index('--output-root')+1])/'fixture';root.mkdir(parents=True)
+        (root/'result.json').write_text(json.dumps({'loads':rows}))
+    with tempfile.TemporaryDirectory() as tmp:
+        out=Path(tmp)
+        with patch.dict(sys.modules,{'public_test':contest}), patch.object(worker,'runtime',return_value=(torch,contest,{})), \
+             patch.object(worker,'same_environment'),patch.object(worker,'same_model'), \
+             patch.object(worker,'record_model'),patch.object(worker,'instrument_capture'), \
+             patch('cross_module_gemm_abba.prerequisite'),patch('runpy.run_path',side_effect=benchmark):
+            before=list(sys.argv)
+            try:result=worker.screen(out,'B',out/'gate'/'local',out/'gate'/'tokens',formal=True)
+            finally:sys.argv[:]=before
+        assert result['passed'] and result['formal_abba']
+        requests=[r for r in json.loads((out/'diagnostics.json').read_text()) if r['kind']=='request']
+        assert len(requests)==32
+        assert sum(r['phase']=='measured' for r in requests)==20
+    print('PASS: mocked formal worker calls unchanged Benchmark with 3/5 and handles both distinct B4 workloads; no hardware inference')
+
+
 def cpu():
     import torch
     from torch.nn import functional as F
@@ -145,4 +246,6 @@ if __name__ == '__main__':
     p=argparse.ArgumentParser(); p.add_argument('--cpu',action='store_true'); args=p.parse_args()
     static()
     gate_order()
+    formal_policy()
+    formal_worker_flow()
     if args.cpu: cpu()

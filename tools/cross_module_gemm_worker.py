@@ -257,9 +257,14 @@ def require_tokens(tokens, current):
         raise ValueError('Candidate Graph path not proved for all four loads')
 
 
-def screen(out, side, gate, tokens):
-    current = require_local(gate)
-    require_tokens(tokens, current)
+def screen(out, side, gate, tokens, formal=False):
+    if formal:
+        from cross_module_gemm_abba import prerequisite
+        prerequisite(gate.parent)
+    else:
+        current = require_local(gate)
+        require_tokens(tokens, current)
+    warmup, repeat = (3, 5) if formal else (1, 2)
     torch, contest, env = runtime(out)
     write(out/'environment.json', env)
     same_environment(gate, env)
@@ -286,22 +291,34 @@ def screen(out, side, gate, tokens):
         return solution
 
     validation_slots = {}
+    warmup_graphs = {}
     def validate(value, batch, count):
-        slot = validation_slots.get(batch, 0)
-        validation_slots[batch] = slot + 1
+        key = (batch, count)
+        slot = validation_slots.get(key, 0)
+        validation_slots[key] = slot + 1
         value = original_validate(value, batch, count)
         # Benchmark also validates stored references before loading the solution.
         if slot == 0:
             return value
         solution = holder['solution']
         diag = solution.diagnostics()
+        if not bool(torch.isfinite(solution._last_logits).all()):
+            raise ValueError('NUMERICAL_FAILURE: nonfinite logits')
         from full_step_graph_common import check_progress
         check_progress(diag, 'C', batch, solution._request['prefix'], count)
         cases = json.loads((ROOT/'public_test_data/public_cases.json').read_text())['loads']
-        case = next(c for c in cases if c['id'] in LOADS and c['batch_size'] == batch)
-        if slot >= 2 and value != case['reference_outputs']:
+        case = next(c for c in cases if c['batch_size'] == batch and c['new_tokens'] == count)
+        if slot >= warmup+1 and value != case['reference_outputs']:
             raise ValueError('TOKEN_FAILURE: stop immediately on fixed-input mismatch')
-        records.append(dict(kind='request', outputs=value, diagnostics=diag,
+        diag['graph_object_id'] = id(solution._graph)
+        if slot == warmup:
+            warmup_graphs[key] = diag
+        if slot > warmup:
+            for field in ('capture_count', 'kv_pointers', 'graph_object_id'):
+                if diag[field] != warmup_graphs[key][field]:
+                    raise ValueError('Measured recapture or storage change: '+field)
+        records.append(dict(kind='request', load=case['id'], phase='warmup' if slot<=warmup else 'measured',
+                            outputs=value, diagnostics=diag,
                             allocated=torch.cuda.memory_allocated(), reserved=torch.cuda.memory_reserved(),
                             peak_allocated=torch.cuda.max_memory_allocated(),
                             peak_reserved=torch.cuda.max_memory_reserved()))
@@ -311,9 +328,10 @@ def screen(out, side, gate, tokens):
     contest.load_solution, contest.validate_outputs = load, validate
     try:
         sys.argv = ['benchmark_inference.py', '--submission', str(ROOT/entry), '--device', 'cuda:0',
-                    '--warmup', '1', '--repeat', '2', '--output-root', str(out/'benchmark')]
-        for name in LOADS:
-            sys.argv += ['--load', name]
+                    '--warmup', str(warmup), '--repeat', str(repeat), '--output-root', str(out/'benchmark')]
+        if not formal:
+            for name in LOADS:
+                sys.argv += ['--load', name]
         runpy.run_path(str(ROOT/'tools/benchmark_inference.py'), run_name='__main__')
         results = list((out/'benchmark').glob('*/result.json'))
         if len(results) != 1:
@@ -321,12 +339,12 @@ def screen(out, side, gate, tokens):
         result = json.loads(results[0].read_text())
         # Existing Benchmark stores consistency; independently require exact output equality for every measured request.
         for case in result['loads']:
-            if len(case['runs']) != 2:
+            if len(case['runs']) != repeat:
                 raise ValueError('Incomplete screen')
             for sample in case['runs']:
                 if not sample['exact_match'] or sample['same'] != sample['total']:
                     raise ValueError('TOKEN_FAILURE: screen mismatch')
-        return dict(passed=True, side=side, benchmark=str(results[0]), formal_abba=False,
+        return dict(passed=True, side=side, benchmark=str(results[0]), formal_abba=formal,
                     gemm_device_time='UNAVAILABLE: no profiler in timing screen')
     finally:
         contest.load_solution, contest.validate_outputs = original_load, original_validate
@@ -334,7 +352,7 @@ def screen(out, side, gate, tokens):
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--mode', choices=('local', 'tokens', 'screen'), required=True)
+    p.add_argument('--mode', choices=('local', 'tokens', 'screen', 'abba'), required=True)
     p.add_argument('--out', type=Path, required=True)
     p.add_argument('--side', choices=('A', 'B'))
     p.add_argument('--gate', type=Path)
@@ -354,7 +372,7 @@ if __name__ == '__main__':
         else:
             if not args.side or not args.gate or not args.tokens:
                 raise ValueError('Screen requires --side, --gate and --tokens')
-            result = screen(args.out, args.side, args.gate, args.tokens)
+            result = screen(args.out, args.side, args.gate, args.tokens, formal=args.mode=='abba')
         if identity() != json.loads((args.out/'identity.json').read_text()):
             raise ValueError('Source identity changed during execution')
         write(args.out/'status.json', dict(result, mode=args.mode, exit_code=0))

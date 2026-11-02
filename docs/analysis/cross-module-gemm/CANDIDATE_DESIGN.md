@@ -111,3 +111,36 @@ run_phase review python tools/review_cross_module_gemm.py "$RUN_DIR"
 # Read only this explicit session. Never select an older result automatically.
 printf 'EXACT_SESSION=%s\n' "$RUN_DIR"
 ```
+
+
+## Authorized formal follow-up (supersedes the earlier no-ABBA scope)
+
+The user now authorizes formal A1/B1/B2/A2, fresh independent processes,
+warmup=3/repeat=5, followed by premerge preparation only if all gates pass.
+Actual DCU execution is performed by the user; this session prepares/tests/pushes
+commands locally. No integration/main merge is authorized.
+
+`tools/cross_module_gemm_abba.py` reuses the unchanged original Benchmark and
+candidate kernels. One four-load ABBA covers formal performance and four-load
+Token/Graph validation, avoiding a second redundant four-load performance run.
+Accepted Gate 1 local numerical and full Token evidence from 99daa135 is reused
+only after verifying every original runtime/numerical/timing source remains
+identical; only experiment observers/tests/launcher may change.
+
+Before new measurements, freeze: every load must have >=1% aggregate mean time
+reduction, both mirrored B1/A1 and B2/A2 means faster, and max(all 10 B samples)
+< min(all 10 A samples). All 80 measured samples are retained. All measured
+Tokens must match, Graph captures must use the joined path, and measured calls
+must preserve Graph object/capture count/KV addresses. Any load failing blocks
+premerge promotion. No repeats, outlier removal, profiler or parameter search.
+
+The launcher saves process order/exit codes, actual runtime/library identities,
+full per-load samples and raw outputs. `--exclusive-window` is the operator's
+assertion of an exclusively reserved BW DCU for the complete session; process
+snapshots alone do not prove device isolation. On competition, stop and preserve
+the incomplete session rather than restarting/selecting samples.
+
+Current remote integration checked for this follow-up remains e594d9d. Separate
+Graph bucketing/prefill branches are not silently imported as controls. After
+formal success, fetch again before an exp/cross-module-gemm-premerge true merge
+and perform its own complete integration validation; this has NOT happened yet.
