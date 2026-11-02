@@ -1,0 +1,59 @@
+Benchmark output: /public/home/xdzs2026_b0651/progen2-contest/results/graph-ablation/20261102-150757-double-add/revive_double_add-A1/raw/20261102T070932Z-feat-graph-ablation-revival-3cxuezbs
+ProGenForCausalLM has generative capabilities, as `prepare_inputs_for_generation` is explicitly overwritten. However, it doesn't directly inherit from `GenerationMixin`. From 👉v4.50👈 onwards, `PreTrainedModel` will NOT inherit from `GenerationMixin`, and this model will lose the ability to call `generate` and other related functions.
+  - If you're using `trust_remote_code=True`, you can get rid of this warning by loading the model with an auto class. See https://huggingface.co/docs/transformers/en/model_doc/auto#auto-classes
+  - If you are the owner of the model architecture code, please modify your model class such that it inherits from `GenerationMixin` (after `PreTrainedModel`, otherwise you'll get an exception).
+  - If you are not the owner of the model architecture class, please contact the model code owner to update it.
+ROPE_SDPA_METADATA={"attention_backend": "sdpa-math", "compile_enabled": false, "decode_custom_gelu": true, "decode_expanded_tables": true, "decode_grouped_qkv": true, "decode_joint_rope": true, "decode_native_mlp": true, "decode_path": "direct grouped QKV / device-position joint RoPE / fixed-capacity math SDPA / frozen native MLP", "description": "Grouped FP32 integration with optional single-launch Q/K full-head RoPE", "device_position": true, "experiment_scope": "decode-only; frozen integrated prefill", "full_step_decode_mode": "graph", "full_step_graph": false, "graph_experiment_variant": "control", "graph_fallback": false, "grouped_modules": 27, "joint_rope_modules": 27, "kv_cache_optimization": true, "merged_qkv_mlp_gemm": false, "mlp_block_dispatch": 0, "mlp_dispatch_precision": "fp32", "mlp_dispatch_solutions": "frozen-decode-M1-M4-M8", "mlp_dtype": "float32", "mlp_fusion_installed": false, "mlp_variant": "custom-gelu", "numerical_acceptance": "requires_combined_dcu_validation", "patched_attention_modules": 27, "patched_mlp_modules": 0, "precision": "fp32", "prefill_path": "unchanged current-combination model.forward", "qk_joint_rope": true, "qkv_grouped": true, "qkv_head_split": "view", "qkv_layout": "native", "qkv_projection_layout": "grouped-q-v-k", "rope_cache": true, "rope_cached_modules": 27, "rope_expanded": true, "rope_fp32_fused": true, "rope_full_head_output": true, "rope_fusion_options": {"allow_flush_denorm": false, "enable_fp_fusion": false, "num_stages": 1, "num_warps": 4, "reorder_instr": 0}, "rope_growth": "geometric; preserve existing prefix", "rope_kernel": "triton_hip_single_launch", "rope_lifecycle": "model instance; clear explicitly after migration", "rope_max_positions": 1024, "rope_prepared_in_init": true, "rope_table_bytes": 393216, "rope_table_count": 1, "rope_table_format": "position,effective_rotary_dim", "static_kv": true, "team_name": "graph_ablation_revival"}
+ROPE_FP32_FUSED_MLP_METADATA={"attention_backend": "sdpa-math", "compile_enabled": false, "decode_custom_gelu": true, "decode_expanded_tables": true, "decode_grouped_qkv": true, "decode_joint_rope": true, "decode_native_mlp": true, "decode_path": "direct grouped QKV / device-position joint RoPE / fixed-capacity math SDPA / frozen native MLP", "description": "Grouped FP32 integration with optional single-launch Q/K full-head RoPE", "device_position": true, "experiment_scope": "decode-only; frozen integrated prefill", "full_step_decode_mode": "graph", "full_step_graph": false, "graph_experiment_variant": "control", "graph_fallback": false, "grouped_modules": 27, "joint_rope_modules": 27, "kv_cache_optimization": true, "merged_qkv_mlp_gemm": false, "mlp_block_dispatch": 0, "mlp_dispatch_precision": "fp32", "mlp_dispatch_solutions": "frozen-decode-M1-M4-M8", "mlp_dtype": "float32", "mlp_fusion_installed": true, "mlp_variant": "custom-gelu", "numerical_acceptance": "requires_combined_dcu_validation", "patched_attention_modules": 27, "patched_mlp_modules": 27, "precision": "fp32", "prefill_path": "unchanged current-combination model.forward", "qk_joint_rope": true, "qkv_grouped": true, "qkv_head_split": "view", "qkv_layout": "native", "qkv_projection_layout": "grouped-q-v-k", "rope_cache": true, "rope_cached_modules": 27, "rope_expanded": true, "rope_fp32_fused": true, "rope_full_head_output": true, "rope_fusion_options": {"allow_flush_denorm": false, "enable_fp_fusion": false, "num_stages": 1, "num_warps": 4, "reorder_instr": 0}, "rope_growth": "geometric; preserve existing prefix", "rope_kernel": "triton_hip_single_launch", "rope_lifecycle": "model instance; clear explicitly after migration", "rope_max_positions": 1024, "rope_prepared_in_init": true, "rope_table_bytes": 393216, "rope_table_count": 1, "rope_table_format": "position,effective_rotary_dim", "static_kv": true, "team_name": "graph_ablation_revival"}
+/public/home/xdzs2026_b0651/progen2-contest/.cache/torch_extensions/progen_mlp_native_d9b8d6505cff/native.cpp -> /public/home/xdzs2026_b0651/progen2-contest/.cache/torch_extensions/progen_mlp_native_d9b8d6505cff/native_hip.cpp [skipped, already hipified]
+[92mSuccessfully preprocessed all matching files.[0m
+Total number of unsupported CUDA function calls: 0
+
+
+Total number of replaced kernel launches: 0
+Detected CUDA files, patching ldflags
+Emitting ninja build file /public/home/xdzs2026_b0651/progen2-contest/.cache/torch_extensions/progen_mlp_native_d9b8d6505cff/build.ninja...
+Building extension module progen_mlp_native_d9b8d6505cff...
+Allowing ninja to set a default number of workers... (overridable by setting the environment variable MAX_JOBS=N)
+ninja: no work to do.
+Loading extension module progen_mlp_native_d9b8d6505cff...
+No modifications detected for re-loaded extension module progen_mlp_native_d9b8d6505cff, skipping build step...
+Loading extension module progen_mlp_native_d9b8d6505cff...
+
+[load1_b1_l32_g256] warmup=3, repeat=5
+<graph-ablation-step>:19: UserWarning: 1Torch was not compiled with memory efficient attention. (Triggered internally at /home/pytorch/aten/src/ATen/native/transformers/hip/sdp_utils.cpp:627.)
+FULL_STEP_GRAPH_CAPTURED batch=1 capacity=288
+MEASURE_BEGIN pid=16344 load=load1_b1_l32_g256 iteration=1 utc=2026-11-02T07:09:53.954609+00:00
+MEASURE_END pid=16344 load=load1_b1_l32_g256 iteration=1 utc=2026-11-02T07:09:55.921199+00:00 time_s=1.966524822
+[load1_b1_l32_g256] run 1: 1.966525s, same=256/256, consistency=100.00%
+MEASURE_BEGIN pid=16344 load=load1_b1_l32_g256 iteration=2 utc=2026-11-02T07:09:55.934032+00:00
+MEASURE_END pid=16344 load=load1_b1_l32_g256 iteration=2 utc=2026-11-02T07:09:57.908847+00:00 time_s=1.974765826
+[load1_b1_l32_g256] run 2: 1.974766s, same=256/256, consistency=100.00%
+MEASURE_BEGIN pid=16344 load=load1_b1_l32_g256 iteration=3 utc=2026-11-02T07:09:57.921916+00:00
+MEASURE_END pid=16344 load=load1_b1_l32_g256 iteration=3 utc=2026-11-02T07:09:59.883861+00:00 time_s=1.961897889
+[load1_b1_l32_g256] run 3: 1.961898s, same=256/256, consistency=100.00%
+MEASURE_BEGIN pid=16344 load=load1_b1_l32_g256 iteration=4 utc=2026-11-02T07:09:59.895886+00:00
+MEASURE_END pid=16344 load=load1_b1_l32_g256 iteration=4 utc=2026-11-02T07:10:01.770686+00:00 time_s=1.874765883
+[load1_b1_l32_g256] run 4: 1.874766s, same=256/256, consistency=100.00%
+MEASURE_BEGIN pid=16344 load=load1_b1_l32_g256 iteration=5 utc=2026-11-02T07:10:01.783622+00:00
+MEASURE_END pid=16344 load=load1_b1_l32_g256 iteration=5 utc=2026-11-02T07:10:03.658137+00:00 time_s=1.874481163
+[load1_b1_l32_g256] run 5: 1.874481s, same=256/256, consistency=100.00%
+
+[load2_b8_l32_g256] warmup=3, repeat=5
+FULL_STEP_GRAPH_CAPTURED batch=8 capacity=288
+MEASURE_BEGIN pid=16344 load=load2_b8_l32_g256 iteration=1 utc=2026-11-02T07:10:11.219238+00:00
+MEASURE_END pid=16344 load=load2_b8_l32_g256 iteration=1 utc=2026-11-02T07:10:13.627959+00:00 time_s=2.408652571
+[load2_b8_l32_g256] run 1: 2.408653s, same=2048/2048, consistency=100.00%
+MEASURE_BEGIN pid=16344 load=load2_b8_l32_g256 iteration=2 utc=2026-11-02T07:10:13.641742+00:00
+MEASURE_END pid=16344 load=load2_b8_l32_g256 iteration=2 utc=2026-11-02T07:10:16.047144+00:00 time_s=2.405366452
+[load2_b8_l32_g256] run 2: 2.405366s, same=2048/2048, consistency=100.00%
+MEASURE_BEGIN pid=16344 load=load2_b8_l32_g256 iteration=3 utc=2026-11-02T07:10:16.062960+00:00
+MEASURE_END pid=16344 load=load2_b8_l32_g256 iteration=3 utc=2026-11-02T07:10:18.470069+00:00 time_s=2.407072517
+[load2_b8_l32_g256] run 3: 2.407073s, same=2048/2048, consistency=100.00%
+MEASURE_BEGIN pid=16344 load=load2_b8_l32_g256 iteration=4 utc=2026-11-02T07:10:18.485155+00:00
+MEASURE_END pid=16344 load=load2_b8_l32_g256 iteration=4 utc=2026-11-02T07:10:20.870586+00:00 time_s=2.385395685
+[load2_b8_l32_g256] run 4: 2.385396s, same=2048/2048, consistency=100.00%
+MEASURE_BEGIN pid=16344 load=load2_b8_l32_g256 iteration=5 utc=2026-11-02T07:10:20.885475+00:00
+MEASURE_END pid=16344 load=load2_b8_l32_g256 iteration=5 utc=2026-11-02T07:10:23.294208+00:00 time_s=2.408696581
+[load2_b8_l32_g256] run 5: 2.408697s, same=2048/2048, consistency=100.00%
+Saved benchmark: /public/home/xdzs2026_b0651/progen2-contest/results/graph-ablation/20261102-150757-double-add/revive_double_add-A1/raw/20261102T070932Z-feat-graph-ablation-revival-3cxuezbs
