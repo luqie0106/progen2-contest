@@ -1,16 +1,13 @@
-# 决策：HOLD_AT_PHASE1
+# 决策：PROCEED_TO_MINIMAL_TWO_BUCKET_PROTOTYPE
 
-已证实固定容量 SDPA 输入包含大量语义无效 KV：长生成负载平均47.06%。
-首轮真实DCU独立组件估计SDPA占Decode约29.36%，288/544两档预计只节省约2.48%的Decode。
-尚无原Graph的精确SDPA归因；单进程、固定测量顺序及543/544的非单调现象限制了收益结论。
-因此不进入两档实现，不宣称分桶可降低完整生成耗时。
+四独立进程交错测量支持缩短KV有稳定组件收益。SDPA组件估计占Decode30.19%–30.39%。
+288/544两档预计降低Decode约2.88%–2.95%，节省0.135–0.140秒；不是完整生成实测收益。
+原Graph精确SDPA归因仍缺失，但重复组件证据足以开展最小原型。
 
-已从真实测量提交2a0b0bd创建独立 worktree 和指定分支，保留原推理实现及官方计时逻辑。
-本地只有 CPU PyTorch；首轮HIP结果及Trace已归档并完成中位数、源码哈希、replay计数复核。
-下一步以独立进程及交换长度顺序复采，确认组件成本差是否稳定，再决定实现或停止。
-继续源码审计发现首轮组件27次重复使用第0层KV，与完整Graph的27层独立KV访问不同。
-因此29.36%暂降为粗估。v2修正为逐层KV并新增四独立进程正/反/反/正交错复测入口；尚无v2设备数据。
-两档长度模型最多减少23.575%的 Attention 长度工作量，而不是全部 Attention 成本。
-如果 Attention 只有10%，两档理想 Decode 降时约2.36%，实际完整生成可能更低。
+543/544差异主要来自关联aten::mul的generic/vectorized设备活动路径，BMM并非主要差额来源。
+收益不能简单按长度线性外推，前缀view stride需真实保留并实测。
 
-本轮代码单独提交至 feat/graph-kv-bucketing，不合并 integration/main。阶段二、三均未完成，不能把本目录视为优化验收通过。
+已实现两档共享KV原型及先Token后性能的独立进程驱动。保留冻结权重、FP32、greedy、Prefill及Decode计时范围。
+Capture/replay失败直接退出，无Eager回退。尚未在DCU验证原型，不宣称两档Token一致或性能通过。
+下一步先完整Token验证，失败即STOP；通过后先筛B4/P32/G512，稳定通过再继续其他三负载。
+独立worktree基于真实验证提交2a0b0bd。未合并integration/main。

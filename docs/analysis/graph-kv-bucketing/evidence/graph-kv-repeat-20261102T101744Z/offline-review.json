@@ -1,0 +1,150 @@
+{
+  "archive_sha256": "fb8945b80df23da4ac0780da0214eb3ce087ffa85e2eb7b239403e3597b39974",
+  "sources_match_commit": true,
+  "token_same": 8192,
+  "token_total": 8192,
+  "rows": [
+    {
+      "process": "1-forward",
+      "full_ms": 9.196092221135029,
+      "fraction": 0.303865283399737,
+      "component_ms": {
+        "33": 1.272601089477539,
+        "288": 2.265125427246094,
+        "543": 3.397589111328125,
+        "544": 2.7943731689453126
+      },
+      "bucket_saved_s_estimate": 0.13548742187499999,
+      "bucket_decode_reduction_estimate": 0.02883199944139465,
+      "generation_s": 4.638069277862087,
+      "capture_s": [
+        3.122776295989752
+      ],
+      "peak_bytes": 3933371392,
+      "trace_links": {
+        "543": {
+          "mul_device_us": 1321.92,
+          "bmm_device_us": 1220.799,
+          "mul_kernel_counts": {
+            "void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, at::detail::Array<char*, 2> >(int, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, at::detail::Array<char*, 2>)": 27,
+            "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1})": 27
+          }
+        },
+        "544": {
+          "mul_device_us": 687.8389999999999,
+          "bmm_device_us": 1218.24,
+          "mul_kernel_counts": {
+            "void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, at::detail::Array<char*, 2> >(int, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, at::detail::Array<char*, 2>)": 54
+          }
+        }
+      }
+    },
+    {
+      "process": "2-reverse",
+      "full_ms": 9.308350087145303,
+      "fraction": 0.30187113224890877,
+      "component_ms": {
+        "33": 1.2493498992919922,
+        "288": 2.262392730712891,
+        "543": 3.401445007324219,
+        "544": 2.809922180175781
+      },
+      "bucket_saved_s_estimate": 0.14016753906249993,
+      "bucket_decode_reduction_estimate": 0.029468215662782803,
+      "generation_s": 4.791226424975321,
+      "capture_s": [
+        3.1194012130144984
+      ],
+      "peak_bytes": 3933371392,
+      "trace_links": {
+        "543": {
+          "mul_device_us": 1320.959,
+          "bmm_device_us": 1212.96,
+          "mul_kernel_counts": {
+            "void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, at::detail::Array<char*, 2> >(int, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, at::detail::Array<char*, 2>)": 27,
+            "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1})": 27
+          }
+        },
+        "544": {
+          "mul_device_us": 731.84,
+          "bmm_device_us": 1213.439,
+          "mul_kernel_counts": {
+            "void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, at::detail::Array<char*, 2> >(int, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, at::detail::Array<char*, 2>)": 54
+          }
+        }
+      }
+    },
+    {
+      "process": "3-reverse",
+      "full_ms": 9.264199333414872,
+      "fraction": 0.3022621026221723,
+      "component_ms": {
+        "33": 1.2549082946777343,
+        "288": 2.2556597900390627,
+        "543": 3.3941619873046873,
+        "544": 2.8002163696289064
+      },
+      "bucket_saved_s_estimate": 0.139406484375,
+      "bucket_decode_reduction_estimate": 0.029447890120145506,
+      "generation_s": 4.781692767050117,
+      "capture_s": [
+        3.1317062699235976
+      ],
+      "peak_bytes": 3933371392,
+      "trace_links": {
+        "543": {
+          "mul_device_us": 1314.56,
+          "bmm_device_us": 1207.52,
+          "mul_kernel_counts": {
+            "void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, at::detail::Array<char*, 2> >(int, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, at::detail::Array<char*, 2>)": 27,
+            "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1})": 27
+          }
+        },
+        "544": {
+          "mul_device_us": 691.52,
+          "bmm_device_us": 1218.56,
+          "mul_kernel_counts": {
+            "void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, at::detail::Array<char*, 2> >(int, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, at::detail::Array<char*, 2>)": 54
+          }
+        }
+      }
+    },
+    {
+      "process": "4-forward",
+      "full_ms": 9.263164482937867,
+      "fraction": 0.302077872700897,
+      "component_ms": {
+        "33": 1.2577754211425782,
+        "288": 2.259954071044922,
+        "543": 3.3980047607421877,
+        "544": 2.798197021484375
+      },
+      "bucket_saved_s_estimate": 0.13779019531250003,
+      "bucket_decode_reduction_estimate": 0.029109720789658854,
+      "generation_s": 4.771603368921205,
+      "capture_s": [
+        3.1441119939554483
+      ],
+      "peak_bytes": 3933371392,
+      "trace_links": {
+        "543": {
+          "mul_device_us": 1314.559,
+          "bmm_device_us": 1209.76,
+          "mul_kernel_counts": {
+            "void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, at::detail::Array<char*, 2> >(int, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, at::detail::Array<char*, 2>)": 27,
+            "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1})": 27
+          }
+        },
+        "544": {
+          "mul_device_us": 929.12,
+          "bmm_device_us": 1215.84,
+          "mul_kernel_counts": {
+            "void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, at::detail::Array<char*, 2> >(int, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, at::detail::Array<char*, 2>)": 54
+          }
+        }
+      }
+    }
+  ],
+  "attribution": "Component estimate only; aten::mul linked by exact unique External id in eager component traces",
+  "decision": "PROCEED_TO_MINIMAL_TWO_BUCKET_PROTOTYPE"
+}
