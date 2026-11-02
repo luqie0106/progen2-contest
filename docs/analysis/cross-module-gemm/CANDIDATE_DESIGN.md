@@ -178,3 +178,34 @@ Server output policy from this point: all new work/output under
 /public/home/xdzs2026_b0651/results/. At termination, archive required session
 logs, exit codes, environment/source identities and raw samples as .tar.gz,
 including partial failure evidence. Do not delete or relocate prior sessions.
+
+
+## Final decision: PREMERGE_VALIDATION_PASS (2026-11-02)
+
+This section supersedes the earlier NOT_RUN status. Actual execution:
+fb7065b9db90fcd1b02b5f8185ab62c6b0187157 on exp/cross-module-gemm-premerge.
+Session: /public/home/xdzs2026_b0651/results/cross-module-gemm-premerge-pin.1Cixgw/session.
+Archive: premerge-fb7065b.1Cixgw.tar.gz; SHA256
+82bd1e2cad8b21137bd46d7975eadbcf1949d7e4145e08b5053621dc1eb74c25.
+
+Independent offline review of all raw samples and outputs passed; all process,
+precheck, review and overall exit codes are 0. Saved complete execution source
+identity matches fb7065b. All four loads passed exact public Tokens, Graph
+capture-path/progression and no measured recapture/reallocation checks.
+All 80 measured samples are retained. Per-load full-generation reductions versus
+full_step_graph: B1/L32/G256 6.275360%; B8/L32/G256 4.098986%; B4/L32/G512
+8.803671%; B4/L512/G64 8.133682%. Each load satisfies >=1% mean reduction,
+both mirrored comparisons positive and max(all B)<min(all A).
+
+All four workers directly loaded the original Gate1 binary at
+/public/home/xdzs2026_b0651/cross-module-gemm-99daa135/.cache/torch_extensions/progen_mlp_native_d9b8d6505cff/progen_mlp_native_d9b8d6505cff.so,
+SHA256 a1efe2f9bf7a8b08f41728a42755b5c0d4a00d94d11fe1303050de4d5bd52b10.
+Both the pin records and unchanged same_model checks verify the same hash.
+This acceptance covers the verified-artifact loading mode, not a newly rebuilt
+JIT binary. No model/Benchmark/numerical threshold changes were required.
+
+Recommendation: merge this premerge branch into the validated target
+integration/fp32-optimized@e594d9d, retaining the verified native artifact for
+reproduction. No more GPU tests are needed for this candidate against that target.
+No integration/main merge has been performed. Different future integration
+combinations require their own combined validation; incremental gains are not added.

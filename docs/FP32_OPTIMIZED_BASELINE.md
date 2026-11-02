@@ -1,9 +1,10 @@
-# Cross-module GEMM premerge entry (validation pending)
+# Cross-module GEMM premerge entry (validated)
 
 This exp/cross-module-gemm-premerge checkout uses **cross_module_gemm/solution.py**
 as the candidate entry. The matched latest integration control remains
 **full_step_graph/solution.py**. The formal feature ABBA passed; this merge's
-own DCU validation is still NOT_RUN. integration/main are unchanged.
+own DCU validation passed at fb7065b9db90fcd1b02b5f8185ab62c6b0187157.
+Decision: PREMERGE_VALIDATION_PASS. integration/main are unchanged.
 
 The candidate entry actually joins grouped QKV + MLP fc_in in direct Graph decode;
 its capture observer must see 27 joined calls per step and no old QKV/fc_in path.
