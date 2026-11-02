@@ -1,0 +1,55 @@
+{
+  "measurement_commit": "b4475ad79c93d44f67ce5157f4f2edeb1b43d7ae",
+  "archive_sha256": "6fa60ae8c1d327d2ad32ffa0755cc41566e4d8b876aacd3a9c747f0d8a26c105",
+  "critical_source_hashes_verified": true,
+  "reused_token_evidence_files_verified": true,
+  "unchanged_operator_source_verified": true,
+  "measured_positions": 20480,
+  "rows": [
+    {
+      "load": "load1_b1_l32_g256",
+      "mean_s": {
+        "A": 1.9615646119927987,
+        "B": 1.9620099287712947
+      },
+      "change_percent": 0.022702121346052095,
+      "paired_change_percent": [
+        0.5754477727437202,
+        -0.5290428405023917
+      ],
+      "memory_peaks_identical": true,
+      "formal_pass": null
+    },
+    {
+      "load": "load2_b8_l32_g256",
+      "mean_s": {
+        "A": 2.3971250689937733,
+        "B": 2.360002112807706
+      },
+      "change_percent": -1.5486449441559635,
+      "paired_change_percent": [
+        -1.7008194656846443,
+        -1.3973122056107457
+      ],
+      "memory_peaks_identical": true,
+      "formal_pass": null
+    },
+    {
+      "load": "load4_b4_l512_g64",
+      "mean_s": {
+        "A": 0.6955818385467865,
+        "B": 0.6979248749557883
+      },
+      "change_percent": 0.33684554126611754,
+      "paired_change_percent": [
+        0.6225756499662394,
+        0.05354196769284947
+      ],
+      "memory_peaks_identical": true,
+      "formal_pass": null
+    }
+  ],
+  "conclusion": "No sample-separated regression signal; B1 mixed; B8 faster but same compute path; long prompt both pairs slightly slower. Non-regression not formally established.",
+  "merge": "NOT_DONE",
+  "official_permission": "UNCONFIRMED"
+}

@@ -1,5 +1,15 @@
 # 数值验证状态
 
+## 非目标形状回归输出复核
+
+测量HEAD b4475ad，真实BW指定环境；24次计时完整输出20480/20480位置一致。
+三个非目标负载均实际route_active=false，只Capture1张固定Graph，计时Capture增量0。
+FP32缓存、同形状54个KV指针、counter/position/visible及Replay次数正确。
+历史18048位置路由Token证据通过文件哈希与不变模型/算子源码验证后复用，不写成新一轮重测通过。
+本轮没有新增logits/ULP或底层Graph API Trace。
+
+
+
 ## B4专用路由真实BW验收
 
 测量HEAD d7da742，完整A/B Token ID及字符串18048/18048一致；计时样本16384/16384一致。
