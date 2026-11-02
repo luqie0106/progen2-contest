@@ -1,3 +1,33 @@
+# 当前 FP32 integration 入口：跨模块 GEMM
+
+当前分支：`integration/fp32-optimized`。执行入口：**`cross_module_gemm/solution.py`**。
+2026-11-02 用户批准合入已验收的 `exp/cross-module-gemm-premerge@a6aee55`。
+实际 DCU 验证提交：`fb7065b9db90fcd1b02b5f8185ab62c6b0187157`。
+
+入口保留 Full-step Decode Graph、Grouped QKV、Joint RoPE、Expanded RoPE、Custom
+GELU 和 native fc_out；Decode 的 QKV 与 fc_in 合为一次共享输入 GEMM。
+Prefill 沿用原路径。原 `full_step_graph/solution.py` 保留作增量控制组，
+`baseline`、`submission/solution.py`、公开输入和原 Benchmark 未替换。
+
+完整四负载预合并 ABBA、Token、Graph、扩展身份与离线复核通过，增量降时分别为
+6.275360%、4.098986%、8.803671%、8.133682%。这些是相对旧完整 Graph 组合的
+开发测量，不是相对 baseline 的降时，也不是正式竞赛分数。
+验收使用已验证 Gate1 `.so`，重建的 JIT 二进制不属于这份二进制身份验收。
+完整证据见 `docs/analysis/cross-module-gemm/premerge-fb7065b.1Cixgw.tar.gz`。
+
+后续新实验从最新远端 integration SHA 建立并使用本入口作为组合控制。
+本次合并未改变已测推理源码；未额外执行合并后 DCU 回归，不能记为已通过。
+main 不变。
+
+近期分支检查：Grouped QKV / Joint RoPE / Expanded RoPE / Custom GELU /
+Native MLP / Full-step Graph 均已包含；`feat/graph-kv-bucketing@c803bd1`
+仍待 BW 完整数值/Token/性能验收，`feat/graph-prefill-kv-direct@0bd826c`
+为 NO_GO，均未集成。双 Add / no_joint 按已有正式结果未晋级。
+
+以下保留历史记录；其“当前”只指各自当时的分支状态。
+
+---
+
 # Cross-module GEMM premerge entry (validated)
 
 This exp/cross-module-gemm-premerge checkout uses **cross_module_gemm/solution.py**
