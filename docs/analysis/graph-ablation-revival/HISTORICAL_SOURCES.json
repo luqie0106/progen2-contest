@@ -1,0 +1,135 @@
+[
+  {
+    "branch": "origin/feat/kv-cache-opt",
+    "commit": "a97dc3e7ea8e05ac015e86f21a53065d9cac44fb",
+    "source": "submission/kv_static/solution.py",
+    "snapshot": "historical-sources/feat__kv-cache-opt__solution.py",
+    "sha256": "2612c7d085e3f3010726201e903e9debdac45cf6c51a907731c87806da84e9c6"
+  },
+  {
+    "branch": "origin/exp/kv-rope",
+    "commit": "e6fc96097e85dac1bdb6630abb55bda91f1280e5",
+    "source": "submission/kv_static/solution.py",
+    "snapshot": "historical-sources/exp__kv-rope__solution.py",
+    "sha256": "2612c7d085e3f3010726201e903e9debdac45cf6c51a907731c87806da84e9c6"
+  },
+  {
+    "branch": "origin/feat/fp32-residual-layernorm",
+    "commit": "b56a5b12725e204a4efb24374ebbe45728d1badc",
+    "source": "reports/fp32-residual-layernorm/real_input_VH7Vr1_review.md",
+    "snapshot": "historical-sources/feat__fp32-residual-layernorm__real_input_VH7Vr1_review.md",
+    "sha256": "c94cd3caed6b7d10e8be41900d33bc50d5aeb43bdc109011a80e6be4040deae8"
+  },
+  {
+    "branch": "origin/feat/attention-out-proj-fp32",
+    "commit": "1b5061e7e18cdfe2d0e8e8bce73d54c7f4195228",
+    "source": "attention_out_proj_fp32/FINAL_REPORT.md",
+    "snapshot": "historical-sources/feat__attention-out-proj-fp32__FINAL_REPORT.md",
+    "sha256": "b3e71de071bb2ecbedf03a1b8951a81646449af90d437877433e41e19dc654df"
+  },
+  {
+    "branch": "origin/feat/attention-output-projection",
+    "commit": "025f3694beec6ccec44bc2b7a8e68c9d17e4d79a",
+    "source": "docs/attention-output-projection/AUDIT.md",
+    "snapshot": "historical-sources/feat__attention-output-projection__AUDIT.md",
+    "sha256": "3a6e1fcfb1f794f6efc15438925b51d40d22f0c0db145b55e0b4d833f4644bfd"
+  },
+  {
+    "branch": "origin/feat/mlp-native-routing-overhead",
+    "commit": "bb0d8844e518bdb2430ec3c5db94262112710530",
+    "source": "reports/mlp-native-routing-overhead/REPORT.md",
+    "snapshot": "historical-sources/feat__mlp-native-routing-overhead__REPORT.md",
+    "sha256": "5a921ab61d47b5e05679210a04a14663a4f8592b0751976824d8a51f7da562b5"
+  },
+  {
+    "branch": "origin/exp/mlp-fp32-gemm-native",
+    "commit": "e5593c565938bd9a823306b55d5c9593266e19b3",
+    "source": "reports/mlp-native-session-7css55by/raw/REPORT.md",
+    "snapshot": "historical-sources/exp__mlp-fp32-gemm-native__REPORT.md",
+    "sha256": "378d919b004879500b8bb49430d7a67fe9ec049a26eb6e7fe687d3b2a9d44a32"
+  },
+  {
+    "branch": "origin/feat/fp32-flash-attention",
+    "commit": "7cfa633bfbc0e4582b2879689ecdb7dc1aa1dca5",
+    "source": "experiments/fp32_flash_attention/REPORT.md",
+    "snapshot": "historical-sources/feat__fp32-flash-attention__REPORT.md",
+    "sha256": "d999eb60fb7f13c2456b97c4656a77fe0869c6fb831817bdf21e8d8de8a23931"
+  },
+  {
+    "branch": "origin/feat/hip-graph-decode",
+    "commit": "65909a289f69c0f24d7dd2a735ebcdb5db93414b",
+    "source": "docs/analysis/hip-graph-decode/PHASE2A_RESULTS.md",
+    "snapshot": "historical-sources/feat__hip-graph-decode__PHASE2A_RESULTS.md",
+    "sha256": "d6b9d230a67ca8a28bad6f06533ec8c0e75c6ac7cd506b939f8e9e45f5ee1409"
+  },
+  {
+    "branch": "origin/codex/attention-rope-layout",
+    "commit": "262caa9f302ad74c0e5b7284b2cf617fc0e44b8d",
+    "source": "docs/analysis/attention-rope-layout-eFfaMi/REPORT.md",
+    "snapshot": "historical-sources/codex__attention-rope-layout__REPORT.md",
+    "sha256": "a171284ece30864c0d156106c411bda3e53441f33bf94ba18bf2a2c0b095c1ce"
+  },
+  {
+    "branch": "origin/codex/low-precision-review",
+    "commit": "ac955ec0621c24a2492094871cddb54831e44f8b",
+    "source": "docs/LOW_PRECISION_REVIEW.md",
+    "snapshot": "historical-sources/codex__low-precision-review__LOW_PRECISION_REVIEW.md",
+    "sha256": "3237fc75c972172b0d36c3ef57aabdde628ec70f7ff4e15b6d6a93f78632a516"
+  },
+  {
+    "branch": "origin/feat/position-state-cache",
+    "commit": "985f55309cda0c405e7603c382192e5e3a93f252",
+    "source": "reports/position-state-cache/README.md",
+    "snapshot": "historical-sources/feat__position-state-cache__README.md",
+    "sha256": "8c31f81543e60792c6830a91fa26ce5b975097ce1a7f7e4c3ee4208c286c2723"
+  },
+  {
+    "branch": "origin/feat/torch-compile",
+    "commit": "2840b51d936248d72c9db1bcdafc8391a8f6d9f4",
+    "source": "torch_compile/README.md",
+    "snapshot": "historical-sources/feat__torch-compile__README.md",
+    "sha256": "377730020c1e4daf052180d9b35f944d433652d56b9add18ac26550546e99d9d"
+  },
+  {
+    "branch": "origin/feat/rope-expanded-cache",
+    "commit": "4821cf58bd1db1268cc5835c1638b8716f2eb20a",
+    "source": "rope_expanded/core.py",
+    "snapshot": "historical-sources/feat__rope-expanded-cache__core.py",
+    "sha256": "02a6d5df1f38cbc72ac27fe2c2cd5d18b8c8793248f6cc8fbbb8fa6b1b6f6297"
+  },
+  {
+    "branch": "origin/feat/qk-joint-rope",
+    "commit": "bf9228800d45beb8623360a48449ac06e2e92d18",
+    "source": "qk_joint_rope/README.md",
+    "snapshot": "historical-sources/feat__qk-joint-rope__README.md",
+    "sha256": "277db830916c4400a93ea4ef9b8956f6f7ffa402adfa1bc510f625e170aa4ab3"
+  },
+  {
+    "branch": "origin/feat/qkv-grouped",
+    "commit": "bdcb2eded2a04b1f37bc54dabff28569c20d758d",
+    "source": "qkv_grouped/README.md",
+    "snapshot": "historical-sources/feat__qkv-grouped__README.md",
+    "sha256": "bd6e6734d7dc9853f859d5005090349ce4ffabe15d841bb6fadef33e469f93ac"
+  },
+  {
+    "branch": "origin/feat/attention-output-projection",
+    "commit": "025f3694beec6ccec44bc2b7a8e68c9d17e4d79a",
+    "source": "docs/attention-output-projection/FORMAL_NUMERICAL_REVIEW.md",
+    "snapshot": "historical-sources/origin__feat__attention-output-projection__FORMAL_NUMERICAL_REVIEW.md",
+    "sha256": "f1635d02fd378c45b855c5b983a06bbb74a0c69049302a2051c8f853a5fafa74"
+  },
+  {
+    "branch": "exp/full-step-graph-premerge",
+    "commit": "d2d7748984195b517ba17d78e82cc06368357d5b",
+    "source": "reports/full-step-premerge/20261102/REVIEW.md",
+    "snapshot": "historical-sources/exp__full-step-graph-premerge__REVIEW.md",
+    "sha256": "0ab20f1e41b8401c4244cf6dd07cea413f0e42c4dd2a62cc173cd923b1c7e960"
+  },
+  {
+    "branch": "origin/feat/mlp-native-routing-overhead",
+    "commit": "bb0d8844e518bdb2430ec3c5db94262112710530",
+    "source": "reports/mlp-native-routing-overhead/20261101-164536/REVIEW.md",
+    "snapshot": "historical-sources/origin__feat__mlp-native-routing-overhead__REVIEW.md",
+    "sha256": "c6b6c95564723f9b5c7ed0aa466e2d398a7f4b640ce807037abd2836fa522a7a"
+  }
+]
