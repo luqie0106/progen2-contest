@@ -1,54 +1,55 @@
 # LCR 审核提交（终版）：任务 #8 编译与 Graph 联合特化
 
 > 目标：利用固定负载形状，在 Graph Capture 前完成编译特化，减少完整生成耗时。
-> 基线：`integration/fp32-optimized@3321e466`。结论：**NO_GO（编译后端不支持该路径）**。
+> 基线：`integration/fp32-optimized@3321e466`。结论：**NO_GO（编译可行但无 ≥2% 端到端收益）**。
 
 ## 0. 一句话结论
 
-候选 `torch.compile(inductor)` 编译 Decode 子图 `_step()`，在首次预热编译时**崩溃**：inductor 追踪到 Joint RoPE 的 Triton kernel（`_device_position_rotary`），其自定义 launch kwargs（`enable_fp_fusion/allow_flush_denorm/reorder_instr`）不被 Torch 2.4.1 的 inductor Triton launcher 支持，`TypeError: launcher() got an unexpected keyword argument 'enable_fp_fusion'`。按任务书止损条款「编译后端不支持该路径 → 立即停止，不开展大规模兼容性修复」，**NO_GO**。
+`torch.compile(inductor)` 编译 Decode 子图**已跑通**（需先给 Joint RoPE 与 GELU 两个 Triton kernel 加 `torch.compiler.disable`），四负载 Token/Graph/状态全对；但端到端**无 ≥2% 降时**（最大 load2 仅 -1.35%，load3 反回退 +1.52%）。按止损条款 **NO_GO**。
 
-## 1. 身份
+## 1. 身份与提交
 
 | 项 | 值 |
 |---|---|
 | 基线 | `3321e466a48562fc950f95c0ad7b91ebb06f97cc` |
 | 分支 | `feat/compile-graph-specialization` |
-| HEAD | `e6518e7fb7b4a5969c0f1a6886099966e26f1a73` |
-| 提交 | `a3349b1`（候选+验证脚本）、`e6518e7`（报告）|
-| 源码改动 | 仅新增 `compile_graph/solution.py` + `tools/verify_compile_graph.py`；未改 benchmark/输入/权重/FP32/集成源码 |
+| HEAD | `d775d5c3d403ccda021b24ef7c5f0c78fcdaa0f1` |
+| 提交 | `a3349b1`（候选+脚本）、`e6518e7`/`23fe3a7`（报告）、`8c0eb3b`（RoPE disable）、`d775d5c`（GELU disable）|
 
-## 2. 编译方案（已实现）
+## 2. 编译方案与修复
 
-`compile_graph.Solution` 继承 `cross_module_gemm.Solution`，`torch.compile(self._step.__func__, backend='inductor', fullgraph=False, dynamic=False)`，编译在 `_capture()` 预热期触发，再捕获进 Full-step Graph。
+`compile_graph.Solution` 继承 `cross_module_gemm.Solution`，`torch.compile(self._step.__func__, backend='inductor', fullgraph=False, dynamic=False)`，编译在 `_capture()` 预热期触发。
 
-## 3. 验证结果（真实 BW DCU，Torch 2.4.1 / HIP 6.1.25065）
+两轮修复（inductor 不支持集成 Triton kernel 的定制 kwarg `enable_fp_fusion` 等）：
+1. `full_step_graph/kernel.py` 的 `apply_joint_position`（Joint RoPE）→ `@torch.compiler.disable`。
+2. `mlp_fusion/triton_gelu.py` 的 `fused_gelu`（GELU）→ `@torch.compiler.disable`。
 
-### 对照组（cross_module_gemm，未修改基线）— 4/4 通过
+两者在 eager 路径行为不变（仅 Dynamo graph-break），对照组不受影响。
 
-| load | match | graph | state_ok | wall_ms（median）|
+## 3. 验证结果（真实 BW DCU，Torch 2.4.1 / HIP 6.1.25065，warmup=3、repeat=5）
+
+| load | 对照 wall_ms | 候选 wall_ms | 降时 | match/graph/state |
 |---|---|---|---|---|
-| load1 (B1/P32/G256) | True | True | True | 1807.478 |
-| load2 (B8/P32/G256) | True | True | True | 2315.652 |
-| load3 (B4/P32/G512) | True | True | True | 4300.93 |
-| load4 (B4/L512/G64) | True | True | True | 650.385 |
+| load1 (B1/P32/G256) | 1807.478 | 1796.704 | **-0.60%** | 全 True |
+| load2 (B8/P32/G256) | 2315.652 | 2284.438 | **-1.35%** | 全 True |
+| load3 (B4/P32/G512) | 4300.93 | 4366.472 | **+1.52%** | 全 True |
+| load4 (B4/L512/G64) | 650.385 | 653.162 | **+0.43%** | 全 True |
 
-（`RUN_EXIT=0`；sha256 `0371fbf0…` / `448b1103…`）
-
-### 候选（compile_graph）— 首次预热编译失败
-
-- `RUN_EXIT=1`
-- 报错链：Native MLP（`PyCapsule.forward`）正常 graph-break → Dynamo 追踪进 Joint RoPE Triton kernel → `identify_mutated_tensors` 抛 `ValueError: Incorrect number of arguments passed to kernel` → inductor 生成的 launcher 调用带 `enable_fp_fusion=False` 等自定义 kwargs → `TypeError: launcher() got an unexpected keyword argument 'enable_fp_fusion'`。
+- 对照 sha256 `0371fbf0…`；候选 sha256 `50aba6c3…`；RUN_EXIT=0。
+- 候选 4/4 `match=True`、`graph_present=True`、`state_ok=True`（编译数值正确、Graph 捕获/回放正常）。
 
 ## 4. 判定：NO_GO
 
-编译后端（Torch 2.4.1 inductor + Triton 集成）不支持集成 Joint RoPE Triton kernel 的自定义 launch kwargs。修复需改动 RoPE 的追踪行为（`torch.compiler.disable` / 自定义算子包装）——属「大规模兼容性修复」且可能仍因 54 处 graph break 而无收益，按任务书「立即停止，不开展大规模兼容性修复」**NO_GO**。
+- 无任一负载 ≥2% 降时（阈值未触及）；load3 回退 +1.52% ≥1%（命中「回退 ≥1% → 停止」）。
+- **根因（无收益）**：禁用 RoPE/GELU 后 decode 路径每层 ≈3 个 graph break（RoPE、GELU、native fc_out），27 层 ≈81 break；inductor 只能融合 LayerNorm/softmax/残差/dropout 等胶水算子，GEMM/SDPA/RoPE/MLP 要么已是定制 kernel、要么降回同一 rocBLAS，**无实际可融合的 GPU 执行成本**，graph-break 开销在 load3/load4 略损。
 
-- 未优化任何负载；未回退任何路径（候选从未成功生成）。
+- 未优化任何负载；不回退任何路径（候选不改集成路径，control 为最终保留项）。
 - 不自动修改 integration/main。
 
 ## 5. 请 lcr 审的文件
 
-1. `compile_graph/solution.py` —— 候选（编译方案）
-2. `tools/verify_compile_graph.py` —— 验证脚本（可复现）
-3. 本文件 —— 终审报告
-4. 原始日志：`data/compile-graph-specialization/candidate.log`（含完整 traceback）
+1. `compile_graph/solution.py` —— 候选
+2. `full_step_graph/kernel.py` + `mlp_fusion/triton_gelu.py` —— 两处 `torch.compiler.disable`
+3. `tools/verify_compile_graph.py` —— 验证脚本
+4. 本文件 —— 终审报告
+5. 原始日志：`data/compile-graph-specialization/{control,candidate3}.{json,log}`
