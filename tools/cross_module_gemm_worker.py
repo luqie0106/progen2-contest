@@ -20,8 +20,8 @@ def identity():
         return subprocess.check_output(['git', '-C', str(ROOT), *args], text=True).strip()
     if git('status', '--porcelain', '--untracked-files=no'):
         raise ValueError('Commit tracked source changes before hardware evidence collection')
-    if git('branch', '--show-current') != 'feat/cross-module-gemm':
-        raise ValueError('Expected isolated feat/cross-module-gemm branch')
+    if git('branch', '--show-current') not in ('feat/cross-module-gemm', 'exp/cross-module-gemm-premerge'):
+        raise ValueError('Expected isolated cross-module experiment or premerge branch')
     names = git('ls-files', '*.py', '*.cpp', '*.cu', '*.json').splitlines()
     # Record tracked runtime/test sources, not previously archived results.
     return dict(commit=git('rev-parse', 'HEAD'), branch=git('branch', '--show-current'),

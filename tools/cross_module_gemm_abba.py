@@ -43,6 +43,35 @@ def prerequisite(gate1):
                 reused_local_checks=486, reused_full_token_loads=4)
 
 
+def premerge_prerequisite(formal, integration_sha):
+    report = review(formal)
+    previous = read(formal, 'identity.json')
+    if report['decision'] != 'FORMAL_ABBA_PASS' or previous['commit'] != 'a086147c3fbaff58743f362681fda9aa2600d336':
+        raise ValueError('Require the accepted complete formal ABBA before premerge validation')
+    current = identity()
+    allowed = {'tools/cross_module_gemm_worker.py', 'tools/cross_module_gemm_abba.py',
+               'tools/check_cross_module_gemm.py'}
+    for path, digest in previous['sources'].items():
+        if path not in allowed and current['sources'].get(path) != digest:
+            raise ValueError('Premerge runtime differs from accepted formal candidate: '+path)
+    def git(*args):
+        return subprocess.check_output(['git','-C',str(ROOT),*args],text=True).strip()
+    if git('rev-parse','origin/integration/fp32-optimized') != integration_sha:
+        raise ValueError('Latest fetched integration differs from declared premerge target')
+    git('merge-base','--is-ancestor',integration_sha,'HEAD')
+    git('merge-base','--is-ancestor',previous['commit'],'HEAD')
+    merges = git('rev-list','--merges',integration_sha+'..HEAD').splitlines()
+    matches = [commit for commit in merges
+               if git('show','-s','--format=%P',commit).split() == [integration_sha,previous['commit']]]
+    if len(matches) != 1:
+        raise ValueError('Expected one true integration/candidate two-parent merge')
+    return dict(integration_sha=integration_sha, formal_sha=previous['commit'],
+                merge_sha=matches[0], execution_sha=current['commit'],
+                runtime_identical_to_formal=True, entry='cross_module_gemm/solution.py',
+                formal_reductions=[dict(load=r['load'],reduction_percent=r['reduction_percent'])
+                                   for r in report['loads']])
+
+
 def summarize(times):
     rows = []
     if len(times) != 4:
@@ -121,7 +150,14 @@ def review(out):
             if len(row['runs'])!=5 or any(not r['exact_match'] or r['same']!=r['total'] for r in row['runs']):
                 raise ValueError('TOKEN_FAILURE or incomplete samples')
             times[case['id']][stage] = [r['time_s'] for r in row['runs']]
-    return summarize(times)
+    result = summarize(times)
+    if current.get('branch') == 'exp/cross-module-gemm-premerge':
+        proof = read(out,'premerge.json')
+        if proof['execution_sha'] != current['commit'] or not proof['runtime_identical_to_formal']:
+            raise ValueError('Premerge prerequisite identity differs')
+        result['premerge'] = proof
+        result['integration_validation'] = 'PASS' if result['decision']=='FORMAL_ABBA_PASS' else 'FAILED'
+    return result
 
 
 def main():
@@ -129,6 +165,8 @@ def main():
     p.add_argument('--gate1',type=Path)
     p.add_argument('--out',type=Path,required=True)
     p.add_argument('--expect-sha')
+    p.add_argument('--formal-prerequisite',type=Path)
+    p.add_argument('--integration-sha')
     p.add_argument('--exclusive-window',action='store_true')
     p.add_argument('--review-only',action='store_true')
     args = p.parse_args(); out=args.out.resolve()
@@ -143,6 +181,10 @@ def main():
         if before['commit']!=args.expect_sha:
             raise ValueError('Execution SHA differs')
         write(out/'prerequisite.json',prerequisite(args.gate1.resolve()))
+        if before['branch']=='exp/cross-module-gemm-premerge':
+            if not args.formal_prerequisite or not args.integration_sha:
+                raise ValueError('Premerge requires --formal-prerequisite and --integration-sha')
+            write(out/'premerge.json',premerge_prerequisite(args.formal_prerequisite.resolve(),args.integration_sha))
         env=dict(os.environ,PYTORCH_TUNABLEOP_ENABLED='0',PYTORCH_TUNABLEOP_TUNING='0',
                  PROGEN_QK_JOINT_ROPE='1',PROGEN_QKV_GROUPED='1')
         for stage in ORDER:

@@ -144,3 +144,37 @@ Current remote integration checked for this follow-up remains e594d9d. Separate
 Graph bucketing/prefill branches are not silently imported as controls. After
 formal success, fetch again before an exp/cross-module-gemm-premerge true merge
 and perform its own complete integration validation; this has NOT happened yet.
+
+
+## Accepted formal evidence and current premerge state
+
+Formal execution: a086147c3fbaff58743f362681fda9aa2600d336.
+Explicit session: cross-module-gemm-abba.a086147.LKdDSD/session.
+Independent offline replay of the saved four-process evidence: FORMAL_ABBA_PASS.
+Four-load time reductions: 8.637321%, 4.763613%, 7.514597%, 5.534871%.
+All 80 measured samples retained; all measured Tokens/Graph checks passed.
+Torch 2.4.1, HIP 6.1.25065, gfx936, highest/TF32=false, TunableOp disabled.
+This is incremental versus full_step_graph, not baseline or official contest score.
+Raw archive: abba-a086147.LKdDSD.tar.gz; SHA256 2d089cc1d6e1cca635737847ead2cfe239be9a640005731ad7b662f3c6a9a83b.
+
+Premerge branch: exp/cross-module-gemm-premerge.
+Latest fetched integration: e594d9d84a5ae4e79c0eb0bb8d5f8021b462778f.
+Real two-parent merge: b9fd72bf2e24a3219900aef6259ce65d7eb139fa.
+Runtime paths remain identical to the accepted formal execution. Entry for the
+premerge candidate is cross_module_gemm/solution.py; full_step_graph/solution.py
+remains the matched latest-integration control. Full-step Graph, grouped QKV,
+joint RoPE, custom GELU and native fc_out remain enabled; joined GEMM intentionally
+replaces native fc_in only in decode. Prefill is unchanged.
+
+PREMERGE_HARDWARE_VALIDATION: NOT_RUN. A true merge is not hardware acceptance.
+The existing ABBA launcher now accepts the isolated premerge branch and requires
+--formal-prerequisite plus --integration-sha before a fresh complete four-load
+integration validation. It verifies the real merge parents and unchanged runtime
+sources, then enforces the same numerical/Token/Graph/performance policy.
+No integration/main update is performed. Do not label this merge-ready until
+that new validation passes.
+
+Server output policy from this point: all new work/output under
+/public/home/xdzs2026_b0651/results/. At termination, archive required session
+logs, exit codes, environment/source identities and raw samples as .tar.gz,
+including partial failure evidence. Do not delete or relocate prior sessions.
