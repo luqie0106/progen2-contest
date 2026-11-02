@@ -1,0 +1,48 @@
+[
+  {
+    "load": "load3_b4_l32_g512",
+    "processes": [
+      {
+        "side": "A",
+        "mean_s": 4.768304200959392,
+        "peak_allocated_bytes": 3933371392,
+        "peak_reserved_bytes": 4068474880,
+        "samples_s": [
+          4.767170503968373,
+          4.769437897950411
+        ]
+      },
+      {
+        "side": "B",
+        "mean_s": 4.601817116024904,
+        "peak_allocated_bytes": 3933371904,
+        "peak_reserved_bytes": 4091543552,
+        "samples_s": [
+          4.603901887079701,
+          4.599732344970107
+        ]
+      },
+      {
+        "side": "A",
+        "mean_s": 4.739332666969858,
+        "peak_allocated_bytes": 3933371392,
+        "peak_reserved_bytes": 4068474880,
+        "samples_s": [
+          4.740016720956191,
+          4.738648612983525
+        ]
+      },
+      {
+        "side": "B",
+        "mean_s": 4.613558963988908,
+        "peak_allocated_bytes": 3933371904,
+        "peak_reserved_bytes": 4091543552,
+        "samples_s": [
+          4.615143575007096,
+          4.611974352970719
+        ]
+      }
+    ],
+    "passed": true
+  }
+]
