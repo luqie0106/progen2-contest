@@ -17,6 +17,7 @@ def _gelu(X, Y, N: tl.constexpr, C: tl.constexpr, BLOCK: tl.constexpr):
     tl.store(Y + i, y, i < N)
 
 
+@torch.compiler.disable
 def fused_gelu(x):
     y = torch.empty_like(x)
     if x.numel():
