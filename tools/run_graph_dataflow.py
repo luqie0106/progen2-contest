@@ -44,7 +44,7 @@ def reuse_gate(folder):
     return old
 
 
-def main(out, reused_gate=None, formal_only=False, premerge=False):
+def main(out, reused_gate=None, formal_only=False, premerge=False, combination_only=False):
     out.mkdir(parents=True, exist_ok=False)
     status = dict(decision='FAILED', candidate='A-rope-direct-kv',
                   screen_rule='any load reduction >=2%; no load regression >=1%',
@@ -62,7 +62,7 @@ def main(out, reused_gate=None, formal_only=False, premerge=False):
         write(out/(name+'-exit.json'), dict(exit_code=process.returncode))
         if process.returncode:
             raise RuntimeError('Gate stopped; see '+str(out/(name+'.log')))
-        if name != 'gate':
+        if name != 'gate' and not combination_only:
             from cross_module_gemm_worker import same_environment, same_model
             same_environment(gate_folder, json.loads((folder/'environment.json').read_text()))
             same_model(gate_folder, folder)
@@ -73,6 +73,15 @@ def main(out, reused_gate=None, formal_only=False, premerge=False):
                 raise ValueError('Execution source identity changed')
         return folder
     try:
+        if combination_only:
+            # Reuse the unchanged Benchmark + full-token/Graph observer, no historical gate or ABBA.
+            folder = run('combination', 'screen', 'B')
+            status.pop('screen_rule')
+            status.pop('formal_rule')
+            status['benchmark_samples_s'] = samples(folder)
+            status.update(decision='COMBINATION_PASS', premerge='PASS',
+                          scope='four-load candidate full generation and exact tokens; no new Kernel Gate or ABBA')
+            return
         if reused_gate is None:
             run('gate', 'gate')
         else:
@@ -129,5 +138,9 @@ if __name__ == '__main__':
     parser.add_argument('--reuse-gate', type=Path, help='Explicit passed gate; unchanged compute sources required')
     parser.add_argument('--formal-only', action='store_true', help='Run only the explicitly requested ABBA; skip screen')
     parser.add_argument('--premerge', action='store_true', help='Combination full Token/Graph/performance screen only; reuse existing gate')
+    parser.add_argument('--combination-only', action='store_true',
+                        help='With --premerge: candidate four-load Benchmark/Token/Graph screen only; no historical Gate or A/B')
     args = parser.parse_args()
-    main(args.out.resolve(), args.reuse_gate.resolve() if args.reuse_gate else None, args.formal_only, args.premerge)
+    if args.combination_only and (not args.premerge or args.reuse_gate or args.formal_only):
+        parser.error('--combination-only requires --premerge, without --reuse-gate/--formal-only')
+    main(args.out.resolve(), args.reuse_gate.resolve() if args.reuse_gate else None, args.formal_only, args.premerge, args.combination_only)

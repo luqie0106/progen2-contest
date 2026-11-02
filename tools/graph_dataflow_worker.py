@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import runpy
 import subprocess
@@ -84,6 +85,9 @@ def main(args):
         write(out/'identity.json', dict(commit=subprocess.check_output(['git','rev-parse','HEAD'], cwd=ROOT,text=True).strip(),
               sources={p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in paths}))
         torch, contest, env = runtime(out)
+        if os.environ.get('DECODE_PROFILE_NATIVE_SO'):
+            from decode_profile_current import reuse_native
+            reuse_native(out)
         if args.mode == 'gate':
             from graph_dataflow_fusion.solution import Solution
             solution = Solution(ROOT/'progen2/checkpoints/progen2-medium', ROOT/'progen2/tokenizer.json', 'cuda:0')
