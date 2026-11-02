@@ -1,0 +1,68 @@
+[
+  {
+    "load": "load1_b1_l32_g256",
+    "outputs": [
+      "AA"
+    ],
+    "reference": [
+      "AA"
+    ],
+    "equal": true
+  },
+  {
+    "load": "load2_b8_l32_g256",
+    "outputs": [
+      "AA",
+      "YW",
+      "RR",
+      "VR",
+      "RV",
+      "RL",
+      "VR",
+      "LL"
+    ],
+    "reference": [
+      "AA",
+      "YW",
+      "RR",
+      "VR",
+      "RV",
+      "RL",
+      "VR",
+      "LL"
+    ],
+    "equal": true
+  },
+  {
+    "load": "load3_b4_l32_g512",
+    "outputs": [
+      "AA",
+      "YW",
+      "RR",
+      "VR"
+    ],
+    "reference": [
+      "AA",
+      "YW",
+      "RR",
+      "VR"
+    ],
+    "equal": true
+  },
+  {
+    "load": "load4_b4_l512_g64",
+    "outputs": [
+      "EA",
+      "GS",
+      "PP",
+      "RI"
+    ],
+    "reference": [
+      "EA",
+      "GS",
+      "PP",
+      "RI"
+    ],
+    "equal": true
+  }
+]

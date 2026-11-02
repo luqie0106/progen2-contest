@@ -1,0 +1,14 @@
+{
+  "branch": "exp/mlp-native-decode-only",
+  "commit": "a66b748b6b58b5583ae332b365fa7617642e32e0",
+  "phases": {
+    "Phase 0": "PASS",
+    "Phase 1": "BLOCKED",
+    "Phase 2": "NOT_RUN",
+    "Phase 3": "NOT_RUN",
+    "Phase 4": "NOT_RUN",
+    "Phase 5": "NOT_RUN",
+    "Phase 6": "NOT_RUN"
+  },
+  "reason": "Phase 1 BLOCKED: No module named 'torch'"
+}

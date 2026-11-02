@@ -1,0 +1,20 @@
+START tokens-A log=/public/home/xdzs2026_b0651/progen2-contest/results/full-step-graph/20261101-231834/tokens-A.log
+FINISH tokens-A exit=0
+START tokens-B log=/public/home/xdzs2026_b0651/progen2-contest/results/full-step-graph/20261101-231834/tokens-B.log
+FINISH tokens-B exit=0
+START tokens-C log=/public/home/xdzs2026_b0651/progen2-contest/results/full-step-graph/20261101-231834/tokens-C.log
+FINISH tokens-C exit=0
+START A1 log=/public/home/xdzs2026_b0651/progen2-contest/results/full-step-graph/20261101-231834/A1.log
+FINISH A1 exit=0
+START B1 log=/public/home/xdzs2026_b0651/progen2-contest/results/full-step-graph/20261101-231834/B1.log
+FINISH B1 exit=0
+START C1 log=/public/home/xdzs2026_b0651/progen2-contest/results/full-step-graph/20261101-231834/C1.log
+FINISH C1 exit=0
+START C2 log=/public/home/xdzs2026_b0651/progen2-contest/results/full-step-graph/20261101-231834/C2.log
+FINISH C2 exit=0
+START B2 log=/public/home/xdzs2026_b0651/progen2-contest/results/full-step-graph/20261101-231834/B2.log
+FINISH B2 exit=0
+START A2 log=/public/home/xdzs2026_b0651/progen2-contest/results/full-step-graph/20261101-231834/A2.log
+FINISH A2 exit=0
+EXACT_RUN=/public/home/xdzs2026_b0651/progen2-contest/results/full-step-graph/20261101-231834
+PERFORMANCE_CANDIDATE

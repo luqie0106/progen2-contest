@@ -1,0 +1,186 @@
+{
+  "status": "PASS",
+  "cases": [
+    {
+      "batch": 1,
+      "position": 0,
+      "mode": "eager",
+      "bitwise": true
+    },
+    {
+      "batch": 1,
+      "position": 0,
+      "mode": "graph",
+      "bitwise": true
+    },
+    {
+      "batch": 1,
+      "position": 31,
+      "mode": "eager",
+      "bitwise": true
+    },
+    {
+      "batch": 1,
+      "position": 31,
+      "mode": "graph",
+      "bitwise": true
+    },
+    {
+      "batch": 1,
+      "position": 287,
+      "mode": "eager",
+      "bitwise": true
+    },
+    {
+      "batch": 1,
+      "position": 287,
+      "mode": "graph",
+      "bitwise": true
+    },
+    {
+      "batch": 1,
+      "position": 575,
+      "mode": "eager",
+      "bitwise": true
+    },
+    {
+      "batch": 1,
+      "position": 575,
+      "mode": "graph",
+      "bitwise": true
+    },
+    {
+      "batch": 1,
+      "position": 1023,
+      "mode": "eager",
+      "bitwise": true
+    },
+    {
+      "batch": 1,
+      "position": 1023,
+      "mode": "graph",
+      "bitwise": true
+    },
+    {
+      "batch": 4,
+      "position": 0,
+      "mode": "eager",
+      "bitwise": true
+    },
+    {
+      "batch": 4,
+      "position": 0,
+      "mode": "graph",
+      "bitwise": true
+    },
+    {
+      "batch": 4,
+      "position": 31,
+      "mode": "eager",
+      "bitwise": true
+    },
+    {
+      "batch": 4,
+      "position": 31,
+      "mode": "graph",
+      "bitwise": true
+    },
+    {
+      "batch": 4,
+      "position": 287,
+      "mode": "eager",
+      "bitwise": true
+    },
+    {
+      "batch": 4,
+      "position": 287,
+      "mode": "graph",
+      "bitwise": true
+    },
+    {
+      "batch": 4,
+      "position": 575,
+      "mode": "eager",
+      "bitwise": true
+    },
+    {
+      "batch": 4,
+      "position": 575,
+      "mode": "graph",
+      "bitwise": true
+    },
+    {
+      "batch": 4,
+      "position": 1023,
+      "mode": "eager",
+      "bitwise": true
+    },
+    {
+      "batch": 4,
+      "position": 1023,
+      "mode": "graph",
+      "bitwise": true
+    },
+    {
+      "batch": 8,
+      "position": 0,
+      "mode": "eager",
+      "bitwise": true
+    },
+    {
+      "batch": 8,
+      "position": 0,
+      "mode": "graph",
+      "bitwise": true
+    },
+    {
+      "batch": 8,
+      "position": 31,
+      "mode": "eager",
+      "bitwise": true
+    },
+    {
+      "batch": 8,
+      "position": 31,
+      "mode": "graph",
+      "bitwise": true
+    },
+    {
+      "batch": 8,
+      "position": 287,
+      "mode": "eager",
+      "bitwise": true
+    },
+    {
+      "batch": 8,
+      "position": 287,
+      "mode": "graph",
+      "bitwise": true
+    },
+    {
+      "batch": 8,
+      "position": 575,
+      "mode": "eager",
+      "bitwise": true
+    },
+    {
+      "batch": 8,
+      "position": 575,
+      "mode": "graph",
+      "bitwise": true
+    },
+    {
+      "batch": 8,
+      "position": 1023,
+      "mode": "eager",
+      "bitwise": true
+    },
+    {
+      "batch": 8,
+      "position": 1023,
+      "mode": "graph",
+      "bitwise": true
+    }
+  ],
+  "scope": "RoPE adapter only; not full model bitwise proof"
+}

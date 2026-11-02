@@ -1,0 +1,17 @@
+{
+  "base": "b00fb9314072853cf288a67234113e474857c9c1",
+  "new_paths": [
+    "full_step_eager/solution.py",
+    "full_step_graph/LOCAL_VALIDATION.md",
+    "full_step_graph/README.md",
+    "full_step_graph/kernel.py",
+    "full_step_graph/solution.py",
+    "tools/check_full_step_graph.py",
+    "tools/full_step_graph_common.py",
+    "tools/full_step_graph_kernel_check.py",
+    "tools/full_step_graph_worker.py",
+    "tools/review_full_step_graph.py",
+    "tools/run_full_step_graph.py"
+  ],
+  "existing_sources_unchanged": true
+}

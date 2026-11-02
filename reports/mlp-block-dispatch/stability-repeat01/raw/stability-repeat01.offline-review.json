@@ -1,0 +1,11 @@
+{
+  "verdict": "GATE2_PASS",
+  "allow_model_abba": true,
+  "cases": 24,
+  "scopes": 48,
+  "tensor_comparisons": 384,
+  "timing_legs": 1536,
+  "failed_scopes": [],
+  "benchmark": "NOT_RUN",
+  "profiler": "NOT_RUN"
+}

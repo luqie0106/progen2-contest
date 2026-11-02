@@ -1,0 +1,770 @@
+[
+  {
+    "case": "load1_b1_l32_g256:0:decode",
+    "side": "A",
+    "paths": [
+      {
+        "role": "fc_in",
+        "path": "aten",
+        "M": 1
+      },
+      {
+        "role": "fc_out",
+        "path": "aten",
+        "M": 1
+      }
+    ]
+  },
+  {
+    "case": "load1_b1_l32_g256:0:decode",
+    "side": "C",
+    "paths": [
+      {
+        "role": "fc_in",
+        "path": "native",
+        "M": 1
+      },
+      {
+        "role": "fc_out",
+        "path": "native",
+        "M": 1
+      }
+    ]
+  },
+  {
+    "case": "load1_b1_l32_g256:0:prefill",
+    "side": "A",
+    "paths": [
+      {
+        "role": "fc_in",
+        "path": "aten",
+        "M": 32
+      },
+      {
+        "role": "fc_out",
+        "path": "aten",
+        "M": 32
+      }
+    ]
+  },
+  {
+    "case": "load1_b1_l32_g256:0:prefill",
+    "side": "C",
+    "paths": [
+      {
+        "role": "fc_in",
+        "path": "aten",
+        "M": 32
+      },
+      {
+        "role": "fc_out",
+        "path": "aten",
+        "M": 32
+      }
+    ]
+  },
+  {
+    "case": "load1_b1_l32_g256:13:decode",
+    "side": "A",
+    "paths": [
+      {
+        "role": "fc_in",
+        "path": "aten",
+        "M": 1
+      },
+      {
+        "role": "fc_out",
+        "path": "aten",
+        "M": 1
+      }
+    ]
+  },
+  {
+    "case": "load1_b1_l32_g256:13:decode",
+    "side": "C",
+    "paths": [
+      {
+        "role": "fc_in",
+        "path": "native",
+        "M": 1
+      },
+      {
+        "role": "fc_out",
+        "path": "native",
+        "M": 1
+      }
+    ]
+  },
+  {
+    "case": "load1_b1_l32_g256:13:prefill",
+    "side": "A",
+    "paths": [
+      {
+        "role": "fc_in",
+        "path": "aten",
+        "M": 32
+      },
+      {
+        "role": "fc_out",
+        "path": "aten",
+        "M": 32
+      }
+    ]
+  },
+  {
+    "case": "load1_b1_l32_g256:13:prefill",
+    "side": "C",
+    "paths": [
+      {
+        "role": "fc_in",
+        "path": "aten",
+        "M": 32
+      },
+      {
+        "role": "fc_out",
+        "path": "aten",
+        "M": 32
+      }
+    ]
+  },
+  {
+    "case": "load1_b1_l32_g256:26:decode",
+    "side": "A",
+    "paths": [
+      {
+        "role": "fc_in",
+        "path": "aten",
+        "M": 1
+      },
+      {
+        "role": "fc_out",
+        "path": "aten",
+        "M": 1
+      }
+    ]
+  },
+  {
+    "case": "load1_b1_l32_g256:26:decode",
+    "side": "C",
+    "paths": [
+      {
+        "role": "fc_in",
+        "path": "native",
+        "M": 1
+      },
+      {
+        "role": "fc_out",
+        "path": "native",
+        "M": 1
+      }
+    ]
+  },
+  {
+    "case": "load1_b1_l32_g256:26:prefill",
+    "side": "A",
+    "paths": [
+      {
+        "role": "fc_in",
+        "path": "aten",
+        "M": 32
+      },
+      {
+        "role": "fc_out",
+        "path": "aten",
+        "M": 32
+      }
+    ]
+  },
+  {
+    "case": "load1_b1_l32_g256:26:prefill",
+    "side": "C",
+    "paths": [
+      {
+        "role": "fc_in",
+        "path": "aten",
+        "M": 32
+      },
+      {
+        "role": "fc_out",
+        "path": "aten",
+        "M": 32
+      }
+    ]
+  },
+  {
+    "case": "load2_b8_l32_g256:0:decode",
+    "side": "A",
+    "paths": [
+      {
+        "role": "fc_in",
+        "path": "aten",
+        "M": 8
+      },
+      {
+        "role": "fc_out",
+        "path": "aten",
+        "M": 8
+      }
+    ]
+  },
+  {
+    "case": "load2_b8_l32_g256:0:decode",
+    "side": "C",
+    "paths": [
+      {
+        "role": "fc_in",
+        "path": "native",
+        "M": 8
+      },
+      {
+        "role": "fc_out",
+        "path": "native",
+        "M": 8
+      }
+    ]
+  },
+  {
+    "case": "load2_b8_l32_g256:0:prefill",
+    "side": "A",
+    "paths": [
+      {
+        "role": "fc_in",
+        "path": "aten",
+        "M": 256
+      },
+      {
+        "role": "fc_out",
+        "path": "aten",
+        "M": 256
+      }
+    ]
+  },
+  {
+    "case": "load2_b8_l32_g256:0:prefill",
+    "side": "C",
+    "paths": [
+      {
+        "role": "fc_in",
+        "path": "aten",
+        "M": 256
+      },
+      {
+        "role": "fc_out",
+        "path": "aten",
+        "M": 256
+      }
+    ]
+  },
+  {
+    "case": "load2_b8_l32_g256:13:decode",
+    "side": "A",
+    "paths": [
+      {
+        "role": "fc_in",
+        "path": "aten",
+        "M": 8
+      },
+      {
+        "role": "fc_out",
+        "path": "aten",
+        "M": 8
+      }
+    ]
+  },
+  {
+    "case": "load2_b8_l32_g256:13:decode",
+    "side": "C",
+    "paths": [
+      {
+        "role": "fc_in",
+        "path": "native",
+        "M": 8
+      },
+      {
+        "role": "fc_out",
+        "path": "native",
+        "M": 8
+      }
+    ]
+  },
+  {
+    "case": "load2_b8_l32_g256:13:prefill",
+    "side": "A",
+    "paths": [
+      {
+        "role": "fc_in",
+        "path": "aten",
+        "M": 256
+      },
+      {
+        "role": "fc_out",
+        "path": "aten",
+        "M": 256
+      }
+    ]
+  },
+  {
+    "case": "load2_b8_l32_g256:13:prefill",
+    "side": "C",
+    "paths": [
+      {
+        "role": "fc_in",
+        "path": "aten",
+        "M": 256
+      },
+      {
+        "role": "fc_out",
+        "path": "aten",
+        "M": 256
+      }
+    ]
+  },
+  {
+    "case": "load2_b8_l32_g256:26:decode",
+    "side": "A",
+    "paths": [
+      {
+        "role": "fc_in",
+        "path": "aten",
+        "M": 8
+      },
+      {
+        "role": "fc_out",
+        "path": "aten",
+        "M": 8
+      }
+    ]
+  },
+  {
+    "case": "load2_b8_l32_g256:26:decode",
+    "side": "C",
+    "paths": [
+      {
+        "role": "fc_in",
+        "path": "native",
+        "M": 8
+      },
+      {
+        "role": "fc_out",
+        "path": "native",
+        "M": 8
+      }
+    ]
+  },
+  {
+    "case": "load2_b8_l32_g256:26:prefill",
+    "side": "A",
+    "paths": [
+      {
+        "role": "fc_in",
+        "path": "aten",
+        "M": 256
+      },
+      {
+        "role": "fc_out",
+        "path": "aten",
+        "M": 256
+      }
+    ]
+  },
+  {
+    "case": "load2_b8_l32_g256:26:prefill",
+    "side": "C",
+    "paths": [
+      {
+        "role": "fc_in",
+        "path": "aten",
+        "M": 256
+      },
+      {
+        "role": "fc_out",
+        "path": "aten",
+        "M": 256
+      }
+    ]
+  },
+  {
+    "case": "load3_b4_l32_g512:0:decode",
+    "side": "A",
+    "paths": [
+      {
+        "role": "fc_in",
+        "path": "aten",
+        "M": 4
+      },
+      {
+        "role": "fc_out",
+        "path": "aten",
+        "M": 4
+      }
+    ]
+  },
+  {
+    "case": "load3_b4_l32_g512:0:decode",
+    "side": "C",
+    "paths": [
+      {
+        "role": "fc_in",
+        "path": "native",
+        "M": 4
+      },
+      {
+        "role": "fc_out",
+        "path": "native",
+        "M": 4
+      }
+    ]
+  },
+  {
+    "case": "load3_b4_l32_g512:0:prefill",
+    "side": "A",
+    "paths": [
+      {
+        "role": "fc_in",
+        "path": "aten",
+        "M": 128
+      },
+      {
+        "role": "fc_out",
+        "path": "aten",
+        "M": 128
+      }
+    ]
+  },
+  {
+    "case": "load3_b4_l32_g512:0:prefill",
+    "side": "C",
+    "paths": [
+      {
+        "role": "fc_in",
+        "path": "aten",
+        "M": 128
+      },
+      {
+        "role": "fc_out",
+        "path": "aten",
+        "M": 128
+      }
+    ]
+  },
+  {
+    "case": "load3_b4_l32_g512:13:decode",
+    "side": "A",
+    "paths": [
+      {
+        "role": "fc_in",
+        "path": "aten",
+        "M": 4
+      },
+      {
+        "role": "fc_out",
+        "path": "aten",
+        "M": 4
+      }
+    ]
+  },
+  {
+    "case": "load3_b4_l32_g512:13:decode",
+    "side": "C",
+    "paths": [
+      {
+        "role": "fc_in",
+        "path": "native",
+        "M": 4
+      },
+      {
+        "role": "fc_out",
+        "path": "native",
+        "M": 4
+      }
+    ]
+  },
+  {
+    "case": "load3_b4_l32_g512:13:prefill",
+    "side": "A",
+    "paths": [
+      {
+        "role": "fc_in",
+        "path": "aten",
+        "M": 128
+      },
+      {
+        "role": "fc_out",
+        "path": "aten",
+        "M": 128
+      }
+    ]
+  },
+  {
+    "case": "load3_b4_l32_g512:13:prefill",
+    "side": "C",
+    "paths": [
+      {
+        "role": "fc_in",
+        "path": "aten",
+        "M": 128
+      },
+      {
+        "role": "fc_out",
+        "path": "aten",
+        "M": 128
+      }
+    ]
+  },
+  {
+    "case": "load3_b4_l32_g512:26:decode",
+    "side": "A",
+    "paths": [
+      {
+        "role": "fc_in",
+        "path": "aten",
+        "M": 4
+      },
+      {
+        "role": "fc_out",
+        "path": "aten",
+        "M": 4
+      }
+    ]
+  },
+  {
+    "case": "load3_b4_l32_g512:26:decode",
+    "side": "C",
+    "paths": [
+      {
+        "role": "fc_in",
+        "path": "native",
+        "M": 4
+      },
+      {
+        "role": "fc_out",
+        "path": "native",
+        "M": 4
+      }
+    ]
+  },
+  {
+    "case": "load3_b4_l32_g512:26:prefill",
+    "side": "A",
+    "paths": [
+      {
+        "role": "fc_in",
+        "path": "aten",
+        "M": 128
+      },
+      {
+        "role": "fc_out",
+        "path": "aten",
+        "M": 128
+      }
+    ]
+  },
+  {
+    "case": "load3_b4_l32_g512:26:prefill",
+    "side": "C",
+    "paths": [
+      {
+        "role": "fc_in",
+        "path": "aten",
+        "M": 128
+      },
+      {
+        "role": "fc_out",
+        "path": "aten",
+        "M": 128
+      }
+    ]
+  },
+  {
+    "case": "load4_b4_l512_g64:0:decode",
+    "side": "A",
+    "paths": [
+      {
+        "role": "fc_in",
+        "path": "aten",
+        "M": 4
+      },
+      {
+        "role": "fc_out",
+        "path": "aten",
+        "M": 4
+      }
+    ]
+  },
+  {
+    "case": "load4_b4_l512_g64:0:decode",
+    "side": "C",
+    "paths": [
+      {
+        "role": "fc_in",
+        "path": "native",
+        "M": 4
+      },
+      {
+        "role": "fc_out",
+        "path": "native",
+        "M": 4
+      }
+    ]
+  },
+  {
+    "case": "load4_b4_l512_g64:0:prefill",
+    "side": "A",
+    "paths": [
+      {
+        "role": "fc_in",
+        "path": "aten",
+        "M": 2048
+      },
+      {
+        "role": "fc_out",
+        "path": "aten",
+        "M": 2048
+      }
+    ]
+  },
+  {
+    "case": "load4_b4_l512_g64:0:prefill",
+    "side": "C",
+    "paths": [
+      {
+        "role": "fc_in",
+        "path": "aten",
+        "M": 2048
+      },
+      {
+        "role": "fc_out",
+        "path": "aten",
+        "M": 2048
+      }
+    ]
+  },
+  {
+    "case": "load4_b4_l512_g64:13:decode",
+    "side": "A",
+    "paths": [
+      {
+        "role": "fc_in",
+        "path": "aten",
+        "M": 4
+      },
+      {
+        "role": "fc_out",
+        "path": "aten",
+        "M": 4
+      }
+    ]
+  },
+  {
+    "case": "load4_b4_l512_g64:13:decode",
+    "side": "C",
+    "paths": [
+      {
+        "role": "fc_in",
+        "path": "native",
+        "M": 4
+      },
+      {
+        "role": "fc_out",
+        "path": "native",
+        "M": 4
+      }
+    ]
+  },
+  {
+    "case": "load4_b4_l512_g64:13:prefill",
+    "side": "A",
+    "paths": [
+      {
+        "role": "fc_in",
+        "path": "aten",
+        "M": 2048
+      },
+      {
+        "role": "fc_out",
+        "path": "aten",
+        "M": 2048
+      }
+    ]
+  },
+  {
+    "case": "load4_b4_l512_g64:13:prefill",
+    "side": "C",
+    "paths": [
+      {
+        "role": "fc_in",
+        "path": "aten",
+        "M": 2048
+      },
+      {
+        "role": "fc_out",
+        "path": "aten",
+        "M": 2048
+      }
+    ]
+  },
+  {
+    "case": "load4_b4_l512_g64:26:decode",
+    "side": "A",
+    "paths": [
+      {
+        "role": "fc_in",
+        "path": "aten",
+        "M": 4
+      },
+      {
+        "role": "fc_out",
+        "path": "aten",
+        "M": 4
+      }
+    ]
+  },
+  {
+    "case": "load4_b4_l512_g64:26:decode",
+    "side": "C",
+    "paths": [
+      {
+        "role": "fc_in",
+        "path": "native",
+        "M": 4
+      },
+      {
+        "role": "fc_out",
+        "path": "native",
+        "M": 4
+      }
+    ]
+  },
+  {
+    "case": "load4_b4_l512_g64:26:prefill",
+    "side": "A",
+    "paths": [
+      {
+        "role": "fc_in",
+        "path": "aten",
+        "M": 2048
+      },
+      {
+        "role": "fc_out",
+        "path": "aten",
+        "M": 2048
+      }
+    ]
+  },
+  {
+    "case": "load4_b4_l512_g64:26:prefill",
+    "side": "C",
+    "paths": [
+      {
+        "role": "fc_in",
+        "path": "aten",
+        "M": 2048
+      },
+      {
+        "role": "fc_out",
+        "path": "aten",
+        "M": 2048
+      }
+    ]
+  }
+]

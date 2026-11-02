@@ -1,0 +1,124 @@
+{
+  "verdict": "TOKEN_PASS",
+  "allow_gate2": true,
+  "same": 4608,
+  "total": 4608,
+  "consistency_rate": 1.0,
+  "complete_four_loads": true,
+  "first_difference": null,
+  "loads": [
+    {
+      "load": "load1_b1_l32_g256",
+      "same": 256,
+      "total": 256,
+      "consistency_rate": 1.0,
+      "first_difference": null,
+      "differences": [],
+      "indexing": "zero-based sample and generated-token position",
+      "A_vs_public": {
+        "load": "load1_b1_l32_g256",
+        "same": 256,
+        "total": 256,
+        "consistency_rate": 1.0,
+        "first_difference": null,
+        "differences": [],
+        "indexing": "zero-based sample and generated-token position"
+      },
+      "C_vs_public": {
+        "load": "load1_b1_l32_g256",
+        "same": 256,
+        "total": 256,
+        "consistency_rate": 1.0,
+        "first_difference": null,
+        "differences": [],
+        "indexing": "zero-based sample and generated-token position"
+      }
+    },
+    {
+      "load": "load2_b8_l32_g256",
+      "same": 2048,
+      "total": 2048,
+      "consistency_rate": 1.0,
+      "first_difference": null,
+      "differences": [],
+      "indexing": "zero-based sample and generated-token position",
+      "A_vs_public": {
+        "load": "load2_b8_l32_g256",
+        "same": 2048,
+        "total": 2048,
+        "consistency_rate": 1.0,
+        "first_difference": null,
+        "differences": [],
+        "indexing": "zero-based sample and generated-token position"
+      },
+      "C_vs_public": {
+        "load": "load2_b8_l32_g256",
+        "same": 2048,
+        "total": 2048,
+        "consistency_rate": 1.0,
+        "first_difference": null,
+        "differences": [],
+        "indexing": "zero-based sample and generated-token position"
+      }
+    },
+    {
+      "load": "load3_b4_l32_g512",
+      "same": 2048,
+      "total": 2048,
+      "consistency_rate": 1.0,
+      "first_difference": null,
+      "differences": [],
+      "indexing": "zero-based sample and generated-token position",
+      "A_vs_public": {
+        "load": "load3_b4_l32_g512",
+        "same": 2048,
+        "total": 2048,
+        "consistency_rate": 1.0,
+        "first_difference": null,
+        "differences": [],
+        "indexing": "zero-based sample and generated-token position"
+      },
+      "C_vs_public": {
+        "load": "load3_b4_l32_g512",
+        "same": 2048,
+        "total": 2048,
+        "consistency_rate": 1.0,
+        "first_difference": null,
+        "differences": [],
+        "indexing": "zero-based sample and generated-token position"
+      }
+    },
+    {
+      "load": "load4_b4_l512_g64",
+      "same": 256,
+      "total": 256,
+      "consistency_rate": 1.0,
+      "first_difference": null,
+      "differences": [],
+      "indexing": "zero-based sample and generated-token position",
+      "A_vs_public": {
+        "load": "load4_b4_l512_g64",
+        "same": 256,
+        "total": 256,
+        "consistency_rate": 1.0,
+        "first_difference": null,
+        "differences": [],
+        "indexing": "zero-based sample and generated-token position"
+      },
+      "C_vs_public": {
+        "load": "load4_b4_l512_g64",
+        "same": 256,
+        "total": 256,
+        "consistency_rate": 1.0,
+        "first_difference": null,
+        "differences": [],
+        "indexing": "zero-based sample and generated-token position"
+      }
+    }
+  ],
+  "errors": [],
+  "replay_differences": [],
+  "gate2": "NOT_RUN",
+  "benchmark": "NOT_RUN",
+  "profiler": "NOT_RUN"
+}
