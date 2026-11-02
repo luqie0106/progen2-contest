@@ -20,6 +20,7 @@ def _device_position_rotary(
         SS, SR, CS, CR, BATCH, 1, HEADS, WIDTH, HEADS, WIDTH, ROTARY, offset, BLOCK)
 
 
+@torch.compiler.disable
 def apply_joint_position(query, key, sin, cos, position):
     # Layout/device/precision and request bounds are checked at preparation.
     # No item(), host position, table growth, autotuning or CPU sync in this path.
