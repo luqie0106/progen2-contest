@@ -1,0 +1,12 @@
+START tokens-A
+DONE tokens-A
+START tokens-B
+DONE tokens-B
+START load3_b4_l32_g512-1-A
+DONE load3_b4_l32_g512-1-A
+START load3_b4_l32_g512-2-B
+DONE load3_b4_l32_g512-2-B
+START load3_b4_l32_g512-3-A
+DONE load3_b4_l32_g512-3-A
+START load3_b4_l32_g512-4-B
+DONE load3_b4_l32_g512-4-B

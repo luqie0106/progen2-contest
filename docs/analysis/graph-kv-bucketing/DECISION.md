@@ -1,4 +1,22 @@
-# 正式阶段结论：NO_GO_AS_GENERAL_REPLACEMENT；不合并
+# 最新阶段：B4专用路由QUICK_POSITIVE_SIGNAL；不合并
+
+## B4专用路由真实BW快筛
+
+测量HEAD d7da742ad806cd255459dfa62c831c26efb1710c，工作区干净，candidate=routed。
+实现仅在B4/P32/G512启用两档；其他形状调用原固定Graph。
+完整Token门槛18048/18048、正式计时输出16384/16384一致；同容量544下分桶→固定→分桶切换正确。
+B4完整生成固定图4.762349秒，路由候选4.583180秒，快筛降时3.76221%。
+两对独立进程分别降时4.35811%、3.16541%；所有候选样本快于所有控制样本。
+正式样本Capture增量0，KV指针和设备状态正常；allocated增加512字节，reserved增加22MiB。
+
+技术状态：QUICK_POSITIVE_SIGNAL。采用仍BLOCKED_PENDING_OFFICIAL_MULTI_GRAPH_PERMISSION。
+该新入口只有快筛，没有其正式ABBA；B1/B8/长输入只有路由正确性证据，没有该入口的性能回归数据。
+没有保存logits/ULP，不能声称浮点逐位相同。共享DCU外部干扰未独立排除。
+按用户最新明确要求不直接合并，不自动追加测量；原通用两档NO_GO保留，见下方历史记录。
+证据evidence/graph-kv-routed-20261102T122952Z/及同名外层.log，包含完整原始记录及离线复核。
+
+## 原通用方案与此前调查（历史记录）
+
 
 实际测量HEAD：2d3fa934d40a9d1d0b6498c8551158face7cd983，工作区干净。
 实现状态：两档共享KV FP32 Graph，保留原实现及全部证据。
