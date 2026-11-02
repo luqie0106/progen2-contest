@@ -27,11 +27,18 @@
 
 **NO_GO（无迁移）**：现有 Graph 已覆盖全部生成控制操作，无 GPU→CPU 同步、无逐 Token H2D、无 Python 读设备状态决定计算；唯一剩余 CPU 调度已被 GPU 执行掩盖。未修改任何源码。
 
-## 4. 验证（真实 DCU）
+## 4. 验证结果（真实 DCU，已实测）
 
-`tools/verify_gpu_resident.py` 对 load1(B1)/load2(B8)/load4(B4-L512-G64)/load3(B4-L32-G512) 检查：
-1. Token 一致性（`generate()` 输出 == 公开参考）。
-2. Graph 捕获/回放诊断（`graph_present`/`replay_calls`/`counter`/`position`）。
-3. 完整 `generate()` 墙钟（median）。
+`tools/verify_gpu_resident.py`（BW/gfx936，Torch 2.4.1，HIP 6.1.25065，warmup=3，repeat=5）：
 
-验证目标：确认当前基线在真实 DCU 上 Token/Graph 正确、并记录各负载基线墙钟，作为「已 GPU 驻留且无回归」的实测证据。
+| load | match | graph | replay | counter | pos | state_ok | wall_ms（median）|
+|---|---|---|---|---|---|---|---|
+| load1 (B1/P32/G256) | True | True | 255 | 256 | 287 | True | 1802.204 |
+| load2 (B8/P32/G256) | True | True | 255 | 256 | 287 | True | 2310.263 |
+| load3 (B4/P32/G512) | True | True | 511 | 512 | 543 | True | 4373.381 |
+| load4 (B4/L512/G64) | True | True | 63 | 64 | 575 | True | 634.013 |
+
+- 完整 Token 一致（4 负载全 `match=True`）✓
+- Graph 捕获/回放正常（`graph_present=True`，`replay_calls`/`counter`/`position` 全对）✓
+- 原始数据：`data/gpu-resident-generation/verify.json`（sha256 `99d815ff9cbb8a6c0e0c0694dbae4bd289d86560a278f26600d7f039ccf06c90`）
+- 坐实结论：控制路径已在 GPU 上连续维护生成状态，无逐 Token 回读/同步，正确性无回归；各负载墙钟仅作基线记录（无候选 → 无「降时」可测）。
