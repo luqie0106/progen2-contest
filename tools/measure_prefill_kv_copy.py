@@ -134,17 +134,17 @@ def main() -> None:
             with torch.cuda.device(device), torch.inference_mode():
                 current = torch.tensor(encoded, dtype=torch.long, device=device)
                 with solution._math():
-                    result = solution.model(input_ids=current, use_cache=True,
-                                            output_attentions=False,
-                                            output_hidden_states=False, return_dict=True)
+                    prefill_out = solution.model(input_ids=current, use_cache=True,
+                                                 output_attentions=False,
+                                                 output_hidden_states=False, return_dict=True)
 
                 def do_copy():
-                    for layer, (k, v) in enumerate(result.past_key_values):
+                    for layer, (k, v) in enumerate(prefill_out.past_key_values):
                         solution._keys[layer][:, :, :length].copy_(k)
                         solution._values[layer][:, :, :length].copy_(v)
 
                 row["copy_gpu_ms"].append(ev_ms(do_copy))
-            del result
+            del prefill_out
 
             # zeroing (record only; OUT of official timing); reset() wraps _clear() in inference_mode
             row["zero_gpu_ms"].append(ev_ms(lambda: solution.reset()))
