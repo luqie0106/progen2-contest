@@ -1,0 +1,27 @@
+{
+  "commit": "356bc09717993db7caa431f9233818f990256326",
+  "sources": {
+    "cross_module_gemm/core.py": "781d244fd26a161c391060029383271a49be4e24f4326e83e9a9a5118e96f6c0",
+    "cross_module_gemm/solution.py": "c9f7a88333e59b89d42a3adb37716dde68eeda768545d59074f14fccc813a82e",
+    "full_step_graph/solution.py": "eb3eb2a5d9c8272659f8d00422229887603ea40724c02d1941228c32e50027e7",
+    "full_step_graph/kernel.py": "cab46af4876cebb852b41a5e11cf2e6e844f230574b5d84911aab2fb6b26dec6",
+    "attention_rope_layout/kernel.py": "d4aef489734f454804fa8ce9febef9c65e6253dcd775aef2544c71158ccf0c2b",
+    "graph_dataflow_fusion/kernel.py": "1bee6ebabf37bc926b7cbb2f6e5b01210216fd48e71dab0ce36a25aed5b6e4ed",
+    "graph_dataflow_fusion/solution.py": "bde4d3dc537ac6bb4460d9b11a06e2b233a523adef70304490fc12a476a2c12a",
+    "tools/graph_dataflow_worker.py": "8a9e6b6cbd754c3793cc1fc85136cc8e0e4fc44b26ee9634f6db272fab4e7672",
+    "tools/run_graph_dataflow.py": "b84d0ff15fd01c1482edd53445ec3c055057d0b15f90d4842613054a8e26c87e",
+    "tools/benchmark_inference.py": "9fc903fdb726bb9e6c594bac2723721537c3f900ac3c82df158a35cfd5d8fed5",
+    "public_test.py": "12f90ce289daa9617f1bb8ccdb0ac0fbd63f28d1fbb35a57115fb126d74f111f",
+    "graph_cross_module_dataflow/kernel.py": "23c47b17a61c2d0a99e22e4781d3c89fc8539ccd600c0b9bec1161b4f8a892f0",
+    "graph_cross_module_dataflow/solution.py": "106a11c55e79ed75b1a2ba766245a450cb235f7484f32abbcf618c2af0ad0bdb",
+    "mlp_fusion/triton_gelu.py": "a21cf6992fb99e99e8f3b3cb9dbd3346cbf12456fef33bf28a1ff7fb137be3b8",
+    "mlp_fusion/gelu.py": "cc4f8645a8f909bf2f31bfeaae8026722ce919acf993b5a3cfa95671c97d18b6",
+    "mlp_native/native.cpp": "4ed1e70eb0aa143300311e04e387c2cd4374e02aad5a455dbdf5fd75d56d5efa",
+    "mlp_native/runtime.py": "06c9142b09dd916bd780bcaee69a81893b398210d86e98157cb0d373965d724c",
+    "mlp_block_dispatch/solution.py": "6427f851ab2269ffc53daf56e312aa9a3e04efbbb915d247b7c168088372839c",
+    "mlp_block_dispatch/core.py": "343a773331b87cf7111228a765f263472b1948bdf6c7a52c33068304a90959ee",
+    "tools/graph_cross_module_worker.py": "8fcdf217f690276b85c89200643ea78bb6cbc98aae9094299a9b1b5179a3809a",
+    "tools/run_graph_cross_module.py": "a32ced26b4e6166586b3d1c858aeec81664f25b1db957126419798dd40831ab4",
+    "tools/run_graph_cross_module_server.sh": "05a7af1b41bf7f9f3941254e80a8f2ca1695f4a0a2518832a0b824a06f76c644"
+  }
+}

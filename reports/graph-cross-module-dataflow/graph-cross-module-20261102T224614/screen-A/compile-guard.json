@@ -1,0 +1,4 @@
+{
+  "mechanism": "JITFunction.cache_hook",
+  "measured_cache_miss": "FAIL"
+}

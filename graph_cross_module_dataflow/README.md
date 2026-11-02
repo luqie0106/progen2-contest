@@ -122,3 +122,12 @@ Benchmark samples. Success, negative screening and ordinary Python exceptions
 all archive the exact current directory as `.tar`, with permissions set before
 packaging and archive mode 777. Symlink targets (weights/shared caches) are never
 chmodded. SIGKILL/machine loss cannot guarantee a final archive.
+
+## 2026-11-02 real DCU outcome: NO_GAIN
+
+Session `graph-cross-module-20261102T224614`, execution `356bc09717993db7caa431f9233818f990256326`:
+9 random and 108 actual-input bitwise checks, all 4608 public tokens, Graph and
+request-isolation checks passed. Screen reductions by load were -0.429591%,
++1.589972%, +1.200769%, -1.392931%. The frozen screen failed; no ABBA/retry/merge.
+The earlier NOT_TESTED sections document the pre-run state only. Current decision
+is **NO_GAIN**. See [raw evidence and review](../reports/graph-cross-module-dataflow/REVIEW.md).

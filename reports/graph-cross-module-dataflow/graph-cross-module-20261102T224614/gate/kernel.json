@@ -1,0 +1,101 @@
+[
+  {
+    "batch": 1,
+    "repeat": 0,
+    "bitwise": true,
+    "input_stride": [
+      10752,
+      10752,
+      1
+    ],
+    "output_pointer": 139660449808384
+  },
+  {
+    "batch": 1,
+    "repeat": 1,
+    "bitwise": true,
+    "input_stride": [
+      10752,
+      10752,
+      1
+    ],
+    "output_pointer": 139660449808384
+  },
+  {
+    "batch": 1,
+    "repeat": 2,
+    "bitwise": true,
+    "input_stride": [
+      10752,
+      10752,
+      1
+    ],
+    "output_pointer": 139660449808384
+  },
+  {
+    "batch": 4,
+    "repeat": 0,
+    "bitwise": true,
+    "input_stride": [
+      10752,
+      10752,
+      1
+    ],
+    "output_pointer": 139657845145600
+  },
+  {
+    "batch": 4,
+    "repeat": 1,
+    "bitwise": true,
+    "input_stride": [
+      10752,
+      10752,
+      1
+    ],
+    "output_pointer": 139657845145600
+  },
+  {
+    "batch": 4,
+    "repeat": 2,
+    "bitwise": true,
+    "input_stride": [
+      10752,
+      10752,
+      1
+    ],
+    "output_pointer": 139657845145600
+  },
+  {
+    "batch": 8,
+    "repeat": 0,
+    "bitwise": true,
+    "input_stride": [
+      10752,
+      10752,
+      1
+    ],
+    "output_pointer": 139657641721856
+  },
+  {
+    "batch": 8,
+    "repeat": 1,
+    "bitwise": true,
+    "input_stride": [
+      10752,
+      10752,
+      1
+    ],
+    "output_pointer": 139657641721856
+  },
+  {
+    "batch": 8,
+    "repeat": 2,
+    "bitwise": true,
+    "input_stride": [
+      10752,
+      10752,
+      1
+    ],
+    "output_pointer": 139657641721856
+  }
+]

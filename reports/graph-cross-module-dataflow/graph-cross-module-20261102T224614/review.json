@@ -1,0 +1,16 @@
+{
+  "decision": "NO_GAIN",
+  "candidate": "joined-slice-bias-gelu",
+  "control": "graph_dataflow_fusion",
+  "automatic_retry": false,
+  "screen_rule": "any load >=2% reduction; no load regression >=1%",
+  "formal_rule": "every load >=1%; both mirrored pairs positive; max(B)<min(A)",
+  "formal": "NOT_RUN",
+  "full_token_graph": "PASS: four loads, 4608/4608 tokens plus request isolation",
+  "screen_reduction_percent": {
+    "load1_b1_l32_g256": -0.42959098406150087,
+    "load2_b8_l32_g256": 1.589971654691058,
+    "load3_b4_l32_g512": 1.2007694326283347,
+    "load4_b4_l512_g64": -1.3929310294537034
+  }
+}
