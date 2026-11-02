@@ -139,19 +139,22 @@ def main(args):
                 solution = original(*a, **kw)
                 record_model(out, solution)
                 holder['solution'] = solution
-                # Triton imports compile into JITFunction.run's globals. Fail on any
-                # cache miss requiring compilation inside a measured generate call.
+                # cache_hook is called on JIT specialization cache misses, before
+                # compile, including versions that bind compile to each instance.
                 from triton.runtime.jit import JITFunction
-                namespace = JITFunction.run.__globals__
-                compile_kernel = namespace.get('compile')
-                if not callable(compile_kernel):
-                    raise ValueError('Cannot guard this Triton version against measured compilation')
+                if not hasattr(JITFunction, 'cache_hook'):
+                    raise ValueError('Triton JIT cache_hook unavailable')
+                previous_hook = JITFunction.cache_hook
                 active = {'measured': False}
                 def guard(*args, **kwargs):
                     if active['measured']:
                         raise ValueError('Triton compilation inside measured generate')
-                    return compile_kernel(*args, **kwargs)
-                namespace['compile'] = guard
+                    if previous_hook is not None:
+                        return previous_hook(*args, **kwargs)
+                    return None
+                JITFunction.cache_hook = guard
+                write(out/'compile-guard.json', dict(mechanism='JITFunction.cache_hook',
+                                                     measured_cache_miss='FAIL'))
                 generate = solution.generate
                 warmups = 1 if args.mode == 'screen' else 3
                 def no_measured_compile(prefixes, count):
