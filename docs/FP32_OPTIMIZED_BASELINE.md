@@ -1,3 +1,18 @@
+# Cross-module GEMM premerge entry (validated)
+
+This exp/cross-module-gemm-premerge checkout uses **cross_module_gemm/solution.py**
+as the candidate entry. The matched latest integration control remains
+**full_step_graph/solution.py**. The formal feature ABBA passed; this merge's
+own DCU validation passed at fb7065b9db90fcd1b02b5f8185ab62c6b0187157.
+Decision: PREMERGE_VALIDATION_PASS. integration/main are unchanged.
+
+The candidate entry actually joins grouped QKV + MLP fc_in in direct Graph decode;
+its capture observer must see 27 joined calls per step and no old QKV/fc_in path.
+Original prefill, joint RoPE, math SDPA, custom GELU, native fc_out and residual
+order are retained. See docs/analysis/cross-module-gemm/CANDIDATE_DESIGN.md.
+
+---
+
 # 当前 FP32 integration 入口
 
 分支：`integration/fp32-optimized`。当前入口：**`full_step_graph/solution.py`**。
