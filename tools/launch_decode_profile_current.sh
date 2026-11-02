@@ -6,6 +6,7 @@ OUT=${2:?new NFS output directory required}
 cd "$(dirname "$0")/.."
 test ! -e "$OUT"
 mkdir -p "$OUT"
+chmod 777 "$(dirname "$OUT")" "$OUT"
 # Bootstrap errors are preserved alongside the orchestration evidence.
 exec 3>&1 4>&2
 exec > >(tee "$OUT/launch.log") 2>&1
@@ -18,9 +19,13 @@ finish() {
     wait "$LOG_PID"
     local name
     name=$(basename "$OUT")
+    # Set saved member permissions before packing; do not follow model symlinks.
+    find "$OUT" -type d -exec chmod 777 {} +
+    find "$OUT" -type f -exec chmod 777 {} +
     tar --exclude="$name/cache" --exclude="$name/tmp" --exclude="$name/evidence.tar.gz" \
-        -czf "$OUT.tar.gz" -C "$(dirname "$OUT")" "$name"
-    echo "EVIDENCE=$OUT.tar.gz"
+        -cf "$OUT.tar" -C "$(dirname "$OUT")" "$name"
+    chmod 777 "$OUT.tar"
+    echo "EVIDENCE=$OUT.tar"
     exit "$code"
 }
 trap finish EXIT

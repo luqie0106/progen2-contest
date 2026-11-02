@@ -104,6 +104,9 @@ class Checks(unittest.TestCase):
                 runner.main(out)
             self.assertEqual(len([c for c in calls if c[0] != 'git']), 1)
             self.assertTrue(Path(str(out)+'.tar.gz').exists())
+            self.assertEqual(out.stat().st_mode & 0o777, 0o777)
+            self.assertEqual((out/'summary.json').stat().st_mode & 0o777, 0o777)
+            self.assertEqual(Path(str(out)+'.tar.gz').stat().st_mode & 0o777, 0o777)
             self.assertEqual(json.loads((out/'summary.json').read_text())['status'], 'failed')
 
 

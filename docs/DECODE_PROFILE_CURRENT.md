@@ -10,7 +10,10 @@ Run `python -u tools/run_decode_profile_current.py --out <new NFS directory>`
 from an isolated checkout with the existing model and NFS caches linked/configured.
 `launch_decode_profile_current.sh <existing premerge workspace> <new NFS run directory>`
 sets those paths, reuses the existing native `.so` directly without JIT, seeds a
-private Triton cache, records launch failures and produces an outer evidence pack.
+private Triton cache, records launch failures and produces an uncompressed outer `<run directory>.tar` evidence pack.
+The run parent, all generated result files/directories and archives are set to
+`777` on both successful and failed exit; archive members retain those modes.
+Symlink targets (including source model assets) are not chmodded.
 If the extension cache was configured elsewhere, retain `TORCH_EXTENSIONS_DIR`
 or explicitly set `DECODE_PROFILE_NATIVE_SO` to the accepted existing artifact.
 The original workspace and its caches are only read; no test runs there.

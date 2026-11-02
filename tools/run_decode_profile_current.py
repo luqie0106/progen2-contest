@@ -14,6 +14,7 @@ import traceback
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'tools'))
 from mlp_native_common import write
+from run_storage import set_run_permissions
 
 BASE = 'aa391b66ee79db241e5aca3e4d20dd5df660fed0'
 LOADS = ('load1_b1_l32_g256', 'load3_b4_l32_g512')
@@ -88,8 +89,10 @@ def main(out):
             'single-*/single.json, profile-*/profile.json and profile-*/decode.trace.kernels.csv.\n'
             'Raw traces and all process logs are included. Profiler cumulative times are not plain latency.\n'
             'If graph kernels are unavailable/ambiguous, attribution remains unresolved; report this rather than guessing.\n')
+        set_run_permissions(out)
         with tarfile.open(str(out)+'.tar.gz', 'w:gz') as archive:
             archive.add(out, arcname=out.name)
+        Path(str(out)+'.tar.gz').chmod(0o777)
         print('RESULT='+str(out), flush=True)
         print('ARCHIVE='+str(out)+'.tar.gz', flush=True)
 
