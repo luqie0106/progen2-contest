@@ -3,7 +3,8 @@
 
 Section A (lcr P1-3): CPU dispatch overhead + device time + kernel count of the 54
                        prefill copies (Profiler runs in a SEPARATE diagnostic pass,
-                       not the official benchmark).
+                       not the official benchmark), plus source/target layout stride
+                       and static-buffer addresses (lcr items 2 & 7).
 Section B (lcr P1-5): no-explicit-reset consecutive-request independence:
                        - same input twice, no reset  -> both must match reference
                        - warmup input then real input, no reset -> second must match reference
@@ -132,6 +133,30 @@ def main() -> None:
                  "device_ms": round(ev.self_device_time_total / 1000.0, 4)}
                 for ev in keys
             ]
+        del prefill_out
+
+        # ---- Section A4: layout stride + buffer address (lcr items 2 & 7) ----
+        solution.reset()
+        with torch.cuda.device(device), torch.inference_mode():
+            prefill_out = run_prefill()
+            k0, v0 = prefill_out.past_key_values[0]
+            row["kv_layout"] = {
+                "n_layers": len(prefill_out.past_key_values),
+                "source_layer0": {
+                    "k_shape": list(k0.shape), "k_stride": list(k0.stride()),
+                    "k_contiguous": bool(k0.is_contiguous()),
+                    "v_shape": list(v0.shape), "v_stride": list(v0.stride()),
+                    "v_contiguous": bool(v0.is_contiguous()),
+                },
+                "target_layer0": {
+                    "k_shape": list(solution._keys[0].shape), "k_stride": list(solution._keys[0].stride()),
+                    "k_contiguous": bool(solution._keys[0].is_contiguous()),
+                    "v_shape": list(solution._values[0].shape), "v_stride": list(solution._values[0].stride()),
+                    "v_contiguous": bool(solution._values[0].is_contiguous()),
+                },
+                "key_ptr": [solution._keys[i].data_ptr() for i in range(len(solution._keys))],
+                "value_ptr": [solution._values[i].data_ptr() for i in range(len(solution._values))],
+            }
         del prefill_out
 
         # ---- Section B: no-reset independence (lcr P1-5) ----
