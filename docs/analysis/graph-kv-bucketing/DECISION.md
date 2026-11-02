@@ -1,13 +1,24 @@
-# 决策：PROCEED_TO_MINIMAL_TWO_BUCKET_PROTOTYPE
+# 阶段结论：BLOCKED；技术准备状态 READY_FOR_DCU
 
-四独立进程交错测量支持缩短KV有稳定组件收益。SDPA组件估计占Decode30.19%–30.39%。
-288/544两档预计降低Decode约2.88%–2.95%，节省0.135–0.140秒；不是完整生成实测收益。
-原Graph精确SDPA归因仍缺失，但重复组件证据足以开展最小原型。
+按2026-11-02 `C:/Users/wl/Desktop/pro任务/新prompt.txt`调整为快速收敛，不重复已完成实验。
+流程调整起点HEAD：b8fa7bc944775e805c04d7bad8b7aa0cfd32364f；当前版本以Git提交记录为准。
+分支feat/graph-kv-bucketing，冻结基点2a0b0bd，原实现和原始证据保留。
 
-543/544差异主要来自关联aten::mul的generic/vectorized设备活动路径，BMM并非主要差额来源。
-收益不能简单按长度线性外推，前缀view stride需真实保留并实测。
+当前实现：两档共享KV Graph已完成；真实BW上的两档数值、完整Token及Capture/Replay仍待验收。
+现有数值：固定容量v2四进程8192/8192 Token一致，不代表两档通过。
+性能信号：固定容量SDPA组件占比估计30.19%–30.39%，两档Decode预计降时2.88%–2.95%。
+尚无两档完整生成实测正向信号，不给GO。
 
-已实现两档共享KV原型及先Token后性能的独立进程驱动。保留冻结权重、FP32、greedy、Prefill及Decode计时范围。
-Capture/replay失败直接退出，无Eager回退。尚未在DCU验证原型，不宣称两档Token一致或性能通过。
-下一步先完整Token验证，失败即STOP；通过后先筛B4/P32/G512，稳定通过再继续其他三负载。
-独立worktree基于真实验证提交2a0b0bd。未合并integration/main。
+剩余风险：多Graph捕获及跨请求复用的官方许可尚未专项确认，采用该候选的结论为BLOCKED。
+正式generate不得编译或提前使用正式输入；现有捕获复用和编译准备位置还需按许可边界核实。
+本地只有CPU，禁止替代目标硬件验收；技术待测状态为READY_FOR_DCU。
+
+下一步仅补缺失关键证据：真实BW gfx936 / Torch2.4.1 / HIP6.1.25065上的必要完整Token门槛，
+通过后做B4/P32/G512轻量完整生成快筛。默认A/B/A/B四独立串行进程，各1预热/2测量。
+两对进程均值均更快才标QUICK_POSITIVE_SIGNAL，仅供人工复核；没有信号则NO_GO并停止。
+无论结果如何，默认不进入正式ABBA或其他三负载，不进行参数搜索。
+正式冻结协议保留为显式--protocol formal，数值门槛与正式性能标准不变；快筛通过也不自动触发。
+三人共享DCU时须人工确认测量时段互斥；本驱动自身所有子进程严格串行。
+如果旧命令已经运行，安全完成当前步骤并保留日志，不要求中断后重做；优先复核已产生的数据。
+
+未合并integration/main；未宣称官方合规、两档数值通过或稳定完整生成加速。

@@ -1,5 +1,8 @@
 # 完整 Decode Graph KV 分桶：第一阶段审计
 
+> 2026-11-02按新prompt快速收敛：保留两档原型；只补必要真实BW证据，默认不开展完整多阶段验证。
+> 多Graph捕获和跨请求复用的官方许可未专项确认，技术设计不构成合规认定。当前结论见DECISION.md。
+
 日期：2026-11-02。分支 `feat/graph-kv-bucketing`。
 冻结基点 `2a0b0bde8c0f9570660aabe53e23fba58cd7a425`，不是远端 HEAD。
 独立 worktree：`C:/Users/wl/progen2-contest/graph-kv-bucketing-worktree`。

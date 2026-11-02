@@ -1,4 +1,4 @@
-"""Gated full-token validation then independent-process ABBA bucket screening."""
+"""Full-token validation then a quick full-generation screen; formal is explicit."""
 import argparse
 import hashlib
 import json
@@ -23,6 +23,9 @@ def worker(args):
     import torch
     from mlp_native_environment import environment,require_runtime
     env = environment(torch);require_runtime(torch,env)
+    if (torch.cuda.get_device_name()!='BW' or not str(env['arch']).startswith('gfx936')
+            or torch.__version__.split('+')[0]!='2.4.1' or torch.version.hip!='6.1.25065'):
+        raise RuntimeError('Require real BW gfx936 / Torch 2.4.1 / HIP 6.1.25065')
     torch.manual_seed(1729);torch.cuda.manual_seed_all(1729)
     if args.side=='A':
         from full_step_graph.solution import Solution
@@ -75,8 +78,8 @@ def worker(args):
             call(case,case['warmup_prefixes'],'different_input')
             call(case,case['prefixes'],'repeat_input')
         else:
-            for _ in range(3):call(case,case['warmup_prefixes'],'warmup')
-            for _ in range(5):call(case,case['prefixes'],'measured')
+            for _ in range(3 if args.protocol=='formal' else 1):call(case,case['warmup_prefixes'],'warmup')
+            for _ in range(5 if args.protocol=='formal' else 2):call(case,case['prefixes'],'measured')
     write(folder/'complete.json',dict(status='PASS',side=args.side,mode=args.mode))
 
 
@@ -85,6 +88,8 @@ def main():
     parser.add_argument('--model-dir',required=True)
     parser.add_argument('--tokenizer',required=True)
     parser.add_argument('--out',required=True)
+    parser.add_argument('--protocol',choices=('quick','formal'),default='quick',
+                        help='Default quick stops after B4 screen; formal retains frozen ABBA+BAAB')
     parser.add_argument('--worker',action='store_true',help=argparse.SUPPRESS)
     parser.add_argument('--mode',choices=('tokens','bench'),default='tokens')
     parser.add_argument('--side',choices=('A','B'))
@@ -101,12 +106,13 @@ def main():
     for p in ('graph_kv_bucketing/solution.py','tools/run_graph_kv_buckets.py'):
         sources[p]=hashlib.sha256((ROOT/p).read_bytes()).hexdigest()
     write(out/'identity.json',dict(commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
-        status=subprocess.check_output(['git','status','--short'],cwd=ROOT,text=True),policy=policy,sources=sources))
+        status=subprocess.check_output(['git','status','--short'],cwd=ROOT,text=True),policy=policy,sources=sources,
+        protocol=args.protocol,official_multi_graph_permission='UNCONFIRMED'))
     def launch(name,side,mode,load=None):
         print('START '+name,flush=True)
         cmd=[sys.executable,'-u',str(Path(__file__).resolve()),'--worker','--side',side,'--mode',mode,
              '--model-dir',str(Path(args.model_dir).resolve()),'--tokenizer',str(Path(args.tokenizer).resolve()),
-             '--out',str(out/name)]
+             '--out',str(out/name),'--protocol',args.protocol]
         if load:cmd+=['--load',load]
         with (out/(name+'.log')).open('w') as log:
             result=subprocess.run(cmd,cwd=ROOT,env=env,stdout=log,stderr=subprocess.STDOUT)
@@ -124,12 +130,14 @@ def main():
                 raise RuntimeError('STOP: same-shape KV allocation changed')
     write(out/'token-gate.json',dict(status='PASS',positions=sum(len(row)*len(row[0]) for row in [r['token_ids'] for r in b])))
     results=[]
-    for load in ('load3_b4_l32_g512','load1_b1_l32_g256','load2_b8_l32_g256','load4_b4_l512_g64'):
+    loads=('load3_b4_l32_g512',) if args.protocol=='quick' else ('load3_b4_l32_g512','load1_b1_l32_g256','load2_b8_l32_g256','load4_b4_l512_g64')
+    for load in loads:
         process=[]
-        for index,side in enumerate(('A','B','B','A','B','A','A','B'),1):
+        order=('A','B','A','B') if args.protocol=='quick' else ('A','B','B','A','B','A','A','B')
+        for index,side in enumerate(order,1):
             rows=launch(load+'-%d-%s'%(index,side),side,'bench',load)
             measured=[r for r in rows if r['phase']=='measured']
-            if len(measured)!=5:raise RuntimeError('Incomplete benchmark')
+            if len(measured)!=(5 if args.protocol=='formal' else 2):raise RuntimeError('Incomplete benchmark')
             process.append(dict(side=side,mean_s=statistics.mean(r['elapsed_s'] for r in measured),
                                 peak_allocated_bytes=max(r['peak_allocated_bytes'] for r in measured),
                                 peak_reserved_bytes=max(r['peak_reserved_bytes'] for r in measured),
@@ -138,15 +146,22 @@ def main():
             raise RuntimeError('STOP: bucket allocation overhead exceeds 512 MiB')
         if max(r['peak_reserved_bytes'] for r in process if r['side']=='B')>max(r['peak_reserved_bytes'] for r in process if r['side']=='A')+1024*2**20:
             raise RuntimeError('STOP: bucket reserved overhead exceeds 1 GiB')
-        passed=all(process[b]['mean_s']<process[a]['mean_s'] for a,b in ((0,1),(3,2),(5,4),(6,7)))
-        # Require sample separation as the initial stability screen, keeping all outliers.
-        passed=passed and max(t for r in process if r['side']=='B' for t in r['samples_s'])<min(t for r in process if r['side']=='A' for t in r['samples_s'])
+        if args.protocol=='formal':
+            passed=all(process[b]['mean_s']<process[a]['mean_s'] for a,b in ((0,1),(3,2),(5,4),(6,7)))
+            passed=passed and max(t for r in process if r['side']=='B' for t in r['samples_s'])<min(t for r in process if r['side']=='A' for t in r['samples_s'])
+        else:
+            passed=all(process[b]['mean_s']<process[a]['mean_s'] for a,b in ((0,1),(2,3)))
         results.append(dict(load=load,processes=process,passed=passed))
         write(out/'performance.json',results)
-        if not passed:raise RuntimeError('STOP: no stable full-generation benefit for '+load)
+        if not passed:
+            write(out/'complete.json',dict(status='NO_GO',protocol=args.protocol,
+                reason='No full-generation positive signal' if args.protocol=='quick' else 'Frozen formal gate failed'))
+            raise RuntimeError('STOP: full-generation screen failed for '+load)
     if any(hashlib.sha256((ROOT/p).read_bytes()).hexdigest()!=h for p,h in sources.items()):
         raise RuntimeError('Source changed during run')
-    write(out/'complete.json',dict(status='PERFORMANCE_CANDIDATE',merge='NOT_DONE'))
+    write(out/'complete.json',dict(status='QUICK_POSITIVE_SIGNAL' if args.protocol=='quick' else 'PERFORMANCE_CANDIDATE',
+        adoption='BLOCKED_PENDING_OFFICIAL_MULTI_GRAPH_PERMISSION',merge='NOT_DONE',
+        next_step='Manual review; no automatic formal benchmark'))
 
 
 if __name__=='__main__':main()

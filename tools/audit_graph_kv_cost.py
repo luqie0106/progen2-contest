@@ -36,6 +36,9 @@ def main():
     from mlp_native_environment import environment, require_runtime
     env = environment(torch)
     require_runtime(torch, env)
+    if (torch.cuda.get_device_name()!='BW' or not str(env['arch']).startswith('gfx936')
+            or torch.__version__.split('+')[0]!='2.4.1' or torch.version.hip!='6.1.25065'):
+        raise RuntimeError('Require real BW gfx936 / Torch 2.4.1 / HIP 6.1.25065')
     torch.manual_seed(1729)
     torch.cuda.manual_seed_all(1729)
     case = next(c for c in json.loads((ROOT/'public_test_data/public_cases.json').read_text())['loads'] if c['id'] == a.load)
