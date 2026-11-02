@@ -63,6 +63,8 @@ def worker(args):
         if args.side=='B' and args.candidate=='routed':
             if d['bucket_route_active']!=(case['batch_size']==4 and p==32 and g==512):
                 raise RuntimeError('STOP: wrong shape dispatch route')
+            if args.protocol=='regression' and (d['bucket_route_active'] or d['capture_count']!=1):
+                raise RuntimeError('STOP: regression case did not use one fixed Graph')
         if d['counter']!=g or d['position']!=p+g-1 or d['visible']!=p+g-1:
             raise RuntimeError('STOP: graph state corrupted')
         if not d['all_kv_fp32'] or d['replay_calls']!=g-1:raise RuntimeError('STOP: invalid graph runtime')
@@ -103,8 +105,9 @@ def main():
     parser.add_argument('--tokenizer',required=True)
     parser.add_argument('--out',required=True)
     parser.add_argument('--candidate',choices=('generic','routed'),default='generic')
-    parser.add_argument('--protocol',choices=('quick','formal'),default='quick',
+    parser.add_argument('--protocol',choices=('quick','formal','regression'),default='quick',
                         help='Default quick stops after B4 screen; formal retains frozen ABBA+BAAB')
+    parser.add_argument('--token-evidence',help='Previously verified routed evidence folder; regression only')
     parser.add_argument('--worker',action='store_true',help=argparse.SUPPRESS)
     parser.add_argument('--mode',choices=('tokens','bench'),default='tokens')
     parser.add_argument('--side',choices=('A','B'))
@@ -134,7 +137,26 @@ def main():
         if result.returncode:raise RuntimeError('STOP: '+name+' failed; inspect its log')
         print('DONE '+name,flush=True)
         return json.loads((out/name/'records.json').read_text())
-    a=launch('tokens-A','A','tokens');b=launch('tokens-B','B','tokens')
+    if args.protocol=='regression':
+        if args.candidate!='routed' or not args.token_evidence:
+            raise ValueError('Regression requires routed candidate and explicit --token-evidence')
+        prior=Path(args.token_evidence).resolve()
+        old=json.loads((prior/'identity.json').read_text())
+        if old.get('candidate')!='routed':raise ValueError('Wrong token evidence candidate')
+        # Only this orchestration script changed. Model/operator source must match.
+        for path,digest in old['sources'].items():
+            if path=='tools/run_graph_kv_buckets.py':continue
+            if path not in sources or sources[path]!=digest:
+                raise RuntimeError('Cannot reuse tokens: source changed: '+path)
+        a=json.loads((prior/'tokens-A/records.json').read_text())
+        b=json.loads((prior/'tokens-B/records.json').read_text())
+        if len(a)!=15 or len(b)!=15:raise ValueError('Incomplete prior routed token evidence')
+        write(out/'reused-token-evidence.json',dict(folder=str(prior),commit=old['commit'],
+            files_sha256={p:hashlib.sha256((prior/p).read_bytes()).hexdigest() for p in
+                ('identity.json','tokens-A/records.json','tokens-B/records.json')},
+            scope='Historical BW token evidence; current outputs still checked on every measured call'))
+    else:
+        a=launch('tokens-A','A','tokens');b=launch('tokens-B','B','tokens')
     if len(a)!=len(b):raise RuntimeError('Incomplete token gate')
     for index,(control,candidate) in enumerate(zip(a,b)):
         if (control['load'],control['phase'],control['token_ids'])!=(candidate['load'],candidate['phase'],candidate['token_ids']):
@@ -145,10 +167,11 @@ def main():
                 raise RuntimeError('STOP: same-shape KV allocation changed')
     write(out/'token-gate.json',dict(status='PASS',positions=sum(len(row)*len(row[0]) for row in [r['token_ids'] for r in b])))
     results=[]
-    loads=('load3_b4_l32_g512',) if args.protocol=='quick' else ('load3_b4_l32_g512','load1_b1_l32_g256','load2_b8_l32_g256','load4_b4_l512_g64')
+    if args.protocol=='regression':loads=('load1_b1_l32_g256','load2_b8_l32_g256','load4_b4_l512_g64')
+    else:loads=('load3_b4_l32_g512',) if args.protocol=='quick' else ('load3_b4_l32_g512','load1_b1_l32_g256','load2_b8_l32_g256','load4_b4_l512_g64')
     for load in loads:
         process=[]
-        order=('A','B','A','B') if args.protocol=='quick' else ('A','B','B','A','B','A','A','B')
+        order=('A','B','B','A','B','A','A','B') if args.protocol=='formal' else ('A','B','A','B')
         for index,side in enumerate(order,1):
             rows=launch(load+'-%d-%s'%(index,side),side,'bench',load)
             measured=[r for r in rows if r['phase']=='measured']
@@ -161,6 +184,19 @@ def main():
             raise RuntimeError('STOP: bucket allocation overhead exceeds 512 MiB')
         if max(r['peak_reserved_bytes'] for r in process if r['side']=='B')>max(r['peak_reserved_bytes'] for r in process if r['side']=='A')+1024*2**20:
             raise RuntimeError('STOP: bucket reserved overhead exceeds 1 GiB')
+        if args.protocol=='regression':
+            control=[t for r in process if r['side']=='A' for t in r['samples_s']]
+            candidate=[t for r in process if r['side']=='B' for t in r['samples_s']]
+            clear_regression=min(candidate)>max(control)
+            results.append(dict(load=load,processes=process,formal_pass=None,
+                clear_regression=clear_regression,
+                paired_change_percent=[100*(process[b]['mean_s']/process[a]['mean_s']-1) for a,b in ((0,1),(2,3))],
+                interpretation='Positive change means slower. Lightweight data only; no formal non-regression claim.'))
+            write(out/'performance.json',results)
+            if clear_regression:
+                write(out/'complete.json',dict(status='NO_GO_REGRESSION_SIGNAL',merge='NOT_DONE'))
+                raise RuntimeError('STOP: all routed samples slower than all controls for '+load)
+            continue
         if args.protocol=='formal':
             passed=all(process[b]['mean_s']<process[a]['mean_s'] for a,b in ((0,1),(3,2),(5,4),(6,7)))
             passed=passed and max(t for r in process if r['side']=='B' for t in r['samples_s'])<min(t for r in process if r['side']=='A' for t in r['samples_s'])
@@ -174,7 +210,8 @@ def main():
             raise RuntimeError('STOP: full-generation screen failed for '+load)
     if any(hashlib.sha256((ROOT/p).read_bytes()).hexdigest()!=h for p,h in sources.items()):
         raise RuntimeError('Source changed during run')
-    write(out/'complete.json',dict(status='QUICK_POSITIVE_SIGNAL' if args.protocol=='quick' else 'PERFORMANCE_CANDIDATE',
+    status='REGRESSION_DATA_READY_FOR_REVIEW' if args.protocol=='regression' else 'QUICK_POSITIVE_SIGNAL' if args.protocol=='quick' else 'PERFORMANCE_CANDIDATE'
+    write(out/'complete.json',dict(status=status,
         adoption='BLOCKED_PENDING_OFFICIAL_MULTI_GRAPH_PERMISSION',merge='NOT_DONE',
         next_step='Manual review; no automatic formal benchmark'))
 
