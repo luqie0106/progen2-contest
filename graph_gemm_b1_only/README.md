@@ -1,5 +1,21 @@
 # Existing B1 projection: full-model validation
 
+## Retained branch after full-model screen
+
+User requested retaining `feat/graph-gemm-b1-only` after session
+`graph-gemm-b1-20261102T230851` at b88fb0d. The sum of the four load means fell
+from 9.141060469 s to 9.108872757 s: 32.187712 ms / 0.352122% less time.
+B1 improved 2.156077%; B8 and both B4 loads had small mean regressions.
+The frozen per-load decision remains **NO_GAIN**; no ABBA or integration merge.
+Server summary reports full Token PASS. Evidence here is the pasted raw timings
+and summary, independently recomputed locally; the archive/capture records have
+not been independently inspected. This aggregate is not an official score.
+Raw timings and the retention decision are saved in
+`reports/graph-gemm-b1-only/20261102T230851.json`. Keep this as a separate optional
+candidate; no additional tuning or hardware rerun is scheduled.
+
+The following describes the original pre-execution delivery state.
+
 Status: **NOT_TESTED** on DCU. Branch `feat/graph-gemm-b1-only` derives from
 `79e016133bf82c3e414b00f6a9df59fa9fc323c5`; independent worktree
 `/private/tmp/progen2-graph-gemm-b1-only`. Latest accepted integration/control
