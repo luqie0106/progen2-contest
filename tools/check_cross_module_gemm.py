@@ -188,6 +188,41 @@ def formal_worker_flow():
     print('PASS: mocked formal worker calls unchanged Benchmark with 3/5 and handles both distinct B4 workloads; no hardware inference')
 
 
+def pinned_extension():
+    import hashlib
+    import importlib.util
+    import os
+    from types import SimpleNamespace as NS
+    from mlp_native import runtime
+    from cross_module_gemm_worker import pin_verified_extension
+    original = runtime.load_native
+    name='progen_mlp_native_d9b8d6505cff'
+    previous=sys.modules.get(name)
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);gate=root/'gate';gate.mkdir();out=root/'out';out.mkdir()
+            binary=root/(name+'.so');binary.write_bytes(b'local mock artifact; not a real extension')
+            digest=hashlib.sha256(binary.read_bytes()).hexdigest()
+            (gate/'runtime.json').write_text(json.dumps({'extension_sha256':digest}))
+            native=NS(__file__=str(binary))
+            spec=NS(loader=NS(exec_module=lambda module:None))
+            with patch.dict(os.environ,{'PROGEN_MLP_NATIVE_SO':str(binary)}), \
+                 patch.object(importlib.util,'spec_from_file_location',return_value=spec), \
+                 patch.object(importlib.util,'module_from_spec',return_value=native):
+                pin_verified_extension(gate,out)
+                assert runtime.load_native() is native
+                assert json.loads((out/'extension-pin.json').read_text())['sha256']==digest
+                binary.write_bytes(b'changed')
+                try:pin_verified_extension(gate,out)
+                except ValueError:pass
+                else:raise AssertionError('Wrong binary hash accepted')
+    finally:
+        runtime.load_native=original
+        if previous is None:sys.modules.pop(name,None)
+        else:sys.modules[name]=previous
+    print('PASS: opt-in direct artifact loader preserves exact hash and rejects changed binary; mocked load only')
+
+
 def cpu():
     import torch
     from torch.nn import functional as F
@@ -248,4 +283,5 @@ if __name__ == '__main__':
     gate_order()
     formal_policy()
     formal_worker_flow()
+    pinned_extension()
     if args.cpu: cpu()

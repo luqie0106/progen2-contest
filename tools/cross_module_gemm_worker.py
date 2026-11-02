@@ -51,6 +51,33 @@ def runtime(out):
     return torch, contest, env
 
 
+def pin_verified_extension(gate, out):
+    """Explicitly reuse the accepted .so; never invoke JIT for this opt-in run."""
+    import importlib.util
+    import os
+    path = os.environ.get('PROGEN_MLP_NATIVE_SO')
+    if not path:
+        return
+    path = Path(path).resolve()
+    expected = json.loads((gate/'runtime.json').read_text())['extension_sha256']
+    if sha(path) != expected:
+        raise ValueError('Pinned extension differs from accepted Gate 1 binary')
+    name = path.stem
+    if name != 'progen_mlp_native_d9b8d6505cff':
+        raise ValueError('Unexpected frozen extension module name')
+    spec = importlib.util.spec_from_file_location(name, path)
+    native = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(native)
+    if sha(native.__file__) != expected:
+        raise ValueError('Loaded extension differs from accepted Gate 1 binary')
+    from mlp_native import runtime as native_runtime
+    native_runtime.load_native = lambda: native
+    sys.modules[name] = native
+    write(out/'extension-pin.json', dict(path=str(Path(native.__file__).resolve()),
+                                        sha256=expected, loader='direct verified artifact; no JIT'))
+    print('EXTENSION_IDENTITY_PASS', str(path), expected, flush=True)
+
+
 def record_model(out, solution):
     from mlp_native.runtime import load_native
     native = load_native()
@@ -269,6 +296,7 @@ def screen(out, side, gate, tokens, formal=False):
     write(out/'environment.json', env)
     same_environment(gate, env)
     same_environment(tokens, env)
+    pin_verified_extension(gate, out)
     import runpy
     entry = 'full_step_graph' if side == 'A' else 'cross_module_gemm'
     original_load, original_validate = contest.load_solution, contest.validate_outputs
