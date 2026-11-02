@@ -146,8 +146,8 @@ def main() -> None:
                 row["copy_gpu_ms"].append(ev_ms(do_copy))
             del result
 
-            # zeroing (record only; OUT of official timing)
-            row["zero_gpu_ms"].append(ev_ms(lambda: solution._clear()))
+            # zeroing (record only; OUT of official timing); reset() wraps _clear() in inference_mode
+            row["zero_gpu_ms"].append(ev_ms(lambda: solution.reset()))
 
         def st(xs):
             return {"min": round(min(xs), 4), "median": round(statistics.median(xs), 4),
