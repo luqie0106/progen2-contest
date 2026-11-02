@@ -9,3 +9,7 @@
 本地退出码：check_graph_ablation.py 九项 0；bash -n 0；git diff --check 0；外层替身成功路径 0、运行失败 1、复核失败 1、tar失败 1。替身不计算模型、不作为硬件证据。初始误操作和经授权完成的恢复详见 ABBA_INDEPENDENT_AUDIT.md。
 
 服务器执行前须由操作者确认独占空闲窗口、绝对持久化目录及预期 SHA；本轮不运行 four 或官方 Benchmark，不集成/合并。源代码准备完成不等于已经服务器验收。
+
+## 最终整改交接
+
+后续执行器整改、身份/NFS规则、信号与失败路径以及归档内外边界以 FINAL_REMEDIATION.md 和当前脚本为准，替代上文旧版编排描述。本轮停止在 READY_FOR_DCU；最新提交与远端是否一致以交付消息记录为准。所有实际服务器数值及性能仍 NOT_VERIFIED。

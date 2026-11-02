@@ -1,0 +1,35 @@
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 0.251s
+
+OK
+contract_exit=0
+bash_syntax_exit=0
+test_real_git_checks (__main__.Identity.test_real_git_checks) ... ok
+test_fault_matrix (__main__.Shell.test_fault_matrix) ... PASS success exit 0 workers ['revive_double_add', 'no_joint'] archives 2
+PASS bad-arguments exit 1 no persistent SESSION
+PASS storage-fail exit 1 no persistent SESSION
+PASS preflight-fail exit 1 workers [] archives 1
+PASS contract-fail exit 3 workers [] archives 1
+PASS run-fail exit 1 workers ['revive_double_add'] archives 1
+PASS tee-fail exit 1 workers ['revive_double_add'] archives 1
+PASS review-fail exit 1 workers ['revive_double_add'] archives 1
+PASS complete-fail exit 1 workers ['revive_double_add'] archives 1
+PASS tar-fail exit 1 workers ['revive_double_add'] archives 1
+PASS archive-exists exit 1 workers ['revive_double_add'] archives 1
+PASS archive-read-fail exit 1 workers ['revive_double_add'] archives 1
+PASS sha-fail exit 1 workers ['revive_double_add'] archives 1
+PASS sha-verify-fail exit 1 workers ['revive_double_add'] archives 1
+PASS git-fail exit 1 workers [] archives 1
+PASS head-fail exit 1 workers [] archives 1
+PASS sigint exit 130 workers ['revive_double_add'] archives 1
+PASS sigterm exit 143 workers ['revive_double_add'] archives 1
+ok
+test_mount_path_space_and_write (__main__.Storage.test_mount_path_space_and_write) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 15.531s
+
+OK
+fault_identity_storage_archive_exit=0
+diff_check_exit=0
