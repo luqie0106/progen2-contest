@@ -8,6 +8,7 @@ from mlp_native_common import sha,ROOT
 sys.path.insert(0,str(ROOT))
 from graph_ablation_common import CONFIG,ORDER,VARIANTS,classify,screen
 from full_step_graph_common import check_progress,lifecycle
+from graph_ablation_evidence import verify_case
 
 def read(p):return json.loads(p.read_text())
 
@@ -30,16 +31,32 @@ def gate(out,cases):
             first['capture_count']==second['capture_count']==third['capture_count'] and
             last['capture_count']==third['capture_count']+2):raise ValueError('Lifecycle capture/pointer reuse differs')
     op=read(out/'operator-gate.json')
-    positions={(r.get('batch'),r.get('position')) for r in op if 'position' in r}
-    # max context position is model-dependent; require five positions for each batch.
-    if len(op)!= (33 if read(out/'runtime.json')['variant']=='revive_double_add' else 30) or len(positions)!=15 or any(sum(b==batch for b,p in positions)!=5 for batch in (1,4,8)) or not all(r['graph_bitwise'] for r in op):
+    runtime=read(out/'runtime.json')
+    context=runtime['max_positions']
+    if type(context)!=int or context<=576:raise ValueError('Invalid model context boundary')
+    expected=[(b,p,m) for b in (1,4,8) for p in (0,31,287,575,context-1) for m in ('eager','graph')]
+    rope=[r for r in op if 'position' in r]
+    if [(r['batch'],r['position'],r['mode']) for r in rope]!=expected:
+        raise ValueError('Incomplete or reordered RoPE batch/position/mode coverage')
+    for row in rope:
+        b,p,m=row['batch'],row['position'],row['mode']
+        verify_case(out,row,'rope-B%d-P%d-%s'%(b,p,m),dict(kind='rope',batch=b,position=p,mode=m),
+                    ('query','key','reference_sin','reference_cos','decode_sin','decode_cos'),2)
+    is_add=runtime['variant']=='revive_double_add'
+    add=[r for r in op if 'double_add_batch' in r]
+    if len(op)!=30+(3 if is_add else 0) or [r['double_add_batch'] for r in add]!=([1,4,8] if is_add else []):
         raise ValueError('Incomplete operator gate')
-    if read(out/'runtime.json')['variant']=='revive_double_add':
-        rows=read(out/'real-add-gate.json')
-        if [(r['load'],r['layer'],r['bitwise']) for r in rows]!=[(c['id'],i,True) for c in cases for i in range(27)]:
-            raise ValueError('Missing real ordered-add bit gate')
-        for batch in (1,4,8):
+    if is_add:
+        for row in add:
+            batch=row['double_add_batch']
+            verify_case(out,row,'double-add-B%d'%batch,dict(kind='double-add',batch=batch),('a','m','x'),1)
             compiler_gate(out/('double-add-B%d'%batch)/'compiled')
+        rows=read(out/'real-add-gate.json')
+        if [(r['load'],r['layer']) for r in rows]!=[(c['id'],i) for c in cases for i in range(27)]:
+            raise ValueError('Missing real ordered-add bit gate')
+        for row in rows:
+            load,layer=row['load'],row['layer']
+            verify_case(out,row,'real-add-%s-L%d'%(load,layer),dict(kind='real-add',load=load,layer=layer),('a','m','x'),1)
     return dict(full_tokens='PASS',lifecycle='PASS',operator='PASS')
 
 def compiler_gate(folder):

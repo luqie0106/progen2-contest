@@ -5,7 +5,7 @@ from mlp_native_common import ROOT, git, sha, write
 BASE='e594d9d84a5ae4e79c0eb0bb8d5f8021b462778f'
 VARIANTS=['no_native_mlp','no_custom_gelu','no_joint','no_expanded','no_grouped_qkv','revive_double_add']
 ORDER=['A1','B1','B2','A2']
-CONFIG=dict(base=BASE,variants=VARIANTS,order=ORDER,warmup=3,repeat=5,seed=20261102,
+CONFIG=dict(evidence_version=2,base=BASE,variants=VARIANTS,order=ORDER,warmup=3,repeat=5,seed=20261102,
             scope='one Decode change; identical integrated Prefill; full generation timed',
             gate='four public full-token loads plus five lifecycle requests',
             screen_loads=['load1_b1_l32_g256','load2_b8_l32_g256'],

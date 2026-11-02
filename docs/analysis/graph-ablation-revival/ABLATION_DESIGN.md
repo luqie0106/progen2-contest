@@ -1,6 +1,6 @@
 # 冻结实验协议与服务器步骤
 
-先行静态审计提交 `29d492a`；基点、调用路径和数值风险以 STATIC_AUDIT.md 为准。所有实验保持FP32与原有greedy规则。正式入口、baseline、public_test、benchmark、权重文件、输入及计时规则均不改。源码仅增加独立实验目录与运行/复核工具，不合并历史功能分支。
+数值证据格式为 `evidence_version=2`，旧格式缺少成功案例原始位模式，不能用于本轮验收或四负载晋级；须启动全新目录。先行静态审计提交 `29d492a`；基点、调用路径和数值风险以 STATIC_AUDIT.md 为准。所有实验保持FP32与原有greedy规则。正式入口、baseline、public_test、benchmark、权重文件、输入及计时规则均不改。源码仅增加独立实验目录与运行/复核工具，不合并历史功能分支。
 
 ## 候选、控制与顺序
 
@@ -20,6 +20,7 @@ A 为 `graph_ablation` 的 control：原完整 `_step` 相同字节码、原 Pre
 - 五个无调用方reset短请求：A/同形状不同内容/A/B8/A。检查原始输出、同形状KV地址及capture计数复用、跨形状重捕获、54个互异FP32 KV、设备counter/position/visible推进。候选生命周期输出逐项匹配同轮control。
 - R1另做B1/B4/B8的随机与NaN/sign/幅值边界位模式检查，保存并重算原历史保守LLVM/ISA门：两次依赖的FP32 add、无relaxed flags、保留NaN选择/quiet、不用FP64，fusion/denorm/reorder选项不变。该检查仍需人工ISA审核，不冒充形式化证明。
 - R1在四负载真实请求状态上各做一次额外、不计时的eager完整step，逐层核对实际三输入的双Add输出位模式（108个边界）；不把这些观察器加进被测Graph。之后恢复logits引用并清空请求状态。新候选Graph仍需独立完整Token与生命周期通过。
+- 所有成功和失败的数值检查都保存逻辑输入、shape/stride/storage_offset、相关RoPE表行、参考和候选输出的原始FP32位模式到 `numerical/*.json`，绑定case、runtime及源码身份哈希。离线逐份重算位一致，严格核对完整batch/position/mode组合；缺原始文件或仅有布尔结论均失败。
 - Capture失败立即停止、无eager fallback；源码身份或环境变化、输出缺失/不可复算均阻止性能判断。
 
 ## 性能协议
@@ -89,7 +90,7 @@ cat "${RUN}.offline-review.json"
 tar -czf "${RUN}.tar.gz" "$RUN" "${RUN}.log" "${RUN}.offline-review.json"
 ```
 
-返回这两个确切目录的原始包后进行人工审查；不能拿先前旧目录替代。raw result.json、outputs/lifecycle/operator、编译产物、环境、库/资产/源码身份、完整worker日志、退出码及哈希清单均保留。失败退出不等于证据可丢弃。
+返回这两个确切目录的原始包后进行人工审查；不能拿先前旧目录替代。raw result.json、outputs/lifecycle/operator、编译产物、环境、库/资产/源码身份、完整worker日志、退出码及哈希清单均保留。失败退出不等于证据可丢弃。最终离线复核异常也返回非零，不被worker完成状态覆盖。数值文件纳入完整哈希清单，回传时必须保留。
 
 ## 选择后续阶段
 

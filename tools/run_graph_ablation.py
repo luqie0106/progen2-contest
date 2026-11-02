@@ -57,7 +57,7 @@ def main():
             error=json.loads(failure.read_text())['error'] if failure.exists() else 'Missing worker evidence'
             decision='NUMERICAL_FAILURE' if 'NUMERICAL_FAILURE' in error else 'GRAPH_CAPTURE_FAILURE' if 'capture' in error.lower() else 'INCONCLUSIVE'
             raise RuntimeError(decision+': '+name+': '+error)
-    fatal=None
+    fatal=None;review_failed=False
     try:
         preflight(before)
         if args.phase=='four':
@@ -108,11 +108,13 @@ def main():
             if fatal:raise ValueError(fatal)
             from review_graph_ablation import review
             report=review(out,verify=False)
-        except Exception as exc:report=dict(decision='INCONCLUSIVE',error=str(exc))
+        except Exception as exc:
+            review_failed=True
+            report=dict(decision='INCONCLUSIVE',error=str(exc))
         write(out/'report.json',report)
         write(out/'evidence-sha256.json',{str(p.relative_to(out)):sha(p) for p in out.rglob('*') if p.is_file() and p!=out/'evidence-sha256.json'})
         print('EXACT_RUN='+str(out),flush=True)
         print(json.dumps(report,ensure_ascii=False),flush=True)
-    return 1 if fatal or any(s['status']!='COMPLETED' for s in states.values()) else 0
+    return 1 if fatal or review_failed or any(s['status']!='COMPLETED' for s in states.values()) else 0
 
 if __name__=='__main__':sys.exit(main())

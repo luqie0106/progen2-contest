@@ -85,7 +85,7 @@ class Contracts(unittest.TestCase):
                 out=root/name;out.mkdir()
                 variant='control' if name in ('tokens-control',v+'-A1') else v
                 write(out/'identity.json',ident)
-                write(out/'runtime.json',dict(variant=variant,native={},assets={},tokenizer_sha256='fixture',model_source_sha256='fixture'))
+                write(out/'runtime.json',dict(variant=variant,max_positions=2048,native={},assets={},tokenizer_sha256='fixture',model_source_sha256='fixture'))
                 write(out/'environment-before.json',dict(env={}))
                 write(out/'environment-after.json',dict(env={}))
                 if name.startswith('tokens-'):
@@ -95,8 +95,16 @@ class Contracts(unittest.TestCase):
                     for q,capture in zip(lifecycle(cases),(5,5,5,6,7)):
                         extra.append(dict(request=q,outputs=['A'*8]*q['batch'],diagnostics=diag(q['batch'],q['length'],8,capture)))
                     write(out/'lifecycle.json',extra)
-                    write(out/'operator-gate.json',[dict(batch=b,position=p,mode=m,graph_bitwise=True)
-                        for b in (1,4,8) for p in (0,31,287,575,2047) for m in ('eager','graph')])
+                    from graph_ablation_evidence import write_bits
+                    tensor=dict(dtype='float32',shape=[1],stride=[1],storage_offset=0,device='synthetic-only',bits=[0])
+                    operators=[]
+                    for b in (1,4,8):
+                        for pos in (0,31,287,575,2047):
+                            for mode in ('eager','graph'):
+                                proof=write_bits(out,'rope-B%d-P%d-%s'%(b,pos,mode),dict(kind='rope',batch=b,position=pos,mode=mode),
+                                    {k:tensor for k in ('query','key','reference_sin','reference_cos','decode_sin','decode_cos')},[tensor,tensor],[tensor,tensor])
+                                operators.append(dict(batch=b,position=pos,mode=mode,graph_bitwise=True,**proof))
+                    write(out/'operator-gate.json',operators)
                 else:
                     records=[];loads=[]
                     for i,c in enumerate(cases[:2]):
@@ -114,6 +122,27 @@ class Contracts(unittest.TestCase):
             manifest()
             result=review(root)
             self.assertTrue(all(r['decision']=='INCONCLUSIVE' and r['reduction_percent']>9 for r in result['variants'][v]['loads'].values()))
+            # Raw successful numerical data is mandatory; booleans cannot bypass it.
+            op_path=root/('tokens-'+v)/'operator-gate.json';op_saved=op_path.read_text()
+            operators=json.loads(op_saved)
+            bad_sets=[
+                [dict(r,mode='eager') for r in operators],
+                [dict(r,position=r['position']+2) for r in operators],
+                [operators[0]]+operators[:-1],operators[:-1],operators+[operators[0]],
+                [operators[1],operators[0]]+operators[2:]]
+            for bad in bad_sets:
+                write(op_path,bad);manifest()
+                with self.assertRaisesRegex(ValueError,'coverage'):review(root)
+            op_path.write_text(op_saved)
+            raw_path=op_path.parent/operators[0]['evidence'];raw_saved=raw_path.read_text()
+            raw=json.loads(raw_saved);raw['actual'][0]['bits']=[-2147483648]
+            write(raw_path,raw)
+            operators[0]['evidence_sha256']=sha(raw_path);write(op_path,operators);manifest()
+            with self.assertRaisesRegex(ValueError,'independently recomputed raw bits'):review(root)
+            raw_path.write_text(raw_saved);op_path.write_text(op_saved)
+            raw_path.unlink();manifest()
+            with self.assertRaisesRegex(ValueError,'Missing or changed raw'):review(root)
+            raw_path.write_text(raw_saved);manifest()
             path=root/(v+'-B1')/'outputs.json';saved=path.read_text();rows=json.loads(saved)
             rows[4]['outputs'][0]='A'*256;write(path,rows)
             with self.assertRaisesRegex(ValueError,'manifest'):review(root)
@@ -126,6 +155,53 @@ class Contracts(unittest.TestCase):
             process=json.loads((root/'processes.json').read_text());process[1],process[2]=process[2],process[1]
             write(root/'processes.json',process);manifest()
             with self.assertRaisesRegex(ValueError,'before all'):review(root)
+
+    def test_add_raw_bits_recomputed_and_bound(self):
+        import json
+        from mlp_native_common import write,sha
+        from graph_ablation_evidence import write_bits,verify_case
+        with tempfile.TemporaryDirectory() as d:
+            out=Path(d)
+            write(out/'runtime.json',dict(variant='revive_double_add'))
+            write(out/'identity.json',dict(head='synthetic-only'))
+            t=dict(dtype='float32',shape=[2],stride=[1],storage_offset=0,device='synthetic-only',bits=[-2147483648,2143289345])
+            for name,case in (('double-add-B1',dict(kind='double-add',batch=1)),
+                              ('real-add-load1-L0',dict(kind='real-add',load='load1',layer=0))):
+                row=dict(bitwise=True,**write_bits(out,name,case,dict(a=t,m=t,x=t),[t],[t]))
+                verify_case(out,row,name,case,('a','m','x'),1)
+                path=out/row['evidence'];saved=path.read_text()
+                raw=json.loads(saved);raw['actual'][0]['bits'][1]+=1
+                write(path,raw);row['evidence_sha256']=sha(path)
+                with self.assertRaisesRegex(ValueError,'independently recomputed raw bits'):
+                    verify_case(out,row,name,case,('a','m','x'),1)
+                path.write_text(saved);row['evidence_sha256']=sha(path)
+                write(out/'identity.json',dict(head='changed'))
+                with self.assertRaisesRegex(ValueError,'source/case binding'):
+                    verify_case(out,row,name,case,('a','m','x'),1)
+                write(out/'identity.json',dict(head='synthetic-only'))
+                with self.assertRaisesRegex(ValueError,'Incomplete raw'):
+                    verify_case(out,row,name,case,('a','m','x','missing'),1)
+
+    def test_final_review_failure_returns_nonzero(self):
+        import contextlib,io,json
+        from unittest.mock import patch
+        import run_graph_ablation as runner
+        import review_graph_ablation as reviewer
+        with tempfile.TemporaryDirectory() as d:
+            out=Path(d)/'session'
+            with patch.object(sys,'argv',['run_graph_ablation.py','--out',str(out),'--variant','no_native_mlp']), \
+                 patch.object(runner,'identity',return_value=dict(head='synthetic-only',status='',sources={})), \
+                 patch.object(runner,'preflight'), \
+                 patch.object(runner.subprocess,'run',return_value=types.SimpleNamespace(returncode=0)), \
+                 patch.object(reviewer,'gate'),patch.object(reviewer,'environment_key',return_value={}), \
+                 patch.object(reviewer,'review',side_effect=ValueError('Source/environment/assets mismatch')), \
+                 contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(runner.main(),1)
+            report=json.loads((out/'report.json').read_text())
+            self.assertEqual(report['decision'],'INCONCLUSIVE')
+            self.assertIn('Source/environment/assets mismatch',report['error'])
+            self.assertEqual(json.loads((out/'status.json').read_text())['no_native_mlp']['status'],'COMPLETED')
+            self.assertTrue((out/'evidence-sha256.json').is_file())
 
     def test_python_syntax(self):
         files=list((ROOT/'graph_ablation').glob('*.py'))+list((ROOT/'tools').glob('*graph_ablation*.py'))

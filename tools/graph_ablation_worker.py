@@ -9,6 +9,7 @@ import sys
 import traceback
 from mlp_native_common import ROOT,sha,write
 from graph_ablation_common import CONFIG,identity
+from graph_ablation_evidence import save_case
 from full_step_graph_common import lifecycle,check_progress
 sys.path.insert(0,str(ROOT))
 
@@ -47,7 +48,7 @@ def audit(solution):
     if len(solution._original_qkv)!=27:raise ValueError('Expected matched spare QKV weights')
     model_source=Path(inspect.getsourcefile(type(solution.model.transformer)))
     if sha(model_source)!=sha(ROOT/'progen2/models/progen/modeling_progen.py'):raise ValueError('Actual model source differs')
-    return dict(variant=v,plans=plans,rope=rope,step_code_sha256=__import__('hashlib').sha256(solution._step.__code__.co_code).hexdigest(),
+    return dict(variant=v,max_positions=solution.max_len,plans=plans,rope=rope,step_code_sha256=__import__('hashlib').sha256(solution._step.__code__.co_code).hexdigest(),
                 native=dict(path=native.library(),sha256=sha(native.library()),version=native.version()),
                 metadata=solution.metadata,step_names=sorted(names),spare_qkv_bytes=sum(m.weight.numel()*m.weight.element_size() for m in solution._original_qkv),model_source_sha256=sha(model_source),
                 assets={str(p.relative_to(solution.model_dir)):sha(p) for p in solution.model_dir.glob('*') if p.is_file() and p.suffix in ('.json','.bin','.safetensors')},
@@ -79,7 +80,11 @@ def operator_gate(solution,out):
             g.replay();torch.cuda.synchronize()
             for mode,actual in (('eager',eager),('graph',captured)):
                 passed=all(torch.equal(a.view(torch.int32),b.view(torch.int32)) for a,b in zip(actual,expected))
-                records.append(dict(batch=batch,position=pos,mode=mode,graph_bitwise=passed,
+                case=dict(kind='rope',batch=batch,position=pos,mode=mode)
+                proof=save_case(out,'rope-B%d-P%d-%s'%(batch,pos,mode),case,
+                    dict(query=q,key=k,reference_sin=sin[pos],reference_cos=cos[pos],
+                         decode_sin=solution.sin[pos],decode_cos=solution.cos[pos]),expected,actual)
+                records.append(dict(batch=batch,position=pos,mode=mode,graph_bitwise=passed,**proof,
                                     query_stride=list(q.stride()),key_stride=list(k.stride()),
                                     query_offset=q.storage_offset(),key_offset=k.storage_offset()))
                 write(out/'operator-gate.json',records)
@@ -102,11 +107,13 @@ def operator_gate(solution,out):
             from graph_ablation.artifacts import artifacts
             folder=out/('double-add-B%d'%batch);folder.mkdir()
             proof=artifacts(compiled,folder,'nan-right')
+            bits_proof=save_case(out,'double-add-B%d'%batch,dict(kind='double-add',batch=batch),
+                                 dict(a=a,m=m,x=x),[expected],[actual])
             if not proof['passed']:raise ValueError('NUMERICAL_FAILURE: ordered-add compiler contract')
             if not torch.equal(actual.view(torch.int32),expected.view(torch.int32)):
                 torch.save(dict(a=a.cpu(),m=m.cpu(),x=x.cpu(),expected=expected.cpu(),actual=actual.cpu()),out/'operator-failure.pt')
                 raise ValueError('NUMERICAL_FAILURE: ordered add bits')
-            records.append(dict(double_add_batch=batch,graph_bitwise=True))
+            records.append(dict(double_add_batch=batch,graph_bitwise=True,**bits_proof))
     write(out/'operator-gate.json',records)
 
 
@@ -120,7 +127,10 @@ def real_add_gate(solution,out,load):
         y,compiled=launch(a,m,x,variant)
         expected=(a+m)+x
         passed=torch.equal(y.view(torch.int32),expected.view(torch.int32))
-        records.append(dict(load=load,layer=len(records)%27,bitwise=passed))
+        layer=len(records)%27
+        proof=save_case(out,'real-add-%s-L%d'%(load,layer),dict(kind='real-add',load=load,layer=layer),
+                        dict(a=a,m=m,x=x),[expected],[y])
+        records.append(dict(load=load,layer=layer,bitwise=passed,**proof))
         write(path,records)
         if not passed:
             torch.save(dict(a=a.cpu(),m=m.cpu(),x=x.cpu(),expected=expected.cpu(),actual=y.cpu()),out/'real-add-failure.pt')
