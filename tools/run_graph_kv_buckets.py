@@ -29,8 +29,10 @@ def worker(args):
     torch.manual_seed(1729);torch.cuda.manual_seed_all(1729)
     if args.side=='A':
         from full_step_graph.solution import Solution
-    else:
+    elif args.candidate=='generic':
         from graph_kv_bucketing.solution import Solution
+    else:
+        from graph_kv_bucketing_routed.solution import Solution
     s = Solution(args.model_dir,args.tokenizer)
     captures=[]
     original_capture=s._capture
@@ -58,6 +60,9 @@ def worker(args):
         allocated=torch.cuda.max_memory_allocated();reserved=torch.cuda.max_memory_reserved()
         d=s.diagnostics()
         p,g=case['prefix_tokens'],case['new_tokens']
+        if args.side=='B' and args.candidate=='routed':
+            if d['bucket_route_active']!=(case['batch_size']==4 and p==32 and g==512):
+                raise RuntimeError('STOP: wrong shape dispatch route')
         if d['counter']!=g or d['position']!=p+g-1 or d['visible']!=p+g-1:
             raise RuntimeError('STOP: graph state corrupted')
         if not d['all_kv_fp32'] or d['replay_calls']!=g-1:raise RuntimeError('STOP: invalid graph runtime')
@@ -80,6 +85,15 @@ def worker(args):
         else:
             for _ in range(3 if args.protocol=='formal' else 1):call(case,case['warmup_prefixes'],'warmup')
             for _ in range(5 if args.protocol=='formal' else 2):call(case,case['prefixes'],'measured')
+    if args.mode=='tokens' and args.candidate=='routed' and not args.load:
+        long_case=next(c for c in cases if c['id']=='load3_b4_l32_g512')
+        prompt_case=next(c for c in cases if c['id']=='load4_b4_l512_g64')
+        same_capacity=dict(prompt_case,new_tokens=32,
+                           reference_outputs=[s[:32] for s in prompt_case['reference_outputs']])
+        # Both have B4/C544 but different routes; a capacity-only key is unsafe.
+        call(long_case,long_case['prefixes'],'route_to_bucket')
+        call(same_capacity,same_capacity['prefixes'],'route_same_capacity_fixed')
+        call(long_case,long_case['prefixes'],'route_back_bucket')
     write(folder/'complete.json',dict(status='PASS',side=args.side,mode=args.mode))
 
 
@@ -88,6 +102,7 @@ def main():
     parser.add_argument('--model-dir',required=True)
     parser.add_argument('--tokenizer',required=True)
     parser.add_argument('--out',required=True)
+    parser.add_argument('--candidate',choices=('generic','routed'),default='generic')
     parser.add_argument('--protocol',choices=('quick','formal'),default='quick',
                         help='Default quick stops after B4 screen; formal retains frozen ABBA+BAAB')
     parser.add_argument('--worker',action='store_true',help=argparse.SUPPRESS)
@@ -103,16 +118,16 @@ def main():
     sources={p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in tracked
              if p.endswith(('.py','.cpp','.h','.hip')) and (ROOT/p).is_file()}
     # Include newly added entry files even before a local development commit.
-    for p in ('graph_kv_bucketing/solution.py','tools/run_graph_kv_buckets.py'):
+    for p in ('graph_kv_bucketing/solution.py','graph_kv_bucketing_routed/solution.py','tools/run_graph_kv_buckets.py'):
         sources[p]=hashlib.sha256((ROOT/p).read_bytes()).hexdigest()
     write(out/'identity.json',dict(commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
         status=subprocess.check_output(['git','status','--short'],cwd=ROOT,text=True),policy=policy,sources=sources,
-        protocol=args.protocol,official_multi_graph_permission='UNCONFIRMED'))
+        protocol=args.protocol,candidate=args.candidate,official_multi_graph_permission='UNCONFIRMED'))
     def launch(name,side,mode,load=None):
         print('START '+name,flush=True)
         cmd=[sys.executable,'-u',str(Path(__file__).resolve()),'--worker','--side',side,'--mode',mode,
              '--model-dir',str(Path(args.model_dir).resolve()),'--tokenizer',str(Path(args.tokenizer).resolve()),
-             '--out',str(out/name),'--protocol',args.protocol]
+             '--out',str(out/name),'--protocol',args.protocol,'--candidate',args.candidate]
         if load:cmd+=['--load',load]
         with (out/(name+'.log')).open('w') as log:
             result=subprocess.run(cmd,cwd=ROOT,env=env,stdout=log,stderr=subprocess.STDOUT)
