@@ -110,9 +110,18 @@
 
 ---
 
-## 4. 待确认项（明天补）
+## 4. 已确认项（更新于 lcr CONDITIONAL_ACCEPT 之后）
 
-- [ ] **「当前已验证的完整 Decode Graph 冻结提交」具体 commit**——用于独立 worktree 切点与基线身份快照。
-  - 当前仅掌握：`65909a2`（`feat/hip-graph-decode` HEAD，v3 STOP）、`feat/fc-out-determinism`。
-  - 确认后补充：worktree 建立方案 + 基线 git_commit/sha256。
-- [ ] 官方计时与接口文档的具体位置（阶段一第 1 项）。
+- [x] **「当前已验证的完整 Decode Graph 冻结提交」= `8eeab99b9ab9ba919e8bb9ece155f9de9e4dc266`**（`MERGE_DECISION.md` 的 Frozen source，lcr 签发 MERGE_ACCEPT）。
+  - 独立 worktree：`D:/ProGen2_contest/.worktrees/graph-prefill-kv-direct` @ `feat/graph-prefill-kv-direct`。
+- [x] 官方计时与接口文档：`docs/INTERFACE.md` L61/L71/L75、`docs/BASELINE.md` L96、`docs/SUBMISSION.md` L152-154、`tools/benchmark_inference.py` L113-124。
+
+---
+
+## 5. lcr 评审修订（CONDITIONAL_ACCEPT，5 条，全部采纳）
+
+1. **NaN 毒化非充分/非必要**：Math SDPA 可能先算含 NaN 的 matmul 再 mask，NaN 毒化不能单独证明「无效 KV 永不读」。清零优化改判为「不依赖 NaN 毒化」，且因其在计时外已 NO_GO。
+2. **Copy 耗时 ≠ 严格收益上界**：`copy_share` 只是「纯消除 54 次 copy」的局部上界；direct-write 若同时融合 RoPE/布局/SDPA 输入，收益需另行评估，不得用 copy 时间做整体上界。
+3. **GPU Event ≠ 端到端**：copy 还有 CPU dispatch/launch 开销；`copy_gpu / total_wall` 是设备成本占比，非严格端到端上界。Profiler 归因与正式 Benchmark 分离。
+4. **A/A 非固定最小可测效应**：A/A 只用于估计当前噪声，不直接等同「低于它就不值得」。保留独立进程 ABBA 为正式验收，快筛不引入 32 次重复/复杂统计。
+5. **Reset 计时外 ≠ 忽略独立性**：即使调用方不 reset，generate() 也必须请求独立。保留两项检查（官方路径不重复清零；无 reset 连续请求不复用输入相关 KV）。清零优化不作为独立性能任务。

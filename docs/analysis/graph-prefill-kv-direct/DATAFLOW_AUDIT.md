@@ -15,11 +15,11 @@
 | KV 全量清零是否在计时内 | **不在**：`_clear()` 由 `reset()` 触发，官方 benchmark 在计时前调用 `reset()`。生成计时内只做「清空后置 True」的 scalar/短掩码写。 |
 | 额外布局转换 | Prefill 的 KV 是 **permute 非连续视图**，`copy_` 本身就是「连续化」物化；此外模型内部还有 RoPE cat（54/p次）、SDPA QKV 连续化（81/p次）、`_merge_heads`（27/p次），均为基座既有成本、非本次目标。 |
 | Graph 内重复状态维护 | **无**：`_step` 每层 KV 写一次（`index_copy_`）读一次（SDPA）。 |
-| 唯一计时内 KV 冗余 | **Prefill copy（54 次）**；其余 KV 数据移动要么在计时外（清零），要么是基座固有成本。 |
+| 计时内已定位的 KV 数据移动 | **Prefill copy（54 次）**；其余要么在计时外（清零），要么是基座固有成本（RoPE cat / SDPA 连续化未单独归因，故不称「唯一」）。 |
 
 **核心判断（待实测确认量级）**：任务的两个优化候选里，
 - **候选二（减少清零范围）对官方计时无收益**——清零已在计时外，缩它不改变正式耗时，只影响「调用方漏 reset」的防御路径；
-- **候选一（Prefill 直接写静态 KV）是唯一在计时内的 KV 冗余**，但需要改模型前向（RoPE `cat` + `permute` 直接落到目标 buffer），且收益上限 = copy 本身的实测成本。
+- **候选一（Prefill 直接写静态 KV）是计时内已定位的 KV 冗余**；可能需要改模型前向（RoPE `cat` + `permute` 直接落到目标 buffer），「是否需大改」尚未做最小侵入方案比较；其「纯消除 copy」的局部收益上限 = copy 本身实测成本。
 
 ---
 
@@ -83,7 +83,7 @@ generate() 计时内
 
 **结论**：Decode KV = `(B,H,capacity,D)` 连续静态 buffer，heads-first，与 Prefill 布局同序 → copy 为同形 `copy_`，无布局重排。
 
-## 5. Prefill→Decode Copy 成本（审计项 4）— 待实测
+## 5. Prefill→Decode Copy 成本（审计项 4）— 已实测（copy=2.38ms，见 MEASUREMENT.md）
 
 Copy = 54 次（27 层 × k/v）`(B,H,L,D)`，源非连续、目标连续。字节量（`head_width=96`，FP32）：
 
@@ -94,9 +94,9 @@ Copy = 54 次（27 层 × k/v）`(B,H,L,D)`，源非连续、目标连续。字�
 | B8/P32/G256 | 32 | 288 | 8 | 85 MB | 764 MB |
 | B4/P32/G512 | 32 | 544 | 4 | 43 MB | 722 MB |
 
-- copy 实际搬动 ≈ 2×（读源 + 写目标），B4/P512 约 1.36 GB。
-- 量级：以 DCU ~1.5 TB/s 粗估，B4/P512 的 copy ≈ 0.5–1.0 ms；B8/B1 的 P32 copy ≈ 数十 µs。
-- **这是估算，必须 DCU 实测**（审计项 4 的正式答案 = 实测值）。实测口径：GPU 侧计时（`torch.cuda.Event`），在 `generate()` 内对 copy 循环单独打点，同时记录总耗时，得到 copy 占比。
+- 上表字节量是**十进制 MB 估算值**，仅作量级参考，非正式带宽依据；正式值应取真实 tensor 的 `numel() × element_size()`。
+- copy 实际搬动 ≈ 2×（读源 + 写目标），B4/P512 约 1.36 GB（估算）。
+- **已实测**（load4 B4/P512/G64，HIP Event）：copy = 2.38 ms，copy_share = 0.34%（见 `MEASUREMENT.md`）。
 
 ## 6. 额外布局转换（审计项 5）
 
