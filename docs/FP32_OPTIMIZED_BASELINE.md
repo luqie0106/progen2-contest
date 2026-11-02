@@ -1,3 +1,35 @@
+# 当前 FP32 integration 入口
+
+分支：`integration/fp32-optimized`。当前入口：**`full_step_graph/solution.py`**。
+
+2026-11-02，用户签发 `MERGE_ACCEPT`，批准将冻结源
+`exp/full-step-graph-premerge@8eeab99b9ab9ba919e8bb9ece155f9de9e4dc266`
+通过真实 merge 合入 integration。合并提交：
+`2c8355a63355c01a9c52b97b37728ac75c0b5cea`。
+
+本入口包含 grouped QKV、joint QK RoPE、custom GELU、冻结 native MLP plans、
+静态 KV 和完整一步 Decode Graph；Prefill 仍走已安装模型的真实前向。
+昨天的 `feat/mlp-block-dispatch@b526f9b` 和 custom GELU 功能分支均已包含在真实历史中，
+Graph 的 Decode 确实调用 native MLP。此完整组合将作为后续反向消融的冻结基点。
+`qk_joint_rope` 保留为原 integration 对照，`baseline` 保留为原始 FP32 参考。
+`submission/solution.py` 未替换为集成入口。
+
+两轮同轮 v4 对照、完整公共 Token、生命周期和跨会话性能证据对应测量提交
+`8eeab99`；原始解压数据和复核报告保留在
+`exp/full-step-graph-premerge@d2d7748` 的
+`reports/full-step-premerge/20261102/`。不把历史增量相加，不将 Benchmark
+均值当作正式竞赛成绩，也不声称全模型浮点逐位一致。
+
+用户随后明确取消合并后回归：**未执行合并后的 DCU 公共 Token 回归**，
+不能记录为已通过。合并没有修改冻结候选的推理源码。main 未获合入批准。
+完整决策记录见 [集成决策](../reports/full-step-integration/MERGE_DECISION.md)。
+
+---
+
+# 2026-10-31 的历史基点记录
+
+以下保留原 QKV 阶段说明；其中“当前”“最新”均指该历史阶段，不代表现行入口。
+
 # FP32 持续优化基点
 
 集成分支：`integration/fp32-optimized`。
