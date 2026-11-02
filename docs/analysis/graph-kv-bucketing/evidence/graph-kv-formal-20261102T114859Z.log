@@ -1,0 +1,42 @@
+START tokens-A
+DONE tokens-A
+START tokens-B
+DONE tokens-B
+START load3_b4_l32_g512-1-A
+DONE load3_b4_l32_g512-1-A
+START load3_b4_l32_g512-2-B
+DONE load3_b4_l32_g512-2-B
+START load3_b4_l32_g512-3-B
+DONE load3_b4_l32_g512-3-B
+START load3_b4_l32_g512-4-A
+DONE load3_b4_l32_g512-4-A
+START load3_b4_l32_g512-5-B
+DONE load3_b4_l32_g512-5-B
+START load3_b4_l32_g512-6-A
+DONE load3_b4_l32_g512-6-A
+START load3_b4_l32_g512-7-A
+DONE load3_b4_l32_g512-7-A
+START load3_b4_l32_g512-8-B
+DONE load3_b4_l32_g512-8-B
+START load1_b1_l32_g256-1-A
+DONE load1_b1_l32_g256-1-A
+START load1_b1_l32_g256-2-B
+DONE load1_b1_l32_g256-2-B
+START load1_b1_l32_g256-3-B
+DONE load1_b1_l32_g256-3-B
+START load1_b1_l32_g256-4-A
+DONE load1_b1_l32_g256-4-A
+START load1_b1_l32_g256-5-B
+DONE load1_b1_l32_g256-5-B
+START load1_b1_l32_g256-6-A
+DONE load1_b1_l32_g256-6-A
+START load1_b1_l32_g256-7-A
+DONE load1_b1_l32_g256-7-A
+START load1_b1_l32_g256-8-B
+DONE load1_b1_l32_g256-8-B
+Traceback (most recent call last):
+  File "/root/graph-kv-bucketing-phase1/tools/run_graph_kv_buckets.py", line 167, in <module>
+    if __name__=='__main__':main()
+  File "/root/graph-kv-bucketing-phase1/tools/run_graph_kv_buckets.py", line 159, in main
+    raise RuntimeError('STOP: full-generation screen failed for '+load)
+RuntimeError: STOP: full-generation screen failed for load1_b1_l32_g256
