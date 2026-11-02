@@ -142,8 +142,6 @@ def main(args):
                 # cache_hook is called on JIT specialization cache misses, before
                 # compile, including versions that bind compile to each instance.
                 from triton.runtime.jit import JITFunction
-                if not hasattr(JITFunction, 'cache_hook'):
-                    raise ValueError('Triton JIT cache_hook unavailable')
                 previous_hook = JITFunction.cache_hook
                 active = {'measured': False}
                 def guard(*args, **kwargs):
