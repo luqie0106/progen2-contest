@@ -90,11 +90,11 @@ def main(out):
             'Raw traces and all process logs are included. Profiler cumulative times are not plain latency.\n'
             'If graph kernels are unavailable/ambiguous, attribution remains unresolved; report this rather than guessing.\n')
         set_run_permissions(out)
-        with tarfile.open(str(out)+'.tar.gz', 'w:gz') as archive:
+        with tarfile.open(str(out)+'.tar', 'w') as archive:
             archive.add(out, arcname=out.name)
-        Path(str(out)+'.tar.gz').chmod(0o777)
+        Path(str(out)+'.tar').chmod(0o777)
         print('RESULT='+str(out), flush=True)
-        print('ARCHIVE='+str(out)+'.tar.gz', flush=True)
+        print('ARCHIVE='+str(out)+'.tar', flush=True)
 
 
 if __name__ == '__main__':

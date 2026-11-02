@@ -35,11 +35,11 @@ def category(name, cat='kernel'):
     n = name.lower()
     if 'memcpy' in cat.lower() or 'memset' in cat.lower():
         return 'data'
-    if any(s in n for s in ('softmax', 'scaled_dot', 'attention')):
+    if any(s in n for s in ('softmax', 'scaled_dot', 'attention', 'masked_fill_kernel', 'logical_not_kernel')):
         return 'attention'
     if any(s in n for s in ('gemm', 'gemv', 'cijk', 'tensile')):
         return 'matrix_compute_unresolved_linear_vs_attention'
-    if any(s in n for s in ('layer_norm', 'layernorm', 'gelu', 'add_functor', 'addfunctor', 'mulfunctor')):
+    if any(s in n for s in ('layer_norm', 'layernorm', 'gelu', 'add_functor', 'addfunctor', 'mulfunctor', 'cudafunctor_add', 'cudafunctoronself_add')):
         return 'small_ops'
     if any(s in n for s in ('_rope_cache', 'copy_kernel', 'index_copy', 'indexselect', 'index_select', 'catarraybatchedcopy', 'direct_copy')):
         return 'data'
@@ -48,6 +48,12 @@ def category(name, cat='kernel'):
 
 def summarize_trace(path, steps):
     events = json.loads(path.read_text())['traceEvents']
+    launches = [e for e in events if e.get('ph') == 'X'
+                and e.get('cat') in ('cuda_runtime', 'hip_runtime')
+                and e.get('name') == 'hipGraphLaunch']
+    correlations = [e.get('args', {}).get('correlation') for e in launches]
+    unique_correlations = {c for c in correlations if c is not None and correlations.count(c) == 1}
+    excluded_count = 0
     rows = defaultdict(lambda: [0, 0.0])
     intervals = []
     host = defaultdict(lambda: [0, 0.0])
@@ -57,6 +63,9 @@ def summarize_trace(path, steps):
         cat, name = e.get('cat', ''), e.get('name', '')
         # Explicit trace activity types only: device annotations are not kernels.
         if cat.lower() in ('kernel', 'gpu_memcpy', 'gpu_memset'):
+            if e.get('args', {}).get('correlation') not in unique_correlations:
+                excluded_count += 1
+                continue
             key = (category(name, cat), name, cat)
             rows[key][0] += 1
             rows[key][1] += e['dur']
@@ -82,6 +91,8 @@ def summarize_trace(path, steps):
     visibility = ('unavailable_graph_internal_kernels' if not kernel_count else
                   'insufficient_graph_kernel_coverage' if kernel_count < 27*steps else 'observed_partial_semantics')
     return dict(device_status=visibility, kernel_count=kernel_count,
+                attribution_policy='device activity correlation -> unique hipGraphLaunch runtime event',
+                graph_launch_count=len(launches), excluded_non_graph_or_ambiguous_activities=excluded_count,
                 kernel_count_per_step=kernel_count/steps,
                 device_activity_count=sum(r[0] for r in rows.values()),
                 category_cumulative_us=dict(totals),

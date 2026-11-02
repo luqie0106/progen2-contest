@@ -22,7 +22,7 @@ finish() {
     # Set saved member permissions before packing; do not follow model symlinks.
     find "$OUT" -type d -exec chmod 777 {} +
     find "$OUT" -type f -exec chmod 777 {} +
-    tar --exclude="$name/cache" --exclude="$name/tmp" --exclude="$name/evidence.tar.gz" \
+    tar --exclude="$name/cache" --exclude="$name/tmp" --exclude="$name/evidence.tar.gz" --exclude="$name/evidence.tar" \
         -cf "$OUT.tar" -C "$(dirname "$OUT")" "$name"
     chmod 777 "$OUT.tar"
     echo "EVIDENCE=$OUT.tar"

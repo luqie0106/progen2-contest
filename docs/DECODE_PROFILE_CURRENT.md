@@ -67,11 +67,14 @@ Worker `environment.json` and
 `runtime.json` reuse existing runtime validation/library records. Execution SHA
 and only changed paths relative to the frozen base are recorded once; no full
 repository hash audit. Every subprocess has a log and exit code. All available
-results are packed as `<out>.tar.gz` even on Python exceptions or Ctrl+C.
+results are packed as `<out>.tar` even on Python exceptions or Ctrl+C.
 SIGKILL, machine loss and NFS failure cannot guarantee final packing.
 
 Device accounting uses explicit kernel/memcpy/memset trace activity types,
-excluding CPU functions and device annotation scopes. CSV keeps full names,
+excluding CPU functions and device annotation scopes. Only device activities whose
+explicit correlation matches a unique `hipGraphLaunch` runtime event are counted;
+observer/event instrumentation outside those launches is excluded and counted
+separately. This identifies real graph work without guessing kernel/module roles. CSV keeps full names,
 counts and cumulative duration. Interval union is also reported, separately
 from cumulative duration and plain timing. Named softmax/attention, LayerNorm,
 GELU/residual functors and explicit copy/layout/RoPE-cache kernels provide

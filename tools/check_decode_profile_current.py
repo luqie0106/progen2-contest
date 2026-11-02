@@ -58,9 +58,13 @@ class Checks(unittest.TestCase):
                 ('kernel', 'gemm', 0, 10), ('kernel', 'softmax', 5, 10),
                 ('gpu_memcpy', 'copy', 20, 5), ('user_annotation', 'module::fake', 0, 90),
                 ('hip_runtime', 'hipGraphLaunch', 0, 2))]
+            for e in events:
+                e['args'] = {'correlation': 7}
+            events.append(dict(ph='X', cat='kernel', name='observer', ts=50, dur=20, args={'correlation': 8}))
             p.write_text(json.dumps(dict(traceEvents=events)))
             r = worker.summarize_trace(p, 2)
             self.assertEqual(r['device_activity_count'], 3)
+            self.assertEqual(r['excluded_non_graph_or_ambiguous_activities'], 1)
             self.assertEqual(r['device_interval_union_us'], 20)
             self.assertEqual(sum(r['category_cumulative_us'].values()), 25)
             self.assertEqual(r['category_cumulative_us']['matrix_compute_unresolved_linear_vs_attention'], 10)
@@ -103,10 +107,10 @@ class Checks(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 runner.main(out)
             self.assertEqual(len([c for c in calls if c[0] != 'git']), 1)
-            self.assertTrue(Path(str(out)+'.tar.gz').exists())
+            self.assertTrue(Path(str(out)+'.tar').exists())
             self.assertEqual(out.stat().st_mode & 0o777, 0o777)
             self.assertEqual((out/'summary.json').stat().st_mode & 0o777, 0o777)
-            self.assertEqual(Path(str(out)+'.tar.gz').stat().st_mode & 0o777, 0o777)
+            self.assertEqual(Path(str(out)+'.tar').stat().st_mode & 0o777, 0o777)
             self.assertEqual(json.loads((out/'summary.json').read_text())['status'], 'failed')
 
 
