@@ -98,7 +98,10 @@ def review(out):
     status = read(out/'review.json')
     if status['decision'] not in ('NO_GAIN', 'PERFORMANCE_CANDIDATE'):
         return status
-    if 'reused-screen.json' in {p.name for p in out.iterdir()}:
+    b1_only = (out/'b1-reuse.json').exists()
+    if b1_only:
+        stages = ('A','B','A1','B1','B2','A2') if status.get('formal_abba') else ('A','B')
+    elif 'reused-screen.json' in {p.name for p in out.iterdir()}:
         stages = ('A1','B1','B2','A2')
     else:
         stages = ('kernel',) if status['full_token'] != 'PASS' else ('kernel','A','B')
@@ -107,6 +110,9 @@ def review(out):
             raise ValueError('Failed stage: '+name)
         if read(out/name/'identity.json') != read(out/'identity.json'):
             raise ValueError('Stage identity differs')
+        if b1_only:
+            from graph_gemm_b1_common import check_routes
+            check_routes(read(out/name/'capture-routes.json'), name[0])
         from mlp_native_common import sha
         for compiled in (out/name).glob('M*-compiled.json'):
             for artifact in read(compiled)['artifacts'].values():
@@ -133,8 +139,8 @@ def review(out):
         if kernel_result(out/'kernel') != status['kernel']:
             raise ValueError('Local timing summary differs')
     if status['full_token'] == 'PASS':
-        formal = stages[0] == 'A1'
-        names = stages if formal else ('A','B')
+        formal = status.get('formal_abba', False)
+        names = ('A1','B1','B2','A2') if formal else ('A','B')
         recomputed = full_result({name:benchmark_samples(out/name) for name in names})
         if any(status.get(k) != v for k,v in recomputed.items()):
             raise ValueError('Full-generation timing summary differs')
@@ -159,6 +165,9 @@ def main(args):
     status = dict(decision='NOT_TESTED', full_token='NOT_TESTED', automatic_retry=False)
     try:
         current = identity(); write(out/'identity.json', current)
+        if args.b1_evidence:
+            from graph_gemm_b1_common import reuse_evidence
+            write(out/'b1-reuse.json', reuse_evidence(args.b1_evidence))
         write(out/'command.json', dict(argv=sys.argv, native_so=str(args.native_so.resolve()),
               kernel_rule='M1 AND M4 >=2%, mirrored pairs positive, max(B)<min(A)',
               screen_rule='one load >=2%, no load regresses',
@@ -181,9 +190,12 @@ def main(args):
             write(out/(name+'-processes.json'), dict(snapshot=subprocess.check_output(
                 ['ps','-eo','pid,ppid,stat,etime,args'], text=True)))
             with (out/(name+'.log')).open('w') as log:
-                result = subprocess.run([sys.executable, str(ROOT/'tools/graph_gemm_worker.py'),
+                command = [sys.executable, str(ROOT/'tools/graph_gemm_worker.py'),
                     '--mode', mode, '--side', side, '--out', str(out/name),
-                    '--native-so', str(args.native_so.resolve())], cwd=ROOT, env=env,
+                    '--native-so', str(args.native_so.resolve())]
+                if args.b1_evidence:
+                    command += ['--candidate-entry', 'graph_gemm_b1_only']
+                result = subprocess.run(command, cwd=ROOT, env=env,
                     stdout=log, stderr=subprocess.STDOUT)
             write(out/(name+'-exit.json'), dict(exit_code=result.returncode))
             if result.returncode:
@@ -211,13 +223,23 @@ def main(args):
             write(out/'reused-screen.json', dict(path=str(previous), identity=current))
             legs = {name:benchmark_samples(run(name, 'abba', name[0])) for name in ('A1','B1','B2','A2')}
         else:
-            folder = run('kernel', 'kernel')
-            status['kernel'] = kernel_result(folder)
-            if not status['kernel']['passed']:
-                status['decision'] = 'NO_GAIN'
-                return
+            if not args.b1_evidence:
+                folder = run('kernel', 'kernel')
+                status['kernel'] = kernel_result(folder)
+                if not status['kernel']['passed']:
+                    status['decision'] = 'NO_GAIN'
+                    return
             legs = {side:benchmark_samples(run(side, 'screen', side)) for side in ('A','B')}
         status.update(full_result(legs), full_token='PASS')
+        if args.b1_evidence:
+            status['screen'] = full_result(legs)
+            if status['decision'] != 'PERFORMANCE_CANDIDATE':
+                return
+            # Same frozen policy, no repeat or variant search; positive screen
+            # advances directly to the explicitly authorized formal sequence.
+            status['decision'] = 'NOT_TESTED'
+            legs = {name:benchmark_samples(run(name, 'abba', name[0])) for name in ('A1','B1','B2','A2')}
+            status.update(full_result(legs))
     except BaseException as exc:
         status.update(error=str(exc), traceback=traceback.format_exc())
         if status['decision'] == 'PERFORMANCE_CANDIDATE':
@@ -238,10 +260,14 @@ if __name__ == '__main__':
                    help='Operator asserts this run has an exclusive BW gfx936 window')
     p.add_argument('--formal-from', type=Path, help='Explicit positive screen; reuse its gates for formal ABBA')
     p.add_argument('--review', type=Path, help='Offline review of exactly this saved session; no inference')
+    p.add_argument('--b1-evidence', type=Path,
+                   help='Exact previous .tar; skip all local tests, screen B1-only then ABBA only if positive')
     args = p.parse_args()
     if args.review:
         print(json.dumps(review(args.review.resolve()), indent=2))
     else:
         if not args.native_so or not args.exclusive_window:
             p.error('Execution requires --native-so and --exclusive-window')
+        if args.b1_evidence and args.formal_from:
+            p.error('--b1-evidence already advances positive screen to ABBA; do not use --formal-from')
         main(args)

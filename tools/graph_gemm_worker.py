@@ -25,12 +25,14 @@ def identity():
     if git('status', '--porcelain', '--untracked-files=no'):
         raise ValueError('Commit tracked changes before collecting hardware evidence')
     paths = git('ls-files', '*.py', '*.cpp').splitlines()
-    prefixes = ('graph_gemm_specialization/', 'cross_module_gemm/', 'full_step_graph/',
+    prefixes = ('graph_gemm_b1_only/', 'graph_gemm_specialization/', 'cross_module_gemm/', 'full_step_graph/',
                 'mlp_', 'qkv_', 'qk_', 'rope_', 'attention_', 'progen2/models/', 'baseline/')
     names = [p for p in paths if p.startswith(prefixes)]
     names += ['public_test.py', 'public_test_data/public_cases.json', 'tools/benchmark_inference.py', 'tools/compile_recording.py',
               'tools/graph_gemm_worker.py', 'tools/run_graph_gemm.py', 'tools/mlp_native_common.py',
               'tools/cross_module_gemm_worker.py', 'tools/mlp_native_environment.py']
+    if (ROOT/'tools/graph_gemm_b1_common.py').exists():
+        names += ['tools/graph_gemm_b1_common.py']
     return dict(commit=git('rev-parse', 'HEAD'), base=BASE,
                 sources={p: sha(ROOT/p) for p in sorted(set(names))})
 
@@ -144,16 +146,19 @@ def kernel_screen(out, torch, contest):
                 timing_scope='Graph replay event span / 27 projections; includes original bias add, not pure kernel time')
 
 
-def bench(out, side, formal, torch, contest):
+def bench(out, side, formal, torch, contest, candidate_entry='graph_gemm_specialization'):
     original_load, original_validate = contest.load_solution, contest.validate_outputs
     holder, slots, anchors, records = {}, {}, {}, []
     warmup, repeat = (3, 5) if formal else (1, 2)
     cases = json.loads((ROOT/'public_test_data/public_cases.json').read_text())['loads']
-    entry = 'cross_module_gemm' if side == 'A' else 'graph_gemm_specialization'
+    entry = 'cross_module_gemm' if side == 'A' else candidate_entry
     def load(*args, **kwargs):
         solution = original_load(*args, **kwargs)
         holder['solution'] = solution
         record_model(out, solution)
+        if candidate_entry == 'graph_gemm_b1_only':
+            from graph_gemm_b1_common import observe_routes
+            holder['routes'] = observe_routes(solution, side)
         # Count real Graph-construction projection paths; no timed replay hooks.
         project = solution._joined_projection
         calls = {1: 0, 4: 0, 8: 0}
@@ -171,6 +176,8 @@ def bench(out, side, formal, torch, contest):
             return value  # Benchmark validates reference before loading model.
         solution = holder['solution']
         diag = solution.diagnostics()
+        if 'routes' in holder:
+            write(out/'capture-routes.json', holder['routes'])
         check_progress(diag, 'C', batch, solution._request['prefix'], count)
         if not torch.isfinite(solution._last_logits).all():
             raise ValueError('NUMERICAL_FAILURE: nonfinite logits')
@@ -200,6 +207,9 @@ def bench(out, side, formal, torch, contest):
         contest.load_solution, contest.validate_outputs = original_load, original_validate
     if len(records) != 4*repeat:
         raise ValueError('Incomplete full Token/Graph evidence')
+    if 'routes' in holder:
+        from graph_gemm_b1_common import check_routes
+        check_routes(holder['routes'], side)
     return dict(passed=True, full_token='PASS', measured_requests=len(records))
 
 
@@ -213,7 +223,7 @@ def main(args):
         if args.mode == 'kernel':
             result = kernel_screen(out, torch, contest)
         else:
-            result = bench(out, args.side, args.mode == 'abba', torch, contest)
+            result = bench(out, args.side, args.mode == 'abba', torch, contest, args.candidate_entry)
         status.update(result)
     except BaseException as exc:
         status.update(error=str(exc), traceback=traceback.format_exc())
@@ -229,4 +239,6 @@ if __name__ == '__main__':
     p.add_argument('--side', choices=('A', 'B'), default='B')
     p.add_argument('--out', type=Path, required=True)
     p.add_argument('--native-so', type=Path, required=True)
+    p.add_argument('--candidate-entry', choices=('graph_gemm_specialization','graph_gemm_b1_only'),
+                   default='graph_gemm_specialization')
     main(p.parse_args())
