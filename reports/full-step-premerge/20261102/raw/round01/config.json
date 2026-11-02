@@ -1,0 +1,30 @@
+{
+  "integration": "6587f9b7f9d90c3483c4c3f4627e0d6da8a55e56",
+  "candidate": "d5c8dcc",
+  "v4": "e60971a",
+  "entries": {
+    "A": "qk_joint_rope",
+    "B": "external_v4",
+    "C": "full_step_graph"
+  },
+  "order": [
+    "A1",
+    "B1",
+    "C1",
+    "C2",
+    "B2",
+    "A2"
+  ],
+  "seed": 20261101,
+  "warmup": 3,
+  "repeat": 5,
+  "rounds": [
+    "round01",
+    "round02"
+  ],
+  "rule": "Every load: both mirrored C/A and C/B means faster, max(C)<min(A) and max(C)<min(B)",
+  "automatic_retry": false,
+  "profiler": false,
+  "automatic_merge": false,
+  "merge_accept": false
+}

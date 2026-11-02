@@ -1,0 +1,78 @@
+Benchmark output: /public/home/xdzs2026_b0651/progen2-contest/results/full-step-premerge/round02/B1/raw/20261102T034450Z-exp-full-step-graph-premerge-u9qhoi7c
+ProGenForCausalLM has generative capabilities, as `prepare_inputs_for_generation` is explicitly overwritten. However, it doesn't directly inherit from `GenerationMixin`. From 👉v4.50👈 onwards, `PreTrainedModel` will NOT inherit from `GenerationMixin`, and this model will lose the ability to call `generate` and other related functions.
+  - If you're using `trust_remote_code=True`, you can get rid of this warning by loading the model with an auto class. See https://huggingface.co/docs/transformers/en/model_doc/auto#auto-classes
+  - If you are the owner of the model architecture code, please modify your model class such that it inherits from `GenerationMixin` (after `PreTrainedModel`, otherwise you'll get an exception).
+  - If you are not the owner of the model architecture class, please contact the model code owner to update it.
+
+[load1_b1_l32_g256] warmup=3, repeat=5
+[solution] CUDA Graph captured: batch=1, need=288
+MEASURE_BEGIN pid=13830 load=load1_b1_l32_g256 iteration=1 utc=2026-11-02T03:45:11.003404+00:00
+MEASURE_END pid=13830 load=load1_b1_l32_g256 iteration=1 utc=2026-11-02T03:45:13.471152+00:00 time_s=2.467677580
+[load1_b1_l32_g256] run 1: 2.467678s, same=256/256, consistency=100.00%
+MEASURE_BEGIN pid=13830 load=load1_b1_l32_g256 iteration=2 utc=2026-11-02T03:45:13.482812+00:00
+MEASURE_END pid=13830 load=load1_b1_l32_g256 iteration=2 utc=2026-11-02T03:45:15.926143+00:00 time_s=2.443295760
+[load1_b1_l32_g256] run 2: 2.443296s, same=256/256, consistency=100.00%
+MEASURE_BEGIN pid=13830 load=load1_b1_l32_g256 iteration=3 utc=2026-11-02T03:45:15.938119+00:00
+MEASURE_END pid=13830 load=load1_b1_l32_g256 iteration=3 utc=2026-11-02T03:45:18.413646+00:00 time_s=2.475491531
+[load1_b1_l32_g256] run 3: 2.475492s, same=256/256, consistency=100.00%
+MEASURE_BEGIN pid=13830 load=load1_b1_l32_g256 iteration=4 utc=2026-11-02T03:45:18.424990+00:00
+MEASURE_END pid=13830 load=load1_b1_l32_g256 iteration=4 utc=2026-11-02T03:45:20.898357+00:00 time_s=2.473335395
+[load1_b1_l32_g256] run 4: 2.473335s, same=256/256, consistency=100.00%
+MEASURE_BEGIN pid=13830 load=load1_b1_l32_g256 iteration=5 utc=2026-11-02T03:45:20.912073+00:00
+MEASURE_END pid=13830 load=load1_b1_l32_g256 iteration=5 utc=2026-11-02T03:45:23.387585+00:00 time_s=2.475477042
+[load1_b1_l32_g256] run 5: 2.475477s, same=256/256, consistency=100.00%
+
+[load2_b8_l32_g256] warmup=3, repeat=5
+[solution] CUDA Graph captured: batch=8, need=288
+MEASURE_BEGIN pid=13830 load=load2_b8_l32_g256 iteration=1 utc=2026-11-02T03:45:32.228666+00:00
+MEASURE_END pid=13830 load=load2_b8_l32_g256 iteration=1 utc=2026-11-02T03:45:35.074962+00:00 time_s=2.846228397
+[load2_b8_l32_g256] run 1: 2.846228s, same=2048/2048, consistency=100.00%
+MEASURE_BEGIN pid=13830 load=load2_b8_l32_g256 iteration=2 utc=2026-11-02T03:45:35.088700+00:00
+MEASURE_END pid=13830 load=load2_b8_l32_g256 iteration=2 utc=2026-11-02T03:45:37.913370+00:00 time_s=2.824634136
+[load2_b8_l32_g256] run 2: 2.824634s, same=2048/2048, consistency=100.00%
+MEASURE_BEGIN pid=13830 load=load2_b8_l32_g256 iteration=3 utc=2026-11-02T03:45:37.928097+00:00
+MEASURE_END pid=13830 load=load2_b8_l32_g256 iteration=3 utc=2026-11-02T03:45:40.783401+00:00 time_s=2.855236653
+[load2_b8_l32_g256] run 3: 2.855237s, same=2048/2048, consistency=100.00%
+MEASURE_BEGIN pid=13830 load=load2_b8_l32_g256 iteration=4 utc=2026-11-02T03:45:40.797243+00:00
+MEASURE_END pid=13830 load=load2_b8_l32_g256 iteration=4 utc=2026-11-02T03:45:43.650252+00:00 time_s=2.852973482
+[load2_b8_l32_g256] run 4: 2.852973s, same=2048/2048, consistency=100.00%
+MEASURE_BEGIN pid=13830 load=load2_b8_l32_g256 iteration=5 utc=2026-11-02T03:45:43.664142+00:00
+MEASURE_END pid=13830 load=load2_b8_l32_g256 iteration=5 utc=2026-11-02T03:45:46.468508+00:00 time_s=2.804331254
+[load2_b8_l32_g256] run 5: 2.804331s, same=2048/2048, consistency=100.00%
+
+[load3_b4_l32_g512] warmup=3, repeat=5
+[solution] CUDA Graph captured: batch=4, need=544
+MEASURE_BEGIN pid=13830 load=load3_b4_l32_g512 iteration=1 utc=2026-11-02T03:46:02.595323+00:00
+MEASURE_END pid=13830 load=load3_b4_l32_g512 iteration=1 utc=2026-11-02T03:46:07.754266+00:00 time_s=5.158863883
+[load3_b4_l32_g512] run 1: 5.158864s, same=2048/2048, consistency=100.00%
+MEASURE_BEGIN pid=13830 load=load3_b4_l32_g512 iteration=2 utc=2026-11-02T03:46:07.769841+00:00
+MEASURE_END pid=13830 load=load3_b4_l32_g512 iteration=2 utc=2026-11-02T03:46:13.082162+00:00 time_s=5.312268212
+[load3_b4_l32_g512] run 2: 5.312268s, same=2048/2048, consistency=100.00%
+MEASURE_BEGIN pid=13830 load=load3_b4_l32_g512 iteration=3 utc=2026-11-02T03:46:13.098083+00:00
+MEASURE_END pid=13830 load=load3_b4_l32_g512 iteration=3 utc=2026-11-02T03:46:18.516889+00:00 time_s=5.418766626
+[load3_b4_l32_g512] run 3: 5.418767s, same=2048/2048, consistency=100.00%
+MEASURE_BEGIN pid=13830 load=load3_b4_l32_g512 iteration=4 utc=2026-11-02T03:46:18.531723+00:00
+MEASURE_END pid=13830 load=load3_b4_l32_g512 iteration=4 utc=2026-11-02T03:46:23.954314+00:00 time_s=5.422553146
+[load3_b4_l32_g512] run 4: 5.422553s, same=2048/2048, consistency=100.00%
+MEASURE_BEGIN pid=13830 load=load3_b4_l32_g512 iteration=5 utc=2026-11-02T03:46:23.969852+00:00
+MEASURE_END pid=13830 load=load3_b4_l32_g512 iteration=5 utc=2026-11-02T03:46:29.419995+00:00 time_s=5.450108186
+[load3_b4_l32_g512] run 5: 5.450108s, same=2048/2048, consistency=100.00%
+
+[load4_b4_l512_g64] warmup=3, repeat=5
+[solution] CUDA Graph captured: batch=4, need=576
+MEASURE_BEGIN pid=13830 load=load4_b4_l512_g64 iteration=1 utc=2026-11-02T03:46:32.162439+00:00
+MEASURE_END pid=13830 load=load4_b4_l512_g64 iteration=1 utc=2026-11-02T03:46:32.971311+00:00 time_s=0.808805602
+[load4_b4_l512_g64] run 1: 0.808806s, same=256/256, consistency=100.00%
+MEASURE_BEGIN pid=13830 load=load4_b4_l512_g64 iteration=2 utc=2026-11-02T03:46:32.987124+00:00
+MEASURE_END pid=13830 load=load4_b4_l512_g64 iteration=2 utc=2026-11-02T03:46:33.796032+00:00 time_s=0.808867321
+[load4_b4_l512_g64] run 2: 0.808867s, same=256/256, consistency=100.00%
+MEASURE_BEGIN pid=13830 load=load4_b4_l512_g64 iteration=3 utc=2026-11-02T03:46:33.811870+00:00
+MEASURE_END pid=13830 load=load4_b4_l512_g64 iteration=3 utc=2026-11-02T03:46:34.587136+00:00 time_s=0.775223665
+[load4_b4_l512_g64] run 3: 0.775224s, same=256/256, consistency=100.00%
+MEASURE_BEGIN pid=13830 load=load4_b4_l512_g64 iteration=4 utc=2026-11-02T03:46:34.603461+00:00
+MEASURE_END pid=13830 load=load4_b4_l512_g64 iteration=4 utc=2026-11-02T03:46:35.392422+00:00 time_s=0.788922605
+[load4_b4_l512_g64] run 4: 0.788923s, same=256/256, consistency=100.00%
+MEASURE_BEGIN pid=13830 load=load4_b4_l512_g64 iteration=5 utc=2026-11-02T03:46:35.409349+00:00
+MEASURE_END pid=13830 load=load4_b4_l512_g64 iteration=5 utc=2026-11-02T03:46:36.219289+00:00 time_s=0.809901915
+[load4_b4_l512_g64] run 5: 0.809902s, same=256/256, consistency=100.00%
+Saved benchmark: /public/home/xdzs2026_b0651/progen2-contest/results/full-step-premerge/round02/B1/raw/20261102T034450Z-exp-full-step-graph-premerge-u9qhoi7c

@@ -1,0 +1,8 @@
+{
+  "round": "round01",
+  "host": "worker-0",
+  "pid": 13134,
+  "parent_pid": 13131,
+  "os_session_id": 13070,
+  "started_utc": "2026-11-01T23:27:31.098783+00:00"
+}

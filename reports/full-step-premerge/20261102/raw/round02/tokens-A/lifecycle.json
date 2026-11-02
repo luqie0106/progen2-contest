@@ -1,0 +1,86 @@
+[
+  {
+    "request": {
+      "batch": 1,
+      "prefixes": [
+        "2GFLPFRGADEGLAAREAATLAARGTAARAYR"
+      ],
+      "length": 32,
+      "tokens": 8
+    },
+    "outputs": [
+      "AALAAAAA"
+    ],
+    "diagnostics": null
+  },
+  {
+    "request": {
+      "batch": 1,
+      "prefixes": [
+        "2EFGHIKLMNPQRSTVWYACDEFGHIKLMNPQ"
+      ],
+      "length": 32,
+      "tokens": 8
+    },
+    "outputs": [
+      "RSTVWYAC"
+    ],
+    "diagnostics": null
+  },
+  {
+    "request": {
+      "batch": 1,
+      "prefixes": [
+        "2GFLPFRGADEGLAAREAATLAARGTAARAYR"
+      ],
+      "length": 32,
+      "tokens": 8
+    },
+    "outputs": [
+      "AALAAAAA"
+    ],
+    "diagnostics": null
+  },
+  {
+    "request": {
+      "batch": 8,
+      "prefixes": [
+        "2GFLPFRGADEGLAAREAATLAARGTAARAYR",
+        "1EVQLVESGGGLVQPGGSLRLSCAASGFTFSS",
+        "1TAPRSTRASGSEGSRPPGIPAKGRRCLPSRA",
+        "2PAQGRARLAAHYGTGRIGREVTVDERCRNLD",
+        "1MGHGVSRPPVVTLRPAVLDDCPVLWRWRNDP",
+        "1WFEETLKRFDRKLFIVSADGVDAGMVRLDIQ",
+        "2RRYVAEVFALDEPYDMTWRLRSLDEPHEVNA",
+        "1GCLSREAFGPLALLRMSAVVKRENAASRIAF"
+      ],
+      "length": 32,
+      "tokens": 8
+    },
+    "outputs": [
+      "AALAAAAA",
+      "YWMSWVRQ",
+      "RRRRRRRR",
+      "VRLVAATG",
+      "RVREASAS",
+      "RLLEEAGV",
+      "VRVRGGRL",
+      "LLLLLLLL"
+    ],
+    "diagnostics": null
+  },
+  {
+    "request": {
+      "batch": 1,
+      "prefixes": [
+        "2GFLPFRGADEGLAAREAATLAARGTAARAYR"
+      ],
+      "length": 32,
+      "tokens": 8
+    },
+    "outputs": [
+      "AALAAAAA"
+    ],
+    "diagnostics": null
+  }
+]

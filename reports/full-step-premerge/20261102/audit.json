@@ -1,0 +1,30 @@
+{
+  "status": "PREMERGE_EVIDENCE_READY_FOR_REVIEW",
+  "merge_accept": false,
+  "integration_merge": "NOT_DONE",
+  "measured_commit": "8eeab99b9ab9ba919e8bb9ece155f9de9e4dc266",
+  "integration_control": "6587f9b7f9d90c3483c4c3f4627e0d6da8a55e56",
+  "candidate": "d5c8dcce27a9c6a51e2c335bee46f8b5e7cfcbc9",
+  "v4": "e60971a6d7d25ac9f557b660b692d6d9af5ce177",
+  "raw_file_count": 137,
+  "raw_copy": "BYTE_IDENTICAL",
+  "compressed_archives_committed": false,
+  "two_round_manifests": "PASS",
+  "same_round_v4": "PASS_BOTH_ROUNDS",
+  "combination_public_tokens_and_lifecycle": "PASS_BOTH_ROUNDS",
+  "separate_os_sessions": {
+    "round01": 13070,
+    "round02": 13592
+  },
+  "same_code_environment_model_native_library": "PASS",
+  "no_overlapping_rounds": true,
+  "public_gate_positions": 27648,
+  "measured_public_positions": 276480,
+  "kernel_adapter_checks": "60/60 BITWISE_PASS (adapter only)",
+  "latest_remote_integration": "CONFIRMED: matches frozen integration control",
+  "remote_refs_at_review": {
+    "integration/fp32-optimized": "6587f9b7f9d90c3483c4c3f4627e0d6da8a55e56",
+    "main": "83f20d6a71920eec63f16148d93087bef55473dd",
+    "exp/full-step-graph-premerge": "8eeab99b9ab9ba919e8bb9ece155f9de9e4dc266"
+  }
+}

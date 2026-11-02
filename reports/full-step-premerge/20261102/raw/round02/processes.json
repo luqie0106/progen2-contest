@@ -1,0 +1,146 @@
+[
+  {
+    "stage": "tokens-A",
+    "argv": [
+      "/opt/conda/bin/python",
+      "-u",
+      "/public/home/xdzs2026_b0651/progen2-contest/tools/full_step_premerge.py",
+      "worker",
+      "--side",
+      "A",
+      "--mode",
+      "tokens",
+      "--out",
+      "/public/home/xdzs2026_b0651/progen2-contest/results/full-step-premerge/round02/tokens-A"
+    ],
+    "exit_code": 0
+  },
+  {
+    "stage": "tokens-B",
+    "argv": [
+      "/opt/conda/bin/python",
+      "-u",
+      "/public/home/xdzs2026_b0651/progen2-contest/tools/full_step_premerge.py",
+      "worker",
+      "--side",
+      "B",
+      "--mode",
+      "tokens",
+      "--out",
+      "/public/home/xdzs2026_b0651/progen2-contest/results/full-step-premerge/round02/tokens-B"
+    ],
+    "exit_code": 0
+  },
+  {
+    "stage": "tokens-C",
+    "argv": [
+      "/opt/conda/bin/python",
+      "-u",
+      "/public/home/xdzs2026_b0651/progen2-contest/tools/full_step_premerge.py",
+      "worker",
+      "--side",
+      "C",
+      "--mode",
+      "tokens",
+      "--out",
+      "/public/home/xdzs2026_b0651/progen2-contest/results/full-step-premerge/round02/tokens-C"
+    ],
+    "exit_code": 0
+  },
+  {
+    "stage": "A1",
+    "argv": [
+      "/opt/conda/bin/python",
+      "-u",
+      "/public/home/xdzs2026_b0651/progen2-contest/tools/full_step_premerge.py",
+      "worker",
+      "--side",
+      "A",
+      "--mode",
+      "bench",
+      "--out",
+      "/public/home/xdzs2026_b0651/progen2-contest/results/full-step-premerge/round02/A1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "stage": "B1",
+    "argv": [
+      "/opt/conda/bin/python",
+      "-u",
+      "/public/home/xdzs2026_b0651/progen2-contest/tools/full_step_premerge.py",
+      "worker",
+      "--side",
+      "B",
+      "--mode",
+      "bench",
+      "--out",
+      "/public/home/xdzs2026_b0651/progen2-contest/results/full-step-premerge/round02/B1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "stage": "C1",
+    "argv": [
+      "/opt/conda/bin/python",
+      "-u",
+      "/public/home/xdzs2026_b0651/progen2-contest/tools/full_step_premerge.py",
+      "worker",
+      "--side",
+      "C",
+      "--mode",
+      "bench",
+      "--out",
+      "/public/home/xdzs2026_b0651/progen2-contest/results/full-step-premerge/round02/C1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "stage": "C2",
+    "argv": [
+      "/opt/conda/bin/python",
+      "-u",
+      "/public/home/xdzs2026_b0651/progen2-contest/tools/full_step_premerge.py",
+      "worker",
+      "--side",
+      "C",
+      "--mode",
+      "bench",
+      "--out",
+      "/public/home/xdzs2026_b0651/progen2-contest/results/full-step-premerge/round02/C2"
+    ],
+    "exit_code": 0
+  },
+  {
+    "stage": "B2",
+    "argv": [
+      "/opt/conda/bin/python",
+      "-u",
+      "/public/home/xdzs2026_b0651/progen2-contest/tools/full_step_premerge.py",
+      "worker",
+      "--side",
+      "B",
+      "--mode",
+      "bench",
+      "--out",
+      "/public/home/xdzs2026_b0651/progen2-contest/results/full-step-premerge/round02/B2"
+    ],
+    "exit_code": 0
+  },
+  {
+    "stage": "A2",
+    "argv": [
+      "/opt/conda/bin/python",
+      "-u",
+      "/public/home/xdzs2026_b0651/progen2-contest/tools/full_step_premerge.py",
+      "worker",
+      "--side",
+      "A",
+      "--mode",
+      "bench",
+      "--out",
+      "/public/home/xdzs2026_b0651/progen2-contest/results/full-step-premerge/round02/A2"
+    ],
+    "exit_code": 0
+  }
+]

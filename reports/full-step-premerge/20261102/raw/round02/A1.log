@@ -1,0 +1,78 @@
+Benchmark output: /public/home/xdzs2026_b0651/progen2-contest/results/full-step-premerge/round02/A1/raw/20261102T034118Z-exp-full-step-graph-premerge-x1yjgk75
+ProGenForCausalLM has generative capabilities, as `prepare_inputs_for_generation` is explicitly overwritten. However, it doesn't directly inherit from `GenerationMixin`. From 👉v4.50👈 onwards, `PreTrainedModel` will NOT inherit from `GenerationMixin`, and this model will lose the ability to call `generate` and other related functions.
+  - If you're using `trust_remote_code=True`, you can get rid of this warning by loading the model with an auto class. See https://huggingface.co/docs/transformers/en/model_doc/auto#auto-classes
+  - If you are the owner of the model architecture code, please modify your model class such that it inherits from `GenerationMixin` (after `PreTrainedModel`, otherwise you'll get an exception).
+  - If you are not the owner of the model architecture class, please contact the model code owner to update it.
+ROPE_SDPA_METADATA={"attention_backend": "sdpa-math", "compile_enabled": false, "description": "Grouped FP32 integration with optional single-launch Q/K full-head RoPE", "grouped_modules": 27, "joint_rope_modules": 27, "kv_cache_optimization": false, "mlp_dtype": "float32", "mlp_fusion_installed": false, "mlp_variant": "custom-gelu", "numerical_acceptance": "requires_combined_dcu_validation", "patched_attention_modules": 27, "patched_mlp_modules": 0, "precision": "fp32", "qk_joint_rope": true, "qkv_grouped": true, "qkv_head_split": "view", "qkv_layout": "native", "qkv_projection_layout": "grouped-q-v-k", "rope_cache": true, "rope_cached_modules": 27, "rope_expanded": true, "rope_fp32_fused": true, "rope_full_head_output": true, "rope_fusion_options": {"allow_flush_denorm": false, "enable_fp_fusion": false, "num_stages": 1, "num_warps": 4, "reorder_instr": 0}, "rope_growth": "geometric; preserve existing prefix", "rope_kernel": "triton_hip_single_launch", "rope_lifecycle": "model instance; clear explicitly after migration", "rope_max_positions": 1024, "rope_prepared_in_init": true, "rope_table_bytes": 393216, "rope_table_count": 1, "rope_table_format": "position,effective_rotary_dim", "team_name": "qk_joint_rope_experiment"}
+ROPE_FP32_FUSED_MLP_METADATA={"attention_backend": "sdpa-math", "compile_enabled": false, "description": "Grouped FP32 integration with optional single-launch Q/K full-head RoPE", "grouped_modules": 27, "joint_rope_modules": 27, "kv_cache_optimization": false, "mlp_dtype": "float32", "mlp_fusion_installed": true, "mlp_variant": "custom-gelu", "numerical_acceptance": "requires_combined_dcu_validation", "patched_attention_modules": 27, "patched_mlp_modules": 27, "precision": "fp32", "qk_joint_rope": true, "qkv_grouped": true, "qkv_head_split": "view", "qkv_layout": "native", "qkv_projection_layout": "grouped-q-v-k", "rope_cache": true, "rope_cached_modules": 27, "rope_expanded": true, "rope_fp32_fused": true, "rope_full_head_output": true, "rope_fusion_options": {"allow_flush_denorm": false, "enable_fp_fusion": false, "num_stages": 1, "num_warps": 4, "reorder_instr": 0}, "rope_growth": "geometric; preserve existing prefix", "rope_kernel": "triton_hip_single_launch", "rope_lifecycle": "model instance; clear explicitly after migration", "rope_max_positions": 1024, "rope_prepared_in_init": true, "rope_table_bytes": 393216, "rope_table_count": 1, "rope_table_format": "position,effective_rotary_dim", "team_name": "qk_joint_rope_experiment"}
+
+[load1_b1_l32_g256] warmup=3, repeat=5
+/public/home/xdzs2026_b0651/progen2-contest/attention_core/core.py:41: UserWarning: 1Torch was not compiled with memory efficient attention. (Triggered internally at /home/pytorch/aten/src/ATen/native/transformers/hip/sdp_utils.cpp:627.)
+  output = F.scaled_dot_product_attention(
+MEASURE_BEGIN pid=13784 load=load1_b1_l32_g256 iteration=1 utc=2026-11-02T03:41:48.261601+00:00
+MEASURE_END pid=13784 load=load1_b1_l32_g256 iteration=1 utc=2026-11-02T03:41:53.739576+00:00 time_s=5.477906309
+[load1_b1_l32_g256] run 1: 5.477906s, same=256/256, consistency=100.00%
+MEASURE_BEGIN pid=13784 load=load1_b1_l32_g256 iteration=2 utc=2026-11-02T03:41:53.749794+00:00
+MEASURE_END pid=13784 load=load1_b1_l32_g256 iteration=2 utc=2026-11-02T03:41:59.230688+00:00 time_s=5.480860508
+[load1_b1_l32_g256] run 2: 5.480861s, same=256/256, consistency=100.00%
+MEASURE_BEGIN pid=13784 load=load1_b1_l32_g256 iteration=3 utc=2026-11-02T03:41:59.243022+00:00
+MEASURE_END pid=13784 load=load1_b1_l32_g256 iteration=3 utc=2026-11-02T03:42:04.726913+00:00 time_s=5.483857487
+[load1_b1_l32_g256] run 3: 5.483857s, same=256/256, consistency=100.00%
+MEASURE_BEGIN pid=13784 load=load1_b1_l32_g256 iteration=4 utc=2026-11-02T03:42:04.737166+00:00
+MEASURE_END pid=13784 load=load1_b1_l32_g256 iteration=4 utc=2026-11-02T03:42:10.212143+00:00 time_s=5.474941951
+[load1_b1_l32_g256] run 4: 5.474942s, same=256/256, consistency=100.00%
+MEASURE_BEGIN pid=13784 load=load1_b1_l32_g256 iteration=5 utc=2026-11-02T03:42:10.223054+00:00
+MEASURE_END pid=13784 load=load1_b1_l32_g256 iteration=5 utc=2026-11-02T03:42:15.693683+00:00 time_s=5.470595368
+[load1_b1_l32_g256] run 5: 5.470595s, same=256/256, consistency=100.00%
+
+[load2_b8_l32_g256] warmup=3, repeat=5
+MEASURE_BEGIN pid=13784 load=load2_b8_l32_g256 iteration=1 utc=2026-11-02T03:42:32.275769+00:00
+MEASURE_END pid=13784 load=load2_b8_l32_g256 iteration=1 utc=2026-11-02T03:42:37.764307+00:00 time_s=5.488464333
+[load2_b8_l32_g256] run 1: 5.488464s, same=2048/2048, consistency=100.00%
+MEASURE_BEGIN pid=13784 load=load2_b8_l32_g256 iteration=2 utc=2026-11-02T03:42:37.776979+00:00
+MEASURE_END pid=13784 load=load2_b8_l32_g256 iteration=2 utc=2026-11-02T03:42:43.269158+00:00 time_s=5.492148213
+[load2_b8_l32_g256] run 2: 5.492148s, same=2048/2048, consistency=100.00%
+MEASURE_BEGIN pid=13784 load=load2_b8_l32_g256 iteration=3 utc=2026-11-02T03:42:43.283175+00:00
+MEASURE_END pid=13784 load=load2_b8_l32_g256 iteration=3 utc=2026-11-02T03:42:48.767208+00:00 time_s=5.484002270
+[load2_b8_l32_g256] run 3: 5.484002s, same=2048/2048, consistency=100.00%
+MEASURE_BEGIN pid=13784 load=load2_b8_l32_g256 iteration=4 utc=2026-11-02T03:42:48.779337+00:00
+MEASURE_END pid=13784 load=load2_b8_l32_g256 iteration=4 utc=2026-11-02T03:42:54.193602+00:00 time_s=5.414224170
+[load2_b8_l32_g256] run 4: 5.414224s, same=2048/2048, consistency=100.00%
+MEASURE_BEGIN pid=13784 load=load2_b8_l32_g256 iteration=5 utc=2026-11-02T03:42:54.206019+00:00
+MEASURE_END pid=13784 load=load2_b8_l32_g256 iteration=5 utc=2026-11-02T03:42:59.628365+00:00 time_s=5.422311133
+[load2_b8_l32_g256] run 5: 5.422311s, same=2048/2048, consistency=100.00%
+
+[load3_b4_l32_g512] warmup=3, repeat=5
+MEASURE_BEGIN pid=13784 load=load3_b4_l32_g512 iteration=1 utc=2026-11-02T03:43:33.328097+00:00
+MEASURE_END pid=13784 load=load3_b4_l32_g512 iteration=1 utc=2026-11-02T03:43:44.426317+00:00 time_s=11.098150159
+[load3_b4_l32_g512] run 1: 11.098150s, same=2048/2048, consistency=100.00%
+MEASURE_BEGIN pid=13784 load=load3_b4_l32_g512 iteration=2 utc=2026-11-02T03:43:44.439657+00:00
+MEASURE_END pid=13784 load=load3_b4_l32_g512 iteration=2 utc=2026-11-02T03:43:55.533603+00:00 time_s=11.093911467
+[load3_b4_l32_g512] run 2: 11.093911s, same=2048/2048, consistency=100.00%
+MEASURE_BEGIN pid=13784 load=load3_b4_l32_g512 iteration=3 utc=2026-11-02T03:43:55.547177+00:00
+MEASURE_END pid=13784 load=load3_b4_l32_g512 iteration=3 utc=2026-11-02T03:44:06.664857+00:00 time_s=11.117648424
+[load3_b4_l32_g512] run 3: 11.117648s, same=2048/2048, consistency=100.00%
+MEASURE_BEGIN pid=13784 load=load3_b4_l32_g512 iteration=4 utc=2026-11-02T03:44:06.678419+00:00
+MEASURE_END pid=13784 load=load3_b4_l32_g512 iteration=4 utc=2026-11-02T03:44:17.752478+00:00 time_s=11.074018680
+[load3_b4_l32_g512] run 4: 11.074019s, same=2048/2048, consistency=100.00%
+MEASURE_BEGIN pid=13784 load=load3_b4_l32_g512 iteration=5 utc=2026-11-02T03:44:17.766910+00:00
+MEASURE_END pid=13784 load=load3_b4_l32_g512 iteration=5 utc=2026-11-02T03:44:28.858191+00:00 time_s=11.091236410
+[load3_b4_l32_g512] run 5: 11.091236s, same=2048/2048, consistency=100.00%
+
+[load4_b4_l512_g64] warmup=3, repeat=5
+MEASURE_BEGIN pid=13784 load=load4_b4_l512_g64 iteration=1 utc=2026-11-02T03:44:33.271684+00:00
+MEASURE_END pid=13784 load=load4_b4_l512_g64 iteration=1 utc=2026-11-02T03:44:34.690377+00:00 time_s=1.418621263
+[load4_b4_l512_g64] run 1: 1.418621s, same=256/256, consistency=100.00%
+MEASURE_BEGIN pid=13784 load=load4_b4_l512_g64 iteration=2 utc=2026-11-02T03:44:34.704815+00:00
+MEASURE_END pid=13784 load=load4_b4_l512_g64 iteration=2 utc=2026-11-02T03:44:36.123037+00:00 time_s=1.418188572
+[load4_b4_l512_g64] run 2: 1.418189s, same=256/256, consistency=100.00%
+MEASURE_BEGIN pid=13784 load=load4_b4_l512_g64 iteration=3 utc=2026-11-02T03:44:36.137888+00:00
+MEASURE_END pid=13784 load=load4_b4_l512_g64 iteration=3 utc=2026-11-02T03:44:37.555970+00:00 time_s=1.418049990
+[load4_b4_l512_g64] run 3: 1.418050s, same=256/256, consistency=100.00%
+MEASURE_BEGIN pid=13784 load=load4_b4_l512_g64 iteration=4 utc=2026-11-02T03:44:37.569537+00:00
+MEASURE_END pid=13784 load=load4_b4_l512_g64 iteration=4 utc=2026-11-02T03:44:38.987558+00:00 time_s=1.417987870
+[load4_b4_l512_g64] run 4: 1.417988s, same=256/256, consistency=100.00%
+MEASURE_BEGIN pid=13784 load=load4_b4_l512_g64 iteration=5 utc=2026-11-02T03:44:39.001989+00:00
+MEASURE_END pid=13784 load=load4_b4_l512_g64 iteration=5 utc=2026-11-02T03:44:40.425471+00:00 time_s=1.423447524
+[load4_b4_l512_g64] run 5: 1.423448s, same=256/256, consistency=100.00%
+Saved benchmark: /public/home/xdzs2026_b0651/progen2-contest/results/full-step-premerge/round02/A1/raw/20261102T034118Z-exp-full-step-graph-premerge-x1yjgk75
