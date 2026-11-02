@@ -1,6 +1,6 @@
 # DATAFLOW_AUDIT — Prefill/Decode 静态 KV 数据流审计（Phase 1）
 
-> 状态：**静态审计（代码 + 文档 + 历史测量），未做 DCU 硬件测量**。
+> 状态：**静态审计（代码 + 文档）已完成；DCU 快筛已实测（copy=2.38ms / copy_share=0.34%，见 MEASUREMENT.md）。**
 > 冻结基线：`8eeab99b9ab9ba919e8bb9ece155f9de9e4dc266`（`exp/full-step-graph-premerge`，lcr 签发 MERGE_ACCEPT 的冻结源）。
 > worktree：`D:/ProGen2_contest/.worktrees/graph-prefill-kv-direct`，分支 `feat/graph-prefill-kv-direct`。
 > 审计对象：`full_step_graph/solution.py`、`progen2/models/progen/modeling_progen.py`、`tools/benchmark_inference.py`、官方文档。
@@ -17,7 +17,7 @@
 | Graph 内重复状态维护 | **无**：`_step` 每层 KV 写一次（`index_copy_`）读一次（SDPA）。 |
 | 计时内已定位的 KV 数据移动 | **Prefill copy（54 次）**；其余要么在计时外（清零），要么是基座固有成本（RoPE cat / SDPA 连续化未单独归因，故不称「唯一」）。 |
 
-**核心判断（待实测确认量级）**：任务的两个优化候选里，
+**核心判断（已实测确认量级）**：任务的两个优化候选里，
 - **候选二（减少清零范围）对官方计时无收益**——清零已在计时外，缩它不改变正式耗时，只影响「调用方漏 reset」的防御路径；
 - **候选一（Prefill 直接写静态 KV）是计时内已定位的 KV 冗余**；可能需要改模型前向（RoPE `cat` + `permute` 直接落到目标 buffer），「是否需大改」尚未做最小侵入方案比较；其「纯消除 copy」的局部收益上限 = copy 本身实测成本。
 
@@ -149,7 +149,7 @@ Copy = 54 次（27 层 × k/v）`(B,H,L,D)`，源非连续、目标连续。字�
 
 ## 11. 待办（进入下一轮）
 
-1. [ ] DCU 实测 54 次 copy 的 GPU 侧耗时（审计项 4），目标配置优先 B4/P512/G64，其次 B1/P32/G256、B8/P32/G256、B4/P32/G512。
-2. [ ] 同轮记录总生成耗时，得 copy 占比 → 增益上界。
+1. [x] DCU 实测 54 次 copy 的 GPU 侧耗时（审计项 4）：load4 B4/P512/G64 = 2.38ms（见 MEASUREMENT.md）。
+2. [x] 同轮记录总生成耗时，得 copy 占比 → copy_share = 0.34%（见 MEASUREMENT.md）。
 3. [ ] 若 copy 占比 ≥ 阈值：评估 direct-write 可行性（改 `ProGenAttention.forward` 的最小侵入方案）→ 写 `DESIGN.md`；否则写 `DECISION.md` 停。
 4. [ ] 确认无「调用方漏 reset」进入官方评分路径的证据，作为候选二的处理依据。

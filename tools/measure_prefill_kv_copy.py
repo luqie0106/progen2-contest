@@ -7,8 +7,8 @@ Reads public_cases.json, loads full_step_graph.Solution, then per load reports:
   - zero_gpu_ms   : GPU time of _clear() full zeroing (record only; OUT of official timing)
   - copy_share_pct: copy_gpu / total_wall * 100
 
-copy_share_pct is the UPPER BOUND of the potential gain from eliminating the copy
-(direct-write still has its own added cost). It does NOT modify
+copy_share_pct is the LOCAL upper bound of the gain from eliminating only the 54
+copies (lcr P0-2: not the overall direct-write/fusion gain, which may differ). It does NOT modify
 full_step_graph/solution.py; it reproduces the exact prefill+copy by driving the
 loaded Solution's own model and static buffers.
 
