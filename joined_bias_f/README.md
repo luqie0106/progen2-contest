@@ -1,6 +1,8 @@
 # Joined GEMM+bias F, 27-layer screen
 
-Status **INCONCLUSIVE**, awaiting real gfx936 execution. Base is
+Status **PERFORMANCE_CANDIDATE**, following real gfx936 execution and independent
+offline review. Full results and evidence boundaries are in `RESULT_20261103.md`.
+Independent formal ABBA remains pending. Base is
 `73327dfe67d3c91c9ffd24e12ad9115e7f3b9ed2`. The opt-in candidate subclasses
 `long_kv_attention.solution.Solution` and overrides only `_joined_projection`.
 The existing ordinary F kernel is reused unchanged with `persistent=False`
@@ -12,7 +14,8 @@ performance samples were collected. The checker now resolves capture symbols
 through PyTorch's loaded module dependencies and records their actual library
 using `dladdr`. The binding check runs before model compilation. Local shared
 library stub checks cover vendor-style filenames and multiple loaded runtimes.
-Actual HIP capture and the original numerical/performance gates remain pending.
+The subsequent `20261103T101613Z` run passed actual HIP capture and the frozen
+numerical/performance gates.
 
 Latest integration already includes capacity288 fused attention, long-KV Tile128,
 and joined Inductor GEMM. It contains neither this ordinary F replacement nor a
@@ -61,7 +64,8 @@ projection tensors, timings, tokens and graph summaries offline.
 
 Local checks cover Python syntax, fixed policy decisions, mocked HIP node
 enumeration, unchanged source inheritance and the existing tile ownership check.
-Local HIP compilation, Graph execution, full Token and timing are untested.
+The subsequent real DCU run passed HIP compilation, Graph execution, full Token
+and diagnostic timings. These results do not establish an official contest score.
 
 API signatures were checked against the
 [ROCm 6.1 header](https://github.com/ROCm/HIP/blob/rocm-6.1.2/include/hip/hip_runtime_api.h).
