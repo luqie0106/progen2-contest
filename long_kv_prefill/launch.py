@@ -5,6 +5,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tarfile
+import traceback
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / 'tools')]
@@ -54,10 +55,17 @@ try:
         if len(files) != 1:
             raise RuntimeError('Expected one raw benchmark result for ' + stage)
         stages[stage] = json.loads(files[0].read_text(encoding='utf-8'))
+    fields = ('torch', 'hip', 'device', 'device_arch', 'matmul_precision', 'matmul_tf32', 'cudnn_tf32', 'tunable_enabled', 'tunable_tuning')
+    runtime = {stage: json.loads((run/stage/'runtime.json').read_text(encoding='utf-8')) for stage in stages}
+    if any(any(runtime[stage][field] != runtime['A1'][field] for field in fields) for stage in stages):
+        raise RuntimeError('Recorded runtime configuration differs between stages')
     summary = summarize(stages, cases)
     write(run/'summary.json', summary)
     print('SUMMARY', json.dumps(summary, ensure_ascii=False), flush=True)
     code = 0
+except BaseException as exc:
+    write(run/'failure.json', {'error': repr(exc), 'traceback': traceback.format_exc()})
+    raise
 finally:
     (run/'exit-code.txt').write_text(str(code)+'\n')
     set_run_permissions(run)
