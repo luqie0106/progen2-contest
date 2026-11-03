@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Real-gfx936 B1 Gate 0/1 screen, or dependency-free offline evidence check.
+"""Real-gfx936 B1 or four-load screen, plus offline evidence checking.
 
 All references stay in this driver and are compared only after generate returns.
-Gate 2 is deliberately pending until this B1 experiment has a positive signal.
+The full stage follows the accepted B1 signal, with independent-row validation.
 """
 import argparse
 import hashlib
@@ -37,6 +37,10 @@ def check(path):
     if result['status'] != 'completed':
         raise ValueError('Incomplete/failed screen. Inspect result.json and run.log')
     assert result['identity']['integration_base'] == BASE_SHA
+    if result.get('stage') == 'full':
+        from tools.multi_token_full import check_full
+        print(json.dumps(check_full(result), indent=2))
+        return
     assert len(result['position_checks']) == 3
     assert all(row['exact'] for row in result['position_checks'])
     assert result['precision']['matmul'] == 'highest'
@@ -103,7 +107,7 @@ def summarize(metrics, original_step_ms):
         phases=metrics['phases'])
 
 
-def run(output):
+def run(output, stage='b1'):
     # Reproduce the official one-thread/FP32 settings, with all new caches under
     # this run. public_test.configure_runtime writes inside the repo, so the
     # driver sets its equivalent environment here before importing Torch.
@@ -119,7 +123,7 @@ def run(output):
         directory.mkdir(parents=True, exist_ok=True)
         os.environ[key] = str(directory)
     sys.pycache_prefix = str(output / 'cache' / 'python')
-    result = dict(status='running', decision='INCONCLUSIVE', position_checks=[],
+    result = dict(status='running', stage=stage, decision='INCONCLUSIVE', position_checks=[],
                   screen=[], alternating=[], diagnostics=[], summaries=[],
                   scope='Gate 0/1 B1. Gate 2/3 require a positive B1 signal.',
                   rules='docs/SUBMISSION.md section 5 and docs/INTERFACE.md sections 4/5',
@@ -136,6 +140,8 @@ def run(output):
         import torch
         import public_test as contest
         from multi_token_verification.solution import Solution, Control
+        if stage == 'full':
+            from multi_token_verification.batched import Solution
         from tools.bench_joined_gemm_inductor import precision_state
 
         if not torch.cuda.is_available() or torch.version.hip is None:
@@ -158,7 +164,8 @@ def run(output):
             computation_sha256={name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
                                 for name in ('submission/solution.py', 'long_kv_attention/solution.py',
                                              'multi_token_verification/solution.py',
-                                             'multi_token_verification/lookup.py')})
+                                             'multi_token_verification/lookup.py',
+                                             'multi_token_verification/batched.py')})
         subprocess.run(['git', '-C', str(ROOT), 'merge-base', '--is-ancestor', BASE_SHA, 'HEAD'], check=True)
         cases = json.loads((ROOT / 'public_test_data/public_cases.json').read_text())['loads']
         load = next(row for row in cases if row['batch_size'] == 1)
@@ -180,6 +187,14 @@ def run(output):
                             if '/' in line and any(key in line for key in ('rocblas', 'hipblas', 'progen_mlp_native'))})
         result['identity']['loaded_libraries'] = [dict(path=name, sha256=file_sha(name)) for name in libraries]
         save()
+        if stage == 'full':
+            from tools.multi_token_full import full_screen
+            full_screen(solution, cases, result, save, torch, contest)
+            result['status'] = 'completed'
+            save()
+            set_run_permissions(output)
+            check(output)
+            return
 
         def generate(side, values, k=4):
             solution.candidate_k = k
@@ -328,10 +343,11 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path)
     parser.add_argument('--check', type=Path)
+    parser.add_argument('--stage', choices=('b1', 'full'), default='b1')
     args = parser.parse_args()
     if args.check:
         check(args.check)
     elif args.output:
-        run(args.output.resolve())
+        run(args.output.resolve(), args.stage)
     else:
         parser.error('Specify --output or --check')

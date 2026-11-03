@@ -61,7 +61,8 @@ class Solution(Control):
         with torch.cuda.device(self.device), torch.inference_mode(), self._math():
             self._allocate(1, 288)
             for size in range(2, max_k + 2):
-                self._verify(torch.zeros((1, size), dtype=torch.long, device=self.device), 0)
+                for position in (32, 33):
+                    self._verify(torch.zeros((1, size), dtype=torch.long, device=self.device), position)
             torch.cuda.synchronize(self.device)
             self.reset()
 

@@ -40,3 +40,29 @@ def accept(candidates, predictions):
             break
         matched += 1
     return predictions[:matched + 1], matched
+
+
+def plan_rows(histories, prefix_length, count, k):
+    """Prepare per-row logical positions and padded, request-local proposals."""
+    active = [len(history) - prefix_length < count for history in histories]
+    candidates = [propose(history, min(k, count - (len(history) - prefix_length) - 1))
+                  if live else [] for history, live in zip(histories, active)]
+    sizes = [len(row) + 1 for row in candidates]
+    width = max(sizes)
+    inputs = [[history[-1]] + row + [0] * (width - size)
+              for history, row, size in zip(histories, candidates, sizes)]
+    return dict(active=active, candidates=candidates, sizes=sizes, inputs=inputs,
+                positions=[len(history) - 1 for history in histories])
+
+
+def commit_rows(histories, plan, predictions, prefix_length):
+    """Commit each row independently. Padded logits and finished rows are ignored."""
+    rows = []
+    for history, candidates, size, actual, active in zip(
+            histories, plan['candidates'], plan['sizes'], predictions, plan['active']):
+        emitted, matched = accept(candidates, actual[:size]) if active else ([], 0)
+        history.extend(emitted)
+        rows.append(dict(active=active, candidates=len(candidates), accepted=matched,
+                         advanced=len(emitted), generated=len(history) - prefix_length,
+                         logical_kv_length=len(history) - 1))
+    return rows
