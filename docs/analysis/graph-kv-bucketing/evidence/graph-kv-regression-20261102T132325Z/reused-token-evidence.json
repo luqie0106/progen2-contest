@@ -1,0 +1,10 @@
+{
+  "folder": "/root/graph-kv-bucketing-phase1/docs/analysis/graph-kv-bucketing/evidence/graph-kv-routed-20261102T122952Z",
+  "commit": "d7da742ad806cd255459dfa62c831c26efb1710c",
+  "files_sha256": {
+    "identity.json": "2e59cd009496570b3d515a6acea8cb350133231d8abf400dac9403e6193960ea",
+    "tokens-A/records.json": "38f18dc2edca2ee34e0b8dbc1abc9861773037d00ad62c81b460dbe912776d4f",
+    "tokens-B/records.json": "7cd481b8acf42dec9f134727db0b8469f20f6a141a59821a494f840856187fdb"
+  },
+  "scope": "Historical BW token evidence; current outputs still checked on every measured call"
+}

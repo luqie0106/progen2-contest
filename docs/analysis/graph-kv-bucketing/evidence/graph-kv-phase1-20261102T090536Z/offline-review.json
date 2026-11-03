@@ -1,0 +1,25 @@
+{
+  "archive_sha256": "8c3ef196b8a8c496e48fe733ffcf5fb3e5b2c018c9a477d62c323c8892f0f747",
+  "files_sha256": {
+    "audit.json": "3d699e3a39d5199f8faff192a7fe1fd40d0ae1303c7d2c350fb6bbdfb6725de8",
+    "full-replay-trace.json": "a3acd264bdffe3c8b1ecbd0cf3facb90d62de32d3b2ecf72e0e901711d8622ab",
+    "run.log": "c34dabe71b85b4be6c61fd4311efd12be0e46d0eabdb05c9964ab237f6acc406"
+  },
+  "source_matches_frozen_git_blob": true,
+  "medians_recomputed": true,
+  "token_gate": "reported PASS by worker; actual output strings not saved for independent recomparison",
+  "runtime_counts": {
+    "hipStreamIsCapturing": 16,
+    "hipLaunchKernel": 16,
+    "hipGraphLaunch": 8,
+    "hipDriverGetVersion": 8,
+    "hipDeviceSynchronize": 2
+  },
+  "full_replay_median_ms": 9.26441146342955,
+  "attention_fraction_estimate": 0.2936175489785638,
+  "two_bucket_decode_reduction_estimate": 0.024778369600801018,
+  "two_bucket_saved_s_estimate": 0.11730363281249993,
+  "actual_sdpa_attribution": "unavailable: capture-internal SDPA CPU scopes absent",
+  "independent_processes": 1,
+  "decision": "REPEAT_PHASE1_BEFORE_IMPLEMENTATION"
+}

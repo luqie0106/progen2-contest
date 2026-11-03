@@ -1,0 +1,6 @@
+{
+  "status": "REGRESSION_DATA_READY_FOR_REVIEW",
+  "adoption": "BLOCKED_PENDING_OFFICIAL_MULTI_GRAPH_PERMISSION",
+  "merge": "NOT_DONE",
+  "next_step": "Manual review; no automatic formal benchmark"
+}

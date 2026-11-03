@@ -1,0 +1,109 @@
+{
+  "measurement_commit": "c803bd155bee56472650ef82dd94d93aae752129",
+  "archive_sha256": "55ccbb0ee4a90ce8d73dd653eed2d5f82c1d072a85aea6ee6339e4c10728467e",
+  "critical_source_hashes_verified": [
+    "tools/run_graph_kv_buckets.py",
+    "graph_kv_bucketing/solution.py",
+    "full_step_graph/solution.py",
+    "full_step_graph/kernel.py"
+  ],
+  "token_gate_positions": 13824,
+  "public_reference_positions": 9216,
+  "measured_positions": 16384,
+  "processes": [
+    {
+      "process": "load3_b4_l32_g512-1-A",
+      "side": "A",
+      "samples_s": [
+        4.767170503968373,
+        4.769437897950411
+      ],
+      "mean_s": 4.768304200959392,
+      "peak_allocated_mib": 3751.1552734375,
+      "peak_reserved_mib": 3880.0,
+      "capture_seconds": [
+        3.1369636580348015
+      ],
+      "per_bucket_capture_seconds": null
+    },
+    {
+      "process": "load3_b4_l32_g512-2-B",
+      "side": "B",
+      "samples_s": [
+        4.603901887079701,
+        4.599732344970107
+      ],
+      "mean_s": 4.601817116024904,
+      "peak_allocated_mib": 3751.15576171875,
+      "peak_reserved_mib": 3902.0,
+      "capture_seconds": [
+        3.3746943860314786
+      ],
+      "per_bucket_capture_seconds": [
+        {
+          "capacity": 288,
+          "seconds": 3.144521116046235
+        },
+        {
+          "capacity": 544,
+          "seconds": 0.23010410997085273
+        }
+      ]
+    },
+    {
+      "process": "load3_b4_l32_g512-3-A",
+      "side": "A",
+      "samples_s": [
+        4.740016720956191,
+        4.738648612983525
+      ],
+      "mean_s": 4.739332666969858,
+      "peak_allocated_mib": 3751.1552734375,
+      "peak_reserved_mib": 3880.0,
+      "capture_seconds": [
+        3.2265435971785337
+      ],
+      "per_bucket_capture_seconds": null
+    },
+    {
+      "process": "load3_b4_l32_g512-4-B",
+      "side": "B",
+      "samples_s": [
+        4.615143575007096,
+        4.611974352970719
+      ],
+      "mean_s": 4.613558963988908,
+      "peak_allocated_mib": 3751.15576171875,
+      "peak_reserved_mib": 3902.0,
+      "capture_seconds": [
+        3.3821008789818734
+      ],
+      "per_bucket_capture_seconds": [
+        {
+          "capacity": 288,
+          "seconds": 3.146409844979644
+        },
+        {
+          "capacity": 544,
+          "seconds": 0.2356238509528339
+        }
+      ]
+    }
+  ],
+  "mean_s": {
+    "A": 4.753818433964625,
+    "B": 4.607688040006906
+  },
+  "reduction_percent": 3.073958250354303,
+  "pair_reduction_percent": [
+    3.4915365697723355,
+    2.653827275251497
+  ],
+  "decision": "QUICK_POSITIVE_SIGNAL; adoption BLOCKED_PENDING_OFFICIAL_MULTI_GRAPH_PERMISSION",
+  "limitations": [
+    "Quick screen only, not formal ABBA",
+    "No saved logits/ULP comparison",
+    "Cross-user DCU contention not independently observable",
+    "Capture/replay supported by calls, counters, visible state and full tokens; no new bucket profiler trace"
+  ]
+}

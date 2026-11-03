@@ -1,0 +1,55 @@
+{
+  "measurement_commit": "2d3fa934d40a9d1d0b6498c8551158face7cd983",
+  "archive_sha256": "095114443f5f4feeb2126e1503d00939dcc6a8b0c33a1be45d715d07f1344f7b",
+  "token_gate_positions": 13824,
+  "measured_positions": 92160,
+  "rows": [
+    {
+      "load": "load3_b4_l32_g512",
+      "mean_s": {
+        "A": 4.744981630111579,
+        "B": 4.565384986705612
+      },
+      "reduction_percent": 3.7849807945777747,
+      "pair_reduction_percent": [
+        3.201768285764328,
+        5.029622709213433,
+        3.4455432671614328,
+        3.4600591353825205
+      ],
+      "best_A_s": 4.661825709044933,
+      "worst_B_s": 4.609347181161866,
+      "sample_separation": true,
+      "passed": true
+    },
+    {
+      "load": "load1_b1_l32_g256",
+      "mean_s": {
+        "A": 1.940093027043622,
+        "B": 1.9195582440355792
+      },
+      "reduction_percent": 1.0584432149284395,
+      "pair_reduction_percent": [
+        -0.25828615991363435,
+        1.612647845230819,
+        3.3997115044528403,
+        -0.5844335344818097
+      ],
+      "best_A_s": 1.8688460448756814,
+      "worst_B_s": 1.9580501711461693,
+      "sample_separation": false,
+      "passed": false
+    }
+  ],
+  "decision": "NO_GO_AS_GENERAL_REPLACEMENT",
+  "merge": "NOT_DONE: user conditional positive gate not satisfied",
+  "untested_performance": [
+    "load2_b8_l32_g256",
+    "load4_b4_l512_g64"
+  ],
+  "limitations": [
+    "Timing variability observed; cause not established",
+    "No logits/ULP data",
+    "Official multi-Graph permission unconfirmed"
+  ]
+}

@@ -1,0 +1,158 @@
+[
+  {
+    "load": "load1_b1_l32_g256",
+    "processes": [
+      {
+        "side": "A",
+        "mean_s": 1.9597873970633373,
+        "peak_allocated_bytes": 3241623040,
+        "peak_reserved_bytes": 3279945728,
+        "samples_s": [
+          1.9593207880388945,
+          1.96025400608778
+        ]
+      },
+      {
+        "side": "B",
+        "mean_s": 1.9710649499902502,
+        "peak_allocated_bytes": 3241623040,
+        "peak_reserved_bytes": 3279945728,
+        "samples_s": [
+          1.967607642058283,
+          1.9745222579222172
+        ]
+      },
+      {
+        "side": "A",
+        "mean_s": 1.9633418269222602,
+        "peak_allocated_bytes": 3241623040,
+        "peak_reserved_bytes": 3279945728,
+        "samples_s": [
+          1.9623206269461662,
+          1.9643630268983543
+        ]
+      },
+      {
+        "side": "B",
+        "mean_s": 1.9529549075523391,
+        "peak_allocated_bytes": 3241623040,
+        "peak_reserved_bytes": 3279945728,
+        "samples_s": [
+          1.9647617849987,
+          1.9411480301059783
+        ]
+      }
+    ],
+    "formal_pass": null,
+    "clear_regression": false,
+    "paired_change_percent": [
+      0.5754477727437202,
+      -0.5290428405023917
+    ],
+    "interpretation": "Positive change means slower. Lightweight data only; no formal non-regression claim."
+  },
+  {
+    "load": "load2_b8_l32_g256",
+    "processes": [
+      {
+        "side": "A",
+        "mean_s": 2.390476598404348,
+        "peak_allocated_bytes": 4108747776,
+        "peak_reserved_bytes": 4139778048,
+        "samples_s": [
+          2.3975188869517297,
+          2.383434309856966
+        ]
+      },
+      {
+        "side": "B",
+        "mean_s": 2.3498189070960507,
+        "peak_allocated_bytes": 4108747776,
+        "peak_reserved_bytes": 4139778048,
+        "samples_s": [
+          2.331766582094133,
+          2.3678712320979685
+        ]
+      },
+      {
+        "side": "A",
+        "mean_s": 2.4037735395831987,
+        "peak_allocated_bytes": 4108747776,
+        "peak_reserved_bytes": 4139778048,
+        "samples_s": [
+          2.412233506096527,
+          2.3953135730698705
+        ]
+      },
+      {
+        "side": "B",
+        "mean_s": 2.3701853185193613,
+        "peak_allocated_bytes": 4108747776,
+        "peak_reserved_bytes": 4139778048,
+        "samples_s": [
+          2.402451894013211,
+          2.3379187430255115
+        ]
+      }
+    ],
+    "formal_pass": null,
+    "clear_regression": false,
+    "paired_change_percent": [
+      -1.7008194656846443,
+      -1.3973122056107457
+    ],
+    "interpretation": "Positive change means slower. Lightweight data only; no formal non-regression claim."
+  },
+  {
+    "load": "load4_b4_l512_g64",
+    "processes": [
+      {
+        "side": "A",
+        "mean_s": 0.6926156630506739,
+        "peak_allocated_bytes": 5466147328,
+        "peak_reserved_bytes": 5989466112,
+        "samples_s": [
+          0.6874575200490654,
+          0.6977738060522825
+        ]
+      },
+      {
+        "side": "B",
+        "mean_s": 0.6969277195166796,
+        "peak_allocated_bytes": 5466147328,
+        "peak_reserved_bytes": 5989466112,
+        "samples_s": [
+          0.69794926000759,
+          0.6959061790257692
+        ]
+      },
+      {
+        "side": "A",
+        "mean_s": 0.698548014042899,
+        "peak_allocated_bytes": 5466147328,
+        "peak_reserved_bytes": 5989466112,
+        "samples_s": [
+          0.6997810390312225,
+          0.6973149890545756
+        ]
+      },
+      {
+        "side": "B",
+        "mean_s": 0.6989220303948969,
+        "peak_allocated_bytes": 5466147328,
+        "peak_reserved_bytes": 5989466112,
+        "samples_s": [
+          0.6987960878759623,
+          0.6990479729138315
+        ]
+      }
+    ],
+    "formal_pass": null,
+    "clear_regression": false,
+    "paired_change_percent": [
+      0.6225756499662394,
+      0.05354196769284947
+    ],
+    "interpretation": "Positive change means slower. Lightweight data only; no formal non-regression claim."
+  }
+]

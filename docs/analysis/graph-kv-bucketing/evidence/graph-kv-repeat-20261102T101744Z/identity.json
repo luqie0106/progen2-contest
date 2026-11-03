@@ -1,0 +1,17 @@
+{
+  "commit": "bb7543bb183848b102d0ceec776b35d1da8b7d05",
+  "child_runtime_policy": {
+    "PYTORCH_TUNABLEOP_ENABLED": "0",
+    "PYTORCH_TUNABLEOP_TUNING": "0"
+  },
+  "inherited_tunable_environment": {
+    "PYTORCH_TUNABLEOP_ENABLED": null,
+    "PYTORCH_TUNABLEOP_TUNING": null
+  },
+  "status": "",
+  "sources": {
+    "tools/audit_graph_kv_cost.py": "e5109194005b9570594aa49e5570abce615e01840db5494268afa26f77f61a22",
+    "tools/run_graph_kv_cost_repeat.py": "897461c26af4da4dcaf88cb1ca3a66c8973230a9c24fdea5adc8cd0df6019fff",
+    "full_step_graph/solution.py": "eb3eb2a5d9c8272659f8d00422229887603ea40724c02d1941228c32e50027e7"
+  }
+}

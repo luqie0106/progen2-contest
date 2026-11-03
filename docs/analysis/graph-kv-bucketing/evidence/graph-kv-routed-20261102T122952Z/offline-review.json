@@ -1,0 +1,100 @@
+{
+  "measurement_commit": "d7da742ad806cd255459dfa62c831c26efb1710c",
+  "archive_sha256": "b3e477f8cb8f0ec58c077449aa4ee6f5942f4a62dc4a6df772fd417cc466506d",
+  "critical_source_hashes_verified": true,
+  "token_positions": 18048,
+  "measured_positions": 16384,
+  "route_transitions": [
+    {
+      "phase": "route_to_bucket",
+      "request": {
+        "batch": 4,
+        "prefix": 32,
+        "generated": 512
+      },
+      "capacity": 544,
+      "active": true,
+      "captures": 7
+    },
+    {
+      "phase": "route_same_capacity_fixed",
+      "request": {
+        "batch": 4,
+        "prefix": 512,
+        "generated": 32
+      },
+      "capacity": 544,
+      "active": false,
+      "captures": 8
+    },
+    {
+      "phase": "route_back_bucket",
+      "request": {
+        "batch": 4,
+        "prefix": 32,
+        "generated": 512
+      },
+      "capacity": 544,
+      "active": true,
+      "captures": 10
+    }
+  ],
+  "processes": [
+    {
+      "side": "A",
+      "mean_s": 4.765973071451299,
+      "samples_s": [
+        4.785228376975283,
+        4.746717765927315
+      ],
+      "peak_allocated_mib": 3751.1552734375,
+      "peak_reserved_mib": 3880.0
+    },
+    {
+      "side": "B",
+      "mean_s": 4.558266891515814,
+      "samples_s": [
+        4.612478307913989,
+        4.504055475117639
+      ],
+      "peak_allocated_mib": 3751.15576171875,
+      "peak_reserved_mib": 3902.0
+    },
+    {
+      "side": "A",
+      "mean_s": 4.75872529449407,
+      "samples_s": [
+        4.792670513968915,
+        4.7247800750192255
+      ],
+      "peak_allocated_mib": 3751.1552734375,
+      "peak_reserved_mib": 3880.0
+    },
+    {
+      "side": "B",
+      "mean_s": 4.60809220909141,
+      "samples_s": [
+        4.610780816990882,
+        4.605403601191938
+      ],
+      "peak_allocated_mib": 3751.15576171875,
+      "peak_reserved_mib": 3902.0
+    }
+  ],
+  "mean_s": {
+    "A": 4.7623491829726845,
+    "B": 4.583179550303612
+  },
+  "reduction_percent": 3.7622111648107692,
+  "pair_reduction_percent": [
+    4.35810645216751,
+    3.165408299086847
+  ],
+  "decision": "QUICK_POSITIVE_SIGNAL; NOT_MERGED",
+  "remaining": [
+    "No routed B1/B8/long-prompt performance regression measurements",
+    "No logits/ULP error data",
+    "Official multi-Graph permission unconfirmed",
+    "Not formal ABBA of routed entry"
+  ]
+}

@@ -1,0 +1,291 @@
+{
+  "status": "PHASE1_COMPONENT_ESTIMATE_ONLY",
+  "load": "load3_b4_l32_g512",
+  "torch": "2.4.1",
+  "hip": "6.1.25065",
+  "device": "BW",
+  "source_sha256": "eb3eb2a5d9c8272659f8d00422229887603ea40724c02d1941228c32e50027e7",
+  "capacity": 544,
+  "effective_range": [
+    33,
+    543
+  ],
+  "decode_replays": 511,
+  "capture_count": 1,
+  "capture_delta": 0,
+  "schema_version": 2,
+  "order": "reverse",
+  "component_schedule": [
+    [
+      544,
+      543,
+      288,
+      33
+    ],
+    [
+      33,
+      288,
+      543,
+      544
+    ],
+    [
+      544,
+      543,
+      288,
+      33
+    ],
+    [
+      33,
+      288,
+      543,
+      544
+    ],
+    [
+      544,
+      543,
+      288,
+      33
+    ],
+    [
+      33,
+      288,
+      543,
+      544
+    ],
+    [
+      544,
+      543,
+      288,
+      33
+    ],
+    [
+      33,
+      288,
+      543,
+      544
+    ],
+    [
+      544,
+      543,
+      288,
+      33
+    ]
+  ],
+  "environment": {
+    "python": "3.10.16 (main, Dec 11 2024, 16:24:50) [GCC 11.2.0]",
+    "platform": "Linux-5.10.134-17.1.3.sga8.x86_64-x86_64-with-glibc2.35",
+    "torch": "2.4.1",
+    "torch_git": "112f6241bf43e8c3aa1175ddc7b2a596b6f28c39",
+    "hip": "6.1.25065",
+    "torch_config": "PyTorch built with:\n  - GCC 10.3\n  - C++ Version: 201703\n  - Intel(R) Math Kernel Library Version 2020.0.4 Product Build 20200917 for Intel(R) 64 architecture applications\n  - OpenMP 201511 (a.k.a. OpenMP 4.5)\n  - LAPACK is enabled (usually provided by MKL)\n  - NNPACK is enabled\n  - CPU capability usage: AVX512\n  - HIP Runtime 6.1.25085\n  - MIOpen 2.16.0\n  - Magma 2.8.0\n  - Build settings: BLAS_INFO=mkl, BUILD_TYPE=Release, CXX_COMPILER=/opt/rh/gcc-toolset-10/root/usr/bin/c++, CXX_FLAGS= -D_GLIBCXX_USE_CXX11_ABI=1 -fvisibility-inlines-hidden -DUSE_PTHREADPOOL -DNDEBUG -DUSE_KINETO -DLIBKINETO_NOCUPTI -DUSE_FBGEMM -DUSE_PYTORCH_QNNPACK -DUSE_XNNPACK -DSYMBOLICATE_MOBILE_DEBUG_HANDLE -O2 -fPIC -Wall -Wextra -Werror=return-type -Werror=non-virtual-dtor -Werror=bool-operation -Wnarrowing -Wno-missing-field-initializers -Wno-type-limits -Wno-array-bounds -Wno-unknown-pragmas -Wno-unused-parameter -Wno-unused-function -Wno-unused-result -Wno-strict-overflow -Wno-strict-aliasing -Wno-stringop-overflow -Wsuggest-override -Wno-psabi -Wno-error=pedantic -Wno-error=old-style-cast -Wno-missing-braces -fdiagnostics-color=always -faligned-new -Wno-unused-but-set-variable -Wno-maybe-uninitialized -fno-math-errno -fno-trapping-math -Werror=format -Wno-stringop-overflow, FORCE_FALLBACK_CUDA_MPI=1, LAPACK_INFO=mkl, PERF_WITH_AVX=1, PERF_WITH_AVX2=1, PERF_WITH_AVX512=1, TORCH_VERSION=2.4.1, USE_CUDA=0, USE_CUDNN=OFF, USE_CUSPARSELT=OFF, USE_EXCEPTION_PTR=1, USE_GFLAGS=1, USE_GLOG=1, USE_GLOO=1, USE_MKL=ON, USE_MKLDNN=0, USE_MPI=1, USE_NCCL=1, USE_NNPACK=ON, USE_OPENMP=1, USE_ROCM=ON, USE_ROCM_KERNEL_ASSERT=OFF, \n",
+    "device": "_CudaDeviceProperties(name='BW', major=9, minor=3, gcnArchName='gfx936:sramecc+:xnack-', total_memory=65520MB, multi_processor_count=80)",
+    "arch": "gfx936:sramecc+:xnack-",
+    "precision": {
+      "allow_tf32": false,
+      "matmul_precision": "highest"
+    },
+    "env": {
+      "LD_PRELOAD": "/usr/lib/x86_64-linux-gnu/libffi.so.8",
+      "HIP_PATH": "/opt/dtk/hip",
+      "HIP_VISIBLE_DEVICES": "0",
+      "HIP_VISIBLE_DEVICES_IDX": "1",
+      "ROCM_PATH": "/opt/dtk",
+      "LD_LIBRARY_PATH": "/opt/dtk/hip/lib:/opt/dtk/llvm/lib:/opt/dtk/lib:/opt/dtk/lib64:/opt/hyhal/lib:/opt/hyhal/lib64:/opt/mpi/lib:/opt/hwloc/lib:",
+      "TORCH_HOME": "/root/graph-kv-bucketing-phase1/.cache/torch",
+      "PYTORCH_TUNABLEOP_ENABLED": "0",
+      "PYTORCH_TUNABLEOP_TUNING": "0",
+      "TORCH_EXTENSIONS_DIR": "/root/graph-kv-bucketing-phase1/.cache/torch_extensions",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1"
+    },
+    "tunable": {
+      "binding": true,
+      "enabled": false,
+      "tuning": false
+    },
+    "blas_preference": "_BlasBackend.Cublas",
+    "loaded_libraries": [
+      {
+        "path": "/opt/conda/lib/python3.10/site-packages/torch/lib/libtorch_hip.so",
+        "sha256": "a898686e84830333e76d431ae3ca68bff321cf59c7f491544a64450cb6e9c589"
+      },
+      {
+        "path": "/opt/dtk-25.04/lib/libhipblas.so.2.1",
+        "sha256": "e2292693b5db9342fe4538a075a6f25bddded1ee732507bc4ff48bcc6372c44b"
+      },
+      {
+        "path": "/opt/dtk-25.04/lib/libhipblaslt.so.0.6",
+        "sha256": "d676df528d8e35d05a9edd3b4afbcbca8ad060a750ef133b3c2b66fe492c18d7"
+      },
+      {
+        "path": "/opt/dtk-25.04/lib/librocblas.so.4.1",
+        "sha256": "780e85e3f096b8da569d37df54b82adfe16e93404ecd6874441fd41499f7863f"
+      }
+    ],
+    "dtk_root": "/opt/dtk-25.04",
+    "dtk_version_files": {
+      "/opt/dtk-25.04/.info/version-dev": "25.04",
+      "/opt/dtk-25.04/.info/version-utils": "25.04",
+      "/opt/dtk-25.04/.info/rocm_version": "25.04",
+      "/opt/dtk-25.04/.info/version-libs": "25.04"
+    },
+    "backend_inventory": {
+      "rocblas": {
+        "paths": [
+          "/opt/dtk-25.04/lib/librocblas.so",
+          "/opt/dtk-25.04/lib/librocblas.so.0",
+          "/opt/dtk-25.04/lib/librocblas.so.4",
+          "/opt/dtk-25.04/lib/librocblas.so.4.1"
+        ],
+        "screened": true,
+        "symbols": {
+          "rocblas_sgemm": true,
+          "rocblas_gemm_ex": true,
+          "rocblas_gemm_ex_get_solutions": true
+        }
+      },
+      "hipblas": {
+        "paths": [
+          "/opt/dtk-25.04/lib/libhipblas.so",
+          "/opt/dtk-25.04/lib/libhipblas.so.0",
+          "/opt/dtk-25.04/lib/libhipblas.so.2",
+          "/opt/dtk-25.04/lib/libhipblas.so.2.1"
+        ],
+        "screened": false,
+        "symbols": {
+          "hipblasSgemm": true
+        },
+        "screening_scope": "Inventory only; no candidate implementation in this experiment"
+      },
+      "hipblaslt": {
+        "paths": [
+          "/opt/dtk-25.04/lib/libhipblaslt.so",
+          "/opt/dtk-25.04/lib/libhipblaslt.so.0",
+          "/opt/dtk-25.04/lib/libhipblaslt.so.0.6"
+        ],
+        "screened": false,
+        "symbols": {
+          "hipblasLtCreate": true,
+          "hipblasLtMatmulAlgoGetHeuristic": true,
+          "hipblasLtMatmul": true
+        },
+        "screening_scope": "Inventory only; no candidate implementation in this experiment"
+      }
+    }
+  },
+  "component_kv_policy": "27 distinct layer caches; shared synthetic q",
+  "warmup_including_capture_s": 7.914640397997573,
+  "capture_time_s": [
+    3.1194012130144984
+  ],
+  "peak_allocated_bytes": 3933371392,
+  "generation_s": 4.791226424975321,
+  "token_consistency": 1.0,
+  "full_replay_samples_ms": [
+    9.008768040606654,
+    9.27146144202544,
+    9.310991201382095,
+    9.309826397382583,
+    9.308350087145303,
+    9.313596005075832,
+    9.324070641205969,
+    9.140414781066536,
+    8.991165071550881
+  ],
+  "sdpa_27_layer_estimates": [
+    {
+      "length": 33,
+      "kv_stride": [
+        835584,
+        52224,
+        96,
+        1
+      ],
+      "distinct_kv_layers": 27,
+      "samples_ms": [
+        1.2234075164794922,
+        1.234204330444336,
+        1.2493498992919922,
+        1.2566683197021484,
+        1.2515707397460938,
+        1.2647930908203124,
+        1.2649691009521484,
+        1.1191963958740234,
+        1.2077979278564452
+      ],
+      "median_ms": 1.2493498992919922,
+      "capture_s": 0.17084375605918467
+    },
+    {
+      "length": 288,
+      "kv_stride": [
+        835584,
+        52224,
+        96,
+        1
+      ],
+      "distinct_kv_layers": 27,
+      "samples_ms": [
+        2.262392730712891,
+        2.2668440246582033,
+        2.258556060791016,
+        2.263912811279297,
+        2.259016876220703,
+        2.267506408691406,
+        2.2568760681152344,
+        2.134604034423828,
+        2.2644215393066407
+      ],
+      "median_ms": 2.262392730712891,
+      "capture_s": 0.17145551787689328
+    },
+    {
+      "length": 543,
+      "kv_stride": [
+        835584,
+        52224,
+        96,
+        1
+      ],
+      "distinct_kv_layers": 27,
+      "samples_ms": [
+        3.3959121704101562,
+        3.3997650146484375,
+        3.40271240234375,
+        3.4045394897460937,
+        3.403880310058594,
+        3.401445007324219,
+        3.406766662597656,
+        3.2671987915039065,
+        3.39761474609375
+      ],
+      "median_ms": 3.401445007324219,
+      "capture_s": 0.16607303102500737
+    },
+    {
+      "length": 544,
+      "kv_stride": [
+        835584,
+        52224,
+        96,
+        1
+      ],
+      "distinct_kv_layers": 27,
+      "samples_ms": [
+        2.813279113769531,
+        2.7766357421875,
+        2.8025717163085937,
+        2.834533386230469,
+        2.809922180175781,
+        2.794453430175781,
+        2.811701354980469,
+        2.691343078613281,
+        2.8244692993164064
+      ],
+      "median_ms": 2.809922180175781,
+      "capture_s": 0.16095812106505036
+    }
+  ],
+  "estimated_attention_fraction": 0.30187113224890877,
+  "warning": "Synthetic component ratio is not actual graph attribution; inspect trace. One process is not a stable performance result. Capture time includes preparation."
+}
