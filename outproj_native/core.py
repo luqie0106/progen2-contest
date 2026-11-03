@@ -19,7 +19,11 @@ class RoutedOutProj(torch.nn.Module):
     def __init__(self, original, routes, native):
         super().__init__()
         self.original = original
-        self.weight, self.bias = original.weight, original.bias
+        self.weight = original.weight
+        # out_proj has bias=False; a zero bias keeps LinearPlan's beta=1 path
+        # bit-equivalent to the original mm(x, W^T).
+        self.bias = original.bias if original.bias is not None else torch.zeros(
+            original.weight.shape[0], dtype=original.weight.dtype, device=original.weight.device)
         self.plan = native.LinearPlan(self.weight, self.bias,
                                       {int(k): int(v) for k, v in routes.items()})
 

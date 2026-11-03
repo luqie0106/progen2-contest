@@ -47,8 +47,12 @@ def main():
 
     block0 = list(solution.model.transformer.h)[0]
     out_proj = block0.attn.out_proj
-    w, b = out_proj.weight, out_proj.bias
-    assert w.shape == (1536, 1536) and b is not None and b.shape == (1536,), w.shape
+    w = out_proj.weight
+    # out_proj has bias=False; a zero bias keeps LinearPlan's beta=1 path
+    # bit-equivalent to the plain mm(x, W^T) used by the original Linear.
+    b = out_proj.bias if out_proj.bias is not None else torch.zeros(
+        w.shape[0], dtype=w.dtype, device=w.device)
+    assert w.shape == (1536, 1536) and b.shape == (1536,), w.shape
     plan = native.LinearPlan(w, b, {1: -1, 4: -1, 8: -1})
 
     def bench(x, index, warmup, repeat):
