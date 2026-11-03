@@ -1,0 +1,28 @@
+{
+  "1": {
+    "rocblas_shape_counts": {
+      "('T', 'N', '1536', '1', '6144')": 189
+    },
+    "solution_index_counts": {
+      "10354": 189
+    },
+    "unexplained_pre_capture_matrix_family": {
+      "Cijk_Alik_Bljk_SB_MT32x32x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU8_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_4_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1": 81
+    },
+    "matches_frozen_fc_out_anchor": true,
+    "confidence": "high by exhaustive operation-set elimination plus source/API shape; not direct node-handle proof"
+  },
+  "4": {
+    "rocblas_shape_counts": {
+      "('T', 'N', '1536', '4', '6144')": 189
+    },
+    "solution_index_counts": {
+      "8891": 189
+    },
+    "unexplained_pre_capture_matrix_family": {
+      "Cijk_Alik_Bljk_SB_MT64x16x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU8_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT4_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1": 81
+    },
+    "matches_frozen_fc_out_anchor": true,
+    "confidence": "high by exhaustive operation-set elimination plus source/API shape; not direct node-handle proof"
+  }
+}

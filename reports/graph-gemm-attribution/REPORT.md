@@ -1,3 +1,25 @@
+# Updated engineering conclusion (2026-11-03)
+
+This section supersedes earlier interim statements below. Main family attribution is now supported; graph-node-handle identity and helper ownership remain open. No extra DCU collection is recommended for the present engineering shortlist.
+
+|node|B1 / B4 main kernel ms per step|confidence and evidence|
+|--|--|--|
+|joined [B,1536]×[1536,10752]|2.122709 /2.134780|high: direct pre-capture shape/launch/kernel links, exact full-name replay match, all-layer semantic anchors; GSU1 MT64x16x16 (B4 WGM8)|
+|fc_out [B,6144]×[6144,1536]|1.202529 /1.293219|high inference: native source + rocBLAS shape/solution logs + exhaustive remaining-family check + all-layer anchors; B1 MT32x32x16 GSU8, B4 MT64x16x16 GSU8 WGM1|
+|out_proj [B,1536]×[1536,1536]|0.515430 /0.487860|high: direct links plus replay anchors; MT32x16x16 GSU4|
+|QK head-batched [1,96]×[96,C]|0.151100 /0.631040|high: direct links plus replay anchors|
+|PV head-batched [1,C]×[C,96]|0.251580 /0.605830|high: direct links plus replay anchors|
+
+Times are original frozen trace family aggregates, excluding helpers, not new instrumented-run timings and not complete node latency. Each family has 432 original-window calls =27/step. Reused kernel names may identify implementation families rather than individual graph nodes. fc_out remains inferential, not direct call-to-node proof.
+
+Optimize investigation priority: (1) joined, (2) fc_out, (3) out_proj. First two dominate main-kernel time and weight traffic; all are GEMV-like B1 / small-M B4 with low ideal AI, so B (bandwidth/reuse limitation plausible), not A (proven compute inefficiency). B4 Attention main kernels together exceed out_proj time; investigate its measured bandwidth/cache behavior before prioritizing a new batched GEMM. lm_head is low priority. C remains appropriate for actual instruction-path efficiency and helper/node utilization; no verified BW peak or traffic counters support those percentages.
+
+fc_out check: `python tools/check_fc_out_attribution.py`. Logs contain 189 fc_out gemm_ex calls per B (7 host-executed steps including initial precompile, three profiled warmups and capture; replay adds no host BLAS call). Every call has transpose/none, rocBLAS m/n/k=1536/B/6144, FP32, beta=1; solutions B1=10354 and B4=8891. Within the directly observed pre-capture device window, after excluding the five other shape-linked matrix operations including lm_head, exactly one main Cijk family remains (81 calls). Its FULL name equals the frozen fc_out-anchor family. This closes the operation-set attribution with high confidence without pretending capture and replay share matrix correlation IDs. See fc-out-crosscheck.json.
+
+Remaining limitations: no explicit graph node handles/dependencies; Cijk_S helper sharing/ownership unresolved; arithmetic path and physical HBM traffic unverified. Therefore no fabricated node utilization. The historical sections below preserve the evidence progression and ideal shape tables; native fc_out traffic correction near the end applies.
+
+---
+
 # Graph GEMM attribution — frozen ceef0bc3
 
 ## Decision
