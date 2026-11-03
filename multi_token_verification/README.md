@@ -573,3 +573,51 @@ PyTorch allocated/reserved 约 5.49/5.50 GiB。
 该观测解释了继续增加独立 handle 的资源风险，具体分配归属尚未计数确认。
 显存容量占用不能用于推断 HBM 带宽饱和，现有日志也不足以区分计算或带宽受限。
 本次初始化修复已在服务端越过原失败点，并发性能未形成净收益。
+
+## Perfect-Draft Oracle 诊断
+
+用户明确授权使用公开参考输出进行离线性能上界测试。
+运行 `bash tools/run_multi_token_verification.sh --stage oracle-bound`。
+该阶段标记 `diagnostic_only=true`、`production_eligible=false`，
+主结论保持 INCONCLUSIVE，结果不得作为正式提交、评分或实际 Draft 性能。
+参考辅助逻辑只位于 `tools/multi_token_oracle.py`，由显式诊断阶段导入。
+生产 Solution、候选来源与公开 Benchmark 保持各自原有执行入口。
+
+四负载分别实测 integration 与 K=4/8/16 Oracle。
+统一使用现有 `_verify_rows` 和固定输入宽度 1/5/9/17 的 Graph 验证路线，
+包括 B1 桶。它与历史 B1 专用 Eager 验证的执行路径区别在结果口径中单列，
+不把本轮结果和历史分支收益相加。
+本轮仅准备当前完整 batch 的桶，无行压缩；原预热函数默认仍准备全部活跃 batch 桶。
+模型、FP32 配置、Attention/GEMM/RoPE/MLP 验证计算及 argmax 顺序复用现有实现。
+
+每个请求执行真实 prefill，pending Token 使用该 prefill 的实际预测。
+已生成 g 个 Token 后，Oracle 候选取参考的 `[g:g+min(K,G-g-1)]`。
+验证输入为 `[pending,c1,...,cK]`，仅由 Target 预测通过既有 `commit_rows`
+提交最长匹配前缀及首次不匹配预测或全匹配 bonus。
+参考不能直接写入最终输出或被当作已接受内容。
+有效 KV 长度由实际接受数推进，最后输出 Token 保持 pending。
+尾部允许零候选的单步 Graph，生成长度严格限制为 G。
+任一候选拒绝、首 Token 不一致或完整输出不一致均停止该轮，保存失败证据。
+
+完整计时包含输入处理、参考到 Token ID 的诊断表构造、prefill、
+Oracle 切片、验证提交、下载等待、逻辑提交和输出转换，末尾执行设备同步。
+参考文件读取、模型初始化、Graph 准备、reset 和暖机在计时外。
+暖机候选取自对应暖机输入的实际 Target 输出，生成这些暖机参考的开销在计时外单列为准备过程。
+不存在真实 Draft 神经网络，本实验衡量当前执行路线在完美接受时的乐观潜力。
+
+记录每负载、每档 K 的完整秒数、Token/s、prefill/Decode 时间、平均接受与推进，
+一次 prefill 加实际验证的 Target 调用数，以及原逐 Token 调用数。
+每轮验证墙钟包含输入提交和预测下载等待，并按真实执行宽度分别统计，
+尾部的较小桶单独显示。该口径包含主机开销，不能解释为纯 Kernel 时间。
+预期验证轮数为 `ceil((G-1)/(K+1))`，离线门槛逐行核对接受、位置、尾部及调用数。
+
+每负载最佳 K 若首筛完整降时至少 2%，自动执行 integration/Oracle/Oracle/integration，
+记录两组镜像及均值，保持诊断属性。四负载总时间仅按本轮同一 K 的首筛样本求和。
+对首筛和最佳 K 复测分别给出额外 Draft 预算，
+超过 Oracle 路径的额外总成本须小于 `A-C_oracle` 才能持平，
+须小于 `0.4*A-C_oracle` 才能降时 60%，并折算每轮预算。
+预算保留负值，适用前提为完美接受率、相同 Target 计算成本及顺序执行的新增 Draft 开销。
+
+本地 81 个 Oracle 对齐/尾部场景、错误候选提交真实预测、诊断入口隔离，
+以及 9 个无效证据拒绝检查通过。既有 14,762 个候选控制与并行所有权检查通过。
+这些为 CPU 逻辑检查，Oracle 接受率、真实验证成本及四负载完整时间等待 gfx936 实测。

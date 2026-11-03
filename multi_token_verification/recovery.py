@@ -78,7 +78,7 @@ class Solution(Prototype):
             self.reset()
         return shapes
 
-    def prepare_verification_graphs(self, batch, capacity):
+    def prepare_verification_graphs(self, batch, capacity, all_buckets=True):
         """Capture only three wide buckets per active batch, outside timers."""
         import torch
         with torch.cuda.device(self.device), torch.inference_mode(), self._math():
@@ -92,9 +92,8 @@ class Solution(Prototype):
                 buffer = torch.zeros((batch, width), dtype=torch.long, device=self.device)
                 self._verification_inputs[width] = buffer
                 self._verification_sizes.fill_(width)
-                for bucket in (1, 2, 4, 8):
-                    if bucket > batch:
-                        continue
+                buckets = [bucket for bucket in (1, 2, 4, 8) if bucket <= batch] if all_buckets else [batch]
+                for bucket in buckets:
                     inputs = buffer[:bucket]
                     positions = self._verification_positions[:bucket]
                     sizes = self._verification_sizes[:bucket]

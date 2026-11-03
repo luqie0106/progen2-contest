@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Real-gfx936 B1 or four-load screen, plus offline evidence checking.
 
-All references stay in this driver and are compared only after generate returns.
+Production candidate paths compare references only after generate returns.
+The explicit oracle-bound diagnostic uses references to measure perfect-draft headroom.
 The full stage follows the accepted B1 signal, with independent-row validation.
 """
 import argparse
@@ -37,6 +38,10 @@ def check(path):
     if result['status'] != 'completed':
         raise ValueError('Incomplete/failed screen. Inspect result.json and run.log')
     assert result['identity']['integration_base'] == BASE_SHA
+    if result.get('stage') == 'oracle-bound':
+        from tools.multi_token_oracle import check_oracle
+        print(json.dumps(check_oracle(result), indent=2))
+        return
     if result.get('stage') == 'parallel-probe':
         from tools.multi_token_parallel import check_parallel
         print(json.dumps(check_parallel(result), indent=2))
@@ -151,6 +156,8 @@ def run(output, stage='b1', probe_trace=False, prior_recovery_run=None, prior_bu
                   limitations=['Verification KV staging is included in model time.',
                                'Stream event intervals include stream idle/host dispatch gaps.',
                                'CPU lookup requires a prediction download each iteration.'])
+    if stage == 'oracle-bound':
+        result.update(diagnostic_only=True, production_eligible=False)
 
     def save():
         (output / 'result.json').write_text(json.dumps(result, indent=2) + '\n')
@@ -162,7 +169,7 @@ def run(output, stage='b1', probe_trace=False, prior_recovery_run=None, prior_bu
         from multi_token_verification.solution import Solution, Control
         if stage in ('full', 'probe'):
             from multi_token_verification.batched import Solution
-        if stage in ('recovery', 'compact-repeat', 'adaptive', 'graph-buckets', 'history-cache'):
+        if stage in ('recovery', 'compact-repeat', 'adaptive', 'graph-buckets', 'history-cache', 'oracle-bound'):
             from multi_token_verification.recovery import Solution
         from tools.bench_joined_gemm_inductor import precision_state
 
@@ -183,9 +190,11 @@ def run(output, stage='b1', probe_trace=False, prior_recovery_run=None, prior_bu
         computation_sources = ['submission/solution.py', 'long_kv_attention/solution.py',
                                'multi_token_verification/solution.py',
                                'multi_token_verification/lookup.py', 'multi_token_verification/batched.py']
-        if stage in ('recovery', 'compact-repeat', 'adaptive', 'graph-buckets', 'history-cache'):
+        if stage in ('recovery', 'compact-repeat', 'adaptive', 'graph-buckets', 'history-cache', 'oracle-bound'):
             computation_sources.append('multi_token_verification/recovery.py')
-        if stage in ('adaptive', 'graph-buckets', 'history-cache'):
+        if stage == 'oracle-bound':
+            computation_sources.extend(['tools/multi_token_oracle.py', 'mlp_native/native.cpp'])
+        if stage in ('adaptive', 'graph-buckets', 'history-cache', 'oracle-bound'):
             computation_sources.append('multi_token_verification/adaptive.py')
         if stage == 'history-cache':
             computation_sources.append('multi_token_verification/history.py')
@@ -215,7 +224,7 @@ def run(output, stage='b1', probe_trace=False, prior_recovery_run=None, prior_bu
             parameters_fp32=all(p.dtype == torch.float32 for p in solution.model.parameters()),
             state=precision_state(torch))
         assert result['precision']['parameters_fp32']
-        if stage not in ('probe', 'recovery', 'compact-repeat', 'adaptive', 'graph-buckets', 'history-cache', 'parallel-probe'):
+        if stage not in ('probe', 'recovery', 'compact-repeat', 'adaptive', 'graph-buckets', 'history-cache', 'parallel-probe', 'oracle-bound'):
             solution.prepare_verifier(16)
         # Record actual loaded libraries once, outside all timed intervals.
         from tools.run_storage import set_run_permissions
@@ -224,6 +233,14 @@ def run(output, stage='b1', probe_trace=False, prior_recovery_run=None, prior_bu
                             if '/' in line and any(key in line for key in ('rocblas', 'hipblas', 'progen_mlp_native'))})
         result['identity']['loaded_libraries'] = [dict(path=name, sha256=file_sha(name)) for name in libraries]
         save()
+        if stage == 'oracle-bound':
+            from tools.multi_token_oracle import oracle_screen
+            oracle_screen(solution, cases, result, save, torch, contest)
+            result['status'] = 'completed'
+            save()
+            set_run_permissions(output)
+            check(output)
+            return
         if stage == 'parallel-probe':
             from tools.multi_token_parallel import parallel_screen
             parallel_screen(solution, cases, result, save, torch, contest)
@@ -420,7 +437,8 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path)
     parser.add_argument('--check', type=Path)
-    parser.add_argument('--stage', choices=('b1', 'full', 'probe', 'recovery', 'compact-repeat', 'adaptive', 'graph-buckets', 'history-cache', 'parallel-probe'), default='b1')
+    parser.add_argument('--stage', choices=('b1', 'full', 'probe', 'recovery', 'compact-repeat', 'adaptive', 'graph-buckets', 'history-cache', 'parallel-probe', 'oracle-bound'), default='b1',
+                        help='oracle-bound intentionally uses references for diagnostics only, never submission scoring')
     parser.add_argument('--probe-trace', action='store_true', help='Capture one Eager and one Graph verification per B>1 load')
     parser.add_argument('--prior-recovery-run', type=Path, help='Explicit prior recovery directory for compact-repeat')
     parser.add_argument('--prior-bucket-run', type=Path, help='Explicit prior Graph bucket directory for history-cache')
