@@ -57,3 +57,20 @@ for loads 3/4. Replay, KV progression and compile-observation checks passed.
 The sum of the four means fell 15.333%. Load 2 is within the <1% regression
 limit but close to it. This is a single screening session; it is not formal
 ABBA, a contest score, or authorization to integrate.
+
+## Authorized formal ABBA
+
+Run `python3 -u long_kv_attention/launch_formal.py` on an exclusive BW DCU.
+This starts four fresh processes in A1/B1/B2/A2 order, with 3 warmups and 5
+measured calls per load and process. The full-token and lifecycle evidence
+above is reused only when the computation sources, model, public cases,
+environment, actual libraries and JIT binary match. A JIT hash mismatch is
+an identity mismatch requiring inspection or revalidation, not proof of a
+changed algorithm. Every measured output still has to match the public tokens;
+capture routes, KV progression and observed compilation are checked again.
+
+The frozen decision rule matches the screen: load 3 >=5% reduction, load
+1/2/4 regression <1%, and a reduction in the sum of four means. Mirrored
+differences and sample separation are recorded as diagnostics, not additional
+pass criteria. Only one formal ABBA session is authorized; a pass does not
+authorize integration or any further ABBA session.

@@ -1,6 +1,7 @@
 """Run the existing full-Graph token/benchmark worker with capture-only route observation."""
 import argparse
 import json
+import os
 from pathlib import Path
 import sys
 import traceback
@@ -36,6 +37,17 @@ full_step_graph_kernel_check.check = lambda solution, out: {'status': 'not repea
 original_load = contest.load_solution
 original_validate = contest.validate_outputs
 holder, captures, compilation = {}, [], []
+formal_path = os.environ.get('LONG_KV_FORMAL_PREREQUISITE')
+formal = json.loads(Path(formal_path).read_text()) if formal_path else None
+if formal:
+    import mlp_native_environment as environment_module
+    original_environment = environment_module.environment
+    def checked_environment(torch):
+        record = original_environment(torch)
+        if any(record[k] != v for k, v in formal['environment'].items()):
+            raise ValueError('Environment differs from the accepted token screen')
+        return record
+    environment_module.environment = checked_environment
 # Observe both Inductor's compiler entry and Triton's compilation entry.
 # Counters are read only after each generate has stopped being timed.
 import torch._inductor.compile_fx as compile_fx
@@ -54,6 +66,8 @@ native_load = native_runtime.load_native
 def observed_native():
     native = native_load()
     write(args.out/'native-extension.json', {'path': native.__file__, 'sha256': sha(native.__file__)})
+    if formal and sha(native.__file__) != formal['native_extension']['sha256']:
+        raise ValueError('JIT binary differs from token-screen binary; inspect or revalidate before reuse')
     return native
 native_runtime.load_native = observed_native
 
