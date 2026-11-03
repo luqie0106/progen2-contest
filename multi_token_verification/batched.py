@@ -16,7 +16,7 @@ class Solution(B1):
         # Padding has distinct physical slots beyond the logical request limit.
         # Finished rows may still participate in the rectangular GEMM, with
         # logits ignored. Their staging cannot overwrite committed positions.
-        shape = (batch, self.heads, capacity + 16, self.head_width)
+        shape = (batch, self.heads, capacity + getattr(self, 'verification_padding', 16), self.head_width)
         self._row_keys = [torch.zeros(shape, dtype=torch.float32, device=self.device) for _ in self.blocks]
         self._row_values = [torch.zeros_like(key) for key in self._row_keys]
         self._rows_clean = True

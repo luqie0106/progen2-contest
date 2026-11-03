@@ -43,8 +43,8 @@ def limit_plan(histories, plan, limits):
 
 
 def graph_width(size):
-    if size < 1 or size > 17:
-        raise ValueError('Verification input width must be in 1..17')
-    for width in (1, 5, 9, 17):
+    if size < 1 or size > 65:
+        raise ValueError('Verification input width must be in 1..65')
+    for width in (1, 5, 9, 17, 33, 65):
         if size <= width:
             return width

@@ -78,8 +78,8 @@ class Solution(Prototype):
             self.reset()
         return shapes
 
-    def prepare_verification_graphs(self, batch, capacity, all_buckets=True):
-        """Capture only three wide buckets per active batch, outside timers."""
+    def prepare_verification_graphs(self, batch, capacity, all_buckets=True, widths=(5, 9, 17)):
+        """Capture requested fixed widths per active batch, outside timers."""
         import torch
         with torch.cuda.device(self.device), torch.inference_mode(), self._math():
             self._allocate_rows(batch, capacity)
@@ -88,7 +88,7 @@ class Solution(Prototype):
             self._verification_positions = torch.zeros(batch, dtype=torch.long, device=self.device)
             self._verification_sizes = torch.ones(batch, dtype=torch.long, device=self.device)
             self._rows_clean = False
-            for width in (5, 9, 17):
+            for width in widths:
                 buffer = torch.zeros((batch, width), dtype=torch.long, device=self.device)
                 self._verification_inputs[width] = buffer
                 self._verification_sizes.fill_(width)

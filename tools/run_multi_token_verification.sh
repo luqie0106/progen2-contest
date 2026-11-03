@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 export PYTHONDONTWRITEBYTECODE=1
 export TOKENIZERS_PARALLELISM=false
-root=/public/home/xdzs2026_b0651/results/multi-token-verification
+root=${MULTI_TOKEN_RESULTS_ROOT:-/public/home/xdzs2026_b0651/results/multi-token-verification}
 out=$(python - "$root" <<'PY'
 from pathlib import Path
 import sys

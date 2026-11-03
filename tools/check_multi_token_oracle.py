@@ -23,7 +23,7 @@ def simulate(batch, count, k, length=32):
             history.append(next_token(history, row))
         references.append(history[length:])
     histories = [prompt + reference[:1] for prompt, reference in zip(prompts, references)]
-    caches = [prompt + [None] * (count + 16) for prompt in prompts]
+    caches = [prompt + [None] * (count + 64) for prompt in prompts]
     iterations = []
     while len(histories[0]) - length < count:
         plan = oracle_plan(histories, references, length, count, k)
@@ -75,7 +75,7 @@ def fixture():
 
 def main():
     checks = 0
-    for batch, count, k in itertools.product((1, 4, 8), (2, 3, 5, 6, 17, 33, 64, 256, 512), (4, 8, 16)):
+    for batch, count, k in itertools.product((1, 4, 8), (2, 3, 5, 6, 17, 33, 64, 256, 512), (4, 8, 16, 32, 64)):
         metrics, _ = simulate(batch, count, k)
         summary = summarize_oracle(metrics, count, k)
         assert summary['perfect'] and summary['verification_calls'] == summary['ideal_verification_calls']
@@ -89,6 +89,22 @@ def main():
     assert compare_oracle(16, 1, .5, 15)['extra_draft_budget_for_60_percent_s'] < 0
     result = fixture()
     assert check_oracle(result)['offline_check'] == 'PASS'
+    wide = copy.deepcopy(result)
+    wide.update(oracle_ks=[16, 32, 64], oracle_wide=True)
+    for load in wide['oracle_loads']:
+        load['screen'], load['warmups'], load['comparisons'], load['alternating'] = [], [], [], []
+        load.pop('repeat_comparison')
+        for k in wide['oracle_ks']:
+            metrics, references = simulate(load['batch'], load['count'], k, load['length'])
+            outputs = [''.join('ACDEFGH'[token] for token in row) for row in references]
+            sample = dict(variant='oracle', k=k, time_s=.5, exact=True, diagnostic_only=True,
+                          outputs=outputs, metrics=metrics, summary=summarize_oracle(metrics, load['count'], k))
+            load['screen'].append(sample)
+            load['warmups'].append(dict(k=k, exact=True, perfect=True))
+            load['comparisons'].append(compare_oracle(k, 2, .5, sample['summary']['verification_calls']))
+    wide['oracle_totals'] = [dict(k=k, integration_s=8, oracle_s=2,
+                                 reduction_percent=75, diagnostic_only=True) for k in wide['oracle_ks']]
+    assert check_oracle(wide)['offline_check'] == 'PASS'
     mutations = [
         lambda r: r.__setitem__('production_eligible', True),
         lambda r: r.__setitem__('decision', 'PERFORMANCE_CANDIDATE'),

@@ -26,7 +26,7 @@ def oracle_generate(solution, prefixes, count, reference_outputs, k, torch):
     prefixes = solution._check_prefixes(prefixes)
     encoded = [solution.tokenizer.encode(prefix).ids for prefix in prefixes]
     batch, length = len(encoded), len(encoded[0])
-    if (k not in (4, 8, 16) or count <= 1 or not length
+    if (k not in (4, 8, 16, 32, 64) or count <= 1 or not length
             or any(len(row) != length for row in encoded) or length + count > solution.max_len):
         raise ValueError('Invalid Oracle diagnostic request')
     char_ids = {char: token for token, char in solution._output_chars.items()}
@@ -123,11 +123,13 @@ def check_oracle(result):
     assert result['precision']['parameters_fp32'] and not result['precision']['tf32']
     assert result['precision']['matmul'] == 'highest'
     assert len(result['oracle_loads']) == 4
-    assert {row['k'] for row in result['oracle_totals']} == {4, 8, 16}
+    ks = result.get('oracle_ks', [4, 8, 16])
+    assert ks in ([4, 8, 16], [16, 32, 64])
+    assert {row['k'] for row in result['oracle_totals']} == set(ks)
     for load in result['oracle_loads']:
         assert load['baseline']['exact'] and load['baseline']['outputs'] == load['reference_outputs']
-        assert [row['k'] for row in load['screen']] == [4, 8, 16]
-        assert [row['k'] for row in load['warmups']] == [4, 8, 16]
+        assert [row['k'] for row in load['screen']] == ks
+        assert [row['k'] for row in load['warmups']] == ks
         assert all(row['exact'] and row['perfect'] for row in load['warmups'])
         samples = load['screen'] + [row for row in load['alternating'] if row['variant'] == 'oracle']
         for sample in samples:
@@ -153,7 +155,7 @@ def check_oracle(result):
         assert load['comparisons'] == [compare_oracle(sample['k'], load['baseline']['time_s'], sample['time_s'],
             sample['summary']['verification_calls']) for sample in load['screen']]
         best = min(load['screen'], key=lambda row: row['time_s'])
-        repeat = best['time_s'] <= .98 * load['baseline']['time_s']
+        repeat = not result.get('oracle_wide', False) and best['time_s'] <= .98 * load['baseline']['time_s']
         assert len(load['alternating']) == (4 if repeat else 0)
         if repeat:
             assert [row['variant'] for row in load['alternating']] == ['integration', 'oracle', 'oracle', 'integration']
@@ -180,10 +182,14 @@ def check_oracle(result):
                             repeat=row.get('repeat_comparison')) for row in result['oracle_loads']])
 
 
-def oracle_screen(solution, cases, result, save, torch, contest):
+def oracle_screen(solution, cases, result, save, torch, contest, wide=False):
     from multi_token_verification.solution import Control
 
+    ks = (16, 32, 64) if wide else (4, 8, 16)
+    if wide:
+        solution.verification_padding = 64
     result.update(diagnostic_only=True, production_eligible=False, decision='INCONCLUSIVE', oracle_loads=[],
+                  oracle_ks=list(ks), oracle_wide=wide,
                   oracle_totals=[], scope='Perfect-Draft Oracle, reference-assisted diagnostic on four loads',
                   timing='Synchronized complete diagnostic generation. Real prefill, Oracle table construction, '
                          'lookup, target Graph execution, download, exact commit and output conversion included. '
@@ -194,6 +200,8 @@ def oracle_screen(solution, cases, result, save, torch, contest):
                                'All loads use the existing row-position-aware fixed Graph verifier, including its B1 bucket.'],
                   promotion='Best K per load repeats A/Oracle/Oracle/A if screen reduction >=2%. '
                             'Oracle can never be promoted to PERFORMANCE_CANDIDATE.')
+    if wide:
+        result['promotion'] = 'K16/32/64 single complete screen only. ORACLE_ONLY; review before profiling or optimization.'
     save()
     for load in cases:
         batch, length, count = load['batch_size'], load['prefix_tokens'], load['new_tokens']
@@ -208,7 +216,8 @@ def oracle_screen(solution, cases, result, save, torch, contest):
         contest.validate_outputs(warmup_reference, batch, count)
         started = time.perf_counter()
         solution.prepare_fallback(batch, length + count)
-        solution.prepare_verification_graphs(batch, length + count, all_buckets=False)
+        solution.prepare_verification_graphs(batch, length + count, all_buckets=False,
+            widths=(5, 9, 17, 33, 65) if wide else (5, 9, 17))
         row['preparation']['graph_wall_s'] = time.perf_counter() - started
         save()
 
@@ -242,7 +251,7 @@ def oracle_screen(solution, cases, result, save, torch, contest):
                        metrics['phases']['prefill_and_initial_state_wall_s'], metrics['phases']['decode_wall_s']), flush=True)
             return measured
 
-        for k in (4, 8, 16):
+        for k in ks:
             warmup = sample('oracle', k, warmup=True)
             row['warmups'].append(dict(k=k, exact=warmup['exact'], perfect=warmup['summary']['perfect']))
             save()
@@ -254,7 +263,7 @@ def oracle_screen(solution, cases, result, save, torch, contest):
         save()
         if not row['baseline']['exact']:
             raise ValueError('Current integration full output gate failed')
-        for k in (4, 8, 16):
+        for k in ks:
             measured = sample('oracle', k)
             row['screen'].append(measured)
             save()
@@ -265,7 +274,13 @@ def oracle_screen(solution, cases, result, save, torch, contest):
             row['comparisons'].append(compare_oracle(k, baseline, candidate, calls))
             save()
         best = min(row['screen'], key=lambda measured: measured['time_s'])
-        if best['time_s'] <= .98 * row['baseline']['time_s']:
+        if wide:
+            control = row['screen'][0]['time_s']
+            row['relative_to_k16'] = [dict(k=sample['k'], time_s=sample['time_s'],
+                reduction_percent=100 * (1 - sample['time_s'] / control)) for sample in row['screen']]
+            print('ORACLE_WIDE_SUMMARY load=%s %s' % (row['id'], row['relative_to_k16']), flush=True)
+            save()
+        if not wide and best['time_s'] <= .98 * row['baseline']['time_s']:
             for variant in ('integration', 'oracle', 'oracle', 'integration'):
                 measured = sample(variant, best['k'] if variant == 'oracle' else None)
                 row['alternating'].append(measured)
@@ -280,7 +295,7 @@ def oracle_screen(solution, cases, result, save, torch, contest):
                 both_pairs_positive=all(alternating[p]['time_s'] < alternating[a]['time_s'] for a, p in ((0, 1), (3, 2))))
             save()
     baseline_total = sum(row['baseline']['time_s'] for row in result['oracle_loads'])
-    for k in (4, 8, 16):
+    for k in ks:
         candidate = sum(next(sample['time_s'] for sample in row['screen'] if sample['k'] == k)
                         for row in result['oracle_loads'])
         result['oracle_totals'].append(dict(k=k, integration_s=baseline_total, oracle_s=candidate,

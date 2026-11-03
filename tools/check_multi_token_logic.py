@@ -152,7 +152,8 @@ def main():
     assert cache.observed == observed + [2]
     assert len(cache.observed) == 7
     assert [graph_width(width) for width in range(1, 18)] == [1] + [5] * 4 + [9] * 4 + [17] * 8
-    for width in (0, 18):
+    assert [graph_width(width) for width in (18, 33, 34, 65)] == [33, 33, 65, 65]
+    for width in (0, 66):
         try:
             graph_width(width)
         except ValueError:

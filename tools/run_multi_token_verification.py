@@ -132,7 +132,7 @@ def summarize(metrics, original_step_ms):
         phases=metrics['phases'])
 
 
-def run(output, stage='b1', probe_trace=False, prior_recovery_run=None, prior_bucket_run=None):
+def run(output, stage='b1', probe_trace=False, prior_recovery_run=None, prior_bucket_run=None, oracle_wide=False):
     # Reproduce the official one-thread/FP32 settings, with all new caches under
     # this run. public_test.configure_runtime writes inside the repo, so the
     # driver sets its equivalent environment here before importing Torch.
@@ -235,7 +235,7 @@ def run(output, stage='b1', probe_trace=False, prior_recovery_run=None, prior_bu
         save()
         if stage == 'oracle-bound':
             from tools.multi_token_oracle import oracle_screen
-            oracle_screen(solution, cases, result, save, torch, contest)
+            oracle_screen(solution, cases, result, save, torch, contest, wide=oracle_wide)
             result['status'] = 'completed'
             save()
             set_run_permissions(output)
@@ -440,9 +440,12 @@ if __name__ == '__main__':
     parser.add_argument('--stage', choices=('b1', 'full', 'probe', 'recovery', 'compact-repeat', 'adaptive', 'graph-buckets', 'history-cache', 'parallel-probe', 'oracle-bound'), default='b1',
                         help='oracle-bound intentionally uses references for diagnostics only, never submission scoring')
     parser.add_argument('--probe-trace', action='store_true', help='Capture one Eager and one Graph verification per B>1 load')
+    parser.add_argument('--oracle-wide', action='store_true', help='Diagnostic K16/32/64 screen; no automatic repeats')
     parser.add_argument('--prior-recovery-run', type=Path, help='Explicit prior recovery directory for compact-repeat')
     parser.add_argument('--prior-bucket-run', type=Path, help='Explicit prior Graph bucket directory for history-cache')
     args = parser.parse_args()
+    if args.oracle_wide and args.stage != 'oracle-bound':
+        parser.error('--oracle-wide requires --stage oracle-bound')
     if args.stage == 'compact-repeat' and not args.check and args.prior_recovery_run is None:
         parser.error('compact-repeat requires --prior-recovery-run')
     if (args.stage == 'compact-repeat' and not args.check
@@ -457,6 +460,7 @@ if __name__ == '__main__':
         check(args.check)
     elif args.output:
         run(args.output.resolve(), stage=args.stage, probe_trace=args.probe_trace,
-            prior_recovery_run=args.prior_recovery_run, prior_bucket_run=args.prior_bucket_run)
+            prior_recovery_run=args.prior_recovery_run, prior_bucket_run=args.prior_bucket_run,
+            oracle_wide=args.oracle_wide)
     else:
         parser.error('Specify --output or --check')
