@@ -11,7 +11,7 @@ import traceback
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / 'tools')]
 BASE = '73327dfe67d3c91c9ffd24e12ad9115e7f3b9ed2'
-out = Path(sys.argv[1]).resolve()
+out = None
 
 
 def save(name, obj):
@@ -19,18 +19,19 @@ def save(name, obj):
 
 
 class Window:
-    def __init__(self, graph, profiler):
+    def __init__(self, graph, profiler, first=33, steps=10):
         self.graph, self.profiler, self.count = graph, profiler, 0
+        self.first, self.steps = first, steps
         self.started = False
         self.stopped = False
 
     def replay(self):
         self.count += 1
-        if self.count == 33:
+        if self.count == self.first:
             self.profiler.start()
             self.started = True
         self.graph.replay()
-        if self.count == 42:
+        if self.count == self.first + self.steps - 1:
             self.profiler.stop()
             self.stopped = True
 
@@ -101,6 +102,7 @@ def main():
 
 
 if __name__ == '__main__':
+    out = Path(sys.argv[1]).resolve()
     try:
         head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
         base = subprocess.check_output(['git', 'rev-parse', f'{BASE}^{{commit}}'], cwd=ROOT, text=True).strip()
