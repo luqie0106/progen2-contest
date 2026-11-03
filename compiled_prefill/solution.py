@@ -11,9 +11,22 @@ class Solution(Control):
 
     def enable_compile(self):
         import torch
-        # Substantial pure Torch region: both MLP GEMMs plus activation, all 27 layers.
-        self.compiled = [torch.compile(f, backend='inductor', fullgraph=True,
-                                      dynamic=False) for f in self.originals]
+        import torch.nn.functional as F
+        # Keep the existing custom Triton GELU outside Inductor. Both GEMMs use
+        # one shared callable; their fixed input/output shapes specialize it.
+        def linear(x, weight, bias):
+            return F.linear(x, weight, bias)
+        compiled_linear = torch.compile(linear, backend='inductor', fullgraph=True,
+                                        dynamic=False)
+        self.compiled = []
+        for block in self.blocks:
+            mlp = block.mlp
+            def execute(x, mlp=mlp):
+                x = compiled_linear(x, mlp.fc_in.weight, mlp.fc_in.bias)
+                x = mlp.act(x)
+                x = compiled_linear(x, mlp.fc_out.weight, mlp.fc_out.bias)
+                return mlp.dropout(x)
+            self.compiled.append(execute)
         for block, eager, compiled in zip(self.blocks, self.originals, self.compiled):
             def route(x, eager=eager, compiled=compiled):
                 return compiled(x) if tuple(x.shape[:2]) == (4, 512) else eager(x)

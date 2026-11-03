@@ -51,6 +51,10 @@ for load in (loads[0],loads[3]):
 report['timing_compile_stats_before']=before
 report['timing_compile_stats_after']=dict(counters['stats'])
 r=report['loads'][1];a=r['baseline'];b=r['compiled']
-report['status']='POSITIVE_CANDIDATE' if b['host_ms']<a['host_ms']*.98 and b['prefill_ms']<a['prefill_ms']*.95 else 'NO_GAIN'
+if report['timing_compile_stats_before'] != report['timing_compile_stats_after']:
+    report['status'] = 'ENVIRONMENT_BLOCKED'
+    report['reason'] = 'Dynamo stats changed after warmup; timings require investigation'
+else:
+    report['status']='POSITIVE_CANDIDATE' if b['host_ms']<a['host_ms']*.98 and b['prefill_ms']<a['prefill_ms']*.95 else 'NO_GAIN'
 Path('compiled_prefill_result.json').write_text(json.dumps(report,indent=2))
 print(json.dumps(report,indent=2))
