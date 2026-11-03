@@ -5,7 +5,8 @@ import inspect
 from pathlib import Path
 import textwrap
 
-CONTROL_SHA256 = "eb3eb2a5d9c8272659f8d00422229887603ea40724c02d1941228c32e50027e7"
+# K-token experiment: reviewed replay-loop extraction only; _step is unchanged.
+CONTROL_SHA256 = "8bf58affd5df79199f35f88d5646891ed9a7e98b351de5521899076beeae03a2"
 
 
 def joined_step(function):

@@ -55,5 +55,14 @@ Local verification: CPU FP32 recurrent-token/KV scheduling and all tail lengths,
 plus the existing CPU toy model versus dynamic-KV reference. This does not
 validate HIP capture, gfx936 kernels, real model tokens or performance.
 
+First server attempt `20261103T084442Z-exp-k-token-graph-03knpixb` stopped
+at A1 import, before model loading, capture or performance sampling. The existing
+cross-module dependency guard hashes the entire full-step source, including its
+host replay loop. The reviewed change only extracts that loop; reversing the
+extraction produces an AST identical to the frozen integration class (including
+the complete `_step`). The guard is retained and re-frozen to the new source SHA.
+The local regression now exercises the actual joined/compiled-tail import chain.
+The original failed evidence remains separate from the next server attempt.
+
 Hardware status at implementation delivery: NOT_RUN (server commands are run
 by the user). Conclusion: INCONCLUSIVE. No performance values are claimed.

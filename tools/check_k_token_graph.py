@@ -1,14 +1,48 @@
 """CPU dependency/schedule tests; optional offline review of this run's evidence."""
 import argparse
+import ast
+import hashlib
 import importlib.util
 import json
 from pathlib import Path
 import sys
+import subprocess
 import types
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+
+
+def control_dependency():
+    baseline = subprocess.check_output(
+        ['git', 'show', '73327dfe67d3c91c9ffd24e12ad9115e7f3b9ed2:full_step_graph/solution.py'], cwd=ROOT)
+    current = (ROOT/'full_step_graph/solution.py').read_bytes()
+    def solution_tree(data):
+        return next(n for n in ast.parse(data).body if isinstance(n, ast.ClassDef) and n.name == 'Solution')
+    before, after = solution_tree(baseline), solution_tree(current)
+    # Reverse only the reviewed replay-hook extraction, then require every
+    # method and class attribute to match the frozen integration exactly.
+    after.body = [n for n in after.body if not (isinstance(n, ast.FunctionDef) and n.name == '_replay_decode')]
+    class Restore(ast.NodeTransformer):
+        replaced = 0
+        def visit_Expr(self, node):
+            if ast.unparse(node) == 'self._replay_decode(count - 1)':
+                self.replaced += 1
+                return ast.parse('for _ in range(count-1): self._graph.replay()\nself._last_replays = count-1').body
+            return self.generic_visit(node)
+    restore = Restore()
+    after = restore.visit(after)
+    assert restore.replaced == 1
+    assert ast.dump(before) == ast.dump(after), 'Unexpected full-step computation change'
+    from cross_module_gemm.core import CONTROL_SHA256
+    assert hashlib.sha256(current).hexdigest() == CONTROL_SHA256
+    # This is the actual class-import path that failed on gfx936, rather than
+    # the isolated parent stub used by the CPU scheduling test below.
+    from cross_module_gemm.solution import Solution
+    from graph_dataflow_compiled_tail.solution import Solution as Combined
+    assert callable(Solution._step) and callable(Combined._step)
+    print('PASS: frozen-source delta is replay extraction only; actual joined/compiled-tail imports pass')
 
 
 def cpu_schedule():
@@ -77,4 +111,5 @@ if __name__ == '__main__':
     if args.run:
         offline(args.run.resolve())
     else:
+        control_dependency()
         cpu_schedule()
