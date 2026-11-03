@@ -132,7 +132,7 @@ def summarize(metrics, original_step_ms):
         phases=metrics['phases'])
 
 
-def run(output, stage='b1', probe_trace=False, prior_recovery_run=None, prior_bucket_run=None, oracle_wide=False):
+def run(output, stage='b1', probe_trace=False, prior_recovery_run=None, prior_bucket_run=None, oracle_wide=False, probe_wide=False):
     # Reproduce the official one-thread/FP32 settings, with all new caches under
     # this run. public_test.configure_runtime writes inside the repo, so the
     # driver sets its equivalent environment here before importing Torch.
@@ -189,7 +189,9 @@ def run(output, stage='b1', probe_trace=False, prior_recovery_run=None, prior_bu
             torch.cuda.tunable.tuning_enable(False)
         computation_sources = ['submission/solution.py', 'long_kv_attention/solution.py',
                                'multi_token_verification/solution.py',
-                               'multi_token_verification/lookup.py', 'multi_token_verification/batched.py']
+                                'multi_token_verification/lookup.py', 'multi_token_verification/batched.py']
+        if stage == 'probe':
+            computation_sources.append('tools/multi_token_probe.py')
         if stage in ('recovery', 'compact-repeat', 'adaptive', 'graph-buckets', 'history-cache', 'oracle-bound'):
             computation_sources.append('multi_token_verification/recovery.py')
         if stage == 'oracle-bound':
@@ -275,7 +277,7 @@ def run(output, stage='b1', probe_trace=False, prior_recovery_run=None, prior_bu
             return
         if stage == 'probe':
             from tools.multi_token_probe import probe_screen
-            probe_screen(solution, cases, result, save, torch, output, probe_trace)
+            probe_screen(solution, cases, result, save, torch, output, probe_trace, wide=probe_wide)
             result['status'] = 'completed'
             save()
             set_run_permissions(output)
@@ -441,11 +443,14 @@ if __name__ == '__main__':
                         help='oracle-bound intentionally uses references for diagnostics only, never submission scoring')
     parser.add_argument('--probe-trace', action='store_true', help='Capture one Eager and one Graph verification per B>1 load')
     parser.add_argument('--oracle-wide', action='store_true', help='Diagnostic K16/32/64 screen; no automatic repeats')
+    parser.add_argument('--probe-wide', action='store_true', help='Load2/3 fixed-work K64 Eager/Graph probe')
     parser.add_argument('--prior-recovery-run', type=Path, help='Explicit prior recovery directory for compact-repeat')
     parser.add_argument('--prior-bucket-run', type=Path, help='Explicit prior Graph bucket directory for history-cache')
     args = parser.parse_args()
     if args.oracle_wide and args.stage != 'oracle-bound':
         parser.error('--oracle-wide requires --stage oracle-bound')
+    if args.probe_wide and args.stage != 'probe':
+        parser.error('--probe-wide requires --stage probe')
     if args.stage == 'compact-repeat' and not args.check and args.prior_recovery_run is None:
         parser.error('compact-repeat requires --prior-recovery-run')
     if (args.stage == 'compact-repeat' and not args.check
@@ -461,6 +466,6 @@ if __name__ == '__main__':
     elif args.output:
         run(args.output.resolve(), stage=args.stage, probe_trace=args.probe_trace,
             prior_recovery_run=args.prior_recovery_run, prior_bucket_run=args.prior_bucket_run,
-            oracle_wide=args.oracle_wide)
+            oracle_wide=args.oracle_wide, probe_wide=args.probe_wide)
     else:
         parser.error('Specify --output or --check')
