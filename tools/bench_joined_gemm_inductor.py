@@ -104,6 +104,10 @@ def compare(a, b, torch):
                 any_nan_inf=bool(torch.isnan(b).any() or torch.isinf(b).any()))
 
 
+def linear_fn(x, W):
+    return torch.nn.functional.linear(x, W)
+
+
 def test_graph_capture(fn, args, torch):
     """Capture one call in a HIP/CUDA graph, replay, and return the replay output."""
     fn(*args)
@@ -148,17 +152,16 @@ def main(args):
 
     for m in (1, 4, 8):
         x = torch.randn((m, 1, width), dtype=torch.float32, device='cuda:0')
-        W = joined
-
-        def baseline(x):
-            return torch.nn.functional.linear(x, W)
+        args = (x, joined)
 
         # Compile + autotune entirely before any timing; record a clean failure.
+        # W is passed as an argument (matches per-layer integration; proven pattern
+        # on this DAS build by feat/compiled-decode-tail's fullgraph probe).
         compile_error = None
         try:
-            compiled = torch.compile(baseline, mode='max-autotune')
+            compiled = torch.compile(linear_fn, mode='max-autotune')
             t0 = time.perf_counter()
-            out_compiled = compiled(x)
+            out_compiled = compiled(*args)
             torch.cuda.synchronize()
             compile_seconds = time.perf_counter() - t0
         except Exception as exc:
@@ -173,15 +176,15 @@ def main(args):
             print(json.dumps({'M': m, 'compile_error': compile_error}, indent=2), flush=True)
             continue
 
-        out_baseline = baseline(x)
+        out_baseline = linear_fn(*args)
         torch.cuda.synchronize()
 
         # A/B interleaved timing.
         rounds = 3
         a_samples, b_samples = [], []
         for _ in range(rounds):
-            a_samples += measure(baseline, (x,), torch, warmup=10, repeat=50)
-            b_samples += measure(compiled, (x,), torch, warmup=10, repeat=50)
+            a_samples += measure(linear_fn, args, torch, warmup=10, repeat=50)
+            b_samples += measure(compiled, args, torch, warmup=10, repeat=50)
 
         def stat(samples):
             return dict(mean_ms=S.mean(samples), median_ms=S.median(samples),
@@ -191,14 +194,14 @@ def main(args):
         graph_status = 'OK'
         graph_err = None
         try:
-            g_out, _ = test_graph_capture(compiled, (x,), torch)
+            g_out, _ = test_graph_capture(compiled, args, torch)
         except Exception as exc:
             graph_status = 'FAILED'
             graph_err = repr(exc)
             g_out = None
 
-        base_names = kernel_names(baseline, (x,), torch)
-        ind_names = kernel_names(compiled, (x,), torch)
+        base_names = kernel_names(linear_fn, args, torch)
+        ind_names = kernel_names(compiled, args, torch)
         # Inductor falls back to ATen/rocBLAS when it reuses the same Cijk family
         # and emits no Triton-generated kernel.
         ind_generated = any('triton' in n.lower() for n in ind_names)

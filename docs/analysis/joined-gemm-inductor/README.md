@@ -68,5 +68,7 @@ python tools/bench_joined_gemm_inductor.py --out /public/home/xdzs2026_b0651/res
   projection GEMM，完整 Token + 两对进程快筛）。
 - 若回退 ATen/rocBLAS、或无收益、或数值漂移 → 记录原因，`NO_GAIN`/`NUMERICAL_FAILURE`
   收口，不反复调参。
-- 注：Phase-2 集成时权重需按层传入（27 个 [10752,1536]），会失去「权重作编译期常量
-  预打包」的机会；Phase-1 用捕获常量是 inductor 的上界，若上界都不赢 rocBLAS 则可直接判无收益。
+- 注：Phase-1 权重按参数传入（与 Phase-2 按层传权重一致，也匹配本 build 上队友
+  `feat/compiled-decode-tail` 已跑通的 fullgraph 模式），因此 Inductor 无法把权重当
+  编译期常量做预打包。若这样输给 rocBLAS，即为「无预打包」结论；预打包变体（27 个
+  编译期常量）是可能的后续，但不在 Phase-1 范围内。
