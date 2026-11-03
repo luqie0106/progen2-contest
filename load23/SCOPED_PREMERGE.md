@@ -1,5 +1,10 @@
 # Scoped Joined: independent new candidate
 
+Latest user decision (2026-11-03): merge authorization is limited to Load2/3;
+Load1/4 retain the integrated paths. See [MERGE_SCOPE_DECISION.md](MERGE_SCOPE_DECISION.md).
+The current candidate still enables Joined for Load4 and is not ready for an
+unchanged whole-candidate merge. This decision does not relabel its NO-GO.
+
 This is a new candidate, not a retry or PASS relabeling of `2329915`.
 The original combination's 1.226014% Load1 C1/T1 regression and NO-GO remain.
 Attention-only and the original combination entries remain unchanged.
