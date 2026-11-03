@@ -18,6 +18,14 @@
 - 因此目标 GEMM：`M=B ∈ {1,4,8}`，`N=10752`，`K=1536`，`x` 与 `W` 均 FP32 连续。
 - 无输入重排/输出切片前的额外拷贝（`torch.cat` 权重在构造期一次性完成，不在计时内）。
 
+### 当前路径（队友 GEMM 归因 `feat/graph-gemm-attribution@73a9d94`，高可信）
+
+- joined 的冻结 replay 主家族：B1 = `MT64x16x16 GSU1`（2.123 ms/step）、
+  B4 = `MT64x16x16 GSU1 WGM8`（2.135 ms/step），81 次直接形状/launch 关联 + 逐层锚点。
+- 权重每层 66.06 MB（10752×1536×4B），batch 内共享；理想 AI 仅 0.5（B1）/2（B4）
+  FLOP/byte → **joined 是带宽受限**，不是算力受限。Inductor 要在 Triton 里胜过这条
+  rocBLAS Tensile 路径，必须在读 66MB 权重上更省带宽/更好复用，而非拼算力。
+
 ## 快筛脚本
 
 `tools/bench_joined_gemm_inductor.py`：
