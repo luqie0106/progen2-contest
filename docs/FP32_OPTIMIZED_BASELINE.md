@@ -1,3 +1,11 @@
+# 当前 FP32 integration：Capacity-288 Attention + Joined Inductor Graph
+
+默认公开测试入口 `submission/solution.py` 导出 `attention_cap288/solution.py` 的 `Solution`。冻结控制为 `78e441e0f565ba8c14b23541dd839392f6623f0c`，正式执行候选为 `86401c9c75597ac1437f3cce1694d449b78e38f8`。capacity 288 使用 fused attention，544/576 保留当前 integration Math SDPA；其他计算路径保持不变。
+
+独立正式 ABBA 四负载平均降时分别为 12.410304%、19.076558%、1.670022%、-0.246238%；B1/B8 两组镜像正向、全样本严格分离，其他负载回退不超过 1%，四负载均值之和下降 7.957517%。完整 Token 4,608/4,608、Graph、生命周期及已观测编译门槛通过。原始证据见 [结果包](analysis/cap288-current-integration/20261103T035720Z-exp-cap288-attention-current-integration-oy9e5dti.tar)。这是单轮实验而非正式竞赛成绩；合并后默认入口改为重导出该候选，未另跑合并后 DCU 回归。以下保留历史记录。
+
+---
+
 # 当前 FP32 integration：Joined Inductor GEMM + Graph Dataflow + Compiled Tail
 
 默认公开测试入口 `submission/solution.py` 导出 **`joined_inductor_dataflow_tail/solution.py`** 的 `Solution`。控制组为 `graph_dataflow_compiled_tail/solution.py@4e0200a979a5aa45633d5a60180628e131ace8eb`；候选保留直写 KV、compiled tail、完整 Graph 和其他计算路径，仅替换 joined projection 的 GEMM。

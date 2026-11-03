@@ -1,2 +1,2 @@
-"""Default submission entry: the validated FP32 Graph combination."""
-from joined_inductor_dataflow_tail.solution import Solution
+"""Default submission entry: validated capacity-288 attention integration."""
+from attention_cap288.solution import Solution
