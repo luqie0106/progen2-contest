@@ -17,7 +17,7 @@
 
 - [`progen2/`](progen2/)：公共模型权重、模型代码和Tokenizer，作为各队统一起点。
 - [`baseline/solution.py`](baseline/solution.py)：已实现的FP32基准程序，保留不改。
-- [`submission/solution.py`](submission/solution.py)：学生需要完成的接口骨架，尚未实现推理。
+- [`submission/solution.py`](submission/solution.py)：默认推理入口，直接导出已验证的 Graph Dataflow + Compiled Tail 组合。
 - [`public_test.py`](public_test.py)：自动运行四项任务，检查输出、比较FP32参考结果并记录耗时；请勿修改。
 - [`public_test_data/public_cases.json`](public_test_data/public_cases.json)：固定测试输入、预热输入及已提供的FP32参考结果。
 - [`docs/PROFILING.md`](docs/PROFILING.md)：服务器测试记录的独立保存方式和算子级性能分析。
