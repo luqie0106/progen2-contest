@@ -1,3 +1,5 @@
+> Final update: four-load BW formal ABBA PASS; POSITIVE_CANDIDATE. See FINAL.md. Historical blocked/NO_GAIN statements below are superseded by subsequent server evidence.
+
 > Historical inherited summary. See REVIEW.md for corrected methodology and current ENVIRONMENT_BLOCKED delivery; old NO_GAIN inference is not accepted.
 
 # Joined Projection — Inductor max-autotune GEMM 实验（Phase 1）

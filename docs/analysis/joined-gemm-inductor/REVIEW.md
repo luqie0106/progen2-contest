@@ -1,3 +1,5 @@
+> Final update: four-load BW formal ABBA PASS; POSITIVE_CANDIDATE. See FINAL.md. Historical blocked/NO_GAIN statements below are superseded by subsequent server evidence.
+
 # Independent review / reproducible rerun
 
 Final state for this delivery: **ENVIRONMENT_BLOCKED**. This Windows machine has no configured BW endpoint (no SSH config; known_hosts contains GitHub only). No new BW measurement, Graph pass, full-token pass, generation screen or ABBA is claimed. The existing draft remains unpromoted.
