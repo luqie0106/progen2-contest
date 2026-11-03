@@ -1,5 +1,11 @@
 # Split-K4 fc_out: new full-model Load2/3 validation
 
+2026-11-03 full-model result: **NO_GO_FULL_CANDIDATE** under the frozen overall
+policy. The incremental fc_out comparison C/B passed, reducing Load2/3 complete
+generation time by9.284%/7.529%; C/A and B/A failed other frozen conditions.
+Full evidence and limits: [FULL_MODEL_REVIEW.md](FULL_MODEL_REVIEW.md).
+No inference change or Merge is implied by this result record.
+
 Local operator evidence: `8561de7`, archive
 `20261103T132459Z-detached-nfwet0da.tar`, LOCAL_OPERATOR_PASS. The accepted kernel
 source and four actual B4/B8 HSACO hashes are frozen in `prerequisite.json`.
