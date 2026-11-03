@@ -1,0 +1,26 @@
+{
+  "scope": "Offline audit of actual DCU artifacts; no local inference",
+  "runtime_commit": "4c379c6b91f77a712f48b3098dd7883dbdcd6702",
+  "commands": [
+    {
+      "argv": [
+        "/private/tmp/progen-attention-venv/bin/python",
+        "tools/review_qkv_combination.py",
+        "data/qkv-combination/session.Rg7mkN/abba-0pl0erlo"
+      ],
+      "exit_code": 0
+    },
+    {
+      "argv": [
+        "python3",
+        "docs/analysis/qkv-fp32-optimized/audit_run.py"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "recomputed_json_equal": {
+    "review.json": true,
+    "smoke-report.json": true
+  },
+  "auditor_sha256": "8744cc1afb3a0f557e41fa7afb5e7bfae3085b15f1191fc0161226dfb7422bfd"
+}

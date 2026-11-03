@@ -1,0 +1,20 @@
+commit 0aeb59871bf593120dd5ccad3234e27fb1d7e225
+Author:     luqie0106 <luchenrui007@163.com>
+AuthorDate: Fri Oct 30 22:45:39 2026 +0800
+Commit:     luqie0106 <luchenrui007@163.com>
+CommitDate: Fri Oct 30 22:45:39 2026 +0800
+
+    Archive validated FP32 combined candidate results
+    
+    Record the NWt1UW DCU evidence, paired timing statistics and offline reproduction. Document the integration baseline while keeping runtime identical to 48777bc.
+
+commit 48777bcc869c3f3eaa32d29a5b560f40b61069da
+Merge: 3c483f9 ce2e210
+Author:     luqie0106 <luchenrui007@163.com>
+AuthorDate: Fri Oct 30 21:41:00 2026 +0800
+Commit:     luqie0106 <luchenrui007@163.com>
+CommitDate: Fri Oct 30 21:41:00 2026 +0800
+
+    Merge MLP optimization into FP32 fused RoPE experiment
+    
+    Combine custom GELU with Math SDPA and expanded fused RoPE. Preserve reference/logits diagnostics, benchmark timing, and profiler attribution; add CPU integration checks and two-parent review.

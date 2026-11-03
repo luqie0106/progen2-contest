@@ -1,0 +1,38 @@
+Benchmark output: /public/home/xdzs2026_b0651/progen2-contest/data/baseline-vs-fp32-integrated/abba.XEZzyH/B1/results/20261031T010906Z-integration-fp32-optimized-h806_e6k
+ProGenForCausalLM has generative capabilities, as `prepare_inputs_for_generation` is explicitly overwritten. However, it doesn't directly inherit from `GenerationMixin`. From 👉v4.50👈 onwards, `PreTrainedModel` will NOT inherit from `GenerationMixin`, and this model will lose the ability to call `generate` and other related functions.
+  - If you're using `trust_remote_code=True`, you can get rid of this warning by loading the model with an auto class. See https://huggingface.co/docs/transformers/en/model_doc/auto#auto-classes
+  - If you are the owner of the model architecture code, please modify your model class such that it inherits from `GenerationMixin` (after `PreTrainedModel`, otherwise you'll get an exception).
+  - If you are not the owner of the model architecture class, please contact the model code owner to update it.
+ROPE_SDPA_METADATA={"attention_backend": "sdpa-math", "compile_enabled": false, "description": "FP32 Math SDPA, expanded fused RoPE and custom GELU", "kv_cache_optimization": false, "mlp_dtype": "float32", "mlp_fusion_installed": false, "mlp_variant": "custom-gelu", "numerical_acceptance": "requires_combined_dcu_validation", "patched_attention_modules": 27, "patched_mlp_modules": 0, "precision": "fp32", "qkv_layout": "native", "rope_cache": true, "rope_cached_modules": 27, "rope_expanded": true, "rope_fp32_fused": true, "rope_fusion_options": {"allow_flush_denorm": false, "enable_fp_fusion": false, "num_stages": 1, "num_warps": 4, "reorder_instr": 0}, "rope_growth": "geometric; preserve existing prefix", "rope_kernel": "triton_hip_single_launch", "rope_lifecycle": "model instance; clear explicitly after migration", "rope_max_positions": 1024, "rope_prepared_in_init": true, "rope_table_bytes": 393216, "rope_table_count": 1, "rope_table_format": "position,effective_rotary_dim", "team_name": "rope_fp32_fused_mlp_experiment"}
+ROPE_FP32_FUSED_MLP_METADATA={"attention_backend": "sdpa-math", "compile_enabled": false, "description": "FP32 Math SDPA, expanded fused RoPE and custom GELU", "kv_cache_optimization": false, "mlp_dtype": "float32", "mlp_fusion_installed": true, "mlp_variant": "custom-gelu", "numerical_acceptance": "requires_combined_dcu_validation", "patched_attention_modules": 27, "patched_mlp_modules": 27, "precision": "fp32", "qkv_layout": "native", "rope_cache": true, "rope_cached_modules": 27, "rope_expanded": true, "rope_fp32_fused": true, "rope_fusion_options": {"allow_flush_denorm": false, "enable_fp_fusion": false, "num_stages": 1, "num_warps": 4, "reorder_instr": 0}, "rope_growth": "geometric; preserve existing prefix", "rope_kernel": "triton_hip_single_launch", "rope_lifecycle": "model instance; clear explicitly after migration", "rope_max_positions": 1024, "rope_prepared_in_init": true, "rope_table_bytes": 393216, "rope_table_count": 1, "rope_table_format": "position,effective_rotary_dim", "team_name": "rope_fp32_fused_mlp_experiment"}
+
+[load1_b1_l32_g256] warmup=3, repeat=5
+/public/home/xdzs2026_b0651/progen2-contest/attention_core/core.py:41: UserWarning: 1Torch was not compiled with memory efficient attention. (Triggered internally at /home/pytorch/aten/src/ATen/native/transformers/hip/sdp_utils.cpp:627.)
+  output = F.scaled_dot_product_attention(
+[load1_b1_l32_g256] run 1: 6.931696s, same=256/256, consistency=100.00%
+[load1_b1_l32_g256] run 2: 6.915346s, same=256/256, consistency=100.00%
+[load1_b1_l32_g256] run 3: 6.913261s, same=256/256, consistency=100.00%
+[load1_b1_l32_g256] run 4: 6.919258s, same=256/256, consistency=100.00%
+[load1_b1_l32_g256] run 5: 6.920497s, same=256/256, consistency=100.00%
+
+[load2_b8_l32_g256] warmup=3, repeat=5
+[load2_b8_l32_g256] run 1: 6.809836s, same=2048/2048, consistency=100.00%
+[load2_b8_l32_g256] run 2: 6.797132s, same=2048/2048, consistency=100.00%
+[load2_b8_l32_g256] run 3: 6.810351s, same=2048/2048, consistency=100.00%
+[load2_b8_l32_g256] run 4: 6.809062s, same=2048/2048, consistency=100.00%
+[load2_b8_l32_g256] run 5: 6.812715s, same=2048/2048, consistency=100.00%
+
+[load3_b4_l32_g512] warmup=3, repeat=5
+[load3_b4_l32_g512] run 1: 13.728170s, same=2048/2048, consistency=100.00%
+[load3_b4_l32_g512] run 2: 13.886460s, same=2048/2048, consistency=100.00%
+[load3_b4_l32_g512] run 3: 13.892730s, same=2048/2048, consistency=100.00%
+[load3_b4_l32_g512] run 4: 13.890785s, same=2048/2048, consistency=100.00%
+[load3_b4_l32_g512] run 5: 13.875466s, same=2048/2048, consistency=100.00%
+
+[load4_b4_l512_g64] warmup=3, repeat=5
+[load4_b4_l512_g64] run 1: 1.780149s, same=256/256, consistency=100.00%
+[load4_b4_l512_g64] run 2: 1.781218s, same=256/256, consistency=100.00%
+[load4_b4_l512_g64] run 3: 1.783683s, same=256/256, consistency=100.00%
+[load4_b4_l512_g64] run 4: 1.783288s, same=256/256, consistency=100.00%
+[load4_b4_l512_g64] run 5: 1.783896s, same=256/256, consistency=100.00%
+Saved benchmark: /public/home/xdzs2026_b0651/progen2-contest/data/baseline-vs-fp32-integrated/abba.XEZzyH/B1/results/20261031T010906Z-integration-fp32-optimized-h806_e6k

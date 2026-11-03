@@ -1,0 +1,8 @@
+target=baseline
+branch=feat/mlp-optimization
+started_utc=2026-10-30T13:00:01Z
+084dc76a8fe218493c317784cdb81162d9cb38e3
+## feat/mlp-optimization...origin/feat/mlp-optimization
+?? checkpoints
+exit_code=0
+finished_utc=2026-10-30T13:01:37Z

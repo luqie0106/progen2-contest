@@ -1,0 +1,573 @@
+AUTOTUNE mm(1x1536, 1536x10752)
+  triton_mm_10 0.0603 ms 100.0%
+  triton_mm_11 0.0603 ms 100.0%
+  triton_mm_18 0.0630 ms 95.7%
+  triton_mm_19 0.0632 ms 95.4%
+  triton_mm_22 0.0646 ms 93.3%
+  triton_mm_23 0.0648 ms 93.1%
+  triton_mm_4 0.0749 ms 80.6%
+  triton_mm_5 0.0752 ms 80.2%
+  triton_mm_7 0.0763 ms 79.0%
+  triton_mm_3 0.0770 ms 78.4%
+  triton_mm_6 0.0773 ms 78.1%
+  triton_mm_2 0.0773 ms 78.1%
+  triton_mm_13 0.0819 ms 73.6%
+  triton_mm_12 0.0821 ms 73.5%
+  triton_mm_14 0.0858 ms 70.3%
+  triton_mm_17 0.0859 ms 70.2%
+  triton_mm_15 0.0861 ms 70.1%
+  triton_mm_16 0.0870 ms 69.3%
+  triton_mm_21 0.1002 ms 60.2%
+  triton_mm_8 0.1003 ms 60.1%
+  triton_mm_9 0.1006 ms 59.9%
+  triton_mm_20 0.1014 ms 59.5%
+  triton_mm_0 0.1067 ms 56.5%
+  triton_mm_1 0.1074 ms 56.2%
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] Output code: 
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] 
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] # AOT ID: ['0_inference']
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] from ctypes import c_void_p, c_long
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] import torch
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] import math
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] import random
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] import os
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] import tempfile
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] from math import inf, nan
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] from torch._inductor.hooks import run_intermediate_hooks
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] from torch._inductor.utils import maybe_profile
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] from torch._inductor.codegen.memory_planning import _align as align
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] 
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] from torch import device, empty_strided
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] from torch._inductor.async_compile import AsyncCompile
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] from torch._inductor.select_algorithm import extern_kernels
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] from torch._inductor.codegen.multi_kernel import MultiKernelCall
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] 
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] aten = torch.ops.aten
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] inductor_ops = torch.ops.inductor
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] _quantized = torch.ops._quantized
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] assert_size_stride = torch._C._dynamo.guards.assert_size_stride
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] empty_strided_cpu = torch._C._dynamo.guards._empty_strided_cpu
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] empty_strided_cuda = torch._C._dynamo.guards._empty_strided_cuda
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] reinterpret_tensor = torch._C._dynamo.guards._reinterpret_tensor
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] alloc_from_pool = torch.ops.inductor._alloc_from_pool
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] async_compile = AsyncCompile()
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] 
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] 
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] # kernel path: /public/home/xdzs2026_b0651/results/jgi-review-20261103T104203/inductor-cache/jy/cjylbt2yvoy7nwh766y5u5tpf6xsq4jaik5ntqwrxqmahfbshvib.py
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] # Source Nodes: [linear], Original ATen: [aten.mm]
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] # linear => mm
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] triton_tem_fused_mm_0 = async_compile.triton('triton_', '''
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] import triton
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] import triton.language as tl
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] from triton.compiler.compiler import AttrsDescriptor
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] 
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] from torch._inductor.runtime import triton_helpers, triton_heuristics
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] from torch._inductor.runtime.triton_helpers import libdevice, math as tl_math
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] from torch._inductor.runtime.hints import AutotuneHint, ReductionHint, TileHint, instance_descriptor, DeviceProperties
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] 
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] @triton_heuristics.template(
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     num_stages=1,
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     num_warps=4,
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     triton_meta={'signature': {'arg_A': '*fp32', 'arg_B': '*fp32', 'out_ptr0': '*fp32'}, 'device': DeviceProperties(type='hip', index=0, cc='gfx936', major=None, regs_per_multiprocessor=None, max_threads_per_multi_processor=None, multi_processor_count=None), 'constants': {}, 'configs': [AttrsDescriptor(divisible_by_16=(0, 1, 2), equal_to_1=(), within_2gb=set(), non_negative=set())]},
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     inductor_meta={'kernel_name': 'triton_tem_fused_mm_0', 'backend_hash': None, 'are_deterministic_algorithms_enabled': False, 'assert_indirect_indexing': True, 'autotune_local_cache': True, 'autotune_pointwise': True, 'autotune_remote_cache': False, 'force_disable_caches': False, 'dynamic_scale_rblock': True, 'max_autotune': True, 'max_autotune_pointwise': False, 'min_split_scan_rblock': 256, 'spill_threshold': 16, 'store_cubin': False, 'is_hip': True},
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] )
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] @triton.jit
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] def triton_(arg_A, arg_B, out_ptr0):
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     GROUP_M : tl.constexpr = 8
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     EVEN_K : tl.constexpr = True
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     ALLOW_TF32 : tl.constexpr = False
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     ACC_TYPE : tl.constexpr = tl.float32
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     B_PROLOGUE_CAST_TYPE : tl.constexpr = None
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     BLOCK_M : tl.constexpr = 16
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     BLOCK_N : tl.constexpr = 64
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     BLOCK_K : tl.constexpr = 64
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     matrix_instr_nonkdim : tl.constexpr = 0
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     A = arg_A
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     B = arg_B
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] 
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     M = 1
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     N = 10752
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     K = 1536
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     if M * N == 0:
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]         # early exit due to zero-size input(s)
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]         return
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     stride_am = 1536
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     stride_ak = 1
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     stride_bk = 1
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     stride_bn = 1536
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] 
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     # based on triton.ops.matmul
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     pid = tl.program_id(0)
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     grid_m = (M + BLOCK_M - 1) // BLOCK_M
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     grid_n = (N + BLOCK_N - 1) // BLOCK_N
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] 
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     # re-order program ID for better L2 performance
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     width = GROUP_M * grid_n
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     group_id = pid // width
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     group_size = min(grid_m - group_id * GROUP_M, GROUP_M)
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     pid_m = group_id * GROUP_M + (pid % group_size)
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     pid_n = (pid % width) // (group_size)
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] 
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     rm = pid_m * BLOCK_M + tl.arange(0, BLOCK_M)
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     rn = pid_n * BLOCK_N + tl.arange(0, BLOCK_N)
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     if (stride_am == 1 and stride_ak == M) or (stride_am == K and stride_ak == 1):
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]         ram = tl.max_contiguous(tl.multiple_of(rm % M, BLOCK_M), BLOCK_M)
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     else:
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]         ram = rm % M
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     if (stride_bk == 1 and stride_bn == K) or (stride_bk == N and stride_bn == 1):
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]         rbn = tl.max_contiguous(tl.multiple_of(rn % N, BLOCK_N), BLOCK_N)
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     else:
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]         rbn = rn % N
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     rk = tl.arange(0, BLOCK_K)
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     A = A + (ram[:, None] * stride_am + rk[None, :] * stride_ak)
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     B = B + (rk[:, None] * stride_bk + rbn[None, :] * stride_bn)
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] 
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     acc = tl.zeros((BLOCK_M, BLOCK_N), dtype=ACC_TYPE)
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     for k in range(K, 0, -BLOCK_K):
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]         if EVEN_K:
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]             a = tl.load(A)
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]             b = tl.load(B)
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]         else:
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]             a = tl.load(A, mask=rk[None, :] < k, other=0.)
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]             b = tl.load(B, mask=rk[:, None] < k, other=0.)
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]         if B_PROLOGUE_CAST_TYPE is not None:
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]             b = b.to(B_PROLOGUE_CAST_TYPE)
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]         acc += tl.dot(a, b, allow_tf32=ALLOW_TF32)
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]         A += BLOCK_K * stride_ak
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]         B += BLOCK_K * stride_bk
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] 
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     # rematerialize rm and rn to save registers
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     rm = pid_m * BLOCK_M + tl.arange(0, BLOCK_M)
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     rn = pid_n * BLOCK_N + tl.arange(0, BLOCK_N)
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     idx_m = rm[:, None]
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     idx_n = rn[None, :]
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     mask = (idx_m < M) & (idx_n < N)
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] 
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     # inductor generates a suffix
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     xindex = idx_n + (10752*idx_m)
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     tl.store(out_ptr0 + (tl.broadcast_to(idx_n, mask.shape)), acc, mask)
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] ''', device_str='cuda')
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] 
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] import triton
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] import triton.language as tl
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] from torch._inductor.runtime.triton_heuristics import grid, split_scan_grid, start_graph, end_graph
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] from torch._C import _cuda_getCurrentRawStream as get_raw_stream
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] import torch._inductor.kernel.mm_common
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] meta0 = {'GROUP_M': 8, 'EVEN_K': True, 'ALLOW_TF32': False, 'ACC_TYPE': 'tl.float32', 'B_PROLOGUE_CAST_TYPE': None, 'BLOCK_M': 16, 'BLOCK_N': 64, 'BLOCK_K': 64, 'matrix_instr_nonkdim': 0}
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] 
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] 
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] async_compile.wait(globals())
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] del async_compile
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] 
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] def call(args):
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     arg0_1, arg1_1 = args
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     args.clear()
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     assert_size_stride(arg0_1, (10752, 1536), (1536, 1))
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     assert_size_stride(arg1_1, (1, 1, 1536), (1536, 1536, 1))
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     with torch.cuda._DeviceGuard(0):
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]         torch.cuda.set_device(0)
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]         buf0 = empty_strided_cuda((1, 10752), (10752, 1), torch.float32)
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]         # Source Nodes: [linear], Original ATen: [aten.mm]
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]         stream0 = get_raw_stream(0)
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]         triton_tem_fused_mm_0.run(arg1_1, arg0_1, buf0, grid=torch._inductor.kernel.mm_common.mm_grid(1, 10752, meta0), stream=stream0)
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]         del arg0_1
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]         del arg1_1
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     return (reinterpret_tensor(buf0, (1, 1, 10752), (10752, 10752, 1), 0), )
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] 
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] 
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] def benchmark_compiled_module(times=10, repeat=10):
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     from torch._dynamo.testing import rand_strided
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     from torch._inductor.utils import print_performance
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     arg0_1 = rand_strided((10752, 1536), (1536, 1), device='cuda:0', dtype=torch.float32)
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     arg1_1 = rand_strided((1, 1, 1536), (1536, 1536, 1), device='cuda:0', dtype=torch.float32)
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     fn = lambda: call([arg0_1, arg1_1])
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     return print_performance(fn, times=times, repeat=repeat)
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] 
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] 
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] if __name__ == "__main__":
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     from torch._inductor.wrapper_benchmark import compiled_module_main
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code]     compiled_module_main('None', benchmark_compiled_module)
+V1103 10:42:46.964000 139634033088320 torch/_inductor/graph.py:1683] [0/0] [__output_code] 
+I1103 10:42:47.092000 139634033088320 torch/_inductor/graph.py:1717] [0/0] [__output_code] Output code written to: /public/home/xdzs2026_b0651/results/jgi-review-20261103T104203/inductor-cache/2j/c2jmb726yp7c7aezhcahuwz7ery7on73ihbgrth4siko4m4locwd.py
+AUTOTUNE mm(4x1536, 1536x10752)
+  triton_mm_35 0.0606 ms 100.0%
+  triton_mm_34 0.0611 ms 99.2%
+  triton_mm_42 0.0629 ms 96.4%
+  triton_mm_43 0.0634 ms 95.7%
+  triton_mm_46 0.0645 ms 94.0%
+  triton_mm_47 0.0646 ms 93.8%
+  triton_mm_29 0.0750 ms 80.8%
+  triton_mm_28 0.0754 ms 80.5%
+  triton_mm_31 0.0758 ms 80.0%
+  triton_mm_30 0.0766 ms 79.1%
+  triton_mm_26 0.0774 ms 78.3%
+  triton_mm_27 0.0784 ms 77.3%
+  triton_mm_37 0.0819 ms 74.0%
+  triton_mm_36 0.0826 ms 73.4%
+  triton_mm_38 0.0867 ms 69.9%
+  triton_mm_40 0.0874 ms 69.4%
+  triton_mm_39 0.0878 ms 69.0%
+  triton_mm_41 0.0880 ms 68.9%
+  triton_mm_44 0.1000 ms 60.6%
+  triton_mm_32 0.1003 ms 60.4%
+  triton_mm_33 0.1010 ms 60.0%
+  triton_mm_45 0.1014 ms 59.8%
+  triton_mm_24 0.1067 ms 56.8%
+  triton_mm_25 0.1074 ms 56.5%
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] Output code: 
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] 
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] # AOT ID: ['1_inference']
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] from ctypes import c_void_p, c_long
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] import torch
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] import math
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] import random
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] import os
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] import tempfile
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] from math import inf, nan
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] from torch._inductor.hooks import run_intermediate_hooks
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] from torch._inductor.utils import maybe_profile
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] from torch._inductor.codegen.memory_planning import _align as align
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] 
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] from torch import device, empty_strided
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] from torch._inductor.async_compile import AsyncCompile
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] from torch._inductor.select_algorithm import extern_kernels
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] from torch._inductor.codegen.multi_kernel import MultiKernelCall
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] 
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] aten = torch.ops.aten
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] inductor_ops = torch.ops.inductor
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] _quantized = torch.ops._quantized
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] assert_size_stride = torch._C._dynamo.guards.assert_size_stride
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] empty_strided_cpu = torch._C._dynamo.guards._empty_strided_cpu
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] empty_strided_cuda = torch._C._dynamo.guards._empty_strided_cuda
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] reinterpret_tensor = torch._C._dynamo.guards._reinterpret_tensor
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] alloc_from_pool = torch.ops.inductor._alloc_from_pool
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] async_compile = AsyncCompile()
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] 
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] 
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] # kernel path: /public/home/xdzs2026_b0651/results/jgi-review-20261103T104203/inductor-cache/a5/ca5cujewn2m7r5fggvcey6wxps33f4rfjptdwgpdxmel2huakrm4.py
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] # Source Nodes: [linear], Original ATen: [aten.mm]
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] # linear => mm
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] triton_tem_fused_mm_0 = async_compile.triton('triton_', '''
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] import triton
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] import triton.language as tl
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] from triton.compiler.compiler import AttrsDescriptor
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] 
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] from torch._inductor.runtime import triton_helpers, triton_heuristics
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] from torch._inductor.runtime.triton_helpers import libdevice, math as tl_math
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] from torch._inductor.runtime.hints import AutotuneHint, ReductionHint, TileHint, instance_descriptor, DeviceProperties
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] 
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] @triton_heuristics.template(
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     num_stages=1,
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     num_warps=4,
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     triton_meta={'signature': {'arg_A': '*fp32', 'arg_B': '*fp32', 'out_ptr0': '*fp32'}, 'device': DeviceProperties(type='hip', index=0, cc='gfx936', major=None, regs_per_multiprocessor=None, max_threads_per_multi_processor=None, multi_processor_count=None), 'constants': {}, 'configs': [AttrsDescriptor(divisible_by_16=(0, 1, 2), equal_to_1=(), within_2gb=set(), non_negative=set())], 'matrix_instr_nonkdim': 16},
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     inductor_meta={'kernel_name': 'triton_tem_fused_mm_0', 'backend_hash': None, 'are_deterministic_algorithms_enabled': False, 'assert_indirect_indexing': True, 'autotune_local_cache': True, 'autotune_pointwise': True, 'autotune_remote_cache': False, 'force_disable_caches': False, 'dynamic_scale_rblock': True, 'max_autotune': True, 'max_autotune_pointwise': False, 'min_split_scan_rblock': 256, 'spill_threshold': 16, 'store_cubin': False, 'is_hip': True},
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] )
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] @triton.jit
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] def triton_(arg_A, arg_B, out_ptr0):
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     GROUP_M : tl.constexpr = 8
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     EVEN_K : tl.constexpr = True
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     ALLOW_TF32 : tl.constexpr = False
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     ACC_TYPE : tl.constexpr = tl.float32
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     B_PROLOGUE_CAST_TYPE : tl.constexpr = None
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     BLOCK_M : tl.constexpr = 16
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     BLOCK_N : tl.constexpr = 64
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     BLOCK_K : tl.constexpr = 64
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     matrix_instr_nonkdim : tl.constexpr = 16
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     A = arg_A
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     B = arg_B
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] 
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     M = 4
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     N = 10752
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     K = 1536
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     if M * N == 0:
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]         # early exit due to zero-size input(s)
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]         return
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     stride_am = 1536
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     stride_ak = 1
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     stride_bk = 1
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     stride_bn = 1536
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] 
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     # based on triton.ops.matmul
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     pid = tl.program_id(0)
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     grid_m = (M + BLOCK_M - 1) // BLOCK_M
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     grid_n = (N + BLOCK_N - 1) // BLOCK_N
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] 
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     # re-order program ID for better L2 performance
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     width = GROUP_M * grid_n
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     group_id = pid // width
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     group_size = min(grid_m - group_id * GROUP_M, GROUP_M)
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     pid_m = group_id * GROUP_M + (pid % group_size)
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     pid_n = (pid % width) // (group_size)
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] 
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     rm = pid_m * BLOCK_M + tl.arange(0, BLOCK_M)
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     rn = pid_n * BLOCK_N + tl.arange(0, BLOCK_N)
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     if (stride_am == 1 and stride_ak == M) or (stride_am == K and stride_ak == 1):
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]         ram = tl.max_contiguous(tl.multiple_of(rm % M, BLOCK_M), BLOCK_M)
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     else:
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]         ram = rm % M
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     if (stride_bk == 1 and stride_bn == K) or (stride_bk == N and stride_bn == 1):
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]         rbn = tl.max_contiguous(tl.multiple_of(rn % N, BLOCK_N), BLOCK_N)
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     else:
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]         rbn = rn % N
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     rk = tl.arange(0, BLOCK_K)
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     A = A + (ram[:, None] * stride_am + rk[None, :] * stride_ak)
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     B = B + (rk[:, None] * stride_bk + rbn[None, :] * stride_bn)
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] 
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     acc = tl.zeros((BLOCK_M, BLOCK_N), dtype=ACC_TYPE)
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     for k in range(K, 0, -BLOCK_K):
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]         if EVEN_K:
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]             a = tl.load(A)
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]             b = tl.load(B)
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]         else:
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]             a = tl.load(A, mask=rk[None, :] < k, other=0.)
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]             b = tl.load(B, mask=rk[:, None] < k, other=0.)
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]         if B_PROLOGUE_CAST_TYPE is not None:
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]             b = b.to(B_PROLOGUE_CAST_TYPE)
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]         acc += tl.dot(a, b, allow_tf32=ALLOW_TF32)
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]         A += BLOCK_K * stride_ak
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]         B += BLOCK_K * stride_bk
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] 
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     # rematerialize rm and rn to save registers
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     rm = pid_m * BLOCK_M + tl.arange(0, BLOCK_M)
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     rn = pid_n * BLOCK_N + tl.arange(0, BLOCK_N)
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     idx_m = rm[:, None]
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     idx_n = rn[None, :]
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     mask = (idx_m < M) & (idx_n < N)
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] 
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     # inductor generates a suffix
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     xindex = idx_n + (10752*idx_m)
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     tl.store(out_ptr0 + (tl.broadcast_to(xindex, mask.shape)), acc, mask)
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] ''', device_str='cuda')
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] 
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] import triton
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] import triton.language as tl
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] from torch._inductor.runtime.triton_heuristics import grid, split_scan_grid, start_graph, end_graph
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] from torch._C import _cuda_getCurrentRawStream as get_raw_stream
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] import torch._inductor.kernel.mm_common
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] meta0 = {'GROUP_M': 8, 'EVEN_K': True, 'ALLOW_TF32': False, 'ACC_TYPE': 'tl.float32', 'B_PROLOGUE_CAST_TYPE': None, 'BLOCK_M': 16, 'BLOCK_N': 64, 'BLOCK_K': 64, 'matrix_instr_nonkdim': 16}
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] 
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] 
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] async_compile.wait(globals())
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] del async_compile
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] 
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] def call(args):
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     arg0_1, arg1_1 = args
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     args.clear()
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     assert_size_stride(arg0_1, (10752, 1536), (1536, 1))
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     assert_size_stride(arg1_1, (4, 1, 1536), (1536, 1536, 1))
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     with torch.cuda._DeviceGuard(0):
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]         torch.cuda.set_device(0)
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]         buf0 = empty_strided_cuda((4, 10752), (10752, 1), torch.float32)
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]         # Source Nodes: [linear], Original ATen: [aten.mm]
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]         stream0 = get_raw_stream(0)
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]         triton_tem_fused_mm_0.run(arg1_1, arg0_1, buf0, grid=torch._inductor.kernel.mm_common.mm_grid(4, 10752, meta0), stream=stream0)
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]         del arg0_1
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]         del arg1_1
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     return (reinterpret_tensor(buf0, (4, 1, 10752), (10752, 10752, 1), 0), )
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] 
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] 
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] def benchmark_compiled_module(times=10, repeat=10):
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     from torch._dynamo.testing import rand_strided
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     from torch._inductor.utils import print_performance
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     arg0_1 = rand_strided((10752, 1536), (1536, 1), device='cuda:0', dtype=torch.float32)
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     arg1_1 = rand_strided((4, 1, 1536), (1536, 1536, 1), device='cuda:0', dtype=torch.float32)
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     fn = lambda: call([arg0_1, arg1_1])
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     return print_performance(fn, times=times, repeat=repeat)
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] 
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] 
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] if __name__ == "__main__":
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     from torch._inductor.wrapper_benchmark import compiled_module_main
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code]     compiled_module_main('None', benchmark_compiled_module)
+V1103 10:43:01.260000 139634033088320 torch/_inductor/graph.py:1683] [0/1] [__output_code] 
+I1103 10:43:01.743000 139634033088320 torch/_inductor/graph.py:1717] [0/1] [__output_code] Output code written to: /public/home/xdzs2026_b0651/results/jgi-review-20261103T104203/inductor-cache/oc/cocdre6xsrbcaikexthluof434jabjceu4wfpstp57gggzocx3kw.py
+AUTOTUNE mm(8x1536, 1536x10752)
+  triton_mm_58 0.0614 ms 100.0%
+  triton_mm_59 0.0616 ms 99.7%
+  triton_mm_66 0.0638 ms 96.2%
+  triton_mm_67 0.0646 ms 95.0%
+  triton_mm_70 0.0659 ms 93.2%
+  triton_mm_71 0.0659 ms 93.2%
+  triton_mm_54 0.0760 ms 80.8%
+  triton_mm_52 0.0762 ms 80.7%
+  triton_mm_53 0.0763 ms 80.5%
+  triton_mm_55 0.0773 ms 79.5%
+  triton_mm_50 0.0784 ms 78.4%
+  triton_mm_51 0.0789 ms 77.9%
+  triton_mm_61 0.0818 ms 75.1%
+  triton_mm_60 0.0819 ms 75.0%
+  triton_mm_64 0.0888 ms 69.2%
+  triton_mm_65 0.0890 ms 69.1%
+  triton_mm_62 0.0893 ms 68.8%
+  triton_mm_63 0.0893 ms 68.8%
+  triton_mm_68 0.1002 ms 61.3%
+  triton_mm_69 0.1002 ms 61.3%
+  triton_mm_56 0.1005 ms 61.1%
+  triton_mm_57 0.1008 ms 61.0%
+  triton_mm_49 0.1066 ms 57.7%
+  triton_mm_48 0.1072 ms 57.3%
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] Output code: 
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] 
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] # AOT ID: ['2_inference']
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] from ctypes import c_void_p, c_long
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] import torch
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] import math
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] import random
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] import os
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] import tempfile
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] from math import inf, nan
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] from torch._inductor.hooks import run_intermediate_hooks
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] from torch._inductor.utils import maybe_profile
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] from torch._inductor.codegen.memory_planning import _align as align
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] 
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] from torch import device, empty_strided
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] from torch._inductor.async_compile import AsyncCompile
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] from torch._inductor.select_algorithm import extern_kernels
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] from torch._inductor.codegen.multi_kernel import MultiKernelCall
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] 
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] aten = torch.ops.aten
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] inductor_ops = torch.ops.inductor
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] _quantized = torch.ops._quantized
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] assert_size_stride = torch._C._dynamo.guards.assert_size_stride
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] empty_strided_cpu = torch._C._dynamo.guards._empty_strided_cpu
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] empty_strided_cuda = torch._C._dynamo.guards._empty_strided_cuda
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] reinterpret_tensor = torch._C._dynamo.guards._reinterpret_tensor
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] alloc_from_pool = torch.ops.inductor._alloc_from_pool
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] async_compile = AsyncCompile()
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] 
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] 
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] # kernel path: /public/home/xdzs2026_b0651/results/jgi-review-20261103T104203/inductor-cache/l3/cl3xuoeemzf4p3m6kx22ckmygopsszhhzpz7fvphlc6orloiw5qs.py
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] # Source Nodes: [linear], Original ATen: [aten.mm]
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] # linear => mm
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] triton_tem_fused_mm_0 = async_compile.triton('triton_', '''
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] import triton
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] import triton.language as tl
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] from triton.compiler.compiler import AttrsDescriptor
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] 
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] from torch._inductor.runtime import triton_helpers, triton_heuristics
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] from torch._inductor.runtime.triton_helpers import libdevice, math as tl_math
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] from torch._inductor.runtime.hints import AutotuneHint, ReductionHint, TileHint, instance_descriptor, DeviceProperties
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] 
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] @triton_heuristics.template(
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     num_stages=1,
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     num_warps=4,
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     triton_meta={'signature': {'arg_A': '*fp32', 'arg_B': '*fp32', 'out_ptr0': '*fp32'}, 'device': DeviceProperties(type='hip', index=0, cc='gfx936', major=None, regs_per_multiprocessor=None, max_threads_per_multi_processor=None, multi_processor_count=None), 'constants': {}, 'configs': [AttrsDescriptor(divisible_by_16=(0, 1, 2), equal_to_1=(), within_2gb=set(), non_negative=set())]},
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     inductor_meta={'kernel_name': 'triton_tem_fused_mm_0', 'backend_hash': None, 'are_deterministic_algorithms_enabled': False, 'assert_indirect_indexing': True, 'autotune_local_cache': True, 'autotune_pointwise': True, 'autotune_remote_cache': False, 'force_disable_caches': False, 'dynamic_scale_rblock': True, 'max_autotune': True, 'max_autotune_pointwise': False, 'min_split_scan_rblock': 256, 'spill_threshold': 16, 'store_cubin': False, 'is_hip': True},
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] )
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] @triton.jit
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] def triton_(arg_A, arg_B, out_ptr0):
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     GROUP_M : tl.constexpr = 8
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     EVEN_K : tl.constexpr = True
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     ALLOW_TF32 : tl.constexpr = False
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     ACC_TYPE : tl.constexpr = tl.float32
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     B_PROLOGUE_CAST_TYPE : tl.constexpr = None
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     BLOCK_M : tl.constexpr = 16
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     BLOCK_N : tl.constexpr = 64
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     BLOCK_K : tl.constexpr = 64
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     matrix_instr_nonkdim : tl.constexpr = 0
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     A = arg_A
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     B = arg_B
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] 
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     M = 8
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     N = 10752
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     K = 1536
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     if M * N == 0:
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]         # early exit due to zero-size input(s)
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]         return
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     stride_am = 1536
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     stride_ak = 1
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     stride_bk = 1
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     stride_bn = 1536
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] 
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     # based on triton.ops.matmul
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     pid = tl.program_id(0)
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     grid_m = (M + BLOCK_M - 1) // BLOCK_M
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     grid_n = (N + BLOCK_N - 1) // BLOCK_N
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] 
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     # re-order program ID for better L2 performance
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     width = GROUP_M * grid_n
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     group_id = pid // width
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     group_size = min(grid_m - group_id * GROUP_M, GROUP_M)
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     pid_m = group_id * GROUP_M + (pid % group_size)
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     pid_n = (pid % width) // (group_size)
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] 
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     rm = pid_m * BLOCK_M + tl.arange(0, BLOCK_M)
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     rn = pid_n * BLOCK_N + tl.arange(0, BLOCK_N)
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     if (stride_am == 1 and stride_ak == M) or (stride_am == K and stride_ak == 1):
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]         ram = tl.max_contiguous(tl.multiple_of(rm % M, BLOCK_M), BLOCK_M)
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     else:
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]         ram = rm % M
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     if (stride_bk == 1 and stride_bn == K) or (stride_bk == N and stride_bn == 1):
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]         rbn = tl.max_contiguous(tl.multiple_of(rn % N, BLOCK_N), BLOCK_N)
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     else:
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]         rbn = rn % N
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     rk = tl.arange(0, BLOCK_K)
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     A = A + (ram[:, None] * stride_am + rk[None, :] * stride_ak)
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     B = B + (rk[:, None] * stride_bk + rbn[None, :] * stride_bn)
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] 
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     acc = tl.zeros((BLOCK_M, BLOCK_N), dtype=ACC_TYPE)
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     for k in range(K, 0, -BLOCK_K):
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]         if EVEN_K:
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]             a = tl.load(A)
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]             b = tl.load(B)
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]         else:
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]             a = tl.load(A, mask=rk[None, :] < k, other=0.)
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]             b = tl.load(B, mask=rk[:, None] < k, other=0.)
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]         if B_PROLOGUE_CAST_TYPE is not None:
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]             b = b.to(B_PROLOGUE_CAST_TYPE)
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]         acc += tl.dot(a, b, allow_tf32=ALLOW_TF32)
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]         A += BLOCK_K * stride_ak
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]         B += BLOCK_K * stride_bk
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] 
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     # rematerialize rm and rn to save registers
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     rm = pid_m * BLOCK_M + tl.arange(0, BLOCK_M)
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     rn = pid_n * BLOCK_N + tl.arange(0, BLOCK_N)
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     idx_m = rm[:, None]
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     idx_n = rn[None, :]
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     mask = (idx_m < M) & (idx_n < N)
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] 
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     # inductor generates a suffix
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     xindex = idx_n + (10752*idx_m)
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     tl.store(out_ptr0 + (tl.broadcast_to(xindex, mask.shape)), acc, mask)
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] ''', device_str='cuda')
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] 
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] import triton
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] import triton.language as tl
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] from torch._inductor.runtime.triton_heuristics import grid, split_scan_grid, start_graph, end_graph
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] from torch._C import _cuda_getCurrentRawStream as get_raw_stream
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] import torch._inductor.kernel.mm_common
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] meta0 = {'GROUP_M': 8, 'EVEN_K': True, 'ALLOW_TF32': False, 'ACC_TYPE': 'tl.float32', 'B_PROLOGUE_CAST_TYPE': None, 'BLOCK_M': 16, 'BLOCK_N': 64, 'BLOCK_K': 64, 'matrix_instr_nonkdim': 0}
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] 
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] 
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] async_compile.wait(globals())
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] del async_compile
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] 
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] def call(args):
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     arg0_1, arg1_1 = args
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     args.clear()
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     assert_size_stride(arg0_1, (10752, 1536), (1536, 1))
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     assert_size_stride(arg1_1, (8, 1, 1536), (1536, 1536, 1))
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     with torch.cuda._DeviceGuard(0):
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]         torch.cuda.set_device(0)
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]         buf0 = empty_strided_cuda((8, 10752), (10752, 1), torch.float32)
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]         # Source Nodes: [linear], Original ATen: [aten.mm]
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]         stream0 = get_raw_stream(0)
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]         triton_tem_fused_mm_0.run(arg1_1, arg0_1, buf0, grid=torch._inductor.kernel.mm_common.mm_grid(8, 10752, meta0), stream=stream0)
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]         del arg0_1
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]         del arg1_1
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     return (reinterpret_tensor(buf0, (8, 1, 10752), (10752, 10752, 1), 0), )
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] 
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] 
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] def benchmark_compiled_module(times=10, repeat=10):
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     from torch._dynamo.testing import rand_strided
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     from torch._inductor.utils import print_performance
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     arg0_1 = rand_strided((10752, 1536), (1536, 1), device='cuda:0', dtype=torch.float32)
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     arg1_1 = rand_strided((8, 1, 1536), (1536, 1536, 1), device='cuda:0', dtype=torch.float32)
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     fn = lambda: call([arg0_1, arg1_1])
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     return print_performance(fn, times=times, repeat=repeat)
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] 
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] 
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] if __name__ == "__main__":
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     from torch._inductor.wrapper_benchmark import compiled_module_main
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code]     compiled_module_main('None', benchmark_compiled_module)
+V1103 10:43:15.974000 139634033088320 torch/_inductor/graph.py:1683] [0/2] [__output_code] 
+I1103 10:43:16.456000 139634033088320 torch/_inductor/graph.py:1717] [0/2] [__output_code] Output code written to: /public/home/xdzs2026_b0651/results/jgi-review-20261103T104203/inductor-cache/cd/ccdpsxj6nrnemc6klvpotprbevwz4d4vs47ebdzao432rjnmc437.py

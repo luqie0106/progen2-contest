@@ -1,0 +1,5 @@
+{
+  "library": "/opt/dtk/lib/librocblas.so.4",
+  "library_sha256": "780e85e3f096b8da569d37df54b82adfe16e93404ecd6874441fd41499f7863f",
+  "version": "2.46.0.c2adc525-dirty"
+}

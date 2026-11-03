@@ -1,0 +1,2 @@
+# Preserve the exact indentation-only lines emitted by git log in this raw record.
+abba.XEZzyH/commits.txt whitespace=-blank-at-eol

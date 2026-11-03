@@ -1,0 +1,26 @@
+{
+  "layers": [
+    0,
+    13,
+    26
+  ],
+  "scopes": [
+    "block",
+    "mlp_bound"
+  ],
+  "blocks": 8,
+  "repeats": 16,
+  "warmup": 5,
+  "seed": 20261101,
+  "variants": {
+    "A": "qk_joint_rope",
+    "B": "candidate C: mlp_block_dispatch"
+  },
+  "decode": "existing paired.stable_positive, required in both scopes",
+  "prefill_max_mean_regression": 0.01,
+  "rtol": 0.0001,
+  "atol": 1e-05,
+  "token_archive_sha256": "ebf5f398fa503baaac1278b45ff3e6a88a98b55e1838cd07412f0ee21462b6ed",
+  "benchmark": false,
+  "profiler": false
+}

@@ -39,3 +39,7 @@ dist/
 
 # Local agent guidance.
 /AGENTS.md
+
+# Local drop box for downloaded traces; never commit large captures.
+_incoming/
+out/

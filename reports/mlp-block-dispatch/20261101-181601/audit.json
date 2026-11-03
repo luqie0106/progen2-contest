@@ -1,0 +1,52 @@
+{
+  "verdict": "GATE2_FAILURE",
+  "allow_model_abba": false,
+  "runtime_head": "6e6409484e2cb3dd59fe0620b279f7d8325bd47c",
+  "branch": "feat/mlp-block-dispatch",
+  "archive": "data/20261101-181601.raw-results.tar.gz",
+  "archive_sha256": "6c3c424360feed8da47dc46bd6710ef148fcfa6cd59ef290cbbb1591476dc84b",
+  "tracked_sources_checked": 204,
+  "tracked_sources_match_git": true,
+  "evidence_hashes_checked": 48,
+  "all_evidence_hashes_pass": true,
+  "identity_before_after_equal": true,
+  "cases": 24,
+  "case_passes": 23,
+  "scopes": 48,
+  "scope_passes": 47,
+  "numerical_tensor_comparisons": 384,
+  "numerical_all_pass": true,
+  "timing_legs": 1536,
+  "failed_scopes": [
+    {
+      "case": "load3_b4_l32_g512:13:prefill",
+      "scope": "mlp_bound"
+    }
+  ],
+  "token_prerequisite": "TOKEN_PASS",
+  "benchmark": "NOT_RUN",
+  "profiler": "NOT_RUN",
+  "archived_raw_subset": "Top-level JSON/JSONL excluding cases.json, plus complete log and server offline review; no block-inputs.pt or duplicated token-prerequisite. Complete original archive remains under data/.",
+  "raw_subset_sha256": {
+    "numerical.json": "4e20a79f97331a0bb88e877ee37aaf9a7c291f17c8441e5ebd59670fd29d65d5",
+    "installation.json": "2fe122ae003cbc34db42ee778f0605ab55a226bb2f47ab2a39a38d99a432d6bc",
+    "implementation.json": "791f449341b357518115aab1dea91692e0c1dfdd415b6b8fbdd9073aaf07859f",
+    "model-runtime.json": "ae1a2ff1e54d6fd10103118185cd593177d06ceeb64d3e5a7898556d77ca51b5",
+    "capture-outputs.json": "f9aec3b8ca5cf720a28df8c293ff1ada7c6a5a4294b5f8355fce82bb62cf23fc",
+    "config.json": "363e0fe9913031fb22ac32656e5b602a85029d951aca70b077efdf5052eca5f7",
+    "environment-before.json": "411b2d2d5a97fea53d60204d084e24af02553080f11765d9bcc70caef6c860e3",
+    "capture.json": "5976f625f241b6230f59c2778f07c98a66ebc7d8743d92ecb8fe00e6c43cf502",
+    "20261101-181601.offline-review.json": "c6a560374552bbfbb91194f6510bf9d495647be6ee9800371dde6cb783f7e839",
+    "identity.json": "a15db951cc81da2a7644698f5f7600472bf976d005a6d39ec403597754470a4f",
+    "20261101-181601.log": "438cc822525a63182f1e66956da58708d2324535391cfe30043383e237e6ea1b",
+    "native-runtime.json": "7ac320b6f3b2c4ebc1d862db7bab00abc22f2c428ecdd89c5baa3d89d25473e1",
+    "evidence-sha256.json": "85b40d144f139667da48bd009f6d862ca3891ff3c2dc18e9e5cee5b51d409035",
+    "gate2-cases.json": "15e1f72e7e6608772377e3fb2fa4bd557ee93fdf5b3255f62a40cf60c123cec1",
+    "environment-after.json": "411b2d2d5a97fea53d60204d084e24af02553080f11765d9bcc70caef6c860e3",
+    "identity-after.json": "a15db951cc81da2a7644698f5f7600472bf976d005a6d39ec403597754470a4f",
+    "status.json": "f9421cfa599083af3c36bf64d9632e27c135ffc0d6f4d8997a2bbed3bcfeda34",
+    "routes.json": "34836c3692a65022e8a4724bee49bb98b92680387d5f55864297c5bc907e9aee",
+    "raw.jsonl": "cfdbb0747354ae249f87b474f4ea9329f2e4861a476b9c2d146568fa8f306ac3",
+    "token-prerequisite-review.json": "7a378b1c02dff6f07471fdd636b6e765cb4cc8c5f593cbd347e1f1c4d44fa048"
+  }
+}

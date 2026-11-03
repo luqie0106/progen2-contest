@@ -1,0 +1,14 @@
+{
+  "base_sha": "e594d9d84a5ae4e79c0eb0bb8d5f8021b462778f",
+  "remote_confirmation": "2026-11-02 GitHub commit API, then successful git fetch origin --prune; same SHA",
+  "sources": {
+    "progen2/models/progen/modeling_progen.py": "34fc2e84dae2d8558c0acc3bcbb0bcc7a7420cce885de6ddb780e3e57ecb5e10",
+    "full_step_graph/solution.py": "eb3eb2a5d9c8272659f8d00422229887603ea40724c02d1941228c32e50027e7",
+    "mlp_block_dispatch/core.py": "343a773331b87cf7111228a765f263472b1948bdf6c7a52c33068304a90959ee",
+    "qkv_fp32_optimized/core.py": "67e506af24400ce210d132a5cb76da3d3545abc77240b21799b7ca36ca61c6b2",
+    "qk_joint_rope/core.py": "6d06881695d378e9e79e1051eb10e1c8aabeaccfb99cb9d79f417b937febbd0e",
+    "mlp_native/native.cpp": "4ed1e70eb0aa143300311e04e387c2cd4374e02aad5a455dbdf5fd75d56d5efa",
+    "external_v4/solution.py": "b9671cf65030d6833f477ebad0862fb6a5a27b82dc1503c7605af5831e884117",
+    "progen2/checkpoints/progen2-medium/config.json": "47b1053ce3bcf31e58566330b07c6cae8c75a9e532cae68a695d7126cc61d9c8"
+  }
+}

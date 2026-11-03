@@ -1,0 +1,17 @@
+branch=integration/fp32-optimized
+commit=0aeb59871bf593120dd5ccad3234e27fb1d7e225
+validated_runtime=48777bcc869c3f3eaa32d29a5b560f40b61069da
+A=baseline
+B=rope_fp32_fused_mlp
+order=A1,B1,B2,A2
+device=cuda:0
+warmup_per_load=3
+repeat_per_load=5
+workloads=all_four_existing_public_cases
+candidate_precision=fp32
+candidate_attention_backend=sdpa-math
+candidate_qkv_layout=native
+candidate_mlp_variant=custom-gelu
+compile_enabled=false
+kv_cache_optimization=false
+profiler=false

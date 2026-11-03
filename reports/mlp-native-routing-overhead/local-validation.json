@@ -1,0 +1,19 @@
+{
+  "branch": "feat/mlp-native-routing-overhead",
+  "base": "f54b779abca3d333de582f37a2a2d889c02c636c",
+  "platform": "Darwin 24.6.0 arm64",
+  "torch_available": false,
+  "hardware_stage": "BLOCKED",
+  "hardware_reason": "Local macOS host has no Torch/HIP/DCU runtime; no hardware timings produced.",
+  "local_checks": {
+    "python3 tools/check_mlp_routing_overhead.py": "PASS (structure, generated source compilation, statistics only)",
+    "python3 -m py_compile": "PASS",
+    "git diff --check": "PASS"
+  },
+  "tensor_numerical_validation": "NOT_RUN",
+  "full_generation_tokens": "NOT_RUN",
+  "gate2": "NOT_RUN",
+  "full_model_abba": "NOT_RUN",
+  "profiler": "NOT_RUN",
+  "performance_attribution": "Unknown"
+}

@@ -6,6 +6,11 @@
 
 ## 阅读与使用顺序
 
+**当前 main 是精简交付源码版**：统一入口为 `submission/solution.py`，
+全部自有运行依赖位于 `submission/src/`。Load1/4 使用 K16 多 Token，
+Load2/3 使用 scoped F168 Joined 单步 Graph。组员优先阅读
+[main 阅读与交付指引](docs/MAIN_RELEASE.md)；报告和最终测试材料仍需补齐。
+
 1. **准备平台环境**：按 [DCU平台使用指南](docs/DCU平台使用.pdf) 创建容器、连接终端并上传题目包；环境要求与检查方法见 [赛题说明](docs/赛题说明.docx)。
 2. **了解比赛任务**：阅读 [赛题说明](docs/赛题说明.docx)，了解模型、四项任务、允许修改范围、评分和赛程。
 3. **运行FP32基准**：按 [基准运行说明](docs/BASELINE.md) 运行已有程序，保存优化前结果与完整日志。
@@ -17,9 +22,10 @@
 
 - [`progen2/`](progen2/)：公共模型权重、模型代码和Tokenizer，作为各队统一起点。
 - [`baseline/solution.py`](baseline/solution.py)：已实现的FP32基准程序，保留不改。
-- [`submission/solution.py`](submission/solution.py)：学生需要完成的接口骨架，尚未实现推理。
+- [`submission/solution.py`](submission/solution.py)：独立可打包入口，加载 `submission/src/` 中的完整 FP32 组合。
 - [`public_test.py`](public_test.py)：自动运行四项任务，检查输出、比较FP32参考结果并记录耗时；请勿修改。
 - [`public_test_data/public_cases.json`](public_test_data/public_cases.json)：固定测试输入、预热输入及已提供的FP32参考结果。
-- [`docs/PROFILING.md`](docs/PROFILING.md)：服务器测试记录的独立保存方式和算子级性能分析。
+- [`docs/MAIN_RELEASE.md`](docs/MAIN_RELEASE.md)：源码结构、正式运行与提交材料检查。
+- [`docs/PROFILING.md`](docs/PROFILING.md)：历史分析口径；相关实验工具请在 integration/实验分支查看。
 
 全部命令在题目包根目录执行。首次使用前请先阅读上述说明，不要直接运行尚未完成的学生接口骨架。

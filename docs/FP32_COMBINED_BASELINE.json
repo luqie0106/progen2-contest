@@ -1,0 +1,155 @@
+{
+  "branch": "exp/fp32-combined",
+  "base_branch": "feat/rope-expanded-cache",
+  "inherited_code_commit": "4821cf58bd1db1268cc5835c1638b8716f2eb20a",
+  "date": "2026-10-30",
+  "submission": "rope_expanded",
+  "configuration": {
+    "precision": "fp32",
+    "PROGEN_ATTENTION_BACKEND": "sdpa-math",
+    "PROGEN_QKV_LAYOUT": "native",
+    "KV": "upstream dynamic torch.cat",
+    "compile": false,
+    "mixed_precision": false
+  },
+  "runtime_source_sha256": {
+    "baseline/solution.py": "1f91b716ce60a1bc9fd0868f024b758fa479c14adcb40a96286d0911a92c10b6",
+    "rope_cache/core.py": "ee23cf291161e1cb6ac3dd2b443edca95a5f82e7e9742c9b8d12c24b85a41f83",
+    "rope_cache/solution.py": "f088709625b27e86f72e6a66881a5e94c523e540d0a1590b4241732f8af8d3b8",
+    "rope_sdpa/solution.py": "93459abe6601991fccebc662ce1efe263e9bbfd761cc6174d13cbd5d0b1de985",
+    "rope_expanded/core.py": "02a6d5df1f38cbc72ac27fe2c2cd5d18b8c8793248f6cc8fbbb8fa6b1b6f6297",
+    "rope_expanded/solution.py": "90db32c95097b9c293b8ff76d3e2f999ba6dbb6f802bfd07a4378b173a4238a9",
+    "attention_core/core.py": "e5196fdc3b6ae009de72c899ab09f568236ac67a970432cf42eb6ad79bdb093d",
+    "progen2/models/progen/modeling_progen.py": "34fc2e84dae2d8558c0acc3bcbb0bcc7a7420cce885de6ddb780e3e57ecb5e10"
+  },
+  "protected_files_match_main": [
+    "baseline/solution.py",
+    "progen2/models/progen/modeling_progen.py",
+    "public_test.py",
+    "tools/benchmark_inference.py"
+  ],
+  "ancestry": {
+    "dd16e31c13871a7c1d67d74623299e2129398191": {
+      "label": "dd16e31",
+      "is_ancestor": true
+    },
+    "c909ce68f07241a7b1a98ff301bc1a00589085ed": {
+      "label": "c909ce6",
+      "is_ancestor": true
+    },
+    "09aa63c1a4bd3688ba5b169e648475e6b2f40411": {
+      "label": "09aa63c",
+      "is_ancestor": true
+    },
+    "a97dc3e7ea8e05ac015e86f21a53065d9cac44fb": {
+      "label": "a97dc3e",
+      "is_ancestor": false
+    },
+    "e6fc96097e85dac1bdb6630abb55bda91f1280e5": {
+      "label": "e6fc960",
+      "is_ancestor": false
+    },
+    "2840b51d936248d72c9db1bcdafc8391a8f6d9f4": {
+      "label": "2840b51",
+      "is_ancestor": false
+    },
+    "bc17a491d938ef2b9cbb9f6c674870461bc2a077": {
+      "label": "bc17a49",
+      "is_ancestor": false
+    },
+    "3fd9146dbb42d80c8d71e9d1275aeb21bfab437f": {
+      "label": "3fd9146",
+      "is_ancestor": false
+    },
+    "1dd62359bc13400a2195af8a53920453aeafa721": {
+      "label": "1dd6235",
+      "is_ancestor": false
+    },
+    "c98b3aa2829cf3589ecec6add4a7b3225a8a146c": {
+      "label": "c98b3aa",
+      "is_ancestor": false
+    },
+    "3550d6f5f7375ce5d11374610642364cb13fc88b": {
+      "label": "3550d6f",
+      "is_ancestor": false
+    },
+    "e636a4361bd02dc1811969ead8422d67ab2d271a": {
+      "label": "e636a43",
+      "is_ancestor": false
+    }
+  },
+  "excluded_feature_scan_hits": [],
+  "other_local_branch_tips": {
+    "refs/heads/analysis/attention-decode": "c6d16ff0c54542b79a743f5774d5a803f76a8fd3",
+    "refs/heads/codex/rope-cache-ablation": "3fd9146dbb42d80c8d71e9d1275aeb21bfab437f",
+    "refs/heads/exp/kv-rope": "e6fc96097e85dac1bdb6630abb55bda91f1280e5",
+    "refs/heads/exp/rope-sdpa": "6f32dee1aab154f29f799c251a04955c92f4a978",
+    "refs/heads/exp/sdpa-compile-mlp": "3fd9146dbb42d80c8d71e9d1275aeb21bfab437f",
+    "refs/heads/feat/attention-core": "09aa63c1a4bd3688ba5b169e648475e6b2f40411",
+    "refs/heads/feat/kv-cache-opt": "a97dc3e7ea8e05ac015e86f21a53065d9cac44fb",
+    "refs/heads/feat/rope-cache-opt": "c909ce68f07241a7b1a98ff301bc1a00589085ed",
+    "refs/heads/feat/rope-expanded-cache": "4821cf58bd1db1268cc5835c1638b8716f2eb20a",
+    "refs/heads/feat/sdpa-fp16": "3a6cfbf722435b4dace67f78f572b49606a793a2",
+    "refs/heads/feat/torch-compile": "2840b51d936248d72c9db1bcdafc8391a8f6d9f4",
+    "refs/heads/main": "83f20d6a71920eec63f16148d93087bef55473dd"
+  },
+  "constructor_audit": {
+    "torch": "2.1.2",
+    "device": "cpu",
+    "attention_modules": 27,
+    "rope_installer_calls": 1,
+    "sdpa_installer_calls": 1,
+    "table_build_calls": 1,
+    "shared_table_entries": 1,
+    "old_half_width_cache_constructed": false,
+    "state_dict_unchanged": true,
+    "one_sdpa_wrapper_per_attention": true,
+    "all_attention_share_expanded_tables": true,
+    "sdpa_precision_option_present": false,
+    "reset_preserves_input_independent_tables": true,
+    "medium_table_bytes": 393216
+  },
+  "local_checks": [
+    {
+      "command": "python tools/check_rope_expanded.py",
+      "status": "passed",
+      "table_rope_cases": 360,
+      "math_forwards": 42,
+      "torch_equal_comparisons": 2282,
+      "max_absolute_error": 0.0,
+      "max_relative_error": 0.0
+    },
+    {
+      "command": "python tools/check_attention_core.py --backend math",
+      "status": "passed",
+      "forwards": 36,
+      "max_abs_vs_upstream": 3.87430191e-07
+    },
+    {
+      "command": "python tools/check_rope_sdpa.py --backend math",
+      "status": "passed",
+      "forwards": 40,
+      "max_abs_sdpa_vs_combined": 0.0
+    }
+  ],
+  "prior_local_evidence": {
+    "/Users/hualaiwu/Documents/progen2_contest/data/rope-expanded-review-20261030/results.json": "b02e7f02573b863fed6865f405bc40992a55318ab040c0edb91b5724c4e6009a",
+    "/Users/hualaiwu/Documents/progen2_contest/data/rope-expanded-review-20261030/supplied-patch-review.json": "76a252c7ec3272d3458ead5029da48b8e550fa5c0f1adb024f07124812636570",
+    "/Users/hualaiwu/Documents/progen2_contest/data/attention-decode-analysis/REPORT.md": "af866c71269b96c05dab0eba28fada3f7d246d3d8ac6c5d235765dad63633a9e",
+    "/Users/hualaiwu/Documents/progen2_contest/data/attention-decode-analysis/next-candidates.csv": "5c3ba9331c3ed97cab41c33917299915435e809c5a441fe63d5009d35a2359b9"
+  },
+  "validation_boundary": "No server execution or new DCU benchmark. Historical server records include a supplied optional-dtype patch whose FP32 path was reviewed, not the new documentation commit.",
+  "prior_trace_inputs_sha256": {
+    "/Users/hualaiwu/Documents/progen2_contest/data/data/20261030T055632Z-feat-rope-expanded-cache-fdc5c879/load2_b8_l32_g256.trace.json": "286fa59875cf84e631b54eb1c4010889e87e2cdadf8c6a6e0cc55ab2de8a4b8e",
+    "/Users/hualaiwu/Documents/progen2_contest/data/data/20261030T055658Z-feat-rope-expanded-cache-0v1t4c16/load2_b8_l32_g256.trace.json": "91fc8ad89f77ddd091c0e5967ee4434f7bc58967e6a4570a042a7c91bb7a0247",
+    "/Users/hualaiwu/Documents/progen2_contest/data/data/20261030T055723Z-feat-rope-expanded-cache-jzqiltbc/load2_b8_l32_g256.trace.json": "79df2e503af1a5467c07ff23d1062edc74b478749209f1f649f66ec44619d701",
+    "/Users/hualaiwu/Documents/progen2_contest/data/data/20261030T055749Z-feat-rope-expanded-cache-7n_xhryb/load2_b8_l32_g256.trace.json": "8ef31b8f9ac4db5d12694e12cb1956113c87d738ceaab197d6d5bf53cddcc37e"
+  },
+  "local_check_artifacts_sha256": {
+    "data/fp32-combined-baseline-audit/composition.log": "c47ae9f8dfe241159d2fe5050ffd47c8bc9ec1df06979bc80548eade78fd1e8d",
+    "data/fp32-combined-baseline-audit/constructor-result.json": "d228c5cdc5a66db8b3ce19e2192c3587ab7f558dd2ec09becfdad42a5148696a",
+    "data/fp32-combined-baseline-audit/constructor_audit.py": "50540805ebf3cbfbde4d45844d7c8caa2241aacf3b6089ac42c54b473bc2e34c",
+    "data/fp32-combined-baseline-audit/expanded.log": "4bd94935809e472d25bca80d4d00a95af5b8eed8e2018e8e074a97cdb20e474e",
+    "data/fp32-combined-baseline-audit/sdpa.log": "6c66ded853a5e1cc73150a312eaa244d83d3f86b6eda056429221528dc3cff51"
+  }
+}

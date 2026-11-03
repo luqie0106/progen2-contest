@@ -1,0 +1,38 @@
+{
+  "status": "passed",
+  "archive_sha256": "aecbabc95270e1fa6c3fb980f0737354068d88b7ae461ffba9abae2eb9dea83f",
+  "original_files_verified": 56,
+  "runtime_commit": "4c379c6b91f77a712f48b3098dd7883dbdcd6702",
+  "source_hashes_verified": 315,
+  "unrecorded_tracked_paths": [
+    "docs/DCU平台使用.pdf",
+    "docs/报告模板.docx",
+    "docs/赛题说明.docx"
+  ],
+  "coverage_note": "Three quoted non-ASCII document paths omitted by acquisition; all tracked runtime code recorded and matched the exact Git commit.",
+  "all_process_exit_codes_zero": true,
+  "stages": {
+    "A1": {
+      "pid": 7476,
+      "measurements": 20,
+      "stdout_json_match": true
+    },
+    "B1": {
+      "pid": 7514,
+      "measurements": 20,
+      "stdout_json_match": true
+    },
+    "B2": {
+      "pid": 7651,
+      "measurements": 20,
+      "stdout_json_match": true
+    },
+    "A2": {
+      "pid": 7688,
+      "measurements": 20,
+      "stdout_json_match": true
+    }
+  },
+  "matching_positions": 92160,
+  "total_positions": 92160
+}

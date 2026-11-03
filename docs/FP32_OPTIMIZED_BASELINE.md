@@ -1,0 +1,200 @@
+# 当前 FP32 integration：Load1/4 K16 + Load2/3 scoped Joined
+
+用户于 2026-11-03 确认服务器运行
+`20261103T141500Z-exp-load14-k16-load23-scoped-premerge-bzkpcwri`
+显示 `MERGE_ACCEPT`，并授权合入 integration/main。执行提交为
+`cb251585fca6212d663fb26eea2ac1daeac7df12`。本地未收到该轮原始结果包，
+因此此处仅记录用户确认，不填报未核对的耗时、收益或离线检查结果。
+
+默认入口 `submission/solution.py` 直接导出
+`load14_load23_scoped/solution.py`：Load1/4 保留 K16，多 Token 不用于
+Load2/3；Load2 为有效长度 Attention + scoped F168 Joined，Load3 为
+长 KV Tile128 + scoped F168 Joined。通过真实 merge 保留组合历史；
+计算源码未变，仅更新默认重导出入口，未另跑合并后 DCU 回归。
+原始交替确认的 NO_GAIN 不改写。本轮详细数值以服务器原始结果包为准。
+
+---
+
+# 历史 FP32 integration：长 KV Attention
+
+用户已接受长 KV 正式 ABBA，并授权合并。真实合并提交为
+`1a9d78e795dca95f022c6d686dd8871da78f154b`，父提交为
+`60357ffb03bb47741bb5932b8409eb7796d2fd81` 和
+`78cc9b78b03700d7d49105b0ec408cbfed9e94e1`。默认入口
+`submission/solution.py` 直接导出 `long_kv_attention/solution.py`：
+capacity 288 保留已集成 fused attention，B4 capacity 544/576 使用已测
+Tile 128 长 KV 内核。最终入口在执行提交
+`5ba59cee240b5d281e40b5137e357c2bd681f596` 的真实 DCU 冒烟通过：
+4,608/4,608 Token 一致，Graph/KV 推进、五请求生命周期和实际分派通过。
+冒烟结果包 `20261103T055055Z-exp-long-kv-integration-smoke-oumefmu1.tar`
+的 SHA-256 为 `32220a84583e3ccbd2bd40e52dc5316428b95ee1f99d160c97ca5389e8caba1b`。
+后续仅增加本段证据记录，计算源码与实际执行提交相同。
+
+正式 ABBA 的实际执行 SHA 为 `1bdb8e6eb638f18c5f3ca81c5279a6af3a03fe05`。
+四负载平均降时分别为 -0.863%、1.466%、27.157%、17.237%；Load 1
+在预注册 1% 回退容忍范围内，但镜像及样本分离证据不足，保留此风险。
+完整 Token、Graph、KV 与生命周期证据及单轮结果边界见
+`long_kv_attention/README.md`。这不是正式竞赛成绩。
+
+---
+
+# 历史 FP32 integration：Capacity-288 Attention + Joined Inductor Graph
+
+默认公开测试入口 `submission/solution.py` 导出 `attention_cap288/solution.py` 的 `Solution`。冻结控制为 `78e441e0f565ba8c14b23541dd839392f6623f0c`，正式执行候选为 `86401c9c75597ac1437f3cce1694d449b78e38f8`。capacity 288 使用 fused attention，544/576 保留当前 integration Math SDPA；其他计算路径保持不变。
+
+独立正式 ABBA 四负载平均降时分别为 12.410304%、19.076558%、1.670022%、-0.246238%；B1/B8 两组镜像正向、全样本严格分离，其他负载回退不超过 1%，四负载均值之和下降 7.957517%。完整 Token 4,608/4,608、Graph、生命周期及已观测编译门槛通过。原始证据见 [结果包](analysis/cap288-current-integration/20261103T035720Z-exp-cap288-attention-current-integration-oy9e5dti.tar)。这是单轮实验而非正式竞赛成绩；合并后默认入口改为重导出该候选，未另跑合并后 DCU 回归。以下保留历史记录。
+
+---
+
+# 当前 FP32 integration：Joined Inductor GEMM + Graph Dataflow + Compiled Tail
+
+默认公开测试入口 `submission/solution.py` 导出 **`joined_inductor_dataflow_tail/solution.py`** 的 `Solution`。控制组为 `graph_dataflow_compiled_tail/solution.py@4e0200a979a5aa45633d5a60180628e131ace8eb`；候选保留直写 KV、compiled tail、完整 Graph 和其他计算路径，仅替换 joined projection 的 GEMM。
+
+四负载正式 ABBA 执行 SHA `3bb28d1bc3497848e5d99510bb149799c4626122`；相对该控制组的中位耗时分别降低 7.226237%、7.915154%、6.729725%、7.162824%。完整 Token、生命周期、Graph 门槛及 92,160/92,160 计时 Token 一致通过；结果经本地离线复核。完整证据与编译观察边界见 [正式验证](analysis/joined-inductor-dataflow-tail/FORMAL.md)。选择入口只重导出已测类；未另跑合并后 DCU 回归。该数据不是正式竞赛成绩。以下为历史记录，其中“当前入口”仅指对应历史阶段。
+
+---
+
+# 当前 FP32 integration：Graph Dataflow + Compiled Tail
+
+默认公开测试入口 `submission/solution.py` 直接导出 **`graph_dataflow_compiled_tail/solution.py`** 的 `Solution`；后者是正式 ABBA 的实际候选。控制入口 `cross_module_gemm/solution.py` 保留。组合保持 Full-step Graph、静态 KV、Joined Projection、Native MLP、Joint RoPE，并启用 RoPE 直写 KV 和局部 compiled residual/LayerNorm。
+
+独立正式 ABBA 执行 SHA `3b855fce881d97edf899d0bdc7d4af2cff723ff8`，四负载降时 11.214298%、5.687599%、5.201007%、4.819935%，镜像及全样本分离均通过；92,160/92,160 计时 Token 一致。完整 Token/生命周期使用已通过且计算源码未变的证据。结果和边界见 [正式验证](analysis/graph-dataflow-compiled-tail/FORMAL.md)。默认入口仅直接重导出已验证类，不改变其计算；未另跑合并后 BW 回归。以下为历史记录，其中“当前入口”只指当时状态。
+
+---
+
+# Graph dataflow 预合并工作区（尚未集成）
+
+本 `exp/graph-dataflow-premerge` 工作区的候选入口为
+`graph_dataflow_fusion/solution.py`；最新 integration 对照仍为
+`cross_module_gemm/solution.py@3321e466a48562fc950f95c0ad7b91ebb06f97cc`。
+保留完整 Cross-module GEMM + Full-step Graph 组合。
+用户授权带 Load 4 严格样本分离失败记录推进预合并；其确认轮平均降时为
+4.166381%，不是平均回退。两轮正式结果仍保留 NO_GO_A，不改写成通过。
+组合 Token/Graph/端到端快筛尚待 DCU 执行；integration/main 未合入。
+证据、风险及复用说明见 `reports/graph-dataflow-fusion/PREMERGE.md`。
+
+---
+
+# 当前 FP32 integration 入口：跨模块 GEMM
+
+当前分支：`integration/fp32-optimized`。执行入口：**`cross_module_gemm/solution.py`**。
+2026-11-02 用户批准合入已验收的 `exp/cross-module-gemm-premerge@a6aee55`。
+实际 DCU 验证提交：`fb7065b9db90fcd1b02b5f8185ab62c6b0187157`。
+
+入口保留 Full-step Decode Graph、Grouped QKV、Joint RoPE、Expanded RoPE、Custom
+GELU 和 native fc_out；Decode 的 QKV 与 fc_in 合为一次共享输入 GEMM。
+Prefill 沿用原路径。原 `full_step_graph/solution.py` 保留作增量控制组，
+`baseline`、`submission/solution.py`、公开输入和原 Benchmark 未替换。
+
+完整四负载预合并 ABBA、Token、Graph、扩展身份与离线复核通过，增量降时分别为
+6.275360%、4.098986%、8.803671%、8.133682%。这些是相对旧完整 Graph 组合的
+开发测量，不是相对 baseline 的降时，也不是正式竞赛分数。
+验收使用已验证 Gate1 `.so`，重建的 JIT 二进制不属于这份二进制身份验收。
+完整证据见 `docs/analysis/cross-module-gemm/premerge-fb7065b.1Cixgw.tar.gz`。
+
+后续新实验从最新远端 integration SHA 建立并使用本入口作为组合控制。
+本次合并未改变已测推理源码；未额外执行合并后 DCU 回归，不能记为已通过。
+main 不变。
+
+近期分支检查：Grouped QKV / Joint RoPE / Expanded RoPE / Custom GELU /
+Native MLP / Full-step Graph 均已包含；`feat/graph-kv-bucketing@c803bd1`
+仍待 BW 完整数值/Token/性能验收，`feat/graph-prefill-kv-direct@0bd826c`
+为 NO_GO，均未集成。双 Add / no_joint 按已有正式结果未晋级。
+
+以下保留历史记录；其“当前”只指各自当时的分支状态。
+
+---
+
+# Cross-module GEMM premerge entry (validated)
+
+This exp/cross-module-gemm-premerge checkout uses **cross_module_gemm/solution.py**
+as the candidate entry. The matched latest integration control remains
+**full_step_graph/solution.py**. The formal feature ABBA passed; this merge's
+own DCU validation passed at fb7065b9db90fcd1b02b5f8185ab62c6b0187157.
+Decision: PREMERGE_VALIDATION_PASS. integration/main are unchanged.
+
+The candidate entry actually joins grouped QKV + MLP fc_in in direct Graph decode;
+its capture observer must see 27 joined calls per step and no old QKV/fc_in path.
+Original prefill, joint RoPE, math SDPA, custom GELU, native fc_out and residual
+order are retained. See docs/analysis/cross-module-gemm/CANDIDATE_DESIGN.md.
+
+---
+
+# 当前 FP32 integration 入口
+
+分支：`integration/fp32-optimized`。当前入口：**`full_step_graph/solution.py`**。
+
+2026-11-02，用户签发 `MERGE_ACCEPT`，批准将冻结源
+`exp/full-step-graph-premerge@8eeab99b9ab9ba919e8bb9ece155f9de9e4dc266`
+通过真实 merge 合入 integration。合并提交：
+`2c8355a63355c01a9c52b97b37728ac75c0b5cea`。
+
+本入口包含 grouped QKV、joint QK RoPE、custom GELU、冻结 native MLP plans、
+静态 KV 和完整一步 Decode Graph；Prefill 仍走已安装模型的真实前向。
+昨天的 `feat/mlp-block-dispatch@b526f9b` 和 custom GELU 功能分支均已包含在真实历史中，
+Graph 的 Decode 确实调用 native MLP。此完整组合将作为后续反向消融的冻结基点。
+`qk_joint_rope` 保留为原 integration 对照，`baseline` 保留为原始 FP32 参考。
+`submission/solution.py` 未替换为集成入口。
+
+两轮同轮 v4 对照、完整公共 Token、生命周期和跨会话性能证据对应测量提交
+`8eeab99`；原始解压数据和复核报告保留在
+`exp/full-step-graph-premerge@d2d7748` 的
+`reports/full-step-premerge/20261102/`。不把历史增量相加，不将 Benchmark
+均值当作正式竞赛成绩，也不声称全模型浮点逐位一致。
+
+用户随后明确取消合并后回归：**未执行合并后的 DCU 公共 Token 回归**，
+不能记录为已通过。合并没有修改冻结候选的推理源码。main 未获合入批准。
+完整决策记录见 [集成决策](../reports/full-step-integration/MERGE_DECISION.md)。
+
+---
+
+# 2026-10-31 的历史基点记录
+
+以下保留原 QKV 阶段说明；其中“当前”“最新”均指该历史阶段，不代表现行入口。
+
+# FP32 持续优化基点
+
+集成分支：`integration/fp32-optimized`。
+
+状态：**FP32 Combined Candidate — Token Validated / Performance Validated**。
+该标记仅指已保存的公开四负载生成一致性及各阶段的增量性能证据，
+不代表所有输入验证、官方比赛评分或最终方案已经确定。
+
+## 已验证运行时
+
+- 最新验收提交：`4c379c6b91f77a712f48b3098dd7883dbdcd6702`。
+- 最新实验来源：`exp/qkv-fp32-optimized`；真实 merge 回本分支，保留原功能和组合历史。
+- 当前作品入口：`qkv_fp32_optimized/solution.py`。
+- 固定 FP32、Math SDPA、grouped QKV 投影布局和 view-only head 拆分；SDPA layout 保持 native，不额外 contiguous。包含 Expanded RoPE Cache、FP32 RoPE Fusion、custom GELU，以及完整 head 的 RoPE 输出。
+- 原集成入口 `attention_rope_layout/solution.py` 保留，作为不含 grouped QKV 的对照 A；更早的 `rope_fp32_fused_mlp/solution.py` 也保留。
+- 不启用 compile-gelu、compile-mlp 或 KV 优化；保留原生动态 KV 行为。
+- 原始参考入口仍为 `baseline/solution.py`，不修改它来指向优化方案。
+
+当前 QKV 入口及其运行时依赖与最新验收提交相同。合并仅更新分支历史和集成说明，
+没有改变已测计算路径。最新真实 DCU 四负载 ABBA（warmup=3、repeat=5、无 Profiler）
+80 次测量全部 Token 一致，92,160/92,160；相对 `attention_rope_layout` 累计耗时下降
+8.4504%，四负载两个 AB 对全部正向，且各负载 max(B)<min(A)。
+B8/8 Token 冒烟通过，logits 不位相同。这是一轮公开负载增量验证，不能视为跨机器、
+跨日稳定性或官方比赛成绩。完整原包、配置身份、日志、逐次 JSON 与离线复核见
+[QKV 组合审核报告](analysis/qkv-fp32-optimized/REPORT.md)。
+
+此前完整 head RoPE 的验收提交为 `de13eeff9e78dc73823df8ec9e37165deb79b961`，
+相对 `rope_fp32_fused_mlp` 的同期增量耗时下降 4.7733%；见
+[Attention RoPE 接入报告](analysis/attention-rope-layout-qmV3Vn/REPORT.md)。
+此前 MLP 接入证据见 [历史审查](analysis/rope-fp32-fused-mlp-NWt1UW/REPORT.md)。
+
+## 后续实验
+
+从此基点创建独立功能分支，分别验证精度和相对当前基点的增量性能；
+通过验证的功能再通过真实 Git merge 接回集成分支，不用复制文件或 cherry-pick 替代合并。
+保留无收益或失败实验的原始记录，不将其默认启用。
+
+加入本次 Attention RoPE 优化之前，相对原始 FP32 Baseline 的统一四负载 ABBA 已在提交 `0aeb598` 完成，
+80 次测量生成一致率全部 100%，总体耗时下降 26.9089%，加速比 1.36816×；
+四负载的两次配对均正向。该数字直接由同轮计时得到，没有相加历史增量。
+Baseline 存在进程间漂移，不能视为任意环境的固定收益或比赛评分，
+完整数据与边界见 [总收益对照报告](analysis/baseline-vs-fp32-XEZzyH/REPORT.md)。
+
+上述 26.9089%、历史 4.7733% 和本轮 8.4504% 属于不同对照实验，不能相加或当作当前入口
+相对原始 Baseline 的直接测量。当前 main 保持不变；后续实验以
+`qkv_fp32_optimized` 为新对照入口，单独验证精度和增量性能。

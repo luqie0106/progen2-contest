@@ -1,0 +1,41 @@
+{
+  "verdict": "TOKEN_PASS",
+  "allow_gate2": true,
+  "archive": "data/20261101-175606.raw-results.tar.gz",
+  "archive_sha256": "ebf5f398fa503baaac1278b45ff3e6a88a98b55e1838cd07412f0ee21462b6ed",
+  "runtime_head": "8d883c734208b5ee6d1bace71e6a5d7f3f0d2f0b",
+  "frozen_implementation": "3c7075a5b47bc36589a976184143451ef9bb2f6c",
+  "branch": "feat/mlp-block-dispatch",
+  "identity_before_after_equal": true,
+  "evidence_hashes_checked": 27,
+  "all_evidence_hashes_pass": true,
+  "tracked_source_hashes_checked": 200,
+  "all_tracked_source_hashes_match_git": true,
+  "frozen_implementation_files_checked": 60,
+  "all_frozen_implementation_hashes_match": true,
+  "saved_parent_report_equals_recomputed": true,
+  "saved_server_offline_report_equals_recomputed": true,
+  "same": 4608,
+  "total": 4608,
+  "consistency_rate": 1.0,
+  "first_difference": null,
+  "routes": {
+    "A": {
+      "record_rows": 432,
+      "prefill_aten": 216,
+      "decode_native": 0,
+      "decode_aten": 58536,
+      "observed_outputs_equal_uninstrumented": true
+    },
+    "C": {
+      "record_rows": 432,
+      "prefill_aten": 216,
+      "decode_native": 58536,
+      "decode_aten": 0,
+      "observed_outputs_equal_uninstrumented": true
+    }
+  },
+  "gate2": "NOT_RUN",
+  "benchmark": "NOT_RUN",
+  "profiler": "NOT_RUN"
+}

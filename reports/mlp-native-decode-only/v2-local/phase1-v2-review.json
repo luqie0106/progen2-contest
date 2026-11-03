@@ -1,0 +1,10 @@
+{
+  "policy": "v2",
+  "status": "PASS",
+  "archive_sha256": "dfaad301ebe5c9c525737c69e76b6f8e076aa780218f496d1a9c6330e37ff455",
+  "comparisons_sha256": "dd3347adc2a861c427b561891eb4b071655771ec911ea947e7559c286f38c601",
+  "rows": 18720,
+  "bitwise_mismatches": 9000,
+  "original_status": "BLOCKED",
+  "conclusion": "Tolerance passed; repeatability recorded; root cause unknown. No proof of race-free execution."
+}

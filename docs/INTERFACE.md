@@ -2,7 +2,7 @@
 
 ## 1. 学生实现哪里
 
-在自己的源码目录中实现 `solution.py`，文件中必须提供名为 `Solution` 的类。题目包中的 `submission/solution.py` 只保留接口骨架，尚未实现推理，不能直接当作已完成作品运行。
+在自己的源码目录中实现 `solution.py`，文件中必须提供名为 `Solution` 的类。当前 main 的 `submission/solution.py` 从包内 `src/` 导出 Load1/4 K16 + Load2/3 scoped Joined FP32 组合；交付边界见 [main 指引](MAIN_RELEASE.md)。
 
 `baseline/solution.py` 是单独提供的可运行FP32参考程序。测试学生程序时，不会自动回退到基准，也不会因为基准能运行就视为学生作品完成。
 
