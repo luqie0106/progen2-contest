@@ -37,6 +37,10 @@ def check(path):
     if result['status'] != 'completed':
         raise ValueError('Incomplete/failed screen. Inspect result.json and run.log')
     assert result['identity']['integration_base'] == BASE_SHA
+    if result.get('stage') == 'parallel-probe':
+        from tools.multi_token_parallel import check_parallel
+        print(json.dumps(check_parallel(result), indent=2))
+        return
     if result.get('stage') in ('graph-buckets', 'history-cache'):
         from tools.multi_token_buckets import check_buckets
         print(json.dumps(check_buckets(result), indent=2))
@@ -185,6 +189,14 @@ def run(output, stage='b1', probe_trace=False, prior_recovery_run=None, prior_bu
             computation_sources.append('multi_token_verification/adaptive.py')
         if stage == 'history-cache':
             computation_sources.append('multi_token_verification/history.py')
+        if stage == 'parallel-probe':
+            computation_sources.extend(['multi_token_verification/parallel.py', 'tools/multi_token_parallel.py',
+                'attention_cap288/solution.py', 'attention_cap288/kernel.py',
+                'graph_dataflow_compiled_tail/solution.py', 'graph_dataflow_fusion/solution.py',
+                'graph_dataflow_fusion/kernel.py', 'cross_module_gemm/solution.py',
+                'joined_gemm_inductor/solution.py', 'compiled_decode_tail/probe.py',
+                'mlp_native/native.cpp', 'mlp_native_decode_only/core.py',
+                'tools/bench_joined_gemm_inductor.py'])
         result['identity'] = dict(commit=git('rev-parse', 'HEAD'), branch=git('branch', '--show-current'),
             status=git('status', '--short'), integration_base=BASE_SHA,
             torch=torch.__version__, hip=torch.version.hip, device=str(properties), arch=arch,
@@ -203,7 +215,7 @@ def run(output, stage='b1', probe_trace=False, prior_recovery_run=None, prior_bu
             parameters_fp32=all(p.dtype == torch.float32 for p in solution.model.parameters()),
             state=precision_state(torch))
         assert result['precision']['parameters_fp32']
-        if stage not in ('probe', 'recovery', 'compact-repeat', 'adaptive', 'graph-buckets', 'history-cache'):
+        if stage not in ('probe', 'recovery', 'compact-repeat', 'adaptive', 'graph-buckets', 'history-cache', 'parallel-probe'):
             solution.prepare_verifier(16)
         # Record actual loaded libraries once, outside all timed intervals.
         from tools.run_storage import set_run_permissions
@@ -212,6 +224,14 @@ def run(output, stage='b1', probe_trace=False, prior_recovery_run=None, prior_bu
                             if '/' in line and any(key in line for key in ('rocblas', 'hipblas', 'progen_mlp_native'))})
         result['identity']['loaded_libraries'] = [dict(path=name, sha256=file_sha(name)) for name in libraries]
         save()
+        if stage == 'parallel-probe':
+            from tools.multi_token_parallel import parallel_screen
+            parallel_screen(solution, cases, result, save, torch, contest)
+            result['status'] = 'completed'
+            save()
+            set_run_permissions(output)
+            check(output)
+            return
         if stage in ('graph-buckets', 'history-cache'):
             from tools.multi_token_buckets import bucket_screen
             bucket_screen(solution, cases, result, save, torch, contest, prior_bucket_run)
@@ -400,7 +420,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path)
     parser.add_argument('--check', type=Path)
-    parser.add_argument('--stage', choices=('b1', 'full', 'probe', 'recovery', 'compact-repeat', 'adaptive', 'graph-buckets', 'history-cache'), default='b1')
+    parser.add_argument('--stage', choices=('b1', 'full', 'probe', 'recovery', 'compact-repeat', 'adaptive', 'graph-buckets', 'history-cache', 'parallel-probe'), default='b1')
     parser.add_argument('--probe-trace', action='store_true', help='Capture one Eager and one Graph verification per B>1 load')
     parser.add_argument('--prior-recovery-run', type=Path, help='Explicit prior recovery directory for compact-repeat')
     parser.add_argument('--prior-bucket-run', type=Path, help='Explicit prior Graph bucket directory for history-cache')

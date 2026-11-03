@@ -474,3 +474,47 @@ load3 从 222 轮、接受 289 个，变为 219 轮、接受 292 个，仍有 15
 未重测 Load1/4，未形成新的四负载总成绩，未合并 integration。
 组间多 Stream 并发仍待独立状态与 BLAS 工作区隔离后做同工作量探针，
 当前证据不能证明并发收益，也不能据此宣称四负载性能候选。
+
+## 双 Stream 同工作量探针
+
+运行 `bash tools/run_multi_token_verification.sh --stage parallel-probe`。
+本阶段仅使用真实 Load2 输入，拆为原始行 0–3 和 4–7 两组 B4。
+复用当前 integration 的完整单步计算、联合 RoPE 直写 KV、capacity-288
+Triton attention、compiled tail 和原生 fc_out 的 M4 路由。
+两组共享只读权重，各自拥有 KV、位置、输出缓冲、Graph 内存池和 27 个
+fc_out 原生 LinearPlan，构造函数为每个 plan 创建独立 rocBLAS handle。
+组视图通过独立对象保存投影入口，模型原模块保持其实际对象身份。
+
+joined projection、attention out projection 和 lm_head 使用 FP32 Inductor
+Triton GEMM。编译配置固定 `max_autotune_gemm_backends=TRITON`、
+`autotune_fallback_to_aten=False`、`force_same_precision=True`，内部 Graph
+关闭，TF32 关闭。无可用 Triton 实现时直接报错并保留证据。
+上述后端与回退选项对应 PyTorch 2.4.1 的实际配置项。
+[PyTorch 2.4.1 配置源码](https://github.com/pytorch/pytorch/blob/v2.4.1/torch/_inductor/config.py)
+
+先对原 B8 执行完整原 generate 对照，再从当前请求独立 prefill 构造两组
+初始 KV 和 pending Token。任何参考输出均只在驱动中作返回后的比较。
+两组 Graph 在各自 Stream 上预热和捕获。记录状态指针、内存池标识、
+Stream 标识、54 个独立原生 plan 的数量及源模块身份检查。
+
+串行和并行均按相同次序提交相同两个 Graph，只在串行路径中令第二组
+等待第一组结束。两种路径使用同一主机线程和同一张分配 DCU。
+先预热两种调度，再以 32 次 Decode replay 快筛原 B8、两组 B4 串行、
+两组 B4 并行，含第一个 prefill 预测共 33 个生成 Token。
+并行相对两组串行至少降时 2% 时，自动执行原 B8 的 255 步 Decode 对照，
+以及完整 256 Token 的串行/并行/并行/串行复测。
+每个返回均要求逐行 Token 一致及 counter、position、visible、KV FP32 正确。
+任一数值或状态失败会停止实验，原始样本写入结果包。
+
+预热、编译、捕获、prefill、KV 恢复、输出下载与检查在探针计时外。
+探针同时保存包含主机提交和设备完成等待的墙钟、设备整体跨度及每组
+Stream 事件区间。区间重叠包含空闲时间，不能直接认定 Kernel 同时运行。
+原 B8 的完整 generate 时间另列，不能与纯 Decode 探针混作端到端 A/C。
+相对原 B8 的拆组成本单独报告。两个镜像配对都达到 2% 才标记
+`PROBE_GAIN`，该标记仅说明相对两组串行的并发收益。
+多 Token 完整生成仍需后续独立测试，主决策保持 INCONCLUSIVE。
+快筛或镜像配对未达门槛则记录 NO_GAIN。
+
+本地所有权模拟、晋级与失败证据回归检查通过。
+已有 14,762 个候选/对齐/提交控制检查继续通过。
+这些检查不涵盖真实 HIP 执行，并发正确性和性能等待服务器实测。
