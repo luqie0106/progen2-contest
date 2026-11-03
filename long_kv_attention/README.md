@@ -74,3 +74,28 @@ The frozen decision rule matches the screen: load 3 >=5% reduction, load
 differences and sample separation are recorded as diagnostics, not additional
 pass criteria. Only one formal ABBA session is authorized; a pass does not
 authorize integration or any further ABBA session.
+
+### Result
+
+`FORMAL_ABBA_PASS` at execution SHA
+`1bdb8e6eb638f18c5f3ca81c5279a6af3a03fe05`. The locally reviewed archive is
+`results/20261103T053048Z-exp-long-kv-attention-i1hsb1tw.tar`, SHA-256
+`462d0a94df9fed43890e842c8b843e26c34c05b3b4331b6b6ca265df6bd2f638`.
+All four processes, capture routes, measured-token checks, KV/Graph progress,
+observed compilation checks and frozen runtime/source identities passed.
+The unchanged computation reuses the previous 4,608/4,608 full-token and
+five-request lifecycle evidence.
+
+| Load | Control mean (s) | Candidate mean (s) | Reduction |
+| --- | ---: | ---: | ---: |
+| B1/L32/G256 | 1.255574 | 1.266404 | -0.863% |
+| B8/L32/G256 | 1.623529 | 1.599728 | 1.466% |
+| B4/L32/G512 | 3.814151 | 2.778337 | 27.157% |
+| B4/L512/G64 | 0.584648 | 0.483875 | 17.237% |
+
+The sum of means fell 15.795%. Load 1 is inside the preregistered <1%
+regression limit but close to it; its mirrored differences do not both favor
+the candidate and samples are not separated. Loads 2/3/4 favor the candidate
+in both mirrors and have full sample separation. The latter are diagnostics,
+not additional pass criteria. This is one formal session, not an official
+contest score or authorization to integrate.
