@@ -32,6 +32,20 @@ class AdaptiveK:
                 self.caps[index] = 16
 
 
+class WideAdaptiveK(AdaptiveK):
+    """Start small; widen only after exact acceptance observed in this request."""
+    def __init__(self, batch):
+        super().__init__(batch)
+        self.caps = [4] * batch
+
+    def observe(self, rows):
+        previous = list(self.caps)
+        super().observe(rows)
+        for index, row in enumerate(rows):
+            if row['active'] and row['candidates'] and row['accepted'] == row['candidates']:
+                self.caps[index] = min(64, 2 * previous[index])
+
+
 def limit_plan(histories, plan, limits):
     """Truncate existing request-history proposals, then rebuild padding."""
     plan['candidates'] = [candidates[:limit] for candidates, limit in zip(plan['candidates'], limits)]

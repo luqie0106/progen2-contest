@@ -109,6 +109,40 @@ Load1/4 未重测，不能拼历史样本给新四负载总成绩。
 
 ## 主线：把验证空间转成合法完整生成收益
 
+### 已执行第一步（本次代码交付）
+
+新增 `--stage real-history`：Load2/3 **合法完整生成**，不是 Oracle 或八轮截断探针。
+复用 `HistoryCandidates`、逐行位置/KV、完成行压缩和 fallback Graph；新增
+`WideAdaptiveK` 从 K4 起步，完整接受后按 8/16/32/64 翻倍，零接受按已有策略
+冷却四轮回退单步。请求内重新建表，预热与正式输入隔离。compiled Oracle
+Joined 开关仍关闭。准备/预热/reset 在完整计时外，输出原始逐轮与完整 Token 结果。
+
+真实 DCU 尚未运行；该入口**没有同轮最新真实组合控制**，因此即使正确也只标
+`INCONCLUSIVE`，不得用旧 integration 或历史 4.8 s 宣称收益。当前混合 K 仍有
+矩形宽度浪费，压缩有真实 KV 拷贝成本，需如实测量。下一步首先接入最新已验收
+真实组合的同轮控制（独立加载/状态隔离，保持其工作区不变），再判断保留与否。
+无需先追 Oracle；如果此实现完整耗时已明显差于现有约 1.435/2.782 s 的 Load2/3
+参考范围，先定位拖尾/宽度/压缩成本并停止晋级，不反复重测。
+
+同步本分支并检查脚本后，设备空闲时执行：
+
+```bash
+cd /root/progen2-contest
+git status
+git branch --show-current
+git fetch origin exp/multi-token-verification-v2
+cd /public/home/xdzs2026_b0651/results/multi-token-verification-v2/worktree
+git status
+git branch --show-current
+git pull --ff-only origin exp/multi-token-verification-v2
+git rev-parse HEAD
+ls -lh tools/multi_token_real.py tools/run_multi_token_verification.sh
+MULTI_TOKEN_RESULTS_ROOT=/public/home/xdzs2026_b0651/results/multi-token-verification-v2/runs \
+  bash tools/run_multi_token_verification.sh --stage real-history
+```
+
+脚本自动离线检查与打包，回传打印的真实 `EVIDENCE_TAR`。不填写占位检查路径。
+
 **实际推理是主线，Oracle 是诊断支线。** 后续一次迭代应交付合法候选/调度探针的结果或明确淘汰结论，不能以持续刷新 Oracle 时间代替实际路线。Oracle 侧最多推进一项有依据的计算优化，再回到本节可部署门槛；K128 不是主线前置条件。
 
 ### R1：合法候选与调度的最小对照

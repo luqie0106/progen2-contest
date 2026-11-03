@@ -3,7 +3,7 @@ import time
 
 from multi_token_verification.batched import Solution as Prototype
 from multi_token_verification.lookup import plan_rows, commit_rows, compact_indices
-from multi_token_verification.adaptive import AdaptiveK, limit_plan, graph_width
+from multi_token_verification.adaptive import AdaptiveK, WideAdaptiveK, limit_plan, graph_width
 from multi_token_verification.history import HistoryCandidates, history_plan
 
 
@@ -132,9 +132,9 @@ class Solution(Prototype):
         import torch
         prefixes = self._check_prefixes(prefixes)
         batch, count = len(prefixes), int(max_new_tokens)
-        if self.experiment_mode not in ('fallback', 'compact', 'compact-fallback', 'adaptive', 'adaptive-graph', 'history-graph'):
+        if self.experiment_mode not in ('fallback', 'compact', 'compact-fallback', 'adaptive', 'adaptive-graph', 'history-graph', 'history-wide'):
             raise ValueError('Unknown recovery experiment mode')
-        if batch not in (4, 8) or count <= 0 or self.candidate_k not in (4, 8, 16):
+        if batch not in (4, 8) or count <= 0 or self.candidate_k not in ((4, 8, 16, 32, 64) if self.experiment_mode == 'history-wide' else (4, 8, 16)):
             raise ValueError('Expected B4/B8, positive count and K=4/8/16')
         encoded = [self.tokenizer.encode(prefix).ids for prefix in prefixes]
         length = len(encoded[0])
@@ -142,11 +142,12 @@ class Solution(Prototype):
             raise ValueError('Invalid context lengths')
         self._metrics_batch = batch
         self.iterations, self.phase_times = [], {}
-        use_compaction = self.experiment_mode in ('compact', 'compact-fallback', 'adaptive', 'adaptive-graph', 'history-graph')
-        use_graph = self.experiment_mode in ('fallback', 'compact-fallback', 'adaptive', 'adaptive-graph', 'history-graph')
-        wide_graph = self.experiment_mode in ('adaptive-graph', 'history-graph')
-        policy = AdaptiveK(batch) if self.experiment_mode in ('adaptive', 'adaptive-graph', 'history-graph') else None
-        caches = [HistoryCandidates(self._output_chars) for _ in range(batch)] if self.experiment_mode == 'history-graph' else None
+        use_compaction = self.experiment_mode in ('compact', 'compact-fallback', 'adaptive', 'adaptive-graph', 'history-graph', 'history-wide')
+        use_graph = self.experiment_mode in ('fallback', 'compact-fallback', 'adaptive', 'adaptive-graph', 'history-graph', 'history-wide')
+        wide_graph = self.experiment_mode in ('adaptive-graph', 'history-graph', 'history-wide')
+        policy = (WideAdaptiveK(batch) if self.experiment_mode == 'history-wide' else
+                  AdaptiveK(batch) if self.experiment_mode in ('adaptive', 'adaptive-graph', 'history-graph') else None)
+        caches = [HistoryCandidates(self._output_chars) for _ in range(batch)] if self.experiment_mode in ('history-graph', 'history-wide') else None
         with torch.cuda.device(self.device), torch.inference_mode(), self._math():
             self._allocate_rows(batch, length + count)
             if (use_graph and count > 1
