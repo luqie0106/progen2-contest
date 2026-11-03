@@ -8,7 +8,7 @@ import textwrap
 CONTROL_SHA256 = "eb3eb2a5d9c8272659f8d00422229887603ea40724c02d1941228c32e50027e7"
 
 
-def joined_step(function):
+def joined_step(function, bucketed=False):
     source = Path(inspect.getsourcefile(function))
     if hashlib.sha256(source.read_bytes()).hexdigest() != CONTROL_SHA256:
         raise ValueError('Full-step control changed; repeat dependency audit')
@@ -22,6 +22,12 @@ def joined_step(function):
                 return ast.parse('qkv, mlp_input = self._joined_projection(layer, x)').body[0]
             return self.generic_visit(node)
         def visit_Call(self, node):
+            if bucketed and ast.unparse(node).startswith('F.scaled_dot_product_attention('):
+                node.args[1] = ast.parse('self._keys[layer][:, :, :self._active_capacity]', mode='eval').body
+                node.args[2] = ast.parse('self._values[layer][:, :, :self._active_capacity]', mode='eval').body
+                for keyword in node.keywords:
+                    if keyword.arg == 'attn_mask':
+                        keyword.value = ast.parse('self._visible[:self._active_capacity].view(1, 1, 1, -1)', mode='eval').body
             if ast.unparse(node) == 'block._mlp_decode(x)':
                 self.tail += 1
                 return ast.parse('self._joined_tail(layer, mlp_input)', mode='eval').body
