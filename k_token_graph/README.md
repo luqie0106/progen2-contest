@@ -64,5 +64,8 @@ the complete `_step`). The guard is retained and re-frozen to the new source SHA
 The local regression now exercises the actual joined/compiled-tail import chain.
 The original failed evidence remains separate from the next server attempt.
 
-Hardware status at implementation delivery: NOT_RUN (server commands are run
-by the user). Conclusion: INCONCLUSIVE. No performance values are claimed.
+Hardware screen completed at `dea132641c141469ddfae29df7cc4015a02d3394`:
+all B1 measured Tokens and progression checks passed; no K met the frozen
+positive gate. Conclusion: INCONCLUSIVE. B8/four-load extension is NOT_RUN;
+no retry or merge. See [measured results](../reports/k-token-graph/RESULT.md)
+and `reports/k-token-graph/metrics.json` for raw timings and diagnostic metrics.
