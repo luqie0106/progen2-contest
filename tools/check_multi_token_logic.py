@@ -7,6 +7,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from multi_token_verification.lookup import accept, propose, plan_rows, commit_rows, compact_indices
 from tools.multi_token_full import check_metrics
+from tools.multi_token_recovery import check_compact_preparation
 
 
 def main():
@@ -118,6 +119,17 @@ def main():
                            logical_kv_lengths=[12 + count - 1] * batch, iterations=iterations),
                       batch, 12, count, k)
     assert buckets_seen == {1, 2, 4, 8}
+    for batch in (4, 8):
+        shapes = [dict(batch=bucket, width=width, gelu_elements=bucket * width * 4 * 1536)
+                  for bucket in (1, 2, 4, 8) if bucket <= batch for width in range(1, 18)]
+        check_compact_preparation(batch, shapes, 1536)
+        incomplete = [shape for shape in shapes if (shape['batch'], shape['width']) != (2, 9)]
+        try:
+            check_compact_preparation(batch, incomplete, 1536)
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError('Missing small-bucket prewarm shape was accepted')
     for size in range(1, 9):
         for history in itertools.product(range(2), repeat=size):
             history = list(history)

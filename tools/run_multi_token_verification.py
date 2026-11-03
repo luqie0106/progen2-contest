@@ -37,7 +37,7 @@ def check(path):
     if result['status'] != 'completed':
         raise ValueError('Incomplete/failed screen. Inspect result.json and run.log')
     assert result['identity']['integration_base'] == BASE_SHA
-    if result.get('stage') == 'recovery':
+    if result.get('stage') in ('recovery', 'compact-repeat'):
         from tools.multi_token_recovery import check_recovery
         print(json.dumps(check_recovery(result), indent=2))
         return
@@ -115,7 +115,7 @@ def summarize(metrics, original_step_ms):
         phases=metrics['phases'])
 
 
-def run(output, stage='b1', probe_trace=False):
+def run(output, stage='b1', probe_trace=False, prior_recovery_run=None):
     # Reproduce the official one-thread/FP32 settings, with all new caches under
     # this run. public_test.configure_runtime writes inside the repo, so the
     # driver sets its equivalent environment here before importing Torch.
@@ -150,7 +150,7 @@ def run(output, stage='b1', probe_trace=False):
         from multi_token_verification.solution import Solution, Control
         if stage in ('full', 'probe'):
             from multi_token_verification.batched import Solution
-        if stage == 'recovery':
+        if stage in ('recovery', 'compact-repeat'):
             from multi_token_verification.recovery import Solution
         from tools.bench_joined_gemm_inductor import precision_state
 
@@ -171,7 +171,7 @@ def run(output, stage='b1', probe_trace=False):
         computation_sources = ['submission/solution.py', 'long_kv_attention/solution.py',
                                'multi_token_verification/solution.py',
                                'multi_token_verification/lookup.py', 'multi_token_verification/batched.py']
-        if stage == 'recovery':
+        if stage in ('recovery', 'compact-repeat'):
             computation_sources.append('multi_token_verification/recovery.py')
         result['identity'] = dict(commit=git('rev-parse', 'HEAD'), branch=git('branch', '--show-current'),
             status=git('status', '--short'), integration_base=BASE_SHA,
@@ -191,7 +191,7 @@ def run(output, stage='b1', probe_trace=False):
             parameters_fp32=all(p.dtype == torch.float32 for p in solution.model.parameters()),
             state=precision_state(torch))
         assert result['precision']['parameters_fp32']
-        if stage not in ('probe', 'recovery'):
+        if stage not in ('probe', 'recovery', 'compact-repeat'):
             solution.prepare_verifier(16)
         # Record actual loaded libraries once, outside all timed intervals.
         from tools.run_storage import set_run_permissions
@@ -200,9 +200,9 @@ def run(output, stage='b1', probe_trace=False):
                             if '/' in line and any(key in line for key in ('rocblas', 'hipblas', 'progen_mlp_native'))})
         result['identity']['loaded_libraries'] = [dict(path=name, sha256=file_sha(name)) for name in libraries]
         save()
-        if stage == 'recovery':
+        if stage in ('recovery', 'compact-repeat'):
             from tools.multi_token_recovery import recovery_screen
-            recovery_screen(solution, cases, result, save, torch, contest)
+            recovery_screen(solution, cases, result, save, torch, contest, prior_recovery_run)
             result['status'] = 'completed'
             save()
             set_run_permissions(output)
@@ -372,12 +372,18 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path)
     parser.add_argument('--check', type=Path)
-    parser.add_argument('--stage', choices=('b1', 'full', 'probe', 'recovery'), default='b1')
+    parser.add_argument('--stage', choices=('b1', 'full', 'probe', 'recovery', 'compact-repeat'), default='b1')
     parser.add_argument('--probe-trace', action='store_true', help='Capture one Eager and one Graph verification per B>1 load')
+    parser.add_argument('--prior-recovery-run', type=Path, help='Explicit prior recovery directory for compact-repeat')
     args = parser.parse_args()
+    if args.stage == 'compact-repeat' and not args.check and args.prior_recovery_run is None:
+        parser.error('compact-repeat requires --prior-recovery-run')
+    if (args.stage == 'compact-repeat' and not args.check
+            and not (args.prior_recovery_run / 'result.json').is_file()):
+        parser.error('Prior recovery result.json does not exist at the explicit directory')
     if args.check:
         check(args.check)
     elif args.output:
-        run(args.output.resolve(), args.stage, args.probe_trace)
+        run(args.output.resolve(), args.stage, args.probe_trace, args.prior_recovery_run)
     else:
         parser.error('Specify --output or --check')

@@ -47,6 +47,26 @@ class Solution(Prototype):
         self._fallback_graph.replay()
         return self._fallback_output
 
+    def prepare_compact(self, batch, capacity):
+        """Warm every reachable bucket/width, including GELU's constexpr N."""
+        import torch
+        shapes = []
+        with torch.cuda.device(self.device), torch.inference_mode(), self._math():
+            self._allocate_rows(batch, capacity)
+            self._rows_clean = False
+            for bucket in (1, 2, 4, 8):
+                if bucket > batch:
+                    continue
+                for width in range(1, 18):
+                    inputs = torch.zeros((bucket, width), dtype=torch.long, device=self.device)
+                    positions = torch.zeros(bucket, dtype=torch.long, device=self.device)
+                    sizes = torch.full((bucket,), width, dtype=torch.long, device=self.device)
+                    self._verify_rows(inputs, positions, sizes)
+                    shapes.append(dict(batch=bucket, width=width, gelu_elements=bucket * width * 4 * self.width))
+            torch.cuda.synchronize(self.device)
+            self.reset()
+        return shapes
+
     def generate(self, prefixes, max_new_tokens):
         if self.experiment_mode == 'control' or len(prefixes) == 1:
             return super().generate(prefixes, max_new_tokens)
