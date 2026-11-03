@@ -1,3 +1,5 @@
+> Historical inherited summary. See REVIEW.md for corrected methodology and current ENVIRONMENT_BLOCKED delivery; old NO_GAIN inference is not accepted.
+
 # 交接收尾 — joined projection Inductor max-autotune GEMM 实验
 
 分支 `feat/joined-gemm-inductor` @ `9ea8611`（已推送）。控制点 `integration/fp32-optimized@3321e46`。

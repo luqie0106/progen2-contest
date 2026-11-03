@@ -23,17 +23,16 @@ class Solution(Control):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        try:
-            import torch._inductor.config as cfg
-            cfg.allow_tf32 = False
-            cfg.triton.cudagraphs = False
-        except Exception:
-            pass
-        self._compiled_linear = torch.compile(_linear, mode='max-autotune')
+        from tools.bench_joined_gemm_inductor import compile_options
+        torch.set_float32_matmul_precision('highest')
+        torch.backends.cuda.matmul.allow_tf32 = False
+        options, _ = compile_options()
+        self._compiled_linear = torch.compile(_linear, fullgraph=True,
+                                              dynamic=False, options=options)
         # Compile + autotune entirely before any generate/Graph capture.
         with torch.inference_mode():
             for batch in (1, 4, 8):
-                x = torch.zeros((batch, 1, self.width), device=self.device)
+                x = torch.zeros((batch, 1, self.width), device=self.device, dtype=torch.float32)
                 self._compiled_linear(x, self._joined_weights[0])
             torch.cuda.synchronize(self.device)
 
