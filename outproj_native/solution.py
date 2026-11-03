@@ -1,5 +1,5 @@
 """Load2 batch-efficiency candidate: native out_proj routing on current integration."""
-from attention_cap288.solution import Solution as Control
+from long_kv_attention.solution import Solution as Control
 
 
 class Solution(Control):
