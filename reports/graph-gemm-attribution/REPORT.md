@@ -46,3 +46,16 @@ The inspected out-proj rocBLAS archive contains API headers, not shape-call logs
 From worktree root: `python tools/analyze_graph_gemm.py` (Python standard library only). Place the original archive contents under run/ first. Outputs: shapes.csv and trace-audit.json. No model, benchmark or precision code changes.
 
 Audit supplement: Trace SHA256, flow phases and CPU operator names are in trace-audit.json. CPU operators are replay-side fills, not matrix calls. Frozen graph/joined source files have no diff from aa391b6 to ceef0bc3. Raw evidence remains untracked.
+
+## Semantic-anchor candidate attribution (follow-up)
+Run `python tools/graph_gemm_anchor_candidates.py`. All 16 replays ×27 layers in both traces pass the same structural check. See anchor-candidates.json for full family names, counts, durations and first-replay kernel ordinals. This narrows the former unrestricted candidate set; it does not establish node handles or matrix arguments.
+
+|candidate node|B1 family / ms per step|B4 family / ms per step|evidence and confidence|
+|--|--|--|--|
+|joined|MT64x16x16 GSU1 /2.122709|MT64x16x16 GSU1 WGM8 /2.134780|last matrix before each unique RoPE anchor; consistent with joined→bias→RoPE; strong sequence hypothesis|
+|fc_out|MT32x32x16 GSU8 /1.202529|MT64x16x16 GSU8 WGM1 /1.293219|first matrix after each unique GELU anchor; matches frozen tail; strong sequence hypothesis|
+|out_proj|MT32x16x16 GSU4 /0.515430|see full family JSON /0.487860|second matrix after Softmax and before GELU; strong sequence hypothesis|
+|QK|MT16x16x16 GSU1 /0.151100|see full family JSON /0.631040|single matrix between RoPE and Softmax; strong sequence hypothesis|
+|PV|MT16x16x32 GSU1 /0.251580|see full family JSON /0.605830|first matrix after Softmax; strong sequence hypothesis|
+
+Each candidate has 432 calls/window, 27/step. Unlike the previous unrestricted table, this hypothesis uses independent semantic anchors from frozen source and verifies every replay; nevertheless same-stream temporal ordering is not a captured dependency graph. Therefore these times remain conditional, auxiliary Cijk_S time is excluded, and no actual node utilization is asserted. The two dominant families are now strongly associated with joined and fc_out respectively, pending direct shape/node proof. Bandwidth/reuse triage remains joined then fc_out; B4 Attention warrants attribution confirmation given its larger candidate time. Final completion of unique attribution still requires the minimal capture/BLAS-to-launch evidence described above.
