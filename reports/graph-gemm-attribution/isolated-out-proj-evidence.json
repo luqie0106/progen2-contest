@@ -1,0 +1,1010 @@
+[
+  {
+    "member": "capture.IUOXOjWi/20261101T092001.973644Z/trace/isolated_16.json",
+    "sha256": "119721ea0412ecb0188a911cc6421f8f0ceca542de8bd64339851d16d9478913",
+    "mm": {
+      "ph": "X",
+      "cat": "cpu_op",
+      "name": "aten::mm",
+      "pid": 7013,
+      "tid": 7013,
+      "ts": 2667825579939.835,
+      "dur": 385.711,
+      "args": {
+        "External id": 38413,
+        "Record function id": 0,
+        "Concrete Inputs": [
+          "",
+          ""
+        ],
+        "Input type": [
+          "float",
+          "float"
+        ],
+        "Input Strides": [
+          [
+            1536,
+            1
+          ],
+          [
+            1,
+            1536
+          ]
+        ],
+        "Input Dims": [
+          [
+            4,
+            1536
+          ],
+          [
+            1536,
+            1536
+          ]
+        ],
+        "Ev Idx": 12
+      }
+    },
+    "kernels": [
+      {
+        "name": "Cijk_S",
+        "kernel_correlation": 53585,
+        "host": {
+          "ph": "X",
+          "cat": "cuda_runtime",
+          "name": "hipExtModuleLaunchKernel",
+          "pid": 7013,
+          "tid": 7013,
+          "ts": 2667825580264.884,
+          "dur": 43.561,
+          "args": {
+            "External id": 38413,
+            "kernel": "Cijk_S",
+            "cid": 164,
+            "correlation": 53585,
+            "stream": "0x0",
+            "grid": [
+              6144,
+              1,
+              1
+            ],
+            "block": [
+              256,
+              1,
+              1
+            ],
+            "shared memory": 0
+          }
+        },
+        "matches_mm_external_id": true
+      },
+      {
+        "name": "Cijk_Alik_Bljk_SB_MT32x16x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU4_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+        "kernel_correlation": 53586,
+        "host": {
+          "ph": "X",
+          "cat": "cuda_runtime",
+          "name": "hipExtModuleLaunchKernel",
+          "pid": 7013,
+          "tid": 7013,
+          "ts": 2667825580313.465,
+          "dur": 7.85,
+          "args": {
+            "External id": 38413,
+            "kernel": "Cijk_Alik_Bljk_SB_MT32x16x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU4_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+            "cid": 164,
+            "correlation": 53586,
+            "stream": "0x0",
+            "grid": [
+              6144,
+              4,
+              1
+            ],
+            "block": [
+              128,
+              1,
+              1
+            ],
+            "shared memory": 0
+          }
+        },
+        "matches_mm_external_id": true
+      }
+    ]
+  },
+  {
+    "member": "capture.IUOXOjWi/20261101T092001.973644Z/trace/isolated_05.json",
+    "sha256": "7e7ea51e76aa544f64f314824e0089769e9688eedec30bd78239c8d0be562d13",
+    "mm": {
+      "ph": "X",
+      "cat": "cpu_op",
+      "name": "aten::mm",
+      "pid": 7013,
+      "tid": 7013,
+      "ts": 2667825412668.765,
+      "dur": 293.951,
+      "args": {
+        "External id": 32781,
+        "Record function id": 0,
+        "Concrete Inputs": [
+          "",
+          ""
+        ],
+        "Input type": [
+          "float",
+          "float"
+        ],
+        "Input Strides": [
+          [
+            1536,
+            1
+          ],
+          [
+            1,
+            1536
+          ]
+        ],
+        "Input Dims": [
+          [
+            1,
+            1536
+          ],
+          [
+            1536,
+            1536
+          ]
+        ],
+        "Ev Idx": 12
+      }
+    },
+    "kernels": [
+      {
+        "name": "Cijk_S",
+        "kernel_correlation": 53306,
+        "host": {
+          "ph": "X",
+          "cat": "cuda_runtime",
+          "name": "hipExtModuleLaunchKernel",
+          "pid": 7013,
+          "tid": 7013,
+          "ts": 2667825412890.528,
+          "dur": 53.87,
+          "args": {
+            "External id": 32781,
+            "kernel": "Cijk_S",
+            "cid": 164,
+            "correlation": 53306,
+            "stream": "0x0",
+            "grid": [
+              1536,
+              1,
+              1
+            ],
+            "block": [
+              256,
+              1,
+              1
+            ],
+            "shared memory": 0
+          }
+        },
+        "matches_mm_external_id": true
+      },
+      {
+        "name": "Cijk_Alik_Bljk_SB_MT32x16x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU4_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+        "kernel_correlation": 53307,
+        "host": {
+          "ph": "X",
+          "cat": "cuda_runtime",
+          "name": "hipExtModuleLaunchKernel",
+          "pid": 7013,
+          "tid": 7013,
+          "ts": 2667825412949.278,
+          "dur": 8.88,
+          "args": {
+            "External id": 32781,
+            "kernel": "Cijk_Alik_Bljk_SB_MT32x16x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU4_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+            "cid": 164,
+            "correlation": 53307,
+            "stream": "0x0",
+            "grid": [
+              6144,
+              4,
+              1
+            ],
+            "block": [
+              128,
+              1,
+              1
+            ],
+            "shared memory": 0
+          }
+        },
+        "matches_mm_external_id": true
+      }
+    ]
+  },
+  {
+    "member": "capture.IUOXOjWi/20261101T092001.973644Z/trace/isolated_03.json",
+    "sha256": "3b32425a40250444841b6c57b7aa656692d5c71d5b0e572fd358b56551d74169",
+    "mm": {
+      "ph": "X",
+      "cat": "cpu_op",
+      "name": "aten::mm",
+      "pid": 7013,
+      "tid": 7013,
+      "ts": 2667825385719.458,
+      "dur": 299.471,
+      "args": {
+        "External id": 31757,
+        "Record function id": 0,
+        "Concrete Inputs": [
+          "",
+          ""
+        ],
+        "Input type": [
+          "float",
+          "float"
+        ],
+        "Input Strides": [
+          [
+            1536,
+            1
+          ],
+          [
+            1,
+            1536
+          ]
+        ],
+        "Input Dims": [
+          [
+            1,
+            1536
+          ],
+          [
+            1536,
+            1536
+          ]
+        ],
+        "Ev Idx": 12
+      }
+    },
+    "kernels": [
+      {
+        "name": "Cijk_S",
+        "kernel_correlation": 53270,
+        "host": {
+          "ph": "X",
+          "cat": "cuda_runtime",
+          "name": "hipExtModuleLaunchKernel",
+          "pid": 7013,
+          "tid": 7013,
+          "ts": 2667825385957.931,
+          "dur": 43.03,
+          "args": {
+            "External id": 31757,
+            "kernel": "Cijk_S",
+            "cid": 164,
+            "correlation": 53270,
+            "stream": "0x0",
+            "grid": [
+              1536,
+              1,
+              1
+            ],
+            "block": [
+              256,
+              1,
+              1
+            ],
+            "shared memory": 0
+          }
+        },
+        "matches_mm_external_id": true
+      },
+      {
+        "name": "Cijk_Alik_Bljk_SB_MT32x16x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU4_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+        "kernel_correlation": 53271,
+        "host": {
+          "ph": "X",
+          "cat": "cuda_runtime",
+          "name": "hipExtModuleLaunchKernel",
+          "pid": 7013,
+          "tid": 7013,
+          "ts": 2667825386006.251,
+          "dur": 8.63,
+          "args": {
+            "External id": 31757,
+            "kernel": "Cijk_Alik_Bljk_SB_MT32x16x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU4_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+            "cid": 164,
+            "correlation": 53271,
+            "stream": "0x0",
+            "grid": [
+              6144,
+              4,
+              1
+            ],
+            "block": [
+              128,
+              1,
+              1
+            ],
+            "shared memory": 0
+          }
+        },
+        "matches_mm_external_id": true
+      }
+    ]
+  },
+  {
+    "member": "capture.IUOXOjWi/20261101T092001.973644Z/trace/isolated_17.json",
+    "sha256": "7fbcddbc8cd5b4a52b7bfbdbc6b32889062a5b7e3d2077cd82b135fa0fe3c2fa",
+    "mm": {
+      "ph": "X",
+      "cat": "cpu_op",
+      "name": "aten::mm",
+      "pid": 7013,
+      "tid": 7013,
+      "ts": 2667825593646.139,
+      "dur": 300.091,
+      "args": {
+        "External id": 38925,
+        "Record function id": 0,
+        "Concrete Inputs": [
+          "",
+          ""
+        ],
+        "Input type": [
+          "float",
+          "float"
+        ],
+        "Input Strides": [
+          [
+            1536,
+            1
+          ],
+          [
+            1,
+            1536
+          ]
+        ],
+        "Input Dims": [
+          [
+            4,
+            1536
+          ],
+          [
+            1536,
+            1536
+          ]
+        ],
+        "Ev Idx": 12
+      }
+    },
+    "kernels": [
+      {
+        "name": "Cijk_S",
+        "kernel_correlation": 53603,
+        "host": {
+          "ph": "X",
+          "cat": "cuda_runtime",
+          "name": "hipExtModuleLaunchKernel",
+          "pid": 7013,
+          "tid": 7013,
+          "ts": 2667825593865.767,
+          "dur": 44.531,
+          "args": {
+            "External id": 38925,
+            "kernel": "Cijk_S",
+            "cid": 164,
+            "correlation": 53603,
+            "stream": "0x0",
+            "grid": [
+              6144,
+              1,
+              1
+            ],
+            "block": [
+              256,
+              1,
+              1
+            ],
+            "shared memory": 0
+          }
+        },
+        "matches_mm_external_id": true
+      },
+      {
+        "name": "Cijk_Alik_Bljk_SB_MT32x16x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU4_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+        "kernel_correlation": 53604,
+        "host": {
+          "ph": "X",
+          "cat": "cuda_runtime",
+          "name": "hipExtModuleLaunchKernel",
+          "pid": 7013,
+          "tid": 7013,
+          "ts": 2667825593915.668,
+          "dur": 26.27,
+          "args": {
+            "External id": 38925,
+            "kernel": "Cijk_Alik_Bljk_SB_MT32x16x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU4_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+            "cid": 164,
+            "correlation": 53604,
+            "stream": "0x0",
+            "grid": [
+              6144,
+              4,
+              1
+            ],
+            "block": [
+              128,
+              1,
+              1
+            ],
+            "shared memory": 0
+          }
+        },
+        "matches_mm_external_id": true
+      }
+    ]
+  },
+  {
+    "member": "capture.IUOXOjWi/20261101T092001.973644Z/trace/isolated_15.json",
+    "sha256": "4c6b0f3a21a83efc83a519a38e9e61a7b589b8a136abf18dd8948bd4aeefc319",
+    "mm": {
+      "ph": "X",
+      "cat": "cpu_op",
+      "name": "aten::mm",
+      "pid": 7013,
+      "tid": 7013,
+      "ts": 2667825566381.654,
+      "dur": 284.361,
+      "args": {
+        "External id": 37901,
+        "Record function id": 0,
+        "Concrete Inputs": [
+          "",
+          ""
+        ],
+        "Input type": [
+          "float",
+          "float"
+        ],
+        "Input Strides": [
+          [
+            1536,
+            1
+          ],
+          [
+            1,
+            1536
+          ]
+        ],
+        "Input Dims": [
+          [
+            4,
+            1536
+          ],
+          [
+            1536,
+            1536
+          ]
+        ],
+        "Ev Idx": 12
+      }
+    },
+    "kernels": [
+      {
+        "name": "Cijk_S",
+        "kernel_correlation": 53567,
+        "host": {
+          "ph": "X",
+          "cat": "cuda_runtime",
+          "name": "hipExtModuleLaunchKernel",
+          "pid": 7013,
+          "tid": 7013,
+          "ts": 2667825566604.3,
+          "dur": 45.02,
+          "args": {
+            "External id": 37901,
+            "kernel": "Cijk_S",
+            "cid": 164,
+            "correlation": 53567,
+            "stream": "0x0",
+            "grid": [
+              6144,
+              1,
+              1
+            ],
+            "block": [
+              256,
+              1,
+              1
+            ],
+            "shared memory": 0
+          }
+        },
+        "matches_mm_external_id": true
+      },
+      {
+        "name": "Cijk_Alik_Bljk_SB_MT32x16x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU4_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+        "kernel_correlation": 53568,
+        "host": {
+          "ph": "X",
+          "cat": "cuda_runtime",
+          "name": "hipExtModuleLaunchKernel",
+          "pid": 7013,
+          "tid": 7013,
+          "ts": 2667825566654.34,
+          "dur": 7.85,
+          "args": {
+            "External id": 37901,
+            "kernel": "Cijk_Alik_Bljk_SB_MT32x16x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU4_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+            "cid": 164,
+            "correlation": 53568,
+            "stream": "0x0",
+            "grid": [
+              6144,
+              4,
+              1
+            ],
+            "block": [
+              128,
+              1,
+              1
+            ],
+            "shared memory": 0
+          }
+        },
+        "matches_mm_external_id": true
+      }
+    ]
+  },
+  {
+    "member": "capture.IUOXOjWi/20261101T092001.973644Z/trace/isolated_22.json",
+    "sha256": "b451cc831b2aaface531a13c9b7e21ada4da7156b889129509f79d2fe2c7e909",
+    "mm": {
+      "ph": "X",
+      "cat": "cpu_op",
+      "name": "aten::mm",
+      "pid": 7013,
+      "tid": 7013,
+      "ts": 2667825739177.84,
+      "dur": 297.31,
+      "args": {
+        "External id": 41485,
+        "Record function id": 0,
+        "Concrete Inputs": [
+          "",
+          ""
+        ],
+        "Input type": [
+          "float",
+          "float"
+        ],
+        "Input Strides": [
+          [
+            1536,
+            1
+          ],
+          [
+            1,
+            1536
+          ]
+        ],
+        "Input Dims": [
+          [
+            4,
+            1536
+          ],
+          [
+            1536,
+            1536
+          ]
+        ],
+        "Ev Idx": 12
+      }
+    },
+    "kernels": [
+      {
+        "name": "Cijk_S",
+        "kernel_correlation": 53735,
+        "host": {
+          "ph": "X",
+          "cat": "cuda_runtime",
+          "name": "hipExtModuleLaunchKernel",
+          "pid": 7013,
+          "tid": 7013,
+          "ts": 2667825739409.856,
+          "dur": 46.38,
+          "args": {
+            "External id": 41485,
+            "kernel": "Cijk_S",
+            "cid": 164,
+            "correlation": 53735,
+            "stream": "0x0",
+            "grid": [
+              6144,
+              1,
+              1
+            ],
+            "block": [
+              256,
+              1,
+              1
+            ],
+            "shared memory": 0
+          }
+        },
+        "matches_mm_external_id": true
+      },
+      {
+        "name": "Cijk_Alik_Bljk_SB_MT32x16x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU4_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+        "kernel_correlation": 53736,
+        "host": {
+          "ph": "X",
+          "cat": "cuda_runtime",
+          "name": "hipExtModuleLaunchKernel",
+          "pid": 7013,
+          "tid": 7013,
+          "ts": 2667825739461.666,
+          "dur": 8.96,
+          "args": {
+            "External id": 41485,
+            "kernel": "Cijk_Alik_Bljk_SB_MT32x16x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU4_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+            "cid": 164,
+            "correlation": 53736,
+            "stream": "0x0",
+            "grid": [
+              6144,
+              4,
+              1
+            ],
+            "block": [
+              128,
+              1,
+              1
+            ],
+            "shared memory": 0
+          }
+        },
+        "matches_mm_external_id": true
+      }
+    ]
+  },
+  {
+    "member": "capture.IUOXOjWi/20261101T092001.973644Z/trace/isolated_21.json",
+    "sha256": "e8de714441114aac88f542f041b083c6c117a869764f8efda98ee75ffe0ce786",
+    "mm": {
+      "ph": "X",
+      "cat": "cpu_op",
+      "name": "aten::mm",
+      "pid": 7013,
+      "tid": 7013,
+      "ts": 2667825725366.178,
+      "dur": 285.36,
+      "args": {
+        "External id": 40973,
+        "Record function id": 0,
+        "Concrete Inputs": [
+          "",
+          ""
+        ],
+        "Input type": [
+          "float",
+          "float"
+        ],
+        "Input Strides": [
+          [
+            1536,
+            1
+          ],
+          [
+            1,
+            1536
+          ]
+        ],
+        "Input Dims": [
+          [
+            4,
+            1536
+          ],
+          [
+            1536,
+            1536
+          ]
+        ],
+        "Ev Idx": 12
+      }
+    },
+    "kernels": [
+      {
+        "name": "Cijk_S",
+        "kernel_correlation": 53717,
+        "host": {
+          "ph": "X",
+          "cat": "cuda_runtime",
+          "name": "hipExtModuleLaunchKernel",
+          "pid": 7013,
+          "tid": 7013,
+          "ts": 2667825725588.601,
+          "dur": 44.57,
+          "args": {
+            "External id": 40973,
+            "kernel": "Cijk_S",
+            "cid": 164,
+            "correlation": 53717,
+            "stream": "0x0",
+            "grid": [
+              6144,
+              1,
+              1
+            ],
+            "block": [
+              256,
+              1,
+              1
+            ],
+            "shared memory": 0
+          }
+        },
+        "matches_mm_external_id": true
+      },
+      {
+        "name": "Cijk_Alik_Bljk_SB_MT32x16x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU4_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+        "kernel_correlation": 53718,
+        "host": {
+          "ph": "X",
+          "cat": "cuda_runtime",
+          "name": "hipExtModuleLaunchKernel",
+          "pid": 7013,
+          "tid": 7013,
+          "ts": 2667825725638.521,
+          "dur": 8.49,
+          "args": {
+            "External id": 40973,
+            "kernel": "Cijk_Alik_Bljk_SB_MT32x16x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU4_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+            "cid": 164,
+            "correlation": 53718,
+            "stream": "0x0",
+            "grid": [
+              6144,
+              4,
+              1
+            ],
+            "block": [
+              128,
+              1,
+              1
+            ],
+            "shared memory": 0
+          }
+        },
+        "matches_mm_external_id": true
+      }
+    ]
+  },
+  {
+    "member": "capture.IUOXOjWi/20261101T092001.973644Z/trace/isolated_23.json",
+    "sha256": "b617e74ff821364cdba8feae5999723e88fe1de95cafc0085495c7dc7e1e0a5b",
+    "mm": {
+      "ph": "X",
+      "cat": "cpu_op",
+      "name": "aten::mm",
+      "pid": 7013,
+      "tid": 7013,
+      "ts": 2667825752676.945,
+      "dur": 316.491,
+      "args": {
+        "External id": 41997,
+        "Record function id": 0,
+        "Concrete Inputs": [
+          "",
+          ""
+        ],
+        "Input type": [
+          "float",
+          "float"
+        ],
+        "Input Strides": [
+          [
+            1536,
+            1
+          ],
+          [
+            1,
+            1536
+          ]
+        ],
+        "Input Dims": [
+          [
+            4,
+            1536
+          ],
+          [
+            1536,
+            1536
+          ]
+        ],
+        "Ev Idx": 12
+      }
+    },
+    "kernels": [
+      {
+        "name": "Cijk_S",
+        "kernel_correlation": 53753,
+        "host": {
+          "ph": "X",
+          "cat": "cuda_runtime",
+          "name": "hipExtModuleLaunchKernel",
+          "pid": 7013,
+          "tid": 7013,
+          "ts": 2667825752904.365,
+          "dur": 70.08,
+          "args": {
+            "External id": 41997,
+            "kernel": "Cijk_S",
+            "cid": 164,
+            "correlation": 53753,
+            "stream": "0x0",
+            "grid": [
+              6144,
+              1,
+              1
+            ],
+            "block": [
+              256,
+              1,
+              1
+            ],
+            "shared memory": 0
+          }
+        },
+        "matches_mm_external_id": true
+      },
+      {
+        "name": "Cijk_Alik_Bljk_SB_MT32x16x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU4_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+        "kernel_correlation": 53754,
+        "host": {
+          "ph": "X",
+          "cat": "cuda_runtime",
+          "name": "hipExtModuleLaunchKernel",
+          "pid": 7013,
+          "tid": 7013,
+          "ts": 2667825752979.415,
+          "dur": 9.93,
+          "args": {
+            "External id": 41997,
+            "kernel": "Cijk_Alik_Bljk_SB_MT32x16x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU4_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+            "cid": 164,
+            "correlation": 53754,
+            "stream": "0x0",
+            "grid": [
+              6144,
+              4,
+              1
+            ],
+            "block": [
+              128,
+              1,
+              1
+            ],
+            "shared memory": 0
+          }
+        },
+        "matches_mm_external_id": true
+      }
+    ]
+  },
+  {
+    "member": "capture.IUOXOjWi/20261101T092001.973644Z/trace/isolated_04.json",
+    "sha256": "8538eefca24a8d5c14fc54cf01d58c0d8213c7ab4f55d95bbf87108af73a8567",
+    "mm": {
+      "ph": "X",
+      "cat": "cpu_op",
+      "name": "aten::mm",
+      "pid": 7013,
+      "tid": 7013,
+      "ts": 2667825399328.703,
+      "dur": 286.41,
+      "args": {
+        "External id": 32269,
+        "Record function id": 0,
+        "Concrete Inputs": [
+          "",
+          ""
+        ],
+        "Input type": [
+          "float",
+          "float"
+        ],
+        "Input Strides": [
+          [
+            1536,
+            1
+          ],
+          [
+            1,
+            1536
+          ]
+        ],
+        "Input Dims": [
+          [
+            1,
+            1536
+          ],
+          [
+            1536,
+            1536
+          ]
+        ],
+        "Ev Idx": 12
+      }
+    },
+    "kernels": [
+      {
+        "name": "Cijk_S",
+        "kernel_correlation": 53288,
+        "host": {
+          "ph": "X",
+          "cat": "cuda_runtime",
+          "name": "hipExtModuleLaunchKernel",
+          "pid": 7013,
+          "tid": 7013,
+          "ts": 2667825399553.459,
+          "dur": 44.081,
+          "args": {
+            "External id": 32269,
+            "kernel": "Cijk_S",
+            "cid": 164,
+            "correlation": 53288,
+            "stream": "0x0",
+            "grid": [
+              1536,
+              1,
+              1
+            ],
+            "block": [
+              256,
+              1,
+              1
+            ],
+            "shared memory": 0
+          }
+        },
+        "matches_mm_external_id": true
+      },
+      {
+        "name": "Cijk_Alik_Bljk_SB_MT32x16x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU4_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+        "kernel_correlation": 53289,
+        "host": {
+          "ph": "X",
+          "cat": "cuda_runtime",
+          "name": "hipExtModuleLaunchKernel",
+          "pid": 7013,
+          "tid": 7013,
+          "ts": 2667825399602.55,
+          "dur": 8.15,
+          "args": {
+            "External id": 32269,
+            "kernel": "Cijk_Alik_Bljk_SB_MT32x16x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU4_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+            "cid": 164,
+            "correlation": 53289,
+            "stream": "0x0",
+            "grid": [
+              6144,
+              4,
+              1
+            ],
+            "block": [
+              128,
+              1,
+              1
+            ],
+            "shared memory": 0
+          }
+        },
+        "matches_mm_external_id": true
+      }
+    ]
+  }
+]
