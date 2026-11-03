@@ -6,7 +6,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from multi_token_verification.lookup import accept, propose, plan_rows, commit_rows, compact_indices
-from multi_token_verification.adaptive import AdaptiveK, limit_plan
+from multi_token_verification.adaptive import AdaptiveK, limit_plan, graph_width
 from tools.multi_token_full import check_metrics
 from tools.multi_token_recovery import check_compact_preparation
 
@@ -78,7 +78,8 @@ def main():
         check_metrics(metrics, batch, 12, count, k)
     assert mixed_progress
     buckets_seen = set()
-    for batch, k, count, adaptive_enabled in itertools.product((4, 8), (4, 8, 16), (2, 17, 64), (False, True)):
+    for batch, k, count, adaptive_enabled, graph_padding in itertools.product(
+            (4, 8), (4, 8, 16), (2, 17, 64), (False, True), (False, True)):
         prompts = [[(row + i * i) % 7 for i in range(12)] for row in range(batch)]
         histories = [prompt + [next_token(prompt, row)] for row, prompt in enumerate(prompts)]
         expected = []
@@ -105,7 +106,11 @@ def main():
                 limits = policy.limits()
                 plan = limit_plan(current, plan, [limits[slot] for slot in slots])
             predictions = []
+            execution_width = len(plan['inputs'][0])
+            if graph_padding:
+                execution_width = graph_width(execution_width)
             for index, (inputs, position) in enumerate(zip(plan['inputs'], plan['positions'])):
+                inputs = inputs + [0] * (execution_width - len(inputs))
                 assert position + len(inputs) <= len(caches[index])
                 caches[index][position:position + len(inputs)] = inputs
                 predictions.append([next_token(caches[index][:position + j + 1], slots[index])
@@ -126,6 +131,14 @@ def main():
                            logical_kv_lengths=[12 + count - 1] * batch, iterations=iterations),
                       batch, 12, count, k)
     assert buckets_seen == {1, 2, 4, 8}
+    assert [graph_width(width) for width in range(1, 18)] == [1] + [5] * 4 + [9] * 4 + [17] * 8
+    for width in (0, 18):
+        try:
+            graph_width(width)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError('Unsupported verification width accepted')
     policy = AdaptiveK(1)
     assert policy.limits() == [16]
     policy.observe([dict(active=True, candidates=16, accepted=0)])

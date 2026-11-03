@@ -3,7 +3,7 @@ import time
 
 from multi_token_verification.batched import Solution as Prototype
 from multi_token_verification.lookup import plan_rows, commit_rows, compact_indices
-from multi_token_verification.adaptive import AdaptiveK, limit_plan
+from multi_token_verification.adaptive import AdaptiveK, limit_plan, graph_width
 
 
 class Solution(Prototype):
@@ -15,6 +15,8 @@ class Solution(Prototype):
         if previous != self._row_key:
             self._fallback_graphs = {}
             self._fallback_key = None
+            self._verification_graphs = {}
+            self._verification_graph_key = None
 
     def prepare_fallback(self, batch, capacity, all_buckets=False):
         """Capture one row-position-aware step on input-independent dummy state."""
@@ -75,13 +77,62 @@ class Solution(Prototype):
             self.reset()
         return shapes
 
+    def prepare_verification_graphs(self, batch, capacity):
+        """Capture only three wide buckets per active batch, outside timers."""
+        import torch
+        with torch.cuda.device(self.device), torch.inference_mode(), self._math():
+            self._allocate_rows(batch, capacity)
+            self._verification_graphs = {}
+            self._verification_inputs = {}
+            self._verification_positions = torch.zeros(batch, dtype=torch.long, device=self.device)
+            self._verification_sizes = torch.ones(batch, dtype=torch.long, device=self.device)
+            self._rows_clean = False
+            for width in (5, 9, 17):
+                buffer = torch.zeros((batch, width), dtype=torch.long, device=self.device)
+                self._verification_inputs[width] = buffer
+                self._verification_sizes.fill_(width)
+                for bucket in (1, 2, 4, 8):
+                    if bucket > batch:
+                        continue
+                    inputs = buffer[:bucket]
+                    positions = self._verification_positions[:bucket]
+                    sizes = self._verification_sizes[:bucket]
+                    stream = torch.cuda.Stream(device=self.device)
+                    stream.wait_stream(torch.cuda.current_stream(self.device))
+                    with torch.cuda.stream(stream):
+                        for _ in range(3):
+                            self._verify_rows(inputs, positions, sizes)
+                    torch.cuda.current_stream(self.device).wait_stream(stream)
+                    torch.cuda.synchronize(self.device)
+                    graph = torch.cuda.CUDAGraph()
+                    with torch.cuda.graph(graph):
+                        output = self._verify_rows(inputs, positions, sizes)
+                    torch.cuda.synchronize(self.device)
+                    self._verification_graphs[(bucket, width)] = (graph, output)
+            self._verification_graph_key = (batch, capacity)
+            self.reset()
+
+    def verification_predictions(self, inputs, positions, sizes):
+        batch, size = inputs.shape
+        width = graph_width(size)
+        if width == 1:
+            return self.fallback_predictions(inputs, positions), width
+        buffer = self._verification_inputs[width][:batch]
+        buffer.zero_()
+        buffer[:, :size].copy_(inputs)
+        self._verification_positions[:batch].copy_(positions)
+        self._verification_sizes[:batch].copy_(sizes)
+        graph, output = self._verification_graphs[(batch, width)]
+        graph.replay()
+        return output[:, :size], width
+
     def generate(self, prefixes, max_new_tokens):
         if self.experiment_mode == 'control' or len(prefixes) == 1:
             return super().generate(prefixes, max_new_tokens)
         import torch
         prefixes = self._check_prefixes(prefixes)
         batch, count = len(prefixes), int(max_new_tokens)
-        if self.experiment_mode not in ('fallback', 'compact', 'compact-fallback', 'adaptive'):
+        if self.experiment_mode not in ('fallback', 'compact', 'compact-fallback', 'adaptive', 'adaptive-graph'):
             raise ValueError('Unknown recovery experiment mode')
         if batch not in (4, 8) or count <= 0 or self.candidate_k not in (4, 8, 16):
             raise ValueError('Expected B4/B8, positive count and K=4/8/16')
@@ -91,9 +142,10 @@ class Solution(Prototype):
             raise ValueError('Invalid context lengths')
         self._metrics_batch = batch
         self.iterations, self.phase_times = [], {}
-        use_compaction = self.experiment_mode in ('compact', 'compact-fallback', 'adaptive')
-        use_graph = self.experiment_mode in ('fallback', 'compact-fallback', 'adaptive')
-        policy = AdaptiveK(batch) if self.experiment_mode == 'adaptive' else None
+        use_compaction = self.experiment_mode in ('compact', 'compact-fallback', 'adaptive', 'adaptive-graph')
+        use_graph = self.experiment_mode in ('fallback', 'compact-fallback', 'adaptive', 'adaptive-graph')
+        wide_graph = self.experiment_mode == 'adaptive-graph'
+        policy = AdaptiveK(batch) if self.experiment_mode in ('adaptive', 'adaptive-graph') else None
         with torch.cuda.device(self.device), torch.inference_mode(), self._math():
             self._allocate_rows(batch, length + count)
             if (use_graph and count > 1
@@ -103,6 +155,8 @@ class Solution(Prototype):
                 expected = {bucket for bucket in (1, 2, 4, 8) if bucket <= batch}
                 if set(self._fallback_graphs) != expected:
                     raise ValueError('Compacted Graph modes require prepare_fallback(all_buckets=True)')
+            if wide_graph and count > 1 and getattr(self, '_verification_graph_key', None) != self._row_key:
+                raise ValueError('prepare_verification_graphs must run before wide Graph generation')
             if not self._rows_clean:
                 self.reset()
             self._rows_clean = False
@@ -143,13 +197,18 @@ class Solution(Prototype):
                 launched = time.perf_counter()
                 inputs = torch.tensor(plan['inputs'], dtype=torch.long, device=self.device)
                 positions = torch.tensor(plan['positions'], dtype=torch.long, device=self.device)
+                execution_width = inputs.shape[1]
                 route = 'eager'
                 if use_graph and not any(plan['candidates']):
                     predicted = self.fallback_predictions(inputs, positions)
                     route = 'single_graph'
                 else:
                     sizes = torch.tensor(plan['sizes'], dtype=torch.long, device=self.device)
-                    predicted = self._verify_rows(inputs, positions, sizes)
+                    if wide_graph:
+                        predicted, execution_width = self.verification_predictions(inputs, positions, sizes)
+                        route = 'verification_graph'
+                    else:
+                        predicted = self._verify_rows(inputs, positions, sizes)
                 enqueue_s = time.perf_counter() - launched
                 sync_started = time.perf_counter()
                 actual = predicted.cpu().tolist()
@@ -168,7 +227,8 @@ class Solution(Prototype):
                     lookup_wall_s=lookup_s, model_enqueue_wall_s=enqueue_s, download_sync_wall_s=sync_s,
                     management_enqueue_wall_s=time.perf_counter() - managed,
                     iteration_wall_s=time.perf_counter() - iteration_started,
-                    matrix_rows=len(slots) * len(plan['inputs'][0]),
+                    matrix_rows=len(slots) * execution_width,
+                    unpadded_matrix_rows=len(slots) * len(plan['inputs'][0]),
                     useful_input_positions=sum(size for size, live in zip(plan['sizes'], plan['active']) if live),
                     events=None))
             self.phase_times['decode_wall_s'] = time.perf_counter() - decode_started

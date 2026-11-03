@@ -40,3 +40,11 @@ def limit_plan(histories, plan, limits):
     plan['inputs'] = [[history[-1]] + candidates + [0] * (width - size)
                       for history, candidates, size in zip(histories, plan['candidates'], plan['sizes'])]
     return plan
+
+
+def graph_width(size):
+    if size < 1 or size > 17:
+        raise ValueError('Verification input width must be in 1..17')
+    for width in (1, 5, 9, 17):
+        if size <= width:
+            return width
