@@ -45,7 +45,11 @@ cd /root/progen2-contest && git fetch origin
 work=$(mktemp -d -p /public/home/xdzs2026_b0651/results jgi.XXXX)
 git worktree add --detach "$work" origin/feat/joined-gemm-inductor
 cd "$work"
-if [ ! -e progen2 ]; then ln -s /root/progen2-contest/progen2 progen2; fi
+# 权重文件是 gitignore 不跟踪的；progen2/ 目录已在 git 里，必须逐文件软链权重。
+for source in /root/progen2-contest/progen2/checkpoints/progen2-medium/*; do
+    target="progen2/checkpoints/progen2-medium/$(basename "$source")"
+    if [ ! -e "$target" ]; then ln -s "$source" "$target"; fi
+done
 python tools/bench_joined_gemm_inductor.py --out /public/home/xdzs2026_b0651/results/joined-gemm-inductor-$(date +%Y%m%dT%H%M%S)
 ```
 
