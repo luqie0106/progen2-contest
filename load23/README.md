@@ -1,8 +1,9 @@
 # Independent Load2/Load3 screens
 
 Frozen available integration: `73327dfe67d3c91c9ffd24e12ad9115e7f3b9ed2`.
-GitHub authentication was unavailable locally; this is not a claim that the
-remote has no later changes. The server setup refuses a different remote base.
+The remote integration SHA was verified through the user-provided port-7890
+proxy after the initial offline preparation; it matches this frozen base.
+The server setup refuses a different remote base.
 
 Two separate arms; never enable them together in this experiment:
 
