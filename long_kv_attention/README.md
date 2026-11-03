@@ -1,8 +1,8 @@
 # Long KV attention: initial local probe
 
-Base: `60357ffb03bb47741bb5932b8409eb7796d2fd81`. This is a prototype and
-local probe, not a generation candidate. The submission and capacity-288
-route are unchanged.
+Base: `60357ffb03bb47741bb5932b8409eb7796d2fd81`. The experimental candidate
+entry is `long_kv_attention/solution.py`; the default submission and the
+capacity-288 route remain unchanged until validation.
 
 The fixed cache has shape `[B, H, capacity, 96]`. The current decode passes
 the whole cache and a capacity-sized boolean visibility mask to math SDPA.
@@ -24,7 +24,14 @@ or whole-generation validation of the candidate. A result containing an
 unmeasured tile/position combination cannot establish that tile's stability
 across all three positions. Missing spill metadata is unknown, not zero.
 
-No automatic promotion occurs. A positive local result must be followed by a
-candidate integration and the requested full Token, Graph, KV, lifecycle and
-four-load gates. If neither tile is shown to be stably faster at all three
-positions, do not infer a positive result. No formal ABBA is authorized here.
+The DCU local gate `20261103T050844Z-exp-long-kv-attention-myd_7gxv` used
+kernel SHA-256 `4571fa33f56e63178fcd2551681c24bd5305c46238b74c29e1b4e4e94ca095d3`.
+All three tile-128 samples per length beat math SDPA, with maximum absolute
+error at most 4.77e-7 and reported spills 0. These are local measurements.
+
+`launch_screen.py` runs full public Token and long-request lifecycle checks
+for control then candidate, followed only on success by the four-load screen.
+It observes route dispatch, replay state and compilation. The preregistered
+performance policy requires load 3 reduction >=5%, load 1, 2 and 4 regression
+strictly below 1%, and a lower sum of means. A positive screen does not
+authorize formal ABBA or integration. Failure retains the evidence archive.
