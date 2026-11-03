@@ -3,10 +3,25 @@
 基点：远端检查于 2026-11-03 完成，最新稳定 integration 仍为
 `73327dfe67d3c91c9ffd24e12ad9115e7f3b9ed2`。入口为
 `submission/solution.py -> long_kv_attention.solution.Solution`。
-本分支只增加实验驱动和统计工具，不改变生成入口、参考实现、权重或多 Token 分支。
+本分支只增加实验驱动、统计工具和结果记录，不改变生成入口、参考实现、权重或多 Token 分支。
 
-当前结论：**INCONCLUSIVE**。本地只有 Torch 2.11 CPU，无 HIP / gfx936；
-没有生成任何硬件结果，不能填造 Gate 0/1 数值。
+当前结论：**NO_GAIN（真实 gfx936 Gate 0 未通过冻结快筛门槛，停止）**。
+执行提交 `ec3a24bf88b735b930e1bcc1e2a747d55a548b6b`，退出码 0；
+Torch 2.4.1 / HIP 6.1.25065、FP32 highest、TF32 disabled。
+全部 12 行的合法 logits、逐位置排名及指标已离线复核通过；Gate 1 未运行。
+本次报告提交不改变执行代码，不将报告提交号重标为硬件测量提交。
+
+Load2 历史最慢行的第 21 层 Top1 仅 47.27%，K16 模拟推进 1.842 Token/轮，
+未达到 50% 和 2 Token/轮的冻结门槛。Load3 全程指标受长重复尾部抬升；
+两条最慢行共有的前 198 个输出位置，第 21/24 层 Top1 仅 32.32%/47.98%。
+不继续开发完整 Self-speculative Decoding；没有新增 DCU 运行。
+
+完整表、解释性分段和证据边界见
+[复核报告](../docs/analysis/early-exit-draft/early-exit-review.md)。
+同目录保存 [全部行指标](../docs/analysis/early-exit-draft/early-exit-per-row.csv)、
+[离线复核记录](../docs/analysis/early-exit-draft/early-exit-audit.json)。
+原始包含逐位置 logits 和加载的模型源码，保留于服务器和本地，不纳入本次 Git 推送；
+其确切路径与 SHA-256 已记录在复核报告中。
 
 ## 运行
 
