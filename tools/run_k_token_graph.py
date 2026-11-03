@@ -121,6 +121,16 @@ def main(args):
     finally:
         status['exit_code'] = code
         write(out/'review.json', status)
+        if code == 0:
+            with (out/'offline-check.log').open('w') as log:
+                check = subprocess.run([sys.executable, str(ROOT/'tools/check_k_token_graph.py'),
+                                        '--run', str(out)], cwd=ROOT,
+                                       stdout=log, stderr=subprocess.STDOUT)
+            if check.returncode:
+                code = 1
+                status.update(decision='INCONCLUSIVE', exit_code=code,
+                              error='Offline review failed; see offline-check.log')
+                write(out/'review.json', status)
         set_run_permissions(out)
         archive_path = Path(str(out)+'.tar')
         with tarfile.open(archive_path, 'w') as archive:
