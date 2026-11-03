@@ -109,17 +109,19 @@ def stage_check(folder,mode,entry,cases):
     return raw
 
 
-def summarize(raws,stages):
+def summarize(raws,stages,modified_loads=(0,3),minimum_reduction=0,check_all_mirrors=False):
     rows=[]
     for index in range(4):
         samples={s:[r['time_s'] for r in raws[s]['loads'][index]['runs']] for s in stages}
         a=statistics.mean([x for s in stages if s.startswith('A') for x in samples[s]])
         b=statistics.mean([x for s in stages if s.startswith('B') for x in samples[s]])
-        modified=index in (0,3)
+        modified=index in modified_loads
         reduction=100*(1-b/a)
-        passed=reduction>(0 if modified else -1)
+        passed=reduction>(minimum_reduction if modified else -1)
         if modified and stages==POLICY['confirmation']:
             passed=passed and all(statistics.mean(samples['B'+n])<statistics.mean(samples['A'+n]) for n in ('1','2'))
+        if check_all_mirrors and not modified and stages==POLICY['confirmation']:
+            passed=passed and all(statistics.mean(samples['B'+n])<1.01*statistics.mean(samples['A'+n]) for n in ('1','2'))
         rows.append(dict(load=raws[stages[0]]['loads'][index]['load_id'],modified=modified,
                          control_s=a,candidate_s=b,reduction_pct=reduction,samples_s=samples,passed=passed))
     a=sum(r['control_s'] for r in rows)

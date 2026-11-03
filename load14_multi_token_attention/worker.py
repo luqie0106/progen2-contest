@@ -20,6 +20,8 @@ p = argparse.ArgumentParser()
 p.add_argument('--out', type=Path, required=True)
 p.add_argument('--entry', choices=('control','candidate'), required=True)
 p.add_argument('--mode', choices=('tokens','bench'), required=True)
+p.add_argument('--submission', type=Path)
+p.add_argument('--capture-callables', action='store_true')
 args = p.parse_args()
 args.out.mkdir(exist_ok=False)
 contest.configure_runtime()
@@ -34,10 +36,11 @@ if not str(before['arch']).startswith('gfx936'):
     raise RuntimeError('This combination requires actual gfx936')
 write(args.out/'environment-before.json',before)
 cases = json.loads((args.out.parent/'cases.json').read_text())['loads']
-entry = ROOT/('load14_multi_token_attention/control' if args.entry=='control' else 'load14_multi_token_attention')
+entry = args.submission or ROOT/('load14_multi_token_attention/control' if args.entry=='control' else 'load14_multi_token_attention')
 original_load, original_validate = contest.load_solution, contest.validate_outputs
 holder, records, compilation = {}, [], []
 import torch._inductor.compile_fx as compile_fx
+import triton
 import triton.compiler.compiler as triton_compiler
 counts = dict(inductor=0,triton=0)
 for module,name,label in ((compile_fx,'compile_fx','inductor'),(triton_compiler,'compile','triton')):
@@ -65,6 +68,9 @@ def diagnostics(solution,case):
 def load(*a,**kw):
     solution=original_load(*a,**kw)
     holder['solution']=solution
+    if args.capture_callables:
+        from load14_load23_scoped.observe import observe_capture
+        observe_capture(solution,args.out)
     from mlp_native.runtime import load_native
     native=load_native()
     model_source=inspect.getsourcefile(type(solution.model.transformer))
@@ -73,6 +79,7 @@ def load(*a,**kw):
     if any(p.dtype!=torch.float32 for p in solution.model.parameters()):
         raise ValueError('Require all model parameters FP32')
     write(args.out/'runtime.json',dict(entry=str(entry),metadata=solution.metadata,
+          metadata_scope='after-input-independent-initialization',triton_version=triton.__version__,
           model_source_sha256=sha(model_source),
           assets={str(f.relative_to(solution.model_dir)):sha(f) for f in sorted(solution.model_dir.glob('*'))
                   if f.is_file() and f.suffix in ('.json','.bin','.safetensors')},
