@@ -30,7 +30,7 @@ def _project(X, W, B, Q, Y, M: tl.constexpr, SX: tl.constexpr,
                      value, rows[:, None] < M)
 
 
-def project(x, weight, bias, *, persistent=True):
+def project(x, weight, bias, *, persistent=True, workers=None):
     if (x.dtype != torch.float32 or weight.dtype != torch.float32
             or bias.dtype != torch.float32 or x.shape[1:] != (1, 1536)
             or x.shape[0] not in (1, 4, 8) or x.stride(-1) != 1
@@ -40,7 +40,10 @@ def project(x, weight, bias, *, persistent=True):
     m = x.shape[0]
     q = torch.empty((m, 1, 4608), device=x.device, dtype=torch.float32)
     y = torch.empty((m, 1, 6144), device=x.device, dtype=torch.float32)
-    workers = 80 if persistent else 168
+    if workers is None:
+        workers = 80 if persistent else 168
+    if workers not in (80, 84, 160, 168):
+        raise ValueError('Unregistered worker count')
     compiled = _project[(workers,)](x, weight, bias, q, y, m, x.stride(0),
                                     workers, num_warps=4, num_stages=1,
                                     enable_fp_fusion=False)

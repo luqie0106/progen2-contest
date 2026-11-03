@@ -14,6 +14,10 @@ from run_storage import create_run_dir, set_run_permissions
 
 
 def main():
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--workers-screen', action='store_true')
+    args = parser.parse_args()
     run = create_run_dir(Path('/public/home/xdzs2026_b0651/results'), ROOT)
     archive = run.with_suffix('.tar')
     code = 1
@@ -34,7 +38,10 @@ def main():
                           ('TORCH_EXTENSIONS_DIR', 'extensions')]:
             env[key] = str(run/leaf)
         with (run/'console.log').open('w') as log:
-            child = subprocess.Popen([sys.executable, '-u', str(ROOT/'persistent_decode/probe.py'), str(run)],
+            command = [sys.executable, '-u', str(ROOT/'persistent_decode/probe.py'), str(run)]
+            if args.workers_screen:
+                command.append('--workers-screen')
+            child = subprocess.Popen(command,
                 cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
             try:
                 for line in child.stdout:
