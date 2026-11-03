@@ -38,7 +38,7 @@ try:
         'matmul_tf32': torch.backends.cuda.matmul.allow_tf32, 'cudnn_tf32': torch.backends.cudnn.allow_tf32}
     loads = json.loads((ROOT/'public_test_data/public_cases.json').read_text(encoding='utf-8'))['loads']
     s = TimedSolution(str(ROOT/'progen2/checkpoints/progen2-medium'), str(ROOT/'progen2/tokenizer.json'), 'cuda:0')
-    def check_prefill(load):
+    def check_prefill(load, row):
         encoded = [s.tokenizer.encode(p).ids for p in load['prefixes']]
         with torch.inference_mode(), torch.cuda.device(s.device), s._math():
             ids = torch.tensor(encoded, dtype=torch.long, device=s.device)
@@ -49,8 +49,15 @@ try:
             ref_cache = [(k.cpu(), v.cpu()) for k, v in baseline.past_key_values]
             del baseline
             s.prefill_experiment['enabled'] = True
-            result = s.model(input_ids=ids, use_cache=True, output_attentions=False,
-                             output_hidden_states=False, return_dict=True)
+            s.prefill_experiment['diagnostics'] = []
+            s.prefill_experiment['diagnostics_enabled'] = True
+            try:
+                result = s.model(input_ids=ids, use_cache=True, output_attentions=False,
+                                 output_hidden_states=False, return_dict=True)
+            finally:
+                s.prefill_experiment['diagnostics_enabled'] = False
+                row['block_diagnostics'] = s.prefill_experiment['diagnostics']
+                save()
             torch.testing.assert_close(result.logits.cpu(), ref_logits, rtol=1e-4, atol=1e-5)
             if len(result.past_key_values) != len(ref_cache):
                 raise RuntimeError('Prefill cache layer count changed')
@@ -72,7 +79,7 @@ try:
             if output != load['reference_outputs']:
                 raise RuntimeError('NUMERICAL_FAILURE: complete warmup tokens differ from reference')
         if load is loads[3]:
-            row['prefill_validation'] = check_prefill(load)
+            row['prefill_validation'] = check_prefill(load, row)
         s.capture_before = s._capture_count
         s.timing = True
         before = stats()

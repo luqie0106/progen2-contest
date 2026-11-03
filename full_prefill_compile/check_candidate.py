@@ -1,6 +1,7 @@
+import math
 import unittest
 import torch
-from full_prefill_compile.candidate import install
+from full_prefill_compile.candidate import install, normalized_mlp
 
 class Attention(torch.nn.Module):
     def forward(self, x, **kwargs):
@@ -25,6 +26,18 @@ class Block(torch.nn.Module):
         h = out[0] + self.mlp(x) + hidden_states
         return (h,) + (out[1:] if use_cache else out[2:])
 class TestCandidate(unittest.TestCase):
+    def test_gelu_uses_frozen_cubic_association(self):
+        torch.manual_seed(121)
+        h = torch.randn(4, 512, 8)
+        eye = torch.eye(8)
+        bias = torch.zeros(8)
+        with torch.inference_mode():
+            x, actual = normalized_mlp(h, torch.ones(8), bias, 1e-5,
+                                       eye, bias, eye, bias)
+            cubic = (x * x) * x
+            expected = (0.5 * x) * (1.0 + torch.tanh(math.sqrt(2.0 / math.pi) * (x + 0.044715 * cubic)))
+            torch.testing.assert_close(actual, expected, rtol=0, atol=0)
+
     def test_routes_and_cache_contract(self):
         torch.manual_seed(42)
         b = Block().eval()
@@ -33,7 +46,11 @@ class TestCandidate(unittest.TestCase):
             expected = b(x, use_cache=True)
             state = install([b], backend='eager')
             state['enabled'] = True
+            state['diagnostics_enabled'] = True
             got = b(x, use_cache=True)
+            state['diagnostics_enabled'] = False
+            self.assertEqual(len(state['diagnostics']), 1)
+            self.assertEqual(state['diagnostics'][0]['layernorm']['total'], x.numel())
             torch.testing.assert_close(got[0], expected[0], rtol=1e-5, atol=1e-6)
             self.assertEqual(got[1:], expected[1:])
             self.assertEqual(len(b(x, use_cache=False)), 1)
