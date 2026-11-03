@@ -71,7 +71,8 @@ def main():
     with torch.inference_mode():
         for m in args.m:
             x = torch.randn((m, 1, 1536), dtype=torch.float32, device=device)
-            indices = plan.enumerate(x)
+            # 8880 is explicitly retired in native.cpp; skip it.
+            indices = [i for i in plan.enumerate(x) if int(i) != 8880]
             print(f"\n=== M={m}: {len(indices)} solutions, benchmarking ===", flush=True)
             rows = []
             for idx in indices:
