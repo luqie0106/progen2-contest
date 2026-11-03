@@ -1,2 +1,2 @@
-"""Default submission entry: long-KV and capacity-288 attention integration."""
-from long_kv_attention.solution import Solution
+"""Accepted FP32 integration: Load1/4 K16, Load2/3 scoped Joined Graph."""
+from load14_load23_scoped.solution import Solution

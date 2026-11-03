@@ -1,4 +1,21 @@
-# 当前 FP32 integration：长 KV Attention
+# 当前 FP32 integration：Load1/4 K16 + Load2/3 scoped Joined
+
+用户于 2026-11-03 确认服务器运行
+`20261103T141500Z-exp-load14-k16-load23-scoped-premerge-bzkpcwri`
+显示 `MERGE_ACCEPT`，并授权合入 integration/main。执行提交为
+`cb251585fca6212d663fb26eea2ac1daeac7df12`。本地未收到该轮原始结果包，
+因此此处仅记录用户确认，不填报未核对的耗时、收益或离线检查结果。
+
+默认入口 `submission/solution.py` 直接导出
+`load14_load23_scoped/solution.py`：Load1/4 保留 K16，多 Token 不用于
+Load2/3；Load2 为有效长度 Attention + scoped F168 Joined，Load3 为
+长 KV Tile128 + scoped F168 Joined。通过真实 merge 保留组合历史；
+计算源码未变，仅更新默认重导出入口，未另跑合并后 DCU 回归。
+原始交替确认的 NO_GAIN 不改写。本轮详细数值以服务器原始结果包为准。
+
+---
+
+# 历史 FP32 integration：长 KV Attention
 
 用户已接受长 KV 正式 ABBA，并授权合并。真实合并提交为
 `1a9d78e795dca95f022c6d686dd8871da78f154b`，父提交为
