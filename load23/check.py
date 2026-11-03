@@ -25,6 +25,8 @@ def cpu():
     from load23_joined import solution as joined
     from load23_attention import solution as attention
     from load23_combined.solution import Solution as Combined
+    from load23_scoped.solution import Solution as Scoped
+    from load23_scoped.config import JOINED_SHAPES
     from long_kv_attention.solution import Solution as Control
     assert callable(joined.Solution._step) and callable(attention.Solution._step)
     assert Combined._joined_projection is joined.Solution._joined_projection
@@ -36,7 +38,9 @@ def cpu():
         assert subject._joined_projection(0, 'x') == ('q', 'm')
         project.assert_called_once_with('x', 'w', 'b', persistent=False, workers=168)
     sentinel = object()
-    def allocate(self, batch, capacity): self._attention_fn = sentinel
+    def allocate(self, batch, capacity):
+        self._attention_fn = sentinel
+        self._key = (batch,capacity)
     subject = object.__new__(attention.Solution)
     with patch.object(Control, '_allocate', allocate):
         for shape in ((8,288), (4,544), (1,288), (4,576), (8,288), (1,40)):
@@ -47,6 +51,20 @@ def cpu():
         for shape in ((8,288), (4,544), (1,288), (4,576), (8,288), (1,40)):
             combined._allocate(*shape)
             assert (getattr(combined._attention_fn,'__self__',None) is combined) == (shape == (8,288))
+        scoped = object.__new__(Scoped)
+        for shape in ((1,288),(8,288),(4,544),(1,288),(4,576),(8,544),(4,288),(8,40),(1,40),(8,288)):
+            scoped._allocate(*shape)
+            expected = joined.Solution._joined_projection if shape in JOINED_SHAPES else Control._joined_projection
+            assert scoped._joined_projection.__func__ is expected, 'Scoped projection leaked across shape switch'
+            assert (getattr(scoped._attention_fn,'__self__',None) is scoped) == (shape == (8,288))
+            before = scoped._joined_projection.__func__
+            scoped._allocate(*shape)
+            assert scoped._joined_projection.__func__ is before, 'Same-shape routing is unstable'
+        scoped._joined_weights, scoped._joined_biases = ['w'],['b']
+        with patch.object(joined,'project',return_value=(('q','m'),None)) as project:
+            scoped._allocate(8,288)
+            assert scoped._joined_projection(0,'x') == ('q','m')
+            project.assert_called_once_with('x','w','b',persistent=False,workers=168)
     # Reject a good combined mean whose second mirror regresses.
     def samples(b1=.97, b2=.97):
         return {str(i): dict(A1=[1.]*5, A2=[1.]*5, B1=[b1]*5, B2=[b2]*5) for i in range(4)}
@@ -77,6 +95,13 @@ def cpu():
     try: summarize_confirmation(data)
     except ValueError: pass
     else: raise AssertionError('Accepted incomplete six-arm confirmation')
+    from load23.scoped_policy import summarize_scoped
+    scoped_result = summarize_scoped(confirmation())
+    assert scoped_result['decision'] == 'SCOPED_PERFORMANCE_CONFIRMED'
+    assert json.loads(json.dumps(scoped_result)) == scoped_result
+    data = confirmation(); data['0']['C1']=[1.02]*5
+    assert summarize_scoped(data)['decision'] != 'SCOPED_PERFORMANCE_CONFIRMED'
+    assert 'candidate' not in result['policy'], 'Original frozen policy was mutated'
     print('CPU_CHECK_PASS: actual import/source guards, routing, policy failure cases; GPU NOT_RUN')
 
 
