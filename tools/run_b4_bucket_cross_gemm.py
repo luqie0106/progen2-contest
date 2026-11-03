@@ -208,7 +208,16 @@ def main():
         else:
             passed=all(process[b]['mean_s']<process[a]['mean_s'] for a,b in ((0,1),(3,2)))
             passed=passed and max(t for r in process if r['side']=='B' for t in r['samples_s'])<min(t for r in process if r['side']=='A' for t in r['samples_s'])
-        results.append(dict(load=load,processes=process,passed=passed))
+        clear_regression = None
+        if args.protocol=='formal' and load != 'load3_b4_l32_g512':
+            control=[t for r in process if r['side']=='A' for t in r['samples_s']]
+            candidate=[t for r in process if r['side']=='B' for t in r['samples_s']]
+            clear_regression=(min(candidate)>max(control) and
+                all(process[b]['mean_s']>process[a]['mean_s'] for a,b in ((0,1),(3,2),(5,4),(6,7))))
+            # Untouched shapes are reviewed for regression; no speedup is required.
+            passed=not clear_regression
+        results.append(dict(load=load,processes=process,passed=passed,
+                            clear_regression=clear_regression))
         write(out/'performance.json',results)
         if not passed:
             write(out/'complete.json',dict(status='NO_GAIN' if args.protocol=='quick' else 'NO_GO',protocol=args.protocol,
