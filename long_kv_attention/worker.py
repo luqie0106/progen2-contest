@@ -18,11 +18,12 @@ from mlp_native_common import write
 
 p = argparse.ArgumentParser()
 p.add_argument('--out', type=Path, required=True)
-p.add_argument('--entry', choices=('control', 'candidate'), required=True)
+p.add_argument('--entry', choices=('control', 'candidate', 'integration'), required=True)
 p.add_argument('--mode', choices=('tokens', 'bench'), required=True)
 args = p.parse_args()
 args.out.mkdir(exist_ok=False)
-worker.ENTRIES['C'] = 'attention_cap288' if args.entry == 'control' else 'long_kv_attention'
+worker.ENTRIES['C'] = {'control': 'attention_cap288', 'candidate': 'long_kv_attention',
+                       'integration': 'submission'}[args.entry]
 worker.installed_metadata = installed_metadata
 
 def lifecycle(cases):
@@ -79,7 +80,7 @@ def load(*a, **kw):
     def observed_capture():
         import torch.nn.functional as F
         capacity = solution._key[1]
-        expected = 'cap288' if capacity == 288 else ('long' if args.entry == 'candidate' and capacity in (544, 576) and solution._key[0] == 4 else 'math')
+        expected = 'cap288' if capacity == 288 else ('long' if args.entry != 'control' and capacity in (544, 576) and solution._key[0] == 4 else 'math')
         counts = {'cap288': 0, 'long': 0, 'math': 0}
         names = ('_joined_projection', '_rope_cache', '_compiled_tail')
         originals = {name: getattr(solution, name) for name in names}

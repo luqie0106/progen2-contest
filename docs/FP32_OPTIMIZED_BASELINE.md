@@ -1,4 +1,22 @@
-# 当前 FP32 integration：Capacity-288 Attention + Joined Inductor Graph
+# 待冒烟的 FP32 integration：长 KV Attention
+
+用户已接受长 KV 正式 ABBA，并授权合并。真实合并提交为
+`1a9d78e795dca95f022c6d686dd8871da78f154b`，父提交为
+`60357ffb03bb47741bb5932b8409eb7796d2fd81` 和
+`78cc9b78b03700d7d49105b0ec408cbfed9e94e1`。默认入口
+`submission/solution.py` 直接导出 `long_kv_attention/solution.py`：
+capacity 288 保留已集成 fused attention，B4 capacity 544/576 使用已测
+Tile 128 长 KV 内核。最终入口集成 DCU 冒烟尚待结果，不标记为通过。
+
+正式 ABBA 的实际执行 SHA 为 `1bdb8e6eb638f18c5f3ca81c5279a6af3a03fe05`。
+四负载平均降时分别为 -0.863%、1.466%、27.157%、17.237%；Load 1
+在预注册 1% 回退容忍范围内，但镜像及样本分离证据不足，保留此风险。
+完整 Token、Graph、KV 与生命周期证据及单轮结果边界见
+`long_kv_attention/README.md`。这不是正式竞赛成绩。
+
+---
+
+# 历史 FP32 integration：Capacity-288 Attention + Joined Inductor Graph
 
 默认公开测试入口 `submission/solution.py` 导出 `attention_cap288/solution.py` 的 `Solution`。冻结控制为 `78e441e0f565ba8c14b23541dd839392f6623f0c`，正式执行候选为 `86401c9c75597ac1437f3cce1694d449b78e38f8`。capacity 288 使用 fused attention，544/576 保留当前 integration Math SDPA；其他计算路径保持不变。
 
