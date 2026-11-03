@@ -60,6 +60,10 @@ class Solution(B1):
             x = block.ln_1(h)
             if single_native:
                 qkv, mlp_input = self._joined_projection(layer, x)
+            elif getattr(self, 'verification_joined_compiled', False):
+                joined = self._compiled_linear(x, self._joined_weights[layer])
+                qkv = joined[..., :3*self.width]
+                mlp_input = joined[..., 3*self.width:] + self._joined_biases[layer]
             else:
                 qkv, mlp_input = project(x, self._joined_weights[layer], self._joined_biases[layer], self.width)
             q, v, k = qkv.split(self.width, dim=-1)

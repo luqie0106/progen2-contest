@@ -38,6 +38,10 @@ def check(path):
     if result['status'] != 'completed':
         raise ValueError('Incomplete/failed screen. Inspect result.json and run.log')
     assert result['identity']['integration_base'] == BASE_SHA
+    if result.get('stage') == 'compute-wide':
+        from tools.multi_token_compute import check_compute
+        print(json.dumps(check_compute(result), indent=2))
+        return
     if result.get('stage') == 'draft-history':
         from tools.multi_token_draft import check_draft
         print(json.dumps(check_draft(result), indent=2))
@@ -171,7 +175,7 @@ def run(output, stage='b1', probe_trace=False, prior_recovery_run=None, prior_bu
         import torch
         import public_test as contest
         from multi_token_verification.solution import Solution, Control
-        if stage == 'draft-history':
+        if stage in ('draft-history', 'compute-wide'):
             from multi_token_verification.recovery import Solution
         if stage in ('full', 'probe'):
             from multi_token_verification.batched import Solution
@@ -200,6 +204,9 @@ def run(output, stage='b1', probe_trace=False, prior_recovery_run=None, prior_bu
             computation_sources.append('tools/multi_token_probe.py')
         if stage == 'draft-history':
             computation_sources.extend(['tools/multi_token_draft.py', 'multi_token_verification/history.py',
+                                        'multi_token_verification/recovery.py', 'multi_token_verification/adaptive.py'])
+        if stage == 'compute-wide':
+            computation_sources.extend(['tools/multi_token_compute.py', 'tools/multi_token_oracle.py',
                                         'multi_token_verification/recovery.py', 'multi_token_verification/adaptive.py'])
         if stage in ('recovery', 'compact-repeat', 'adaptive', 'graph-buckets', 'history-cache', 'oracle-bound'):
             computation_sources.append('multi_token_verification/recovery.py')
@@ -235,7 +242,7 @@ def run(output, stage='b1', probe_trace=False, prior_recovery_run=None, prior_bu
             parameters_fp32=all(p.dtype == torch.float32 for p in solution.model.parameters()),
             state=precision_state(torch))
         assert result['precision']['parameters_fp32']
-        if stage not in ('probe', 'recovery', 'compact-repeat', 'adaptive', 'graph-buckets', 'history-cache', 'parallel-probe', 'oracle-bound', 'draft-history'):
+        if stage not in ('probe', 'recovery', 'compact-repeat', 'adaptive', 'graph-buckets', 'history-cache', 'parallel-probe', 'oracle-bound', 'draft-history', 'compute-wide'):
             solution.prepare_verifier(16)
         # Record actual loaded libraries once, outside all timed intervals.
         from tools.run_storage import set_run_permissions
@@ -244,6 +251,14 @@ def run(output, stage='b1', probe_trace=False, prior_recovery_run=None, prior_bu
                             if '/' in line and any(key in line for key in ('rocblas', 'hipblas', 'progen_mlp_native'))})
         result['identity']['loaded_libraries'] = [dict(path=name, sha256=file_sha(name)) for name in libraries]
         save()
+        if stage == 'compute-wide':
+            from tools.multi_token_compute import compute_screen
+            compute_screen(solution, cases, result, save, torch)
+            result['status'] = 'completed'
+            save()
+            set_run_permissions(output)
+            check(output)
+            return
         if stage == 'draft-history':
             from tools.multi_token_draft import draft_screen
             draft_screen(solution, cases, result, save, torch)
@@ -456,7 +471,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path)
     parser.add_argument('--check', type=Path)
-    parser.add_argument('--stage', choices=('b1', 'full', 'probe', 'recovery', 'compact-repeat', 'adaptive', 'graph-buckets', 'history-cache', 'parallel-probe', 'oracle-bound', 'draft-history'), default='b1',
+    parser.add_argument('--stage', choices=('b1', 'full', 'probe', 'recovery', 'compact-repeat', 'adaptive', 'graph-buckets', 'history-cache', 'parallel-probe', 'oracle-bound', 'draft-history', 'compute-wide'), default='b1',
                         help='oracle-bound intentionally uses references for diagnostics only, never submission scoring')
     parser.add_argument('--probe-trace', action='store_true', help='Capture one Eager and one Graph verification per B>1 load')
     parser.add_argument('--oracle-wide', action='store_true', help='Diagnostic K16/32/64 screen; no automatic repeats')
