@@ -19,6 +19,8 @@ import sys
 import time
 from pathlib import Path
 
+import torch
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT/'progen2'))
@@ -152,7 +154,7 @@ def main(args):
 
     for m in (1, 4, 8):
         x = torch.randn((m, 1, width), dtype=torch.float32, device='cuda:0')
-        args = (x, joined)
+        call_args = (x, joined)
 
         # Compile + autotune entirely before any timing; record a clean failure.
         # W is passed as an argument (matches per-layer integration; proven pattern
@@ -161,7 +163,7 @@ def main(args):
         try:
             compiled = torch.compile(linear_fn, mode='max-autotune')
             t0 = time.perf_counter()
-            out_compiled = compiled(*args)
+            out_compiled = compiled(*call_args)
             torch.cuda.synchronize()
             compile_seconds = time.perf_counter() - t0
         except Exception as exc:
@@ -176,15 +178,15 @@ def main(args):
             print(json.dumps({'M': m, 'compile_error': compile_error}, indent=2), flush=True)
             continue
 
-        out_baseline = linear_fn(*args)
+        out_baseline = linear_fn(*call_args)
         torch.cuda.synchronize()
 
         # A/B interleaved timing.
         rounds = 3
         a_samples, b_samples = [], []
         for _ in range(rounds):
-            a_samples += measure(linear_fn, args, torch, warmup=10, repeat=50)
-            b_samples += measure(compiled, args, torch, warmup=10, repeat=50)
+            a_samples += measure(linear_fn, call_args, torch, warmup=10, repeat=50)
+            b_samples += measure(compiled, call_args, torch, warmup=10, repeat=50)
 
         def stat(samples):
             return dict(mean_ms=S.mean(samples), median_ms=S.median(samples),
@@ -194,14 +196,14 @@ def main(args):
         graph_status = 'OK'
         graph_err = None
         try:
-            g_out, _ = test_graph_capture(compiled, args, torch)
+            g_out, _ = test_graph_capture(compiled, call_args, torch)
         except Exception as exc:
             graph_status = 'FAILED'
             graph_err = repr(exc)
             g_out = None
 
-        base_names = kernel_names(linear_fn, args, torch)
-        ind_names = kernel_names(compiled, args, torch)
+        base_names = kernel_names(linear_fn, call_args, torch)
+        ind_names = kernel_names(compiled, call_args, torch)
         # Inductor falls back to ATen/rocBLAS when it reuses the same Cijk family
         # and emits no Triton-generated kernel.
         ind_generated = any('triton' in n.lower() for n in ind_names)
