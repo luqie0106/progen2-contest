@@ -43,9 +43,22 @@ python tools/bench_joined_gemm_inductor.py --out /public/home/xdzs2026_b0651/res
 
 输出 `result.json`（含每 M 的 baseline/inductor 延迟、kernel 名、数值、Graph 捕获）。
 
+## 相关既有证据（队友 `feat/compiled-decode-tail`，已终审 NO_GAIN）
+
+- 队友已在此 DAS build（Torch 2.4.1 / HIP 6.1.25065 / Triton 3.0.0）上用
+  `torch.compile(backend='inductor', fullgraph=True)` 编译「残差 + 下一层 LN」边界，
+  **确认 Inductor 可生成 Triton kernel、可被 CUDA Graph 捕获回放、数值 FP32 级**
+  （LN max abs diff ~1e-7）。这说明本 build 上 Inductor 基本可用。
+- 但那是 elementwise+LN 融合，**不是 GEMM**，且未用 `max-autotune`；其全模型四负载
+  ABBA 最终 `NO_GAIN`（B4/32/512 未过全样本分离）。教训：即便微基准降时 10–19%，
+  也可能过不了全模型 ≥1%/全样本分离门槛。
+- 本实验专门测 **joined projection GEMM 的 max-autotune**，与该边界不同，仍需实跑。
+
 ## 判定
 
 - 若 inductor 稳定降时且数值/Token/Graph 均 OK → 进入 Phase 2（仅替换 joined
   projection GEMM，完整 Token + 两对进程快筛）。
 - 若回退 ATen/rocBLAS、或无收益、或数值漂移 → 记录原因，`NO_GAIN`/`NUMERICAL_FAILURE`
   收口，不反复调参。
+- 注：Phase-2 集成时权重需按层传入（27 个 [10752,1536]），会失去「权重作编译期常量
+  预打包」的机会；Phase-1 用捕获常量是 inductor 的上界，若上界都不赢 rocBLAS 则可直接判无收益。
