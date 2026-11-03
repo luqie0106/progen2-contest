@@ -29,7 +29,7 @@ def identity():
                 sources={p: sha(ROOT/p) for p in names if not p.startswith(('docs/', 'reports/'))})
 
 
-def runtime(out):
+def runtime(out, *, allow_rocblas_trace=False):
     import public_test as contest
     contest.configure_runtime()
     import torch
@@ -43,7 +43,7 @@ def runtime(out):
     except ImportError:
         env['triton'] = None
     write(out/'environment.json', env)
-    require_runtime(torch, env)
+    require_runtime(torch, env, allow_rocblas_trace=allow_rocblas_trace)
     if str(env['torch']).split('+')[0] != '2.4.1' or not str(env['hip']).startswith('6.1.25065'):
         raise ValueError('Require frozen Torch 2.4.1 / HIP 6.1.25065 runtime')
     if not str(env['arch']).startswith('gfx936'):

@@ -11,7 +11,7 @@ def main(a):
  changed=subprocess.check_output(['git','diff','ceef0bc3','--name-only','--','graph_dataflow_fusion','cross_module_gemm','full_step_graph','mlp_native'],cwd=ROOT,text=True)
  if changed.strip():raise ValueError('Frozen computation source differs')
  if os.environ.get('ROCBLAS_LAYER')!='1' or not os.environ.get('ROCBLAS_LOG_TRACE_PATH'):raise ValueError('Set rocBLAS trace environment before starting process')
- torch,_,env=runtime(a.out);reuse_native(a.out)
+ torch,_,env=runtime(a.out, allow_rocblas_trace=True);reuse_native(a.out)
  from graph_dataflow_fusion.solution import Solution
  s=Solution(ROOT/'progen2/checkpoints/progen2-medium',ROOT/'progen2/tokenizer.json','cuda:0')
  capacity={1:288,4:544}[a.batch]

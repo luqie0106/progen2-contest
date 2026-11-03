@@ -56,7 +56,7 @@ def environment(torch):
     return record
 
 
-def require_runtime(torch,record):
+def require_runtime(torch,record, *, allow_rocblas_trace=False):
     if not torch.version.hip or not torch.cuda.is_available():raise RuntimeError('No real HIP/DCU runtime')
     if record['precision']!={'allow_tf32':False,'matmul_precision':'highest'}:
         raise RuntimeError('Require existing strict FP32 policy; flags are not silently changed')
@@ -65,7 +65,8 @@ def require_runtime(torch,record):
     if record['tunable'].get('enabled') or record['tunable'].get('tuning'):
         raise RuntimeError('Require TunableOp/search disabled; no per-module toggles')
     if any(os.environ.get(k) not in (None,'','0') for k in
-           ('ROCBLAS_LAYER','HIPBLASLT_LOG_LEVEL','TORCH_LOGS')):
+           (('HIPBLASLT_LOG_LEVEL','TORCH_LOGS') if allow_rocblas_trace else
+            ('ROCBLAS_LAYER','HIPBLASLT_LOG_LEVEL','TORCH_LOGS'))):
         raise RuntimeError('Disable diagnostic BLAS/Torch logging for measured process')
     for key in ('ROCBLAS_TENSILE_GEMM_OVERRIDE_PATH','HSA_TOOLS_LIB','ROCP_TOOL_LIB','ROCPROFILER_LIBRARY'):
         if os.environ.get(key):raise RuntimeError('Unreviewed dispatch/profiling override: '+key)
