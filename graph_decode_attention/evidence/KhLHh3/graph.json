@@ -1,0 +1,146 @@
+[
+  {
+    "batch": 1,
+    "capacity": 288,
+    "length": 1,
+    "stable_pointers": true
+  },
+  {
+    "batch": 1,
+    "capacity": 288,
+    "length": 32,
+    "stable_pointers": true
+  },
+  {
+    "batch": 1,
+    "capacity": 288,
+    "length": 144,
+    "stable_pointers": true
+  },
+  {
+    "batch": 1,
+    "capacity": 288,
+    "length": 287,
+    "stable_pointers": true
+  },
+  {
+    "batch": 1,
+    "capacity": 288,
+    "length": 288,
+    "stable_pointers": true
+  },
+  {
+    "batch": 1,
+    "capacity": 288,
+    "length": 32,
+    "stable_pointers": true
+  },
+  {
+    "batch": 8,
+    "capacity": 288,
+    "length": 1,
+    "stable_pointers": true
+  },
+  {
+    "batch": 8,
+    "capacity": 288,
+    "length": 32,
+    "stable_pointers": true
+  },
+  {
+    "batch": 8,
+    "capacity": 288,
+    "length": 144,
+    "stable_pointers": true
+  },
+  {
+    "batch": 8,
+    "capacity": 288,
+    "length": 287,
+    "stable_pointers": true
+  },
+  {
+    "batch": 8,
+    "capacity": 288,
+    "length": 288,
+    "stable_pointers": true
+  },
+  {
+    "batch": 8,
+    "capacity": 288,
+    "length": 32,
+    "stable_pointers": true
+  },
+  {
+    "batch": 4,
+    "capacity": 544,
+    "length": 1,
+    "stable_pointers": true
+  },
+  {
+    "batch": 4,
+    "capacity": 544,
+    "length": 32,
+    "stable_pointers": true
+  },
+  {
+    "batch": 4,
+    "capacity": 544,
+    "length": 272,
+    "stable_pointers": true
+  },
+  {
+    "batch": 4,
+    "capacity": 544,
+    "length": 543,
+    "stable_pointers": true
+  },
+  {
+    "batch": 4,
+    "capacity": 544,
+    "length": 544,
+    "stable_pointers": true
+  },
+  {
+    "batch": 4,
+    "capacity": 544,
+    "length": 32,
+    "stable_pointers": true
+  },
+  {
+    "batch": 4,
+    "capacity": 576,
+    "length": 1,
+    "stable_pointers": true
+  },
+  {
+    "batch": 4,
+    "capacity": 576,
+    "length": 32,
+    "stable_pointers": true
+  },
+  {
+    "batch": 4,
+    "capacity": 576,
+    "length": 288,
+    "stable_pointers": true
+  },
+  {
+    "batch": 4,
+    "capacity": 576,
+    "length": 575,
+    "stable_pointers": true
+  },
+  {
+    "batch": 4,
+    "capacity": 576,
+    "length": 576,
+    "stable_pointers": true
+  },
+  {
+    "batch": 4,
+    "capacity": 576,
+    "length": 32,
+    "stable_pointers": true
+  }
+]

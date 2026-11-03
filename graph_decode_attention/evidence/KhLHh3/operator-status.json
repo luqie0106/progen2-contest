@@ -1,0 +1,6 @@
+{
+  "passed": false,
+  "decision": "NO_GAIN",
+  "error": "Local attention regression >=1%: {'batch': 1, 'kv': 544, 'device_us': {'A': [83.90714645385742, 81.43036842346191], 'B': [334.3966293334961, 335.67188262939453]}, 'synchronized_wall_us': {'A': [84.59296077489853, 81.99631934985518], 'B': [334.97529104352, 336.6305213421583]}, 'reduction_percent': -305.2731241666977}",
+  "traceback": "Traceback (most recent call last):\n  File \"/public/home/xdzs2026_b0651/results/graph-decode-attention.KhLHh3/worktree/tools/decode_attention_operator.py\", line 183, in <module>\n    try:run(args.out)\n  File \"/public/home/xdzs2026_b0651/results/graph-decode-attention.KhLHh3/worktree/tools/decode_attention_operator.py\", line 153, in run\n    raise Stop('NO_GAIN','Local attention regression >=1%: '+str(row))\ndecode_attention_common.Stop: Local attention regression >=1%: {'batch': 1, 'kv': 544, 'device_us': {'A': [83.90714645385742, 81.43036842346191], 'B': [334.3966293334961, 335.67188262939453]}, 'synchronized_wall_us': {'A': [84.59296077489853, 81.99631934985518], 'B': [334.97529104352, 336.6305213421583]}, 'reduction_percent': -305.2731241666977}\n"
+}

@@ -1,7 +1,12 @@
 # Decode-only FP32 attention candidate A
 
-Status: **NOT_TESTED** on real gfx936. Local host checks are not HIP compilation,
-numerical, Graph or performance acceptance. No integration/main merge.
+Status **NO_GAIN** for candidate A after the real gfx936 run at
+`e1fd9f52c00c27d0e7419dc18cd7ae54e27134dc`. Independent CPU review passed all
+185 saved numerical/Graph outputs. B1/K33 reduced attention time by 35.357856%,
+while B1/K544 increased it by 305.273124% and triggered the frozen local stop.
+Full model Tokens, full generation performance and formal ABBA remain NOT_RUN.
+The [returned-run review](evidence/KhLHh3/REVIEW.md) records raw samples,
+error bounds, Graph coverage and the archive identity.
 
 Base: latest remote integration verified through the GitHub connection on
 2026-11-02, `3321e466a48562fc950f95c0ad7b91ebb06f97cc`.

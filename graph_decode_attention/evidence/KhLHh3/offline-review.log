@@ -1,0 +1,13 @@
+{
+  "recorded_decision": "NO_GAIN",
+  "stage": "operator",
+  "formal_abba": "NOT_RUN",
+  "worker_exit_codes": {
+    "operator": 1
+  },
+  "operator_saved_outputs": {
+    "completed": 185,
+    "all_numeric_passed": true,
+    "input_immutability": "device-recorded; failing inputs retained"
+  }
+}

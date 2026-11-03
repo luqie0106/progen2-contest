@@ -1,0 +1,10 @@
+START operator LOG=/public/home/xdzs2026_b0651/results/graph-decode-attention.KhLHh3/runs/20261102T152739Z-feat-graph-decode-attention-6fgl7lor/operator.log
+Traceback (most recent call last):
+  File "/public/home/xdzs2026_b0651/results/graph-decode-attention.KhLHh3/worktree/tools/run_decode_attention.py", line 86, in main
+    operator=run('operator','decode_attention_operator.py',[])
+  File "/public/home/xdzs2026_b0651/results/graph-decode-attention.KhLHh3/worktree/tools/run_decode_attention.py", line 68, in run
+    raise Stop(state.get('decision','NOT_TESTED'),name+': '+state.get('error','worker failed'))
+decode_attention_common.Stop: operator: Local attention regression >=1%: {'batch': 1, 'kv': 544, 'device_us': {'A': [83.90714645385742, 81.43036842346191], 'B': [334.3966293334961, 335.67188262939453]}, 'synchronized_wall_us': {'A': [84.59296077489853, 81.99631934985518], 'B': [334.97529104352, 336.6305213421583]}, 'reduction_percent': -305.2731241666977}
+EXACT_RUN=/public/home/xdzs2026_b0651/results/graph-decode-attention.KhLHh3/runs/20261102T152739Z-feat-graph-decode-attention-6fgl7lor
+ARCHIVE=/public/home/xdzs2026_b0651/results/graph-decode-attention.KhLHh3/runs/20261102T152739Z-feat-graph-decode-attention-6fgl7lor.tar
+DECISION=NO_GAIN

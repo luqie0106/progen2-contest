@@ -1,0 +1,2952 @@
+{
+  "decision": "NO_GAIN",
+  "execution_sha": "e1fd9f52c00c27d0e7419dc18cd7ae54e27134dc",
+  "source_files_verified": 34,
+  "loaded_attention_binary_sha256": "0cc3e9333ba214c3f5831faeb926156d24d72fb33affa49752040c0d74baa36a",
+  "numerical": {
+    "cases": 185,
+    "output_values": 1225728,
+    "all_passed": true,
+    "bitwise_reference_cases": 107,
+    "max_abs": 4.76837158203125e-07,
+    "max_rms": 3.1725112873208784e-08,
+    "max_tolerance_ratio": 0.006066620075024491,
+    "worst_abs": {
+      "label": {
+        "kind": "legacy-decode",
+        "batch": 8,
+        "capacity": 256,
+        "fixture": "large_logits"
+      },
+      "raw": "output-109.pt",
+      "values": 12288,
+      "bitwise_reference_match": false,
+      "max_abs": 4.76837158203125e-07,
+      "rms": 2.259880361945908e-08,
+      "rms_bound": 1e-05,
+      "max_tolerance_ratio": 0.002830046576199039
+    },
+    "worst_tolerance_ratio": {
+      "label": {
+        "kind": "graph-replay",
+        "batch": 8,
+        "capacity": 288,
+        "request": 4,
+        "length": 288
+      },
+      "raw": "output-171.pt",
+      "values": 12288,
+      "bitwise_reference_match": false,
+      "max_abs": 3.8743019104003906e-07,
+      "rms": 3.101749322565167e-08,
+      "rms_bound": 1e-05,
+      "max_tolerance_ratio": 0.006066620075024491
+    },
+    "cases_detail": [
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 1,
+          "capacity": 32,
+          "fixture": "gaussian_20261101"
+        },
+        "raw": "output-000.pt",
+        "values": 1536,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 1,
+          "capacity": 32,
+          "fixture": "gaussian_20261102"
+        },
+        "raw": "output-001.pt",
+        "values": 1536,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 1,
+          "capacity": 32,
+          "fixture": "zero_qk"
+        },
+        "raw": "output-002.pt",
+        "values": 1536,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 1,
+          "capacity": 32,
+          "fixture": "near_uniform"
+        },
+        "raw": "output-003.pt",
+        "values": 1536,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 1,
+          "capacity": 32,
+          "fixture": "large_logits"
+        },
+        "raw": "output-004.pt",
+        "values": 1536,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 1,
+          "capacity": 33,
+          "fixture": "gaussian_20261101"
+        },
+        "raw": "output-005.pt",
+        "values": 1536,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 1,
+          "capacity": 33,
+          "fixture": "gaussian_20261102"
+        },
+        "raw": "output-006.pt",
+        "values": 1536,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 1,
+          "capacity": 33,
+          "fixture": "zero_qk"
+        },
+        "raw": "output-007.pt",
+        "values": 1536,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 1,
+          "capacity": 33,
+          "fixture": "near_uniform"
+        },
+        "raw": "output-008.pt",
+        "values": 1536,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 1,
+          "capacity": 33,
+          "fixture": "large_logits"
+        },
+        "raw": "output-009.pt",
+        "values": 1536,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 1,
+          "capacity": 64,
+          "fixture": "gaussian_20261101"
+        },
+        "raw": "output-010.pt",
+        "values": 1536,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 1,
+          "capacity": 64,
+          "fixture": "gaussian_20261102"
+        },
+        "raw": "output-011.pt",
+        "values": 1536,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 1,
+          "capacity": 64,
+          "fixture": "zero_qk"
+        },
+        "raw": "output-012.pt",
+        "values": 1536,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 1,
+          "capacity": 64,
+          "fixture": "near_uniform"
+        },
+        "raw": "output-013.pt",
+        "values": 1536,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 1,
+          "capacity": 64,
+          "fixture": "large_logits"
+        },
+        "raw": "output-014.pt",
+        "values": 1536,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 1,
+          "capacity": 128,
+          "fixture": "gaussian_20261101"
+        },
+        "raw": "output-015.pt",
+        "values": 1536,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 1,
+          "capacity": 128,
+          "fixture": "gaussian_20261102"
+        },
+        "raw": "output-016.pt",
+        "values": 1536,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 1,
+          "capacity": 128,
+          "fixture": "zero_qk"
+        },
+        "raw": "output-017.pt",
+        "values": 1536,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 1,
+          "capacity": 128,
+          "fixture": "near_uniform"
+        },
+        "raw": "output-018.pt",
+        "values": 1536,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 1,
+          "capacity": 128,
+          "fixture": "large_logits"
+        },
+        "raw": "output-019.pt",
+        "values": 1536,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 1,
+          "capacity": 256,
+          "fixture": "gaussian_20261101"
+        },
+        "raw": "output-020.pt",
+        "values": 1536,
+        "bitwise_reference_match": false,
+        "max_abs": 1.862645149230957e-07,
+        "rms": 1.0671352303774701e-08,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0034207783247663134
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 1,
+          "capacity": 256,
+          "fixture": "gaussian_20261102"
+        },
+        "raw": "output-021.pt",
+        "values": 1536,
+        "bitwise_reference_match": false,
+        "max_abs": 5.960464477539063e-08,
+        "rms": 5.393584653552575e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.001059800916000504
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 1,
+          "capacity": 256,
+          "fixture": "zero_qk"
+        },
+        "raw": "output-022.pt",
+        "values": 1536,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 1,
+          "capacity": 256,
+          "fixture": "near_uniform"
+        },
+        "raw": "output-023.pt",
+        "values": 1536,
+        "bitwise_reference_match": false,
+        "max_abs": 5.21540641784668e-08,
+        "rms": 7.188406109264749e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0009406063903965055
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 1,
+          "capacity": 256,
+          "fixture": "large_logits"
+        },
+        "raw": "output-024.pt",
+        "values": 1536,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1.0218661326174157e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 1,
+          "capacity": 512,
+          "fixture": "gaussian_20261101"
+        },
+        "raw": "output-025.pt",
+        "values": 1536,
+        "bitwise_reference_match": false,
+        "max_abs": 8.940696716308594e-08,
+        "rms": 9.244573486217908e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.001497879283786524
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 1,
+          "capacity": 512,
+          "fixture": "gaussian_20261102"
+        },
+        "raw": "output-026.pt",
+        "values": 1536,
+        "bitwise_reference_match": false,
+        "max_abs": 7.450580596923828e-08,
+        "rms": 9.269199157414288e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0012092543119983264
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 1,
+          "capacity": 512,
+          "fixture": "zero_qk"
+        },
+        "raw": "output-027.pt",
+        "values": 1536,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 1,
+          "capacity": 512,
+          "fixture": "near_uniform"
+        },
+        "raw": "output-028.pt",
+        "values": 1536,
+        "bitwise_reference_match": false,
+        "max_abs": 2.9802322387695312e-08,
+        "rms": 4.281571320029721e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0005569211998201729
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 1,
+          "capacity": 512,
+          "fixture": "large_logits"
+        },
+        "raw": "output-029.pt",
+        "values": 1536,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 1,
+          "capacity": 513,
+          "fixture": "gaussian_20261101"
+        },
+        "raw": "output-030.pt",
+        "values": 1536,
+        "bitwise_reference_match": false,
+        "max_abs": 5.960464477539063e-08,
+        "rms": 7.493221112928632e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0010520266774502907
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 1,
+          "capacity": 513,
+          "fixture": "gaussian_20261102"
+        },
+        "raw": "output-031.pt",
+        "values": 1536,
+        "bitwise_reference_match": false,
+        "max_abs": 5.21540641784668e-08,
+        "rms": 7.614899424956787e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0009451356071117728
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 1,
+          "capacity": 513,
+          "fixture": "zero_qk"
+        },
+        "raw": "output-032.pt",
+        "values": 1536,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 1,
+          "capacity": 513,
+          "fixture": "near_uniform"
+        },
+        "raw": "output-033.pt",
+        "values": 1536,
+        "bitwise_reference_match": false,
+        "max_abs": 5.21540641784668e-08,
+        "rms": 6.023107450066426e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0009560979881881741
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 1,
+          "capacity": 513,
+          "fixture": "large_logits"
+        },
+        "raw": "output-034.pt",
+        "values": 1536,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 1,
+          "capacity": 544,
+          "fixture": "gaussian_20261101"
+        },
+        "raw": "output-035.pt",
+        "values": 1536,
+        "bitwise_reference_match": false,
+        "max_abs": 5.21540641784668e-08,
+        "rms": 5.153508322156217e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0009625799982188143
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 1,
+          "capacity": 544,
+          "fixture": "gaussian_20261102"
+        },
+        "raw": "output-036.pt",
+        "values": 1536,
+        "bitwise_reference_match": false,
+        "max_abs": 6.705522537231445e-08,
+        "rms": 8.940241059766936e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.001231577895341619
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 1,
+          "capacity": 544,
+          "fixture": "zero_qk"
+        },
+        "raw": "output-037.pt",
+        "values": 1536,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 1,
+          "capacity": 544,
+          "fixture": "near_uniform"
+        },
+        "raw": "output-038.pt",
+        "values": 1536,
+        "bitwise_reference_match": false,
+        "max_abs": 4.470348358154297e-08,
+        "rms": 4.439767734008312e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0008218022099179104
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 1,
+          "capacity": 544,
+          "fixture": "large_logits"
+        },
+        "raw": "output-039.pt",
+        "values": 1536,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 4,
+          "capacity": 32,
+          "fixture": "gaussian_20261101"
+        },
+        "raw": "output-040.pt",
+        "values": 6144,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 4,
+          "capacity": 32,
+          "fixture": "gaussian_20261102"
+        },
+        "raw": "output-041.pt",
+        "values": 6144,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 4,
+          "capacity": 32,
+          "fixture": "zero_qk"
+        },
+        "raw": "output-042.pt",
+        "values": 6144,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 4,
+          "capacity": 32,
+          "fixture": "near_uniform"
+        },
+        "raw": "output-043.pt",
+        "values": 6144,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 4,
+          "capacity": 32,
+          "fixture": "large_logits"
+        },
+        "raw": "output-044.pt",
+        "values": 6144,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 4,
+          "capacity": 33,
+          "fixture": "gaussian_20261101"
+        },
+        "raw": "output-045.pt",
+        "values": 6144,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 4,
+          "capacity": 33,
+          "fixture": "gaussian_20261102"
+        },
+        "raw": "output-046.pt",
+        "values": 6144,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 4,
+          "capacity": 33,
+          "fixture": "zero_qk"
+        },
+        "raw": "output-047.pt",
+        "values": 6144,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 4,
+          "capacity": 33,
+          "fixture": "near_uniform"
+        },
+        "raw": "output-048.pt",
+        "values": 6144,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 4,
+          "capacity": 33,
+          "fixture": "large_logits"
+        },
+        "raw": "output-049.pt",
+        "values": 6144,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 4,
+          "capacity": 64,
+          "fixture": "gaussian_20261101"
+        },
+        "raw": "output-050.pt",
+        "values": 6144,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 4,
+          "capacity": 64,
+          "fixture": "gaussian_20261102"
+        },
+        "raw": "output-051.pt",
+        "values": 6144,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 4,
+          "capacity": 64,
+          "fixture": "zero_qk"
+        },
+        "raw": "output-052.pt",
+        "values": 6144,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 4,
+          "capacity": 64,
+          "fixture": "near_uniform"
+        },
+        "raw": "output-053.pt",
+        "values": 6144,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 4,
+          "capacity": 64,
+          "fixture": "large_logits"
+        },
+        "raw": "output-054.pt",
+        "values": 6144,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 4,
+          "capacity": 128,
+          "fixture": "gaussian_20261101"
+        },
+        "raw": "output-055.pt",
+        "values": 6144,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 4,
+          "capacity": 128,
+          "fixture": "gaussian_20261102"
+        },
+        "raw": "output-056.pt",
+        "values": 6144,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 4,
+          "capacity": 128,
+          "fixture": "zero_qk"
+        },
+        "raw": "output-057.pt",
+        "values": 6144,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 4,
+          "capacity": 128,
+          "fixture": "near_uniform"
+        },
+        "raw": "output-058.pt",
+        "values": 6144,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 4,
+          "capacity": 128,
+          "fixture": "large_logits"
+        },
+        "raw": "output-059.pt",
+        "values": 6144,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 4,
+          "capacity": 256,
+          "fixture": "gaussian_20261101"
+        },
+        "raw": "output-060.pt",
+        "values": 6144,
+        "bitwise_reference_match": false,
+        "max_abs": 3.2782554626464844e-07,
+        "rms": 3.1725112873208784e-08,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.004649822304927061
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 4,
+          "capacity": 256,
+          "fixture": "gaussian_20261102"
+        },
+        "raw": "output-061.pt",
+        "values": 6144,
+        "bitwise_reference_match": false,
+        "max_abs": 2.980232238769531e-07,
+        "rms": 3.1597895608114955e-08,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0047354105906416075
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 4,
+          "capacity": 256,
+          "fixture": "zero_qk"
+        },
+        "raw": "output-062.pt",
+        "values": 6144,
+        "bitwise_reference_match": false,
+        "max_abs": 1.4901161193847656e-07,
+        "rms": 1.9240109553655768e-08,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.002640130573465798
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 4,
+          "capacity": 256,
+          "fixture": "near_uniform"
+        },
+        "raw": "output-063.pt",
+        "values": 6144,
+        "bitwise_reference_match": false,
+        "max_abs": 1.4901161193847656e-07,
+        "rms": 1.899355580130891e-08,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0025296399173941023
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 4,
+          "capacity": 256,
+          "fixture": "large_logits"
+        },
+        "raw": "output-064.pt",
+        "values": 6144,
+        "bitwise_reference_match": false,
+        "max_abs": 2.384185791015625e-07,
+        "rms": 2.2074689867120417e-08,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0017617434071817999
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 4,
+          "capacity": 512,
+          "fixture": "gaussian_20261101"
+        },
+        "raw": "output-065.pt",
+        "values": 6144,
+        "bitwise_reference_match": false,
+        "max_abs": 7.450580596923828e-08,
+        "rms": 6.930922273176435e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0013030550934560233
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 4,
+          "capacity": 512,
+          "fixture": "gaussian_20261102"
+        },
+        "raw": "output-066.pt",
+        "values": 6144,
+        "bitwise_reference_match": false,
+        "max_abs": 8.940696716308594e-08,
+        "rms": 8.640248807340055e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0015810359168672342
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 4,
+          "capacity": 512,
+          "fixture": "zero_qk"
+        },
+        "raw": "output-067.pt",
+        "values": 6144,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 4,
+          "capacity": 512,
+          "fixture": "near_uniform"
+        },
+        "raw": "output-068.pt",
+        "values": 6144,
+        "bitwise_reference_match": false,
+        "max_abs": 5.21540641784668e-08,
+        "rms": 5.084860378393518e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0009749565352189642
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 4,
+          "capacity": 512,
+          "fixture": "large_logits"
+        },
+        "raw": "output-069.pt",
+        "values": 6144,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 4,
+          "capacity": 513,
+          "fixture": "gaussian_20261101"
+        },
+        "raw": "output-070.pt",
+        "values": 6144,
+        "bitwise_reference_match": false,
+        "max_abs": 8.940696716308594e-08,
+        "rms": 8.009661862515966e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.001448479975373909
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 4,
+          "capacity": 513,
+          "fixture": "gaussian_20261102"
+        },
+        "raw": "output-071.pt",
+        "values": 6144,
+        "bitwise_reference_match": false,
+        "max_abs": 7.450580596923828e-08,
+        "rms": 8.421922803919502e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0013121755867291443
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 4,
+          "capacity": 513,
+          "fixture": "zero_qk"
+        },
+        "raw": "output-072.pt",
+        "values": 6144,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 4,
+          "capacity": 513,
+          "fixture": "near_uniform"
+        },
+        "raw": "output-073.pt",
+        "values": 6144,
+        "bitwise_reference_match": false,
+        "max_abs": 4.842877388000488e-08,
+        "rms": 3.616287757601384e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0009263264895572221
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 4,
+          "capacity": 513,
+          "fixture": "large_logits"
+        },
+        "raw": "output-074.pt",
+        "values": 6144,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 4,
+          "capacity": 544,
+          "fixture": "gaussian_20261101"
+        },
+        "raw": "output-075.pt",
+        "values": 6144,
+        "bitwise_reference_match": false,
+        "max_abs": 6.705522537231445e-08,
+        "rms": 5.82175967983715e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0011932105603191503
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 4,
+          "capacity": 544,
+          "fixture": "gaussian_20261102"
+        },
+        "raw": "output-076.pt",
+        "values": 6144,
+        "bitwise_reference_match": false,
+        "max_abs": 5.960464477539063e-08,
+        "rms": 7.2186357733209715e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0010600023681777908
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 4,
+          "capacity": 544,
+          "fixture": "zero_qk"
+        },
+        "raw": "output-077.pt",
+        "values": 6144,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 4,
+          "capacity": 544,
+          "fixture": "near_uniform"
+        },
+        "raw": "output-078.pt",
+        "values": 6144,
+        "bitwise_reference_match": false,
+        "max_abs": 6.472691893577576e-08,
+        "rms": 5.800373491184256e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0012871414790336792
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 4,
+          "capacity": 544,
+          "fixture": "large_logits"
+        },
+        "raw": "output-079.pt",
+        "values": 6144,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 4,
+          "capacity": 575,
+          "fixture": "gaussian_20261101"
+        },
+        "raw": "output-080.pt",
+        "values": 6144,
+        "bitwise_reference_match": false,
+        "max_abs": 7.450580596923828e-08,
+        "rms": 7.618146397536763e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0012153433008174714
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 4,
+          "capacity": 575,
+          "fixture": "gaussian_20261102"
+        },
+        "raw": "output-081.pt",
+        "values": 6144,
+        "bitwise_reference_match": false,
+        "max_abs": 8.940696716308594e-08,
+        "rms": 6.6437077949202815e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0015583148289940367
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 4,
+          "capacity": 575,
+          "fixture": "zero_qk"
+        },
+        "raw": "output-082.pt",
+        "values": 6144,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 4,
+          "capacity": 575,
+          "fixture": "near_uniform"
+        },
+        "raw": "output-083.pt",
+        "values": 6144,
+        "bitwise_reference_match": false,
+        "max_abs": 5.960464477539063e-08,
+        "rms": 5.506805823209403e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0010815032254042458
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 4,
+          "capacity": 575,
+          "fixture": "large_logits"
+        },
+        "raw": "output-084.pt",
+        "values": 6144,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 8,
+          "capacity": 32,
+          "fixture": "gaussian_20261101"
+        },
+        "raw": "output-085.pt",
+        "values": 12288,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 8,
+          "capacity": 32,
+          "fixture": "gaussian_20261102"
+        },
+        "raw": "output-086.pt",
+        "values": 12288,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 8,
+          "capacity": 32,
+          "fixture": "zero_qk"
+        },
+        "raw": "output-087.pt",
+        "values": 12288,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 8,
+          "capacity": 32,
+          "fixture": "near_uniform"
+        },
+        "raw": "output-088.pt",
+        "values": 12288,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 8,
+          "capacity": 32,
+          "fixture": "large_logits"
+        },
+        "raw": "output-089.pt",
+        "values": 12288,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 8,
+          "capacity": 33,
+          "fixture": "gaussian_20261101"
+        },
+        "raw": "output-090.pt",
+        "values": 12288,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 8,
+          "capacity": 33,
+          "fixture": "gaussian_20261102"
+        },
+        "raw": "output-091.pt",
+        "values": 12288,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 8,
+          "capacity": 33,
+          "fixture": "zero_qk"
+        },
+        "raw": "output-092.pt",
+        "values": 12288,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 8,
+          "capacity": 33,
+          "fixture": "near_uniform"
+        },
+        "raw": "output-093.pt",
+        "values": 12288,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 8,
+          "capacity": 33,
+          "fixture": "large_logits"
+        },
+        "raw": "output-094.pt",
+        "values": 12288,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 8,
+          "capacity": 64,
+          "fixture": "gaussian_20261101"
+        },
+        "raw": "output-095.pt",
+        "values": 12288,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 8,
+          "capacity": 64,
+          "fixture": "gaussian_20261102"
+        },
+        "raw": "output-096.pt",
+        "values": 12288,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 8,
+          "capacity": 64,
+          "fixture": "zero_qk"
+        },
+        "raw": "output-097.pt",
+        "values": 12288,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 8,
+          "capacity": 64,
+          "fixture": "near_uniform"
+        },
+        "raw": "output-098.pt",
+        "values": 12288,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 8,
+          "capacity": 64,
+          "fixture": "large_logits"
+        },
+        "raw": "output-099.pt",
+        "values": 12288,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 8,
+          "capacity": 128,
+          "fixture": "gaussian_20261101"
+        },
+        "raw": "output-100.pt",
+        "values": 12288,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 8,
+          "capacity": 128,
+          "fixture": "gaussian_20261102"
+        },
+        "raw": "output-101.pt",
+        "values": 12288,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 8,
+          "capacity": 128,
+          "fixture": "zero_qk"
+        },
+        "raw": "output-102.pt",
+        "values": 12288,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 8,
+          "capacity": 128,
+          "fixture": "near_uniform"
+        },
+        "raw": "output-103.pt",
+        "values": 12288,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 8,
+          "capacity": 128,
+          "fixture": "large_logits"
+        },
+        "raw": "output-104.pt",
+        "values": 12288,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 8,
+          "capacity": 256,
+          "fixture": "gaussian_20261101"
+        },
+        "raw": "output-105.pt",
+        "values": 12288,
+        "bitwise_reference_match": false,
+        "max_abs": 2.384185791015625e-07,
+        "rms": 3.069342921256163e-08,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.003768119532664627
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 8,
+          "capacity": 256,
+          "fixture": "gaussian_20261102"
+        },
+        "raw": "output-106.pt",
+        "values": 12288,
+        "bitwise_reference_match": false,
+        "max_abs": 2.682209014892578e-07,
+        "rms": 3.0920009175680617e-08,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.004268934425823221
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 8,
+          "capacity": 256,
+          "fixture": "zero_qk"
+        },
+        "raw": "output-107.pt",
+        "values": 12288,
+        "bitwise_reference_match": false,
+        "max_abs": 1.9371509552001953e-07,
+        "rms": 1.9043259877530514e-08,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.003309782533284637
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 8,
+          "capacity": 256,
+          "fixture": "near_uniform"
+        },
+        "raw": "output-108.pt",
+        "values": 12288,
+        "bitwise_reference_match": false,
+        "max_abs": 1.4901161193847656e-07,
+        "rms": 1.9334431707693097e-08,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0025535286312035757
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 8,
+          "capacity": 256,
+          "fixture": "large_logits"
+        },
+        "raw": "output-109.pt",
+        "values": 12288,
+        "bitwise_reference_match": false,
+        "max_abs": 4.76837158203125e-07,
+        "rms": 2.259880361945908e-08,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.002830046576199039
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 8,
+          "capacity": 512,
+          "fixture": "gaussian_20261101"
+        },
+        "raw": "output-110.pt",
+        "values": 12288,
+        "bitwise_reference_match": false,
+        "max_abs": 7.450580596923828e-08,
+        "rms": 6.7943826974566304e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0012997470211390466
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 8,
+          "capacity": 512,
+          "fixture": "gaussian_20261102"
+        },
+        "raw": "output-111.pt",
+        "values": 12288,
+        "bitwise_reference_match": false,
+        "max_abs": 8.195638656616211e-08,
+        "rms": 8.148618623624121e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0014828219525265655
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 8,
+          "capacity": 512,
+          "fixture": "zero_qk"
+        },
+        "raw": "output-112.pt",
+        "values": 12288,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 8,
+          "capacity": 512,
+          "fixture": "near_uniform"
+        },
+        "raw": "output-113.pt",
+        "values": 12288,
+        "bitwise_reference_match": false,
+        "max_abs": 4.842877388000488e-08,
+        "rms": 4.517066980622649e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0009209790483359133
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 8,
+          "capacity": 512,
+          "fixture": "large_logits"
+        },
+        "raw": "output-114.pt",
+        "values": 12288,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 8,
+          "capacity": 513,
+          "fixture": "gaussian_20261101"
+        },
+        "raw": "output-115.pt",
+        "values": 12288,
+        "bitwise_reference_match": false,
+        "max_abs": 8.940696716308594e-08,
+        "rms": 7.729975469436301e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0015230382572360595
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 8,
+          "capacity": 513,
+          "fixture": "gaussian_20261102"
+        },
+        "raw": "output-116.pt",
+        "values": 12288,
+        "bitwise_reference_match": false,
+        "max_abs": 1.043081283569336e-07,
+        "rms": 8.386352767752153e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0018575379327157831
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 8,
+          "capacity": 513,
+          "fixture": "zero_qk"
+        },
+        "raw": "output-117.pt",
+        "values": 12288,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 8,
+          "capacity": 513,
+          "fixture": "near_uniform"
+        },
+        "raw": "output-118.pt",
+        "values": 12288,
+        "bitwise_reference_match": false,
+        "max_abs": 6.705522537231445e-08,
+        "rms": 4.808518282646195e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.00122785507940283
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 8,
+          "capacity": 513,
+          "fixture": "large_logits"
+        },
+        "raw": "output-119.pt",
+        "values": 12288,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 8,
+          "capacity": 544,
+          "fixture": "gaussian_20261101"
+        },
+        "raw": "output-120.pt",
+        "values": 12288,
+        "bitwise_reference_match": false,
+        "max_abs": 8.940696716308594e-08,
+        "rms": 6.833875689119782e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.00138043665420071
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 8,
+          "capacity": 544,
+          "fixture": "gaussian_20261102"
+        },
+        "raw": "output-121.pt",
+        "values": 12288,
+        "bitwise_reference_match": false,
+        "max_abs": 8.940696716308594e-08,
+        "rms": 7.418096118047086e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.001457031397363169
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 8,
+          "capacity": 544,
+          "fixture": "zero_qk"
+        },
+        "raw": "output-122.pt",
+        "values": 12288,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 8,
+          "capacity": 544,
+          "fixture": "near_uniform"
+        },
+        "raw": "output-123.pt",
+        "values": 12288,
+        "bitwise_reference_match": false,
+        "max_abs": 5.960464477539063e-08,
+        "rms": 4.979817084091503e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0011573954320049362
+      },
+      {
+        "label": {
+          "kind": "legacy-decode",
+          "batch": 8,
+          "capacity": 544,
+          "fixture": "large_logits"
+        },
+        "raw": "output-124.pt",
+        "values": 12288,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "fixed-capacity-poison",
+          "batch": 1,
+          "capacity": 576,
+          "length": 1,
+          "holes": false
+        },
+        "raw": "output-125.pt",
+        "values": 1536,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1.0355722095694736e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "fixed-capacity-poison",
+          "batch": 1,
+          "capacity": 576,
+          "length": 1,
+          "holes": true
+        },
+        "raw": "output-126.pt",
+        "values": 1536,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1.0355722095694736e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "fixed-capacity-poison",
+          "batch": 1,
+          "capacity": 576,
+          "length": 33,
+          "holes": false
+        },
+        "raw": "output-127.pt",
+        "values": 1536,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "fixed-capacity-poison",
+          "batch": 1,
+          "capacity": 576,
+          "length": 33,
+          "holes": true
+        },
+        "raw": "output-128.pt",
+        "values": 1536,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "fixed-capacity-poison",
+          "batch": 1,
+          "capacity": 576,
+          "length": 255,
+          "holes": false
+        },
+        "raw": "output-129.pt",
+        "values": 1536,
+        "bitwise_reference_match": false,
+        "max_abs": 8.940696716308594e-08,
+        "rms": 5.980955915706497e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0013559111522946526
+      },
+      {
+        "label": {
+          "kind": "fixed-capacity-poison",
+          "batch": 1,
+          "capacity": 576,
+          "length": 255,
+          "holes": true
+        },
+        "raw": "output-130.pt",
+        "values": 1536,
+        "bitwise_reference_match": false,
+        "max_abs": 7.450580596923828e-08,
+        "rms": 1.1329915545793922e-08,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0012664576006902498
+      },
+      {
+        "label": {
+          "kind": "fixed-capacity-poison",
+          "batch": 1,
+          "capacity": 576,
+          "length": 513,
+          "holes": false
+        },
+        "raw": "output-131.pt",
+        "values": 1536,
+        "bitwise_reference_match": false,
+        "max_abs": 3.725290298461914e-08,
+        "rms": 4.49393446920899e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0007061929249581602
+      },
+      {
+        "label": {
+          "kind": "fixed-capacity-poison",
+          "batch": 1,
+          "capacity": 576,
+          "length": 513,
+          "holes": true
+        },
+        "raw": "output-132.pt",
+        "values": 1536,
+        "bitwise_reference_match": false,
+        "max_abs": 4.470348358154297e-08,
+        "rms": 5.348393206702626e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.00081223993050421
+      },
+      {
+        "label": {
+          "kind": "fixed-capacity-poison",
+          "batch": 1,
+          "capacity": 576,
+          "length": 575,
+          "holes": false
+        },
+        "raw": "output-133.pt",
+        "values": 1536,
+        "bitwise_reference_match": false,
+        "max_abs": 5.21540641784668e-08,
+        "rms": 3.836057318486193e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0009408511100430211
+      },
+      {
+        "label": {
+          "kind": "fixed-capacity-poison",
+          "batch": 1,
+          "capacity": 576,
+          "length": 575,
+          "holes": true
+        },
+        "raw": "output-134.pt",
+        "values": 1536,
+        "bitwise_reference_match": false,
+        "max_abs": 8.195638656616211e-08,
+        "rms": 8.464809202088737e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0015279215403399308
+      },
+      {
+        "label": {
+          "kind": "fixed-capacity-poison",
+          "batch": 1,
+          "capacity": 576,
+          "length": 576,
+          "holes": false
+        },
+        "raw": "output-135.pt",
+        "values": 1536,
+        "bitwise_reference_match": false,
+        "max_abs": 5.21540641784668e-08,
+        "rms": 5.3612341843144844e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0009813186508623708
+      },
+      {
+        "label": {
+          "kind": "fixed-capacity-poison",
+          "batch": 1,
+          "capacity": 576,
+          "length": 576,
+          "holes": true
+        },
+        "raw": "output-136.pt",
+        "values": 1536,
+        "bitwise_reference_match": false,
+        "max_abs": 8.195638656616211e-08,
+        "rms": 8.464809202088737e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0015279215403399308
+      },
+      {
+        "label": {
+          "kind": "fixed-capacity-poison",
+          "batch": 4,
+          "capacity": 576,
+          "length": 1,
+          "holes": false
+        },
+        "raw": "output-137.pt",
+        "values": 6144,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1.0137367086835521e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "fixed-capacity-poison",
+          "batch": 4,
+          "capacity": 576,
+          "length": 1,
+          "holes": true
+        },
+        "raw": "output-138.pt",
+        "values": 6144,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1.0137367086835521e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "fixed-capacity-poison",
+          "batch": 4,
+          "capacity": 576,
+          "length": 33,
+          "holes": false
+        },
+        "raw": "output-139.pt",
+        "values": 6144,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "fixed-capacity-poison",
+          "batch": 4,
+          "capacity": 576,
+          "length": 33,
+          "holes": true
+        },
+        "raw": "output-140.pt",
+        "values": 6144,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "fixed-capacity-poison",
+          "batch": 4,
+          "capacity": 576,
+          "length": 255,
+          "holes": false
+        },
+        "raw": "output-141.pt",
+        "values": 6144,
+        "bitwise_reference_match": false,
+        "max_abs": 7.450580596923828e-08,
+        "rms": 5.758758285805644e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0012970861232628984
+      },
+      {
+        "label": {
+          "kind": "fixed-capacity-poison",
+          "batch": 4,
+          "capacity": 576,
+          "length": 255,
+          "holes": true
+        },
+        "raw": "output-142.pt",
+        "values": 6144,
+        "bitwise_reference_match": false,
+        "max_abs": 1.4901161193847656e-07,
+        "rms": 9.157082431689758e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.002255014034981852
+      },
+      {
+        "label": {
+          "kind": "fixed-capacity-poison",
+          "batch": 4,
+          "capacity": 576,
+          "length": 513,
+          "holes": false
+        },
+        "raw": "output-143.pt",
+        "values": 6144,
+        "bitwise_reference_match": false,
+        "max_abs": 7.450580596923828e-08,
+        "rms": 7.269988723121968e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0013784351050810028
+      },
+      {
+        "label": {
+          "kind": "fixed-capacity-poison",
+          "batch": 4,
+          "capacity": 576,
+          "length": 513,
+          "holes": true
+        },
+        "raw": "output-144.pt",
+        "values": 6144,
+        "bitwise_reference_match": false,
+        "max_abs": 1.043081283569336e-07,
+        "rms": 7.357691218231588e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0018436694468719058
+      },
+      {
+        "label": {
+          "kind": "fixed-capacity-poison",
+          "batch": 4,
+          "capacity": 576,
+          "length": 575,
+          "holes": false
+        },
+        "raw": "output-145.pt",
+        "values": 6144,
+        "bitwise_reference_match": false,
+        "max_abs": 7.450580596923828e-08,
+        "rms": 7.658441665851374e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0013087913319901818
+      },
+      {
+        "label": {
+          "kind": "fixed-capacity-poison",
+          "batch": 4,
+          "capacity": 576,
+          "length": 575,
+          "holes": true
+        },
+        "raw": "output-146.pt",
+        "values": 6144,
+        "bitwise_reference_match": false,
+        "max_abs": 7.450580596923828e-08,
+        "rms": 8.337545582426782e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0013915200310108589
+      },
+      {
+        "label": {
+          "kind": "fixed-capacity-poison",
+          "batch": 4,
+          "capacity": 576,
+          "length": 576,
+          "holes": false
+        },
+        "raw": "output-147.pt",
+        "values": 6144,
+        "bitwise_reference_match": false,
+        "max_abs": 8.940696716308594e-08,
+        "rms": 7.437582606769552e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.001421518227429317
+      },
+      {
+        "label": {
+          "kind": "fixed-capacity-poison",
+          "batch": 4,
+          "capacity": 576,
+          "length": 576,
+          "holes": true
+        },
+        "raw": "output-148.pt",
+        "values": 6144,
+        "bitwise_reference_match": false,
+        "max_abs": 7.450580596923828e-08,
+        "rms": 8.337545582426782e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0013915200310108589
+      },
+      {
+        "label": {
+          "kind": "fixed-capacity-poison",
+          "batch": 8,
+          "capacity": 576,
+          "length": 1,
+          "holes": false
+        },
+        "raw": "output-149.pt",
+        "values": 12288,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1.0078131300388265e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "fixed-capacity-poison",
+          "batch": 8,
+          "capacity": 576,
+          "length": 1,
+          "holes": true
+        },
+        "raw": "output-150.pt",
+        "values": 12288,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1.0078131300388265e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "fixed-capacity-poison",
+          "batch": 8,
+          "capacity": 576,
+          "length": 33,
+          "holes": false
+        },
+        "raw": "output-151.pt",
+        "values": 12288,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "fixed-capacity-poison",
+          "batch": 8,
+          "capacity": 576,
+          "length": 33,
+          "holes": true
+        },
+        "raw": "output-152.pt",
+        "values": 12288,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "fixed-capacity-poison",
+          "batch": 8,
+          "capacity": 576,
+          "length": 255,
+          "holes": false
+        },
+        "raw": "output-153.pt",
+        "values": 12288,
+        "bitwise_reference_match": false,
+        "max_abs": 1.043081283569336e-07,
+        "rms": 5.954678086197506e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0018169552789812186
+      },
+      {
+        "label": {
+          "kind": "fixed-capacity-poison",
+          "batch": 8,
+          "capacity": 576,
+          "length": 255,
+          "holes": true
+        },
+        "raw": "output-154.pt",
+        "values": 12288,
+        "bitwise_reference_match": false,
+        "max_abs": 8.940696716308594e-08,
+        "rms": 8.398462935577492e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0015412619125578155
+      },
+      {
+        "label": {
+          "kind": "fixed-capacity-poison",
+          "batch": 8,
+          "capacity": 576,
+          "length": 513,
+          "holes": false
+        },
+        "raw": "output-155.pt",
+        "values": 12288,
+        "bitwise_reference_match": false,
+        "max_abs": 1.043081283569336e-07,
+        "rms": 7.4393675023874394e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0017857274736761128
+      },
+      {
+        "label": {
+          "kind": "fixed-capacity-poison",
+          "batch": 8,
+          "capacity": 576,
+          "length": 513,
+          "holes": true
+        },
+        "raw": "output-156.pt",
+        "values": 12288,
+        "bitwise_reference_match": false,
+        "max_abs": 8.940696716308594e-08,
+        "rms": 7.335754445503289e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.001613763530953336
+      },
+      {
+        "label": {
+          "kind": "fixed-capacity-poison",
+          "batch": 8,
+          "capacity": 576,
+          "length": 575,
+          "holes": false
+        },
+        "raw": "output-157.pt",
+        "values": 12288,
+        "bitwise_reference_match": false,
+        "max_abs": 7.450580596923828e-08,
+        "rms": 7.112161144433406e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.001267712076979534
+      },
+      {
+        "label": {
+          "kind": "fixed-capacity-poison",
+          "batch": 8,
+          "capacity": 576,
+          "length": 575,
+          "holes": true
+        },
+        "raw": "output-158.pt",
+        "values": 12288,
+        "bitwise_reference_match": false,
+        "max_abs": 7.450580596923828e-08,
+        "rms": 8.051679702908422e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.001339211660065949
+      },
+      {
+        "label": {
+          "kind": "fixed-capacity-poison",
+          "batch": 8,
+          "capacity": 576,
+          "length": 576,
+          "holes": false
+        },
+        "raw": "output-159.pt",
+        "values": 12288,
+        "bitwise_reference_match": false,
+        "max_abs": 7.450580596923828e-08,
+        "rms": 7.31356312154827e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0012305375868013522
+      },
+      {
+        "label": {
+          "kind": "fixed-capacity-poison",
+          "batch": 8,
+          "capacity": 576,
+          "length": 576,
+          "holes": true
+        },
+        "raw": "output-160.pt",
+        "values": 12288,
+        "bitwise_reference_match": false,
+        "max_abs": 7.450580596923828e-08,
+        "rms": 8.051679702908422e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.001339211660065949
+      },
+      {
+        "label": {
+          "kind": "graph-replay",
+          "batch": 1,
+          "capacity": 288,
+          "request": 0,
+          "length": 1
+        },
+        "raw": "output-161.pt",
+        "values": 1536,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "graph-replay",
+          "batch": 1,
+          "capacity": 288,
+          "request": 1,
+          "length": 32
+        },
+        "raw": "output-162.pt",
+        "values": 1536,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "graph-replay",
+          "batch": 1,
+          "capacity": 288,
+          "request": 2,
+          "length": 144
+        },
+        "raw": "output-163.pt",
+        "values": 1536,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "graph-replay",
+          "batch": 1,
+          "capacity": 288,
+          "request": 3,
+          "length": 287
+        },
+        "raw": "output-164.pt",
+        "values": 1536,
+        "bitwise_reference_match": false,
+        "max_abs": 7.450580596923828e-08,
+        "rms": 9.569939597898749e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0012299459465815287
+      },
+      {
+        "label": {
+          "kind": "graph-replay",
+          "batch": 1,
+          "capacity": 288,
+          "request": 4,
+          "length": 288
+        },
+        "raw": "output-165.pt",
+        "values": 1536,
+        "bitwise_reference_match": false,
+        "max_abs": 5.960464477539063e-08,
+        "rms": 5.073633292181434e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0010326738389909423
+      },
+      {
+        "label": {
+          "kind": "graph-replay",
+          "batch": 1,
+          "capacity": 288,
+          "request": 5,
+          "length": 32
+        },
+        "raw": "output-166.pt",
+        "values": 1536,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "graph-replay",
+          "batch": 8,
+          "capacity": 288,
+          "request": 0,
+          "length": 1
+        },
+        "raw": "output-167.pt",
+        "values": 12288,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1.0084903712009093e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "graph-replay",
+          "batch": 8,
+          "capacity": 288,
+          "request": 1,
+          "length": 32
+        },
+        "raw": "output-168.pt",
+        "values": 12288,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "graph-replay",
+          "batch": 8,
+          "capacity": 288,
+          "request": 2,
+          "length": 144
+        },
+        "raw": "output-169.pt",
+        "values": 12288,
+        "bitwise_reference_match": false,
+        "max_abs": 3.5762786865234375e-07,
+        "rms": 2.870508381426315e-08,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.004652878765172504
+      },
+      {
+        "label": {
+          "kind": "graph-replay",
+          "batch": 8,
+          "capacity": 288,
+          "request": 3,
+          "length": 287
+        },
+        "raw": "output-170.pt",
+        "values": 12288,
+        "bitwise_reference_match": false,
+        "max_abs": 3.8743019104003906e-07,
+        "rms": 3.1356336837132006e-08,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.005848746204276189
+      },
+      {
+        "label": {
+          "kind": "graph-replay",
+          "batch": 8,
+          "capacity": 288,
+          "request": 4,
+          "length": 288
+        },
+        "raw": "output-171.pt",
+        "values": 12288,
+        "bitwise_reference_match": false,
+        "max_abs": 3.8743019104003906e-07,
+        "rms": 3.101749322565167e-08,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.006066620075024491
+      },
+      {
+        "label": {
+          "kind": "graph-replay",
+          "batch": 8,
+          "capacity": 288,
+          "request": 5,
+          "length": 32
+        },
+        "raw": "output-172.pt",
+        "values": 12288,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "graph-replay",
+          "batch": 4,
+          "capacity": 544,
+          "request": 0,
+          "length": 1
+        },
+        "raw": "output-173.pt",
+        "values": 6144,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "graph-replay",
+          "batch": 4,
+          "capacity": 544,
+          "request": 1,
+          "length": 32
+        },
+        "raw": "output-174.pt",
+        "values": 6144,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "graph-replay",
+          "batch": 4,
+          "capacity": 544,
+          "request": 2,
+          "length": 272
+        },
+        "raw": "output-175.pt",
+        "values": 6144,
+        "bitwise_reference_match": false,
+        "max_abs": 8.940696716308594e-08,
+        "rms": 7.400462859865574e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0015093701078827773
+      },
+      {
+        "label": {
+          "kind": "graph-replay",
+          "batch": 4,
+          "capacity": 544,
+          "request": 3,
+          "length": 543
+        },
+        "raw": "output-176.pt",
+        "values": 6144,
+        "bitwise_reference_match": false,
+        "max_abs": 8.940696716308594e-08,
+        "rms": 6.330305926610951e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0015813067613356369
+      },
+      {
+        "label": {
+          "kind": "graph-replay",
+          "batch": 4,
+          "capacity": 544,
+          "request": 4,
+          "length": 544
+        },
+        "raw": "output-177.pt",
+        "values": 6144,
+        "bitwise_reference_match": false,
+        "max_abs": 6.705522537231445e-08,
+        "rms": 5.82175967983715e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0011932105603191503
+      },
+      {
+        "label": {
+          "kind": "graph-replay",
+          "batch": 4,
+          "capacity": 544,
+          "request": 5,
+          "length": 32
+        },
+        "raw": "output-178.pt",
+        "values": 6144,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "graph-replay",
+          "batch": 4,
+          "capacity": 576,
+          "request": 0,
+          "length": 1
+        },
+        "raw": "output-179.pt",
+        "values": 6144,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1.0137367086835521e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "graph-replay",
+          "batch": 4,
+          "capacity": 576,
+          "request": 1,
+          "length": 32
+        },
+        "raw": "output-180.pt",
+        "values": 6144,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      },
+      {
+        "label": {
+          "kind": "graph-replay",
+          "batch": 4,
+          "capacity": 576,
+          "request": 2,
+          "length": 288
+        },
+        "raw": "output-181.pt",
+        "values": 6144,
+        "bitwise_reference_match": false,
+        "max_abs": 7.450580596923828e-08,
+        "rms": 7.045500341245637e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0012972544893015876
+      },
+      {
+        "label": {
+          "kind": "graph-replay",
+          "batch": 4,
+          "capacity": 576,
+          "request": 3,
+          "length": 575
+        },
+        "raw": "output-182.pt",
+        "values": 6144,
+        "bitwise_reference_match": false,
+        "max_abs": 8.940696716308594e-08,
+        "rms": 7.48127738056349e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0015085803335056257
+      },
+      {
+        "label": {
+          "kind": "graph-replay",
+          "batch": 4,
+          "capacity": 576,
+          "request": 4,
+          "length": 576
+        },
+        "raw": "output-183.pt",
+        "values": 6144,
+        "bitwise_reference_match": false,
+        "max_abs": 8.940696716308594e-08,
+        "rms": 7.437582606769552e-09,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.001421518227429317
+      },
+      {
+        "label": {
+          "kind": "graph-replay",
+          "batch": 4,
+          "capacity": 576,
+          "request": 5,
+          "length": 32
+        },
+        "raw": "output-184.pt",
+        "values": 6144,
+        "bitwise_reference_match": true,
+        "max_abs": 0.0,
+        "rms": 0.0,
+        "rms_bound": 1e-05,
+        "max_tolerance_ratio": 0.0
+      }
+    ]
+  },
+  "graph": {
+    "requests": 24,
+    "stable_pointers": true
+  },
+  "local_performance": [
+    {
+      "batch": 1,
+      "kv": 33,
+      "control_mean_us": 59.86556529998779,
+      "candidate_mean_us": 38.6983847618103,
+      "reduction_percent": 35.357856276990354,
+      "candidate_over_control": 0.6464214372300965,
+      "raw_device_us": {
+        "A": [
+          59.82555866241455,
+          59.905571937561035
+        ],
+        "B": [
+          38.70718002319336,
+          38.689589500427246
+        ]
+      },
+      "raw_wall_us": {
+        "A": [
+          60.37958897650242,
+          60.24908972904086
+        ],
+        "B": [
+          39.23617070540786,
+          39.19457085430622
+        ]
+      }
+    },
+    {
+      "batch": 1,
+      "kv": 544,
+      "control_mean_us": 82.66875743865967,
+      "candidate_mean_us": 335.0342559814453,
+      "reduction_percent": -305.2731241666977,
+      "candidate_over_control": 4.052731241666977,
+      "raw_device_us": {
+        "A": [
+          83.90714645385742,
+          81.43036842346191
+        ],
+        "B": [
+          334.3966293334961,
+          335.67188262939453
+        ]
+      },
+      "raw_wall_us": {
+        "A": [
+          84.59296077489853,
+          81.99631934985518
+        ],
+        "B": [
+          334.97529104352,
+          336.6305213421583
+        ]
+      }
+    }
+  ],
+  "model_tokens": "NOT_RUN",
+  "full_model_graph": "NOT_RUN",
+  "full_model_performance": "NOT_RUN",
+  "formal_abba": "NOT_RUN",
+  "kernel_count": "NOT_RUN_AFTER_LOCAL_STOP",
+  "input_immutability": "Device-recorded checks only. Full successful-case Q/K/V snapshots were not saved.",
+  "review_method": "CPU standard library. FP32 output bytes decoded with existing allowlisted reader. No device execution."
+}
