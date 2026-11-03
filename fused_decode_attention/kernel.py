@@ -25,12 +25,10 @@ def _attention(Q, K, V, MASK, O,
     # Math SDPA adds a 0/-inf bias; preserve NaN propagation on masked entries.
     logits = logits + tl.where(visible & (t < CAP), 0.0, float('-inf'))
     maximum = tl.max(logits, axis=0)
-    any_visible = tl.sum(tl.cast(visible & (t < CAP), tl.int32), axis=0) > 0
-    # Fully masked rows follow math SDPA's zero-output convention.
-    shifted = logits - tl.where(any_visible, maximum, 0.0)
-    weights = tl.exp(shifted)
-    denom = tl.sum(weights, axis=0)
-    weights = weights / tl.where(any_visible, denom, 1.0)
+    # On the target's PyTorch 2.4.1 HIP math backend, a fully masked row
+    # produces NaN: -inf - -inf propagates through softmax and PV.
+    weights = tl.exp(logits - maximum)
+    weights = weights / tl.sum(weights, axis=0)
     v = tl.load(V + b*VB + h*VH + t[:, None]*VT + d[None, :]*VD,
                 (t[:, None] < CAP) & (d[None, :] < 96), other=0)
     result = tl.sum(weights[:, None] * v, axis=0)
