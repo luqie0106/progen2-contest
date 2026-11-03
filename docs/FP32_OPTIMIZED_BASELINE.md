@@ -1,3 +1,11 @@
+# 当前 FP32 integration：Joined Inductor GEMM + Graph Dataflow + Compiled Tail
+
+默认公开测试入口 `submission/solution.py` 导出 **`joined_inductor_dataflow_tail/solution.py`** 的 `Solution`。控制组为 `graph_dataflow_compiled_tail/solution.py@4e0200a979a5aa45633d5a60180628e131ace8eb`；候选保留直写 KV、compiled tail、完整 Graph 和其他计算路径，仅替换 joined projection 的 GEMM。
+
+四负载正式 ABBA 执行 SHA `3bb28d1bc3497848e5d99510bb149799c4626122`；相对该控制组的中位耗时分别降低 7.226237%、7.915154%、6.729725%、7.162824%。完整 Token、生命周期、Graph 门槛及 92,160/92,160 计时 Token 一致通过；结果经本地离线复核。完整证据与编译观察边界见 [正式验证](analysis/joined-inductor-dataflow-tail/FORMAL.md)。选择入口只重导出已测类；未另跑合并后 DCU 回归。该数据不是正式竞赛成绩。以下为历史记录，其中“当前入口”仅指对应历史阶段。
+
+---
+
 # 当前 FP32 integration：Graph Dataflow + Compiled Tail
 
 默认公开测试入口 `submission/solution.py` 直接导出 **`graph_dataflow_compiled_tail/solution.py`** 的 `Solution`；后者是正式 ABBA 的实际候选。控制入口 `cross_module_gemm/solution.py` 保留。组合保持 Full-step Graph、静态 KV、Joined Projection、Native MLP、Joint RoPE，并启用 RoPE 直写 KV 和局部 compiled residual/LayerNorm。
