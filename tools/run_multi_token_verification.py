@@ -37,7 +37,7 @@ def check(path):
     if result['status'] != 'completed':
         raise ValueError('Incomplete/failed screen. Inspect result.json and run.log')
     assert result['identity']['integration_base'] == BASE_SHA
-    if result.get('stage') == 'graph-buckets':
+    if result.get('stage') in ('graph-buckets', 'history-cache'):
         from tools.multi_token_buckets import check_buckets
         print(json.dumps(check_buckets(result), indent=2))
         return
@@ -123,7 +123,7 @@ def summarize(metrics, original_step_ms):
         phases=metrics['phases'])
 
 
-def run(output, stage='b1', probe_trace=False, prior_recovery_run=None):
+def run(output, stage='b1', probe_trace=False, prior_recovery_run=None, prior_bucket_run=None):
     # Reproduce the official one-thread/FP32 settings, with all new caches under
     # this run. public_test.configure_runtime writes inside the repo, so the
     # driver sets its equivalent environment here before importing Torch.
@@ -158,7 +158,7 @@ def run(output, stage='b1', probe_trace=False, prior_recovery_run=None):
         from multi_token_verification.solution import Solution, Control
         if stage in ('full', 'probe'):
             from multi_token_verification.batched import Solution
-        if stage in ('recovery', 'compact-repeat', 'adaptive', 'graph-buckets'):
+        if stage in ('recovery', 'compact-repeat', 'adaptive', 'graph-buckets', 'history-cache'):
             from multi_token_verification.recovery import Solution
         from tools.bench_joined_gemm_inductor import precision_state
 
@@ -179,10 +179,12 @@ def run(output, stage='b1', probe_trace=False, prior_recovery_run=None):
         computation_sources = ['submission/solution.py', 'long_kv_attention/solution.py',
                                'multi_token_verification/solution.py',
                                'multi_token_verification/lookup.py', 'multi_token_verification/batched.py']
-        if stage in ('recovery', 'compact-repeat', 'adaptive', 'graph-buckets'):
+        if stage in ('recovery', 'compact-repeat', 'adaptive', 'graph-buckets', 'history-cache'):
             computation_sources.append('multi_token_verification/recovery.py')
-        if stage in ('adaptive', 'graph-buckets'):
+        if stage in ('adaptive', 'graph-buckets', 'history-cache'):
             computation_sources.append('multi_token_verification/adaptive.py')
+        if stage == 'history-cache':
+            computation_sources.append('multi_token_verification/history.py')
         result['identity'] = dict(commit=git('rev-parse', 'HEAD'), branch=git('branch', '--show-current'),
             status=git('status', '--short'), integration_base=BASE_SHA,
             torch=torch.__version__, hip=torch.version.hip, device=str(properties), arch=arch,
@@ -201,7 +203,7 @@ def run(output, stage='b1', probe_trace=False, prior_recovery_run=None):
             parameters_fp32=all(p.dtype == torch.float32 for p in solution.model.parameters()),
             state=precision_state(torch))
         assert result['precision']['parameters_fp32']
-        if stage not in ('probe', 'recovery', 'compact-repeat', 'adaptive', 'graph-buckets'):
+        if stage not in ('probe', 'recovery', 'compact-repeat', 'adaptive', 'graph-buckets', 'history-cache'):
             solution.prepare_verifier(16)
         # Record actual loaded libraries once, outside all timed intervals.
         from tools.run_storage import set_run_permissions
@@ -210,9 +212,9 @@ def run(output, stage='b1', probe_trace=False, prior_recovery_run=None):
                             if '/' in line and any(key in line for key in ('rocblas', 'hipblas', 'progen_mlp_native'))})
         result['identity']['loaded_libraries'] = [dict(path=name, sha256=file_sha(name)) for name in libraries]
         save()
-        if stage == 'graph-buckets':
+        if stage in ('graph-buckets', 'history-cache'):
             from tools.multi_token_buckets import bucket_screen
-            bucket_screen(solution, cases, result, save, torch, contest)
+            bucket_screen(solution, cases, result, save, torch, contest, prior_bucket_run)
             result['status'] = 'completed'
             save()
             set_run_permissions(output)
@@ -398,18 +400,25 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path)
     parser.add_argument('--check', type=Path)
-    parser.add_argument('--stage', choices=('b1', 'full', 'probe', 'recovery', 'compact-repeat', 'adaptive', 'graph-buckets'), default='b1')
+    parser.add_argument('--stage', choices=('b1', 'full', 'probe', 'recovery', 'compact-repeat', 'adaptive', 'graph-buckets', 'history-cache'), default='b1')
     parser.add_argument('--probe-trace', action='store_true', help='Capture one Eager and one Graph verification per B>1 load')
     parser.add_argument('--prior-recovery-run', type=Path, help='Explicit prior recovery directory for compact-repeat')
+    parser.add_argument('--prior-bucket-run', type=Path, help='Explicit prior Graph bucket directory for history-cache')
     args = parser.parse_args()
     if args.stage == 'compact-repeat' and not args.check and args.prior_recovery_run is None:
         parser.error('compact-repeat requires --prior-recovery-run')
     if (args.stage == 'compact-repeat' and not args.check
             and not (args.prior_recovery_run / 'result.json').is_file()):
         parser.error('Prior recovery result.json does not exist at the explicit directory')
+    if args.stage == 'history-cache' and not args.check and args.prior_bucket_run is None:
+        parser.error('history-cache requires --prior-bucket-run')
+    if (args.stage == 'history-cache' and not args.check
+            and not (args.prior_bucket_run / 'result.json').is_file()):
+        parser.error('Prior Graph bucket result.json does not exist at the explicit directory')
     if args.check:
         check(args.check)
     elif args.output:
-        run(args.output.resolve(), args.stage, args.probe_trace, args.prior_recovery_run)
+        run(args.output.resolve(), stage=args.stage, probe_trace=args.probe_trace,
+            prior_recovery_run=args.prior_recovery_run, prior_bucket_run=args.prior_bucket_run)
     else:
         parser.error('Specify --output or --check')

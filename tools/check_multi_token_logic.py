@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Dependency-free regression checks for proposals, alignment and KV commit."""
 import itertools
+import copy
 from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from multi_token_verification.lookup import accept, propose, plan_rows, commit_rows, compact_indices
 from multi_token_verification.adaptive import AdaptiveK, limit_plan, graph_width
+from multi_token_verification.history import HistoryCandidates, history_plan
 from tools.multi_token_full import check_metrics
 from tools.multi_token_recovery import check_compact_preparation
 
@@ -78,8 +80,8 @@ def main():
         check_metrics(metrics, batch, 12, count, k)
     assert mixed_progress
     buckets_seen = set()
-    for batch, k, count, adaptive_enabled, graph_padding in itertools.product(
-            (4, 8), (4, 8, 16), (2, 17, 64), (False, True), (False, True)):
+    for batch, k, count, adaptive_enabled, graph_padding, history_enabled in itertools.product(
+            (4, 8), (4, 8, 16), (2, 17, 64), (False, True), (False, True), (False, True)):
         prompts = [[(row + i * i) % 7 for i in range(12)] for row in range(batch)]
         histories = [prompt + [next_token(prompt, row)] for row, prompt in enumerate(prompts)]
         expected = []
@@ -91,6 +93,7 @@ def main():
         caches = [prompt + [None] * (count + 16) for prompt in prompts]
         slots = list(range(batch))
         policy = AdaptiveK(batch) if adaptive_enabled else None
+        request_caches = [HistoryCandidates(range(7)) for _ in range(batch)] if history_enabled else None
         iterations = []
         while any(len(row) - 12 < count for row in histories):
             packed = compact_indices(histories, slots, 12, count)
@@ -101,10 +104,14 @@ def main():
                 slots = [slots[index] for index in packed]
             buckets_seen.add(len(slots))
             current = [histories[slot] for slot in slots]
-            plan = plan_rows(current, 12, count, k)
-            if policy is not None:
-                limits = policy.limits()
-                plan = limit_plan(current, plan, [limits[slot] for slot in slots])
+            limits = policy.limits() if policy is not None else [k] * batch
+            if request_caches is not None:
+                plan = history_plan(current, [request_caches[slot] for slot in slots], 12, count,
+                                    [min(k, limits[slot]) for slot in slots])
+            else:
+                plan = plan_rows(current, 12, count, k)
+                if policy is not None:
+                    plan = limit_plan(current, plan, [limits[slot] for slot in slots])
             predictions = []
             execution_width = len(plan['inputs'][0])
             if graph_padding:
@@ -131,6 +138,19 @@ def main():
                            logical_kv_lengths=[12 + count - 1] * batch, iterations=iterations),
                       batch, 12, count, k)
     assert buckets_seen == {1, 2, 4, 8}
+    observed = [99, 1, 2, 1, 2, 1]
+    cache = HistoryCandidates({1, 2})
+    assert cache.propose(observed, 16) == [2, 1] * 8
+    snapshot = copy.deepcopy(cache.transitions)
+    assert cache.propose(observed, 16) == [2, 1] * 8
+    assert cache.observed == observed and cache.transitions == snapshot
+    assert observed == [99, 1, 2, 1, 2, 1]
+    assert HistoryCandidates({1, 2}).propose([99], 16) == []
+    assert HistoryCandidates({1, 2, 3}).propose([1, 2, 1, 3], 1) == [1]
+    assert HistoryCandidates({1, 2}).propose([1, 2], 1) == [2]
+    cache.propose(observed + [2], 0)
+    assert cache.observed == observed + [2]
+    assert len(cache.observed) == 7
     assert [graph_width(width) for width in range(1, 18)] == [1] + [5] * 4 + [9] * 4 + [17] * 8
     for width in (0, 18):
         try:
