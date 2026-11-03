@@ -81,8 +81,13 @@ def check(run):
             raws[stage] = stage_check(run/stage, 'bench', 'candidate', cases)
         summary = summarize(raws, stages, batches)
         saved = read(run/(label+'.json'))
-        if any(saved[k] != value for k, value in summary.items()):
-            raise ValueError('Full generation summary mismatch')
+        for key, value in summary.items():
+            if isinstance(value, float):
+                # Python 3.12+ sum can differ from server Python 3.10 by one ulp.
+                if not math.isclose(saved[key], value, rel_tol=1e-12, abs_tol=1e-12):
+                    raise ValueError('Full generation summary mismatch: '+key)
+            elif saved[key] != value:
+                raise ValueError('Full generation summary mismatch: '+key)
         expected = (('PERFORMANCE_CANDIDATE' if label == 'confirmation' else 'POSITIVE_SCREEN')
                     if summary['positive'] else 'NO_GAIN')
         if saved['decision'] != expected:

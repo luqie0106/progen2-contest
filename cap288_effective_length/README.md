@@ -1,6 +1,7 @@
 # Capacity288 device-effective-length attention
 
-Status **INCONCLUSIVE**, awaiting real gfx936 execution. Branch
+Status **PERFORMANCE_CANDIDATE**, after real gfx936 execution and independent
+offline review. See `RESULT_20261103.md`. Independent formal ABBA remains pending. Branch
 `exp/cap288-effective-length` starts at latest integration
 `73327dfe67d3c91c9ffd24e12ad9115e7f3b9ed2`. Default entry remains the existing
 long-KV integration. The retained ordinary joined-bias F candidate has its own
@@ -51,6 +52,7 @@ Run `python cap288_effective_length/check.py <RESULT_DIRECTORY>` for offline che
 
 Local checks cover syntax, numerical/performance policy branches, real-input
 sampling indices, exact kernel reuse and worker entry routing. Actual HIP
-compilation, dynamic device loop behavior, complete Token and timings require DCU.
+compilation, dynamic device loop behavior, complete Token and diagnostic timings
+passed in the recorded DCU run.
 After this experiment has a hardware result, proceed to fc_out. The current
 fc_out path still initializes output with bias and calls native rocBLAS beta=1.
