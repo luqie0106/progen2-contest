@@ -1,6 +1,7 @@
 # Load1/Load4 multi-token and effective-length attention
 
-Status **INCONCLUSIVE**, awaiting actual four-load combination execution.
+Status **NO_GAIN** under the frozen four-load screen. Full Token and routing pass,
+Load1/4 improve, and Load3 exceeds the 1% regression gate. See `RESULT_20261103.md`.
 Branch `exp/load14-multi-token-attention` starts from the original committed
 multi-token feature `2e4762538ee8b7390310075eb6ea754517dfb1c2` and genuinely merges
 effective-length attention `87dabfd41edbd56728d142fbfe4ebe8a91a36a7f`.
@@ -57,5 +58,11 @@ exception exits. Run `python load14_multi_token_attention/check.py <RESULT_DIREC
 for offline checks.
 
 Local validation covers request routing, inheritance/method dispatch, frozen
-performance gates, diagnostics checks, syntax and source preservation. Complete
-Token and performance of this combined entry await actual DCU execution.
+performance gates, diagnostics checks, syntax and source preservation. The recorded DCU run passes complete Token and route correctness. Its performance
+screen fails the original gate. A separate same-instance Load3 diagnostic is
+available as `python load14_multi_token_attention/diagnose_load3.py`. It directly
+compares Attention.generate and the dispatcher on one model, the same weights,
+KV buffers and captured Graph. Five fixed A/B/B/A cycles retain ten samples per
+arm, with wall and process CPU times. This diagnostic has no promotion rule.
+Check its exact result directory with
+`python load14_multi_token_attention/diagnose_load3.py --check <RESULT_DIRECTORY>`.
