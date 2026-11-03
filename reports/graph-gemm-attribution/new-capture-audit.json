@@ -1,0 +1,141 @@
+{
+  "1": {
+    "trace_sha256": "d8f1943a15e0efb5ca61480d49b27dc9dcfa1c1fc896726a9d40d128757401f6",
+    "direct_pre_capture_links": [
+      {
+        "shape": "[[1, 1536], [1536, 10752]]",
+        "kernel": "Cijk_Alik_Bljk_SB_MT64x16x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU1_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT4_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+        "calls": 81
+      },
+      {
+        "shape": "[[16, 1, 96], [16, 96, 288]]",
+        "kernel": "Cijk_Alik_Bljk_SB_MT16x16x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU1_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG8_8_1_WGM1",
+        "calls": 81
+      },
+      {
+        "shape": "[[16, 1, 288], [16, 288, 96]]",
+        "kernel": "Cijk_Ailk_Bljk_SB_MT16x16x32_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS1_GRVW2_GSU1_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM1_USFGRO0_VAW1_VSn1_VW2_WG8_8_1_WGM1",
+        "calls": 81
+      },
+      {
+        "shape": "[[1, 1536], [1536, 1536]]",
+        "kernel": "Cijk_S",
+        "calls": 81
+      },
+      {
+        "shape": "[[1, 1536], [1536, 1536]]",
+        "kernel": "Cijk_Alik_Bljk_SB_MT32x16x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU4_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+        "calls": 81
+      },
+      {
+        "shape": "[[32], [1, 1536], [1536, 32], [], []]",
+        "kernel": "Cijk_S",
+        "calls": 3
+      },
+      {
+        "shape": "[[32], [1, 1536], [1536, 32], [], []]",
+        "kernel": "Cijk_Alik_Bljk_SB_MT16x16x32_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU4_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG8_8_1_WGM1",
+        "calls": 3
+      }
+    ],
+    "rocblas_gemm_records": 952,
+    "rocblas_samples": [
+      "rocblas_sgemm,T,N,10752,1,1536,1,0x7f7892200000,1536,0x7f85357fcc00,1536,0,0x7f8535782800,10752,atomics_allowed",
+      "rocblas_sgemm_strided_batched,T,N,288,1,96,1,0x7f7824f80000,96,27648,0x7f8535793600,96,96,0,0x7f8535794e00,288,288,16,atomics_allowed",
+      "rocblas_sgemm_strided_batched,N,N,96,1,288,1,0x7f8615380000,96,27648,0x7f8535799600,288,288,0,0x7f8535794e00,96,96,16,atomics_allowed",
+      "rocblas_sgemm,T,N,1536,1,1536,1,0x7f84e3200000,1536,0x7f8535794e00,1536,0,0x7f8535793000,1536,atomics_allowed",
+      "rocblas_gemm_ex,T,N,1536,1,6144,1,0x7f84de600000,f32_r,6144,0x7f8535794800,f32_r,6144,1,0x7f853579a800,f32_r,1536,0x7f853579a800,f32_r,1536,f32_r,1,10354,none,atomics_allowed",
+      "rocblas_sgemm,T,N,10752,1,1536,1,0x7f788e000000,1536,0x7f8535794800,1536,0,0x7f8535797800,10752,atomics_allowed",
+      "rocblas_sgemm_strided_batched,T,N,288,1,96,1,0x7f7824f80000,96,27648,0x7f85357fd200,96,96,0,0x7f8535782800,288,288,16,atomics_allowed",
+      "rocblas_sgemm_strided_batched,N,N,96,1,288,1,0x7f8615530000,96,27648,0x7f8535787000,288,288,0,0x7f8535782800,96,96,16,atomics_allowed",
+      "rocblas_sgemm,T,N,1536,1,1536,1,0x7f84e3b00000,1536,0x7f8535782800,1536,0,0x7f85357fcc00,1536,atomics_allowed",
+      "rocblas_gemm_ex,T,N,1536,1,6144,1,0x7f855b800000,f32_r,6144,0x7f8535782800,f32_r,6144,1,0x7f85357fe400,f32_r,1536,0x7f85357fe400,f32_r,1536,f32_r,1,10354,none,atomics_allowed",
+      "rocblas_sgemm,T,N,10752,1,1536,1,0x7f7889e00000,1536,0x7f8535796000,1536,0,0x7f8535782800,10752,atomics_allowed",
+      "rocblas_sgemm_strided_batched,T,N,288,1,96,1,0x7f7824f80000,96,27648,0x7f8535793600,96,96,0,0x7f8535797800,288,288,16,atomics_allowed",
+      "rocblas_sgemm_strided_batched,N,N,96,1,288,1,0x7f86156e0000,96,27648,0x7f853579c000,288,288,0,0x7f8535797800,96,96,16,atomics_allowed",
+      "rocblas_sgemm,T,N,1536,1,1536,1,0x7f8520000000,1536,0x7f8535797800,1536,0,0x7f85357fcc00,1536,atomics_allowed",
+      "rocblas_gemm_ex,T,N,1536,1,6144,1,0x7f84d7400000,f32_r,6144,0x7f8535797800,f32_r,6144,1,0x7f8535793000,f32_r,1536,0x7f8535793000,f32_r,1536,f32_r,1,10354,none,atomics_allowed",
+      "rocblas_sgemm,T,N,10752,1,1536,1,0x7f7885c00000,1536,0x7f8535794800,1536,0,0x7f8535796000,10752,atomics_allowed",
+      "rocblas_sgemm_strided_batched,T,N,288,1,96,1,0x7f7824f80000,96,27648,0x7f8535782800,96,96,0,0x7f8535784000,288,288,16,atomics_allowed",
+      "rocblas_sgemm_strided_batched,N,N,96,1,288,1,0x7f8615890000,96,27648,0x7f8535788800,288,288,0,0x7f8535784000,96,96,16,atomics_allowed",
+      "rocblas_sgemm,T,N,1536,1,1536,1,0x7f8520900000,1536,0x7f8535784000,1536,0,0x7f8535782800,1536,atomics_allowed",
+      "rocblas_gemm_ex,T,N,1536,1,6144,1,0x7f8557000000,f32_r,6144,0x7f8535784000,f32_r,6144,1,0x7f85357fcc00,f32_r,1536,0x7f85357fcc00,f32_r,1536,f32_r,1,10354,none,atomics_allowed"
+    ],
+    "status": {
+      "status": "collected_not_attributed",
+      "note": "Trace includes warmup, capture and one replay. Capture-host correlations may be absent. Never transfer eager IDs to replay. Node identity proof remains required."
+    }
+  },
+  "4": {
+    "trace_sha256": "743cf81dbd5840f226676f13f90ee0f6f3c5dde4e1d97b8d5ec413d3465f08fe",
+    "direct_pre_capture_links": [
+      {
+        "shape": "[[4, 1536], [1536, 10752]]",
+        "kernel": "Cijk_Alik_Bljk_SB_MT64x16x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU1_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT4_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM8",
+        "calls": 81
+      },
+      {
+        "shape": "[[64, 1, 96], [64, 96, 544]]",
+        "kernel": "Cijk_Alik_Bljk_SB_MT32x16x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS1_GRVW2_GSU1_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK0_SU32_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM8",
+        "calls": 81
+      },
+      {
+        "shape": "[[64, 1, 544], [64, 544, 96]]",
+        "kernel": "Cijk_Ailk_Bljk_SB_MT64x16x32_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS1_GRVW2_GSU1_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG32_8_1_WGM8",
+        "calls": 81
+      },
+      {
+        "shape": "[[4, 1536], [1536, 1536]]",
+        "kernel": "Cijk_S",
+        "calls": 81
+      },
+      {
+        "shape": "[[4, 1536], [1536, 1536]]",
+        "kernel": "Cijk_Alik_Bljk_SB_MT32x16x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU4_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+        "calls": 81
+      },
+      {
+        "shape": "[[32], [4, 1536], [1536, 32], [], []]",
+        "kernel": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1})",
+        "calls": 3
+      },
+      {
+        "shape": "[[32], [4, 1536], [1536, 32], [], []]",
+        "kernel": "Cijk_S",
+        "calls": 3
+      },
+      {
+        "shape": "[[32], [4, 1536], [1536, 32], [], []]",
+        "kernel": "Cijk_Alik_Bljk_SB_MT16x16x32_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_ETN_EPS0_GRVW2_GSU4_ISA936_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR2_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM0_USFGRO0_VAW1_VSn1_VW2_WG8_8_1_WGM1",
+        "calls": 3
+      }
+    ],
+    "rocblas_gemm_records": 952,
+    "rocblas_samples": [
+      "rocblas_sgemm,T,N,10752,4,1536,1,0x7f6459800000,1536,0x7f70fcf88800,1536,0,0x7f70fcf8e800,10752,atomics_allowed",
+      "rocblas_sgemm_strided_batched,T,N,544,1,96,1,0x7f6380600000,96,52224,0x7f70fcfbe800,96,96,0,0x7f70ed148000,544,544,64,atomics_allowed",
+      "rocblas_sgemm_strided_batched,N,N,96,1,544,1,0x7f63d4400000,96,52224,0x7f70ed16a000,544,544,0,0x7f70fcfc4800,96,96,64,atomics_allowed",
+      "rocblas_sgemm,T,N,1536,4,1536,1,0x7f70aaa00000,1536,0x7f70fcfc4800,1536,0,0x7f70fcfbe800,1536,atomics_allowed",
+      "rocblas_gemm_ex,T,N,1536,4,6144,1,0x7f70a5e00000,f32_r,6144,0x7f70ed148000,f32_r,6144,1,0x7f70fcfc4800,f32_r,1536,0x7f70fcfc4800,f32_r,1536,f32_r,1,8891,none,atomics_allowed",
+      "rocblas_sgemm,T,N,10752,4,1536,1,0x7f6455600000,1536,0x7f70fcf82800,1536,0,0x7f70ed148000,10752,atomics_allowed",
+      "rocblas_sgemm_strided_batched,T,N,544,1,96,1,0x7f6380600000,96,52224,0x7f70ed136000,96,96,0,0x7f70fcf88800,544,544,64,atomics_allowed",
+      "rocblas_sgemm_strided_batched,N,N,96,1,544,1,0x7f63d3400000,96,52224,0x7f70ed18a000,544,544,0,0x7f70ed13c000,96,96,64,atomics_allowed",
+      "rocblas_sgemm,T,N,1536,4,1536,1,0x7f70ab300000,1536,0x7f70ed13c000,1536,0,0x7f70ed136000,1536,atomics_allowed",
+      "rocblas_gemm_ex,T,N,1536,4,6144,1,0x7f7123000000,f32_r,6144,0x7f70fcf88800,f32_r,6144,1,0x7f70ed13c000,f32_r,1536,0x7f70ed13c000,f32_r,1536,f32_r,1,8891,none,atomics_allowed",
+      "rocblas_sgemm,T,N,10752,4,1536,1,0x7f6451400000,1536,0x7f70ed142000,1536,0,0x7f70fcf82800,10752,atomics_allowed",
+      "rocblas_sgemm_strided_batched,T,N,544,1,96,1,0x7f6380600000,96,52224,0x7f70fcfc4800,96,96,0,0x7f70ed148000,544,544,64,atomics_allowed",
+      "rocblas_sgemm_strided_batched,N,N,96,1,544,1,0x7f63d2400000,96,52224,0x7f70ed16a000,544,544,0,0x7f70ed148000,96,96,64,atomics_allowed",
+      "rocblas_sgemm,T,N,1536,4,1536,1,0x7f70e7800000,1536,0x7f70ed148000,1536,0,0x7f70ed136000,1536,atomics_allowed",
+      "rocblas_gemm_ex,T,N,1536,4,6144,1,0x7f709ec00000,f32_r,6144,0x7f70ed148000,f32_r,6144,1,0x7f70fcfc4800,f32_r,1536,0x7f70fcfc4800,f32_r,1536,f32_r,1,8891,none,atomics_allowed",
+      "rocblas_sgemm,T,N,10752,4,1536,1,0x7f644d200000,1536,0x7f70ed13c000,1536,0,0x7f70ed142000,10752,atomics_allowed",
+      "rocblas_sgemm_strided_batched,T,N,544,1,96,1,0x7f6380600000,96,52224,0x7f70fcf82800,96,96,0,0x7f70fcf88800,544,544,64,atomics_allowed",
+      "rocblas_sgemm_strided_batched,N,N,96,1,544,1,0x7f63d1400000,96,52224,0x7f70ed184000,544,544,0,0x7f70fcf88800,96,96,64,atomics_allowed",
+      "rocblas_sgemm,T,N,1536,4,1536,1,0x7f70e8100000,1536,0x7f70fcf88800,1536,0,0x7f70ed136000,1536,atomics_allowed",
+      "rocblas_gemm_ex,T,N,1536,4,6144,1,0x7f711e800000,f32_r,6144,0x7f70fcf82800,f32_r,6144,1,0x7f70fcf9a800,f32_r,1536,0x7f70fcf9a800,f32_r,1536,f32_r,1,8891,none,atomics_allowed"
+    ],
+    "status": {
+      "status": "collected_not_attributed",
+      "note": "Trace includes warmup, capture and one replay. Capture-host correlations may be absent. Never transfer eager IDs to replay. Node identity proof remains required."
+    }
+  }
+}
