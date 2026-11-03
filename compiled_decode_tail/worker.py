@@ -9,6 +9,11 @@ sys.path[:0] = [str(ROOT / 'tools'), str(ROOT)]
 import full_step_graph_worker as worker
 from mlp_native_common import sha, write
 import mlp_native.runtime as native_runtime
+from compiled_decode_tail.compat import installed_metadata
+
+# Both entries inherit the same installed pre-Graph combination. The old
+# worker's side A was a pre-Graph entry, unlike this experiment's control.
+worker.installed_metadata = installed_metadata
 
 original_load_native = native_runtime.load_native
 def observed_native():

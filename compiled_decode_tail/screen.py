@@ -29,7 +29,7 @@ def main():
     write('identity.json', before)
     if before['branch'] != 'feat/compiled-decode-tail' or before['tracked_changes']:
         raise ValueError('Expected clean tracked experiment branch')
-    source_paths = ['compiled_decode_tail/solution.py', 'compiled_decode_tail/probe.py',
+    source_paths = ['compiled_decode_tail/solution.py', 'compiled_decode_tail/probe.py', 'compiled_decode_tail/compat.py',
                     'compiled_decode_tail/worker.py', 'compiled_decode_tail/screen.py',
                     'cross_module_gemm/core.py', 'cross_module_gemm/solution.py',
                     'full_step_graph/solution.py', 'tools/full_step_graph_worker.py']
