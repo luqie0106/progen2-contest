@@ -35,3 +35,25 @@ It observes route dispatch, replay state and compilation. The preregistered
 performance policy requires load 3 reduction >=5%, load 1, 2 and 4 regression
 strictly below 1%, and a lower sum of means. A positive screen does not
 authorize formal ABBA or integration. Failure retains the evidence archive.
+
+## 2026-11-03 DCU screen
+
+`POSITIVE_CANDIDATE` at execution SHA `dca639dbc20ba4cb978f619694143623bf740cac`.
+The source hashes recorded in the archive match this checkout. The local
+archive is `results/20261103T051607Z-exp-long-kv-attention-_gwm81zq.tar`,
+SHA-256 `e7a6d680ba815acbc87d72d78fcf24e80226577c0635a6bad2a97366c8bb7210`.
+All six processes succeeded. Four public loads matched 4,608/4,608 tokens for
+both control and candidate; all five long/short lifecycle requests matched.
+Capture observations retain cap288 for loads 1/2 and show the long candidate
+for loads 3/4. Replay, KV progression and compile-observation checks passed.
+
+| Load | Control mean (s) | Candidate mean (s) | Reduction |
+| --- | ---: | ---: | ---: |
+| B1/L32/G256 | 1.267725 | 1.246135 | 1.703% |
+| B8/L32/G256 | 1.607927 | 1.620729 | -0.796% |
+| B4/L32/G512 | 3.802105 | 2.787363 | 26.689% |
+| B4/L512/G64 | 0.575419 | 0.486819 | 15.397% |
+
+The sum of the four means fell 15.333%. Load 2 is within the <1% regression
+limit but close to it. This is a single screening session; it is not formal
+ABBA, a contest score, or authorization to integrate.
