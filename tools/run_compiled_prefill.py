@@ -21,7 +21,13 @@ def run(load):
     return tokens,{k:statistics.median(r[k] for r in rows) for k in rows[0]}
 # Baseline split before compilation; same inputs checked across repeated requests.
 base={}
-for load in (loads[0],loads[3]):base[load['id']]=run(load)
+for load in (loads[0],loads[3]):
+    tokens, timing = run(load)
+    base[load['id']] = (tokens, timing)
+    report['loads'].append(dict(id=load['id'], baseline=timing,
+                                prefill_fraction=timing['prefill_ms']/timing['device_span_ms']))
+    Path('compiled_prefill_baseline.json').write_text(json.dumps(report, indent=2))
+    print('BASELINE', load['id'], json.dumps(timing), flush=True)
 s.enable_compile()
 # Validate every MLP locally, on real layer inputs, before full generation.
 handles=[]
@@ -38,7 +44,8 @@ before=dict(counters['stats'])
 for load in (loads[0],loads[3]):
     tokens,timing=run(load);ref,old=base[load['id']]
     if tokens!=ref:raise RuntimeError('NUMERICAL_FAILURE: full tokens differ')
-    report['loads'].append(dict(id=load['id'],baseline=old,compiled=timing,token_equal=True,prefill_fraction=old['prefill_ms']/old['device_span_ms']))
+    row = next(row for row in report['loads'] if row['id'] == load['id'])
+    row.update(compiled=timing, token_equal=True)
 report['timing_compile_stats_before']=before
 report['timing_compile_stats_after']=dict(counters['stats'])
 r=report['loads'][1];a=r['baseline'];b=r['compiled']
