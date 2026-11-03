@@ -1,0 +1,92 @@
+{
+  "local_execution": "8561de76dac17858d6b5a36b4a3f10286ad77f8f",
+  "local_archive": {
+    "name": "20261103T132459Z-detached-nfwet0da.tar",
+    "sha256": "584a62cb0afc1b28381a9613495677160c0c805b7a446759e8cb2f20274529c2"
+  },
+  "local_operator_decision": "LOCAL_OPERATOR_PASS",
+  "local_numeric_groups": 162,
+  "kernel_source_sha256": "234a2a3de18c2e8f80556198cd98374fecfdb36fcfd063193240bce5a56a7269",
+  "candidate_kernels": {
+    "8": {
+      "partial": "3b0e90a0d678893884f05ab09b7ea70bab72dd501a5a88350f54f118bd89de35",
+      "finish": "bb47ba231be9baad14245210e1bb81851c5f2e1062dbfe90b334f5ba5f90916f"
+    },
+    "4": {
+      "partial": "d49568ceb94a9a1e8e49d010b17e6221714554dead1f8b15337f56ae43ceeedb",
+      "finish": "182a7f9099835534f9ae7d47bf1a533480bd5b8d99b314b5604c7a681ab963cd"
+    }
+  },
+  "runtime_identity": {
+    "runtime": {
+      "assets": {
+        "config.json": "47b1053ce3bcf31e58566330b07c6cae8c75a9e532cae68a695d7126cc61d9c8",
+        "pytorch_model.bin": "545f4d3e0072c0f422c90e221100d0ebe756989d0f09af3ede57736680adb9e2"
+      },
+      "tokenizer_sha256": "e56176ef2390f7a0ec29930aaa41983406085e026cb6f99f8a6e180b3b3a56bc",
+      "model_source_sha256": "34fc2e84dae2d8558c0acc3bcbb0bcc7a7420cce885de6ddb780e3e57ecb5e10",
+      "native": {
+        "path": "/opt/dtk/lib/librocblas.so.4",
+        "sha256": "780e85e3f096b8da569d37df54b82adfe16e93404ecd6874441fd41499f7863f",
+        "version": "2.46.0.c2adc525-dirty"
+      }
+    },
+    "environment": {
+      "torch": "2.4.1",
+      "hip": "6.1.25065",
+      "arch": "gfx936:sramecc+:xnack-",
+      "precision": {
+        "allow_tf32": false,
+        "matmul_precision": "highest"
+      },
+      "tunable": {
+        "binding": true,
+        "enabled": false,
+        "tuning": false
+      },
+      "loaded_libraries": [
+        {
+          "path": "/opt/conda/lib/python3.10/site-packages/torch/lib/libtorch_hip.so",
+          "sha256": "a898686e84830333e76d431ae3ca68bff321cf59c7f491544a64450cb6e9c589"
+        },
+        {
+          "path": "/opt/dtk-25.04/lib/libhipblas.so.2.1",
+          "sha256": "e2292693b5db9342fe4538a075a6f25bddded1ee732507bc4ff48bcc6372c44b"
+        },
+        {
+          "path": "/opt/dtk-25.04/lib/libhipblaslt.so.0.6",
+          "sha256": "d676df528d8e35d05a9edd3b4afbcbca8ad060a750ef133b3c2b66fe492c18d7"
+        },
+        {
+          "path": "/opt/dtk-25.04/lib/librocblas.so.4.1",
+          "sha256": "780e85e3f096b8da569d37df54b82adfe16e93404ecd6874441fd41499f7863f"
+        }
+      ]
+    },
+    "extension_sha256": "0b33487fc5c61f9f00ade6a264d35c306f345746fab38a1e2cde755e6fbc250b"
+  },
+  "reference_source_sha256": {
+    "attention_cap288/kernel.py": "de36637c1eefe081bf9ff79573e06f1094d314489d8b6cbb783bff2ed23b351c",
+    "attention_cap288/solution.py": "2c178c8bad09506e8fcba75a347bcee8e6c29d753a1d9a8012e50227d23739bf",
+    "long_kv_attention/kernel.py": "4571fa33f56e63178fcd2551681c24bd5305c46238b74c29e1b4e4e94ca095d3",
+    "long_kv_attention/solution.py": "867a0dd456e7dfd810b17a6b2d93083b08696b1f0cf12586a2dbfd2ad5b3da32",
+    "load23_joined/solution.py": "8eb1c6dd100e83259a999808d73639e50cad5385fb3ee21616cd3b1fccdb957a",
+    "load23_attention/solution.py": "6c9bb5b566ddedd60dffcb98cb8efb460c2a97e1c248c06e2dcf1a9edcc42f1c",
+    "persistent_decode/kernel.py": "ec74c7b63d7d2de5bebdc6c9d727dbda58c2db445fbd145787012ddb611612c5",
+    "joined_inductor_dataflow_tail/solution.py": "6cd75188f041a21018cc68335ca007a39b1ee13e5d5de9f8ebf4ee70fed2028c",
+    "joined_gemm_inductor/solution.py": "b7360989347f92218a9b5656789a7e07e89d60889a15127497601ae61d6b9979",
+    "graph_dataflow_compiled_tail/solution.py": "0c43c8093269f39565417b5cc71df81f366b8bfde05a37d3c525e6baf9bcd81a",
+    "graph_dataflow_fusion/solution.py": "bde4d3dc537ac6bb4460d9b11a06e2b233a523adef70304490fc12a476a2c12a",
+    "graph_dataflow_fusion/kernel.py": "1bee6ebabf37bc926b7cbb2f6e5b01210216fd48e71dab0ce36a25aed5b6e4ed",
+    "compiled_decode_tail/probe.py": "8cc9c028e127e2a7ebd4cb1da61083cf375fe55952d2e96657c1f8d579dde8bf",
+    "compiled_decode_tail/compat.py": "74ec79c63fd6433c97439319349b9567f52643f0314cbe3f75b751e1b4275361",
+    "cross_module_gemm/core.py": "781d244fd26a161c391060029383271a49be4e24f4326e83e9a9a5118e96f6c0",
+    "cross_module_gemm/solution.py": "c9f7a88333e59b89d42a3adb37716dde68eeda768545d59074f14fccc813a82e",
+    "full_step_graph/solution.py": "eb3eb2a5d9c8272659f8d00422229887603ea40724c02d1941228c32e50027e7",
+    "full_step_graph/kernel.py": "cab46af4876cebb852b41a5e11cf2e6e844f230574b5d84911aab2fb6b26dec6",
+    "tools/benchmark_inference.py": "9fc903fdb726bb9e6c594bac2723721537c3f900ac3c82df158a35cfd5d8fed5",
+    "tools/full_step_graph_worker.py": "be0b8015d660e316e56a09fb1ba4c14b692c1acf3d81d40937e5bba2901c0e4f",
+    "long_kv_attention/worker.py": "446b9fc63606f666a6972913acf922233b8cc7bcf56b6ce10a089c1174382ba5",
+    "public_test.py": "12f90ce289daa9617f1bb8ccdb0ac0fbd63f28d1fbb35a57115fb126d74f111f"
+  }
+}
