@@ -8,7 +8,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT/'tools')]
 parser = argparse.ArgumentParser()
-parser.add_argument('--variant', choices=('joined', 'attention'), required=True)
+parser.add_argument('--variant', choices=('joined', 'attention', 'combined'), required=True)
 parser.add_argument('--side', choices=('A', 'B'), required=True)
 parser.add_argument('--mode', choices=('tokens', 'bench'), required=True)
 parser.add_argument('--out', type=Path, required=True)
@@ -23,13 +23,13 @@ def load(submission, *a, **kw):
     if args.side == 'B':
         if solution.metadata['load23_variant'] != args.variant:
             raise ValueError('Candidate not installed')
-        if args.variant == 'joined':
+        if args.variant in ('joined', 'combined'):
             from load23_joined.solution import Solution
             # public_test imports a separate module/class; compare source identity.
             import inspect
             if Path(inspect.getsourcefile(solution._joined_projection)).resolve() != Path(inspect.getsourcefile(Solution)).resolve():
                 raise ValueError('Wrong joined projection method')
-        else:
+        if args.variant in ('attention', 'combined'):
             allocate = solution._allocate
             def checked_allocate(batch, capacity):
                 allocate(batch, capacity)

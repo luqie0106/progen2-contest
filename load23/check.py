@@ -24,8 +24,12 @@ def cpu():
         sys.modules.update({'triton': triton, 'triton.language': tl})
     from load23_joined import solution as joined
     from load23_attention import solution as attention
+    from load23_combined.solution import Solution as Combined
     from long_kv_attention.solution import Solution as Control
     assert callable(joined.Solution._step) and callable(attention.Solution._step)
+    assert Combined._joined_projection is joined.Solution._joined_projection
+    assert Combined._allocate is attention.Solution._allocate
+    assert Combined.fused_attention is attention.Solution.fused_attention
     subject = object.__new__(joined.Solution)
     subject._joined_weights, subject._joined_biases = ['w'], ['b']
     with patch.object(joined, 'project', return_value=(('q', 'm'), None)) as project:
@@ -39,6 +43,10 @@ def cpu():
             subject._allocate(*shape)
             active = getattr(subject._attention_fn, '__self__', None) is subject
             assert active == (shape == (8,288)), 'Shape switch leaked candidate route'
+        combined = object.__new__(Combined)
+        for shape in ((8,288), (4,544), (1,288), (4,576), (8,288), (1,40)):
+            combined._allocate(*shape)
+            assert (getattr(combined._attention_fn,'__self__',None) is combined) == (shape == (8,288))
     # Reject a good combined mean whose second mirror regresses.
     def samples(b1=.97, b2=.97):
         return {str(i): dict(A1=[1.]*5, A2=[1.]*5, B1=[b1]*5, B2=[b2]*5) for i in range(4)}
@@ -53,6 +61,22 @@ def cpu():
         try: summarize(data, 'joined')
         except ValueError: pass
         else: raise AssertionError('Accepted invalid raw timing')
+    from load23.confirm_policy import summarize_confirmation
+    def confirmation():
+        return {str(i): {arm+n:[time]*5 for n in ('1','2') for arm,time in
+                        (('A',1.),('T',.9 if i==1 else 1.),('C',.87 if i==1 else .97 if i==2 else .995))}
+                for i in range(4)}
+    result = summarize_confirmation(confirmation())
+    assert result['decision'] == 'COMBINATION_CONFIRMED'
+    assert json.loads(json.dumps(result)) == result
+    data = confirmation(); data['2']['C1']=data['2']['C2']=[1.]*5
+    assert summarize_confirmation(data)['decision'] == 'ATTENTION_CONFIRMED_COMBINATION_NO_GAIN'
+    data = confirmation(); data['0']['T2']=[1.02]*5
+    assert summarize_confirmation(data)['decision'] == 'NO_GO_CONFIRMATION', 'Mirror regression guard ignored'
+    data = confirmation(); data['0'].pop('C2')
+    try: summarize_confirmation(data)
+    except ValueError: pass
+    else: raise AssertionError('Accepted incomplete six-arm confirmation')
     print('CPU_CHECK_PASS: actual import/source guards, routing, policy failure cases; GPU NOT_RUN')
 
 
