@@ -26,6 +26,13 @@ def read(path):
 def git(*args):
     return subprocess.check_output(['git', *args], cwd=ROOT, text=True).strip()
 
+def execution_risks(paths):
+    return sorted(p for p in paths if Path(p).suffix in ('.py', '.pyc', '.so', '.pyd', '.pth'))
+
+def untracked_execution_files():
+    raw = subprocess.check_output(['git', 'ls-files', '--others', '--exclude-standard', '-z'], cwd=ROOT)
+    return execution_risks(os.fsdecode(p) for p in raw.split(b'\0') if p)
+
 def validate_stage(out, name, cases, reference=None):
     folder = out / name
     runtime = read(folder / 'runtime.json')
@@ -102,9 +109,11 @@ def review(out):
 def main(out):
     out.mkdir(parents=True, exist_ok=True)
     identity = {'head': git('rev-parse', 'HEAD'), 'branch': git('branch', '--show-current'),
-                'status': git('status', '--porcelain')}
+                'status': git('status', '--porcelain'),
+                'tracked_changes': git('status', '--porcelain', '--untracked-files=no'),
+                'untracked_execution_files': untracked_execution_files()}
     write(out / 'identity.json', identity)
-    if identity['branch'] != 'exp/joined-inductor-dataflow-tail' or identity['status']:
+    if identity['branch'] != 'exp/joined-inductor-dataflow-tail' or identity['tracked_changes'] or identity['untracked_execution_files']:
         raise ValueError('Require clean experiment branch')
     subprocess.run(['git', 'merge-base', '--is-ancestor', BASE, 'HEAD'], cwd=ROOT, check=True)
     source_paths = ['joined_inductor_dataflow_tail/solution.py', 'joined_gemm_inductor/solution.py',
@@ -121,8 +130,8 @@ def main(out):
     records = []
     ref = None
     for stage in ('tokens-A', 'tokens-B', *ORDER):
-        if git('rev-parse', 'HEAD') != identity['head'] or git('status', '--porcelain'):
-            raise ValueError('Working tree changed during session')
+        if git('rev-parse', 'HEAD') != identity['head'] or git('status', '--porcelain', '--untracked-files=no') or untracked_execution_files():
+            raise ValueError('Tracked or execution-relevant untracked files changed during session')
         side = 'A' if stage in ('tokens-A', 'A1', 'A2') else 'B'
         cmd = [sys.executable, '-u', str(ROOT / 'joined_inductor_dataflow_tail/worker.py'),
                '--out', str(out / stage), '--entry', side, '--mode', 'tokens' if stage.startswith('tokens-') else 'bench']
