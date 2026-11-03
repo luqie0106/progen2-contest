@@ -1,5 +1,6 @@
 """Frozen token gate then one mirrored complete-generation screen on exclusive BW."""
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -10,7 +11,7 @@ import sys
 import traceback
 
 ROOT = Path(__file__).resolve().parents[1]
-BASE = '4e0200a979a5aa45633d5a60180628e131ace8eb'
+BASE = '78e441e0f565ba8c14b23541dd839392f6623f0c'
 POLICY = {'base': BASE, 'order': ['A1', 'B1', 'B2', 'A2'], 'warmup': 3, 'repeat': 5,
           'rule': 'at least one load 1/2 reduction >=2%; no load regression >=1%; sum of four means decreases; all gates pass',
           'profiler': False, 'automatic_retry': False, 'automatic_merge': False}
@@ -57,6 +58,14 @@ def stage_check(folder, mode, entry, cases):
         anchor = group[2]['diagnostics']
         if any(any(r['diagnostics'][k] != anchor[k] for k in ('capture_count','kv_pointers')) for r in group[3:]):
             raise ValueError('Measured graph recapture or KV reallocation')
+    compilation = read(folder/'compile-observations.json')
+    # Each load validates its reference, 3 warmups and 5 measured calls.
+    if len(compilation) != 36:
+        raise ValueError('Missing compiler observations')
+    for i in range(4):
+        group = compilation[i*9:(i+1)*9]
+        if any(row != group[3] for row in group[4:]):
+            raise ValueError('Inductor or Triton compilation during measured generation')
     measured = [x for x in raw['compile_recording']['calls'] if x['phase'] == 'measured']
     if not raw['compile_recording']['available'] or len(measured) != 20 or any(x['new_backend_invocations'] != 0 for x in measured):
         raise ValueError('Compilation during measured generation')
@@ -69,18 +78,25 @@ def run(out):
     if git('status','--porcelain','--untracked-files=no'):
         raise ValueError('Tracked workspace changes')
     subprocess.run(['git','merge-base','--is-ancestor',BASE,head], cwd=ROOT, check=True)
-    controls = ['graph_dataflow_compiled_tail','graph_dataflow_fusion','compiled_decode_tail',
+    controls = ['joined_inductor_dataflow_tail', 'joined_gemm_inductor', 'tools/bench_joined_gemm_inductor.py', 'graph_dataflow_compiled_tail','graph_dataflow_fusion','compiled_decode_tail',
                 'cross_module_gemm','full_step_graph','mlp_native','mlp_block_dispatch',
                 'progen2/models','public_test.py','tools/benchmark_inference.py']
     subprocess.run(['git','diff','--quiet',BASE,head,'--',*controls], cwd=ROOT, check=True)
-    write(out/'identity.json', {'head': head, 'base': BASE})
+    sources = ['attention_cap288/solution.py', 'attention_cap288/kernel.py',
+               'joined_inductor_dataflow_tail/solution.py', 'joined_gemm_inductor/solution.py',
+               'graph_dataflow_compiled_tail/solution.py', 'graph_dataflow_fusion/solution.py',
+               'graph_dataflow_fusion/kernel.py', 'compiled_decode_tail/probe.py',
+               'cross_module_gemm/solution.py', 'cross_module_gemm/core.py', 'full_step_graph/solution.py']
+    hashes = {p: hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in sources}
+    write(out/'identity.json', {'head': head, 'base': BASE, 'branch': git('branch', '--show-current'),
+                                'source_sha256': hashes})
     write(out/'policy.json', POLICY)
     (out/'cases.json').write_bytes((ROOT/'public_test_data/public_cases.json').read_bytes())
     cases = read(out/'cases.json')['loads']
     env = dict(os.environ, PYTORCH_TUNABLEOP_ENABLED='0', PYTORCH_TUNABLEOP_TUNING='0',
                PROGEN_QK_JOINT_ROPE='1', PROGEN_QKV_GROUPED='1', PYTHONHASHSEED='20261101')
     processes = []
-    reference_runtime = reference_environment = None
+    reference_runtime = reference_environment = reference_extension = None
     for stage in ('tokens-A','tokens-C',*POLICY['order']):
         if git('rev-parse','HEAD') != head or git('status','--porcelain','--untracked-files=no'):
             raise ValueError('Tracked source changed during screen')
@@ -100,13 +116,16 @@ def run(out):
             raise ValueError(message + ': ' + stage)
         stage_check(out/stage, mode, entry, cases)
         runtime = read(out/stage/'runtime.json')
+        extension = read(out/stage/'native-extension.json')
         environment = read(out/stage/'environment-before.json')
         if reference_runtime is None:
-            reference_runtime, reference_environment = runtime, environment
+            reference_runtime, reference_environment, reference_extension = runtime, environment, extension
         else:
+            if extension['sha256'] != reference_extension['sha256']:
+                raise ValueError('Native extension differs between stages')
             if any(runtime[k] != reference_runtime[k] for k in ('assets', 'tokenizer_sha256', 'model_source_sha256', 'native')):
                 raise ValueError('Model or native runtime differs between stages')
-            if any(environment[k] != reference_environment[k] for k in ('torch', 'hip', 'arch', 'precision', 'tunable')):
+            if any(environment[k] != reference_environment[k] for k in ('torch', 'hip', 'arch', 'precision', 'tunable', 'loaded_libraries')):
                 raise ValueError('Device environment differs between stages')
         if stage == 'tokens-C':
             a, b = (read(out/name/'outputs.json') for name in ('tokens-A','tokens-C'))
