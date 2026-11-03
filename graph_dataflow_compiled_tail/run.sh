@@ -17,4 +17,5 @@ finish() {
   exit "$code"
 }
 trap finish EXIT
-python -u graph_dataflow_compiled_tail/screen.py --out "$RUN" > "$RUN/session.log" 2>&1
+python -u graph_dataflow_compiled_tail/screen.py --out "$RUN" \
+  --reuse-tokens "$ROOT/20261103T015053Z-screen-LB298N" > "$RUN/session.log" 2>&1

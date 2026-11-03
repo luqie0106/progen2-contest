@@ -10,7 +10,10 @@ import full_step_graph_worker as worker
 import public_test as contest
 
 original_run = worker.run
+output_dir = None
 def combined_run(out, side, mode):
+    global output_dir
+    output_dir = out
     worker.ENTRIES['C'] = 'graph_dataflow_compiled_tail'
     return original_run(out, side, mode)
 worker.run = combined_run
@@ -38,8 +41,7 @@ def load_observed(*args, **kwargs):
             solution._rope_cache, solution._compiled_tail = direct, compiled
         row = {'batch': solution._key[0], 'capacity': solution._key[1], **counts}
         rows.append(row)
-        out = Path(sys.argv[sys.argv.index('--out')+1])
-        (out/'capture-paths.json').write_text(json.dumps(rows, indent=2)+'\n')
+        (output_dir/'capture-paths.json').write_text(json.dumps(rows, indent=2)+'\n')
         if counts != {'rope_cache': 108, 'compiled_tail': 104}:
             raise ValueError('Expected both paths across 3 warmups and 1 capture')
     solution._capture = observed_capture

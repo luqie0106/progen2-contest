@@ -5,6 +5,7 @@ import json
 import math
 import os
 from pathlib import Path
+import shutil
 import statistics
 import subprocess
 import sys
@@ -140,7 +141,7 @@ def review(out):
             'integration_merge': 'not done'}
 
 
-def main(out):
+def main(out, reuse_tokens=None):
     out.mkdir(parents=True, exist_ok=True)
     identity = {'head':git('rev-parse','HEAD'), 'branch':git('branch','--show-current'),
                 'tracked_changes':git('status','--porcelain','--untracked-files=no')}
@@ -159,7 +160,40 @@ def main(out):
     env = dict(os.environ, PYTORCH_TUNABLEOP_ENABLED='0', PYTORCH_TUNABLEOP_TUNING='0',
                PROGEN_QK_JOINT_ROPE='1', PROGEN_QKV_GROUPED='1', PYTHONHASHSEED='20261101')
     records = []; ref = None
-    for stage in ['tokens-A','tokens-C',*ORDER]:
+    if reuse_tokens is not None:
+        previous = reuse_tokens.resolve()
+        old_identity = read(previous/'identity.json')
+        if (old_identity['head'] != '00640e44f09e60e3236a78094a477cf8483d5f7d'
+                or old_identity['tracked_changes'] or (previous/'cases.json').read_bytes() != (out/'cases.json').read_bytes()):
+            raise ValueError('Unexpected saved Token evidence identity')
+        old_processes = read(previous/'processes.json')
+        if [p['stage'] for p in old_processes[:2]] != ['tokens-A','tokens-C'] or any(p['exit_code'] for p in old_processes[:2]):
+            raise ValueError('Saved Token stages did not pass')
+        compute = ['graph_dataflow_compiled_tail/solution.py', 'graph_dataflow_fusion',
+                   'compiled_decode_tail/probe.py', 'cross_module_gemm', 'full_step_graph',
+                   'mlp_block_dispatch', 'mlp_native', 'mlp_fusion', 'qk_joint_rope',
+                   'qkv_grouped', 'attention_rope_layout', 'rope_expanded', 'rope_cache',
+                   'progen2/models', 'baseline/solution.py', 'public_test.py']
+        subprocess.run(['git','diff','--quiet',old_identity['head'],identity['head'],'--',*compute],
+                       cwd=ROOT,check=True)
+        ref = validate_stage(previous,'tokens-A',cases)
+        validate_stage(previous,'tokens-C',cases,ref)
+        a,b = (read(previous/name/'lifecycle.json') for name in ('tokens-A','tokens-C'))
+        if any(x['outputs'] != y['outputs'] for x,y in zip(a,b)):
+            raise ValueError('Saved lifecycle mismatch')
+        runtime, _, extension = ref
+        if sha(Path(runtime['native']['path'])) != runtime['native']['sha256'] or sha(Path(extension['path'])) != extension['sha256']:
+            raise ValueError('Saved native libraries differ on disk')
+        for name in ('tokens-A','tokens-C'):
+            shutil.copytree(previous/name, out/name)
+            shutil.copyfile(previous/(name+'.log'),out/(name+'.log'))
+            records.append({'stage':name,'exit_code':0,'reused_from':str(previous/name),
+                            'execution_head':old_identity['head']})
+        write(out/'token-reuse.json', {'source':str(previous), 'execution_head':old_identity['head'],
+              'report_sha256':sha(previous/'report.json'), 'computation_paths_unchanged':compute})
+        write(out/'processes.json',records)
+        print('REUSED_FULL_TOKENS',str(previous),flush=True)
+    for stage in (list(ORDER) if reuse_tokens is not None else ['tokens-A','tokens-C',*ORDER]):
         if git('rev-parse','HEAD') != identity['head'] or git('status','--porcelain','--untracked-files=no'):
             raise ValueError('Tracked source changed during session')
         mode = 'tokens' if stage.startswith('tokens-') else 'bench'
@@ -190,12 +224,13 @@ if __name__ == '__main__':
     p=argparse.ArgumentParser()
     p.add_argument('--out',type=Path,required=True)
     p.add_argument('--review',action='store_true')
+    p.add_argument('--reuse-tokens',type=Path)
     args=p.parse_args()
     if args.review:
         print(json.dumps(review(args.out),indent=2))
     else:
         try:
-            main(args.out)
+            main(args.out,args.reuse_tokens)
         except Exception as exc:
             write(args.out/'report.json',{'decision':'BLOCKED','error':str(exc),'traceback':traceback.format_exc()})
             traceback.print_exc()
