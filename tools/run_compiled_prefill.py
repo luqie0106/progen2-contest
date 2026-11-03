@@ -28,6 +28,8 @@ for load in (loads[0],loads[3]):
                                 prefill_fraction=timing['prefill_ms']/timing['device_span_ms']))
     Path('compiled_prefill_baseline.json').write_text(json.dumps(report, indent=2))
     print('BASELINE', load['id'], json.dumps(timing), flush=True)
+if '--baseline-only' in sys.argv:
+    sys.exit(0)
 s.enable_compile()
 # Validate every MLP locally, on real layer inputs, before full generation.
 handles=[]
