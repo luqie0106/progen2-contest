@@ -18,3 +18,15 @@ Acceptance:
 - if capture yields no shape/launch association, do not claim success from a separate microbenchmark.
 
 No executable DCU runner is supplied because the necessary graph-inspection API availability and capture-profiler support have not been established. The next authorized lightweight collection should first verify those capabilities; avoid building an interception framework speculatively.
+
+## Prepared first-stage collector
+`tools/collect_graph_gemm_shapes.py` now implements the bounded first-stage probe using the existing frozen runtime checks and existing native extension loader. Local validation: --help and AST syntax pass; no GPU execution validation. It allocates the exact B/C pair, precompiles three dummy steps, invokes the unchanged _capture (including its three warm steps), then replays once with record_shapes. It performs no generate request and no Benchmark. This uses dummy state, so it claims neither correctness nor latency measurements. Instrumented capture may fail on this runtime; failure is a stop condition.
+
+On the existing Linux DCU environment, with DECODE_PROFILE_NATIVE_SO already set to the frozen existing .so, use a new absolute result directory and set ROCBLAS_LAYER=1 and ROCBLAS_LOG_TRACE_PATH before process start, for example:
+
+```sh
+ROCBLAS_LAYER=1 ROCBLAS_LOG_TRACE_PATH=/absolute/results/b1.rocblas.log python tools/collect_graph_gemm_shapes.py --batch 1 --out /absolute/results/b1-shapes
+ROCBLAS_LAYER=1 ROCBLAS_LOG_TRACE_PATH=/absolute/results/b4.rocblas.log python tools/collect_graph_gemm_shapes.py --batch 4 --out /absolute/results/b4-shapes
+```
+
+Run sequentially only after explicit collection authorization. Output directory must not already exist. These commands do not yet implement HIP node introspection: the result is shape/capture evidence, and may still be insufficient for replay node proof. Review actual capture-host records before deciding whether node inspection is necessary. No automatic retries or full profiling suite.
