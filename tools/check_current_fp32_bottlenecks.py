@@ -28,6 +28,20 @@ class Checks(unittest.TestCase):
         self.assertEqual(expected_route(dict(batch_size=8, prefix_tokens=32, new_tokens=8)), ('math', 8, 40))
         self.assertEqual(expected_route(dict(batch_size=4, prefix_tokens=512, new_tokens=64)), ('long-tile128', 4, 576))
 
+    def test_profile_boundaries_drain_prior_replays_and_selected_work(self):
+        calls = []
+        graph = SimpleNamespace(replay=lambda: calls.append('replay'))
+        profile = SimpleNamespace(start=lambda: calls.append('start'), stop=lambda: calls.append('stop'))
+        window = Window(graph, profile, first=3, steps=2,
+                        synchronize=lambda: calls.append('sync'),
+                        phase=lambda label, count: calls.append((label, count)))
+        for _ in range(5):
+            window.replay()
+        self.assertEqual(calls, ['replay', 'replay', ('drain_before_profile', 3), 'sync',
+            ('profiler_start', 3), 'start', ('replay_window', 3), 'replay', 'replay',
+            ('drain_after_profile_replays', 4), 'sync', ('profiler_stop', 4), 'stop',
+            ('profiler_stopped', 4), 'replay'])
+
     def test_unprofiled_observer_only_records_boundary_events(self):
         calls = []
         torch = SimpleNamespace(cuda=SimpleNamespace(Event=lambda **kwargs:

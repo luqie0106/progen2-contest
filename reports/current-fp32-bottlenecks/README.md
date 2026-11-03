@@ -58,3 +58,26 @@ correlation 歧义时保留 unresolved。eager 逐层时间不能写成 Graph �
 当前均待 DCU 测量，未实现新计算候选、未做快筛或正式 ABBA。旧 Graph
 单 token 合并、静态 KV 替代动态长度、旧 GEMV/rocBLAS 枚举和低精度方向不重复。
 测量支持后再确定候选与门槛，正向完整生成快筛才进入正式验证。
+
+## 采集阻塞与定向修正
+
+服务器本轮目录为 `20261103T070921Z-CMPfK8`。用户回传日志显示 B1/B8 已完成，
+Load 3 完成前两个窗口后，在 replay 504 开始的窗口内长期阻塞。GDB 主线程栈
+停在 `libgalaxyhip.so.5 -> hipGraphLaunch -> CUDAGraph::replay`，10 秒内累计
+CPU 时间未增长。完整原包尚待回传，当前无法确定 runtime 内部等待的根因。
+
+原采集器在窗口开始前未排空之前提交的设备工作，这允许先前请求内的 replay
+与新启用的采集重叠。定向修改只在本轮诊断窗口的开始前和停止采集前同步，
+增加边界阶段日志与 progress.json，并逐窗口保存已完成清单。该修改的 DCU
+效果待确认，保持旧工具默认调用行为与无 profiler 的完整生成诊断计时方式。
+排空队列改变了窗口起始状态，后续采集仍不能直接证明正常生成中的设备空闲。
+
+已完成负载可显式离线复用，无需为汇总重跑 DCU。
+
+```bash
+python tools/review_current_fp32_bottlenecks.py \
+  /public/home/xdzs2026_b0651/results/current-fp32-bottlenecks/20261103T070921Z-CMPfK8/measurement \
+  --load load1_b1_l32_g256 --load load2_b8_l32_g256
+```
+
+此时写 `partial-summary.json`，保留整轮未完成状态。缺失负载仍待测量。

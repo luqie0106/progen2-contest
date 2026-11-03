@@ -161,7 +161,12 @@ def diagnostic(solution, torch, case, out):
                                                        torch.profiler.ProfilerActivity.CUDA])
         from graph_replay_gate0 import Window
         graph = solution._graph
-        observer = Window(graph, profiler, first=first, steps=8)
+        def phase(label, replay):
+            print('PHASE', name, first, label, replay, flush=True)
+            write(profile_dir / 'progress.json', dict(phase=label, replay=replay,
+                                                       first_replay=first, last_replay=first + 7))
+        observer = Window(graph, profiler, first=first, steps=8,
+                          synchronize=torch.cuda.synchronize, phase=phase)
         solution._graph = observer
         print('BEGIN profile ' + name + ' replay ' + str(first), flush=True)
         try:
@@ -177,10 +182,13 @@ def diagnostic(solution, torch, case, out):
         if solution._capture_count != capture_count:
             raise ValueError('Profiled generation caused graph recapture')
         trace = profile_dir / 'timeline.trace.json'
+        phase('trace_export', observer.count)
         profiler.export_chrome_trace(str(trace))
         windows.append(dict(first_replay=first, last_replay=first + 7,
                             trace=str(trace.relative_to(out)), tokens_match=True,
                             replay_count=observer.count))
+        write(run_dir / 'windows.json', windows)
+        phase('complete', observer.count)
         print('PROFILED', name, first, first + 7, flush=True)
 
     from current_fp32_kernel_map import collect
@@ -188,6 +196,8 @@ def diagnostic(solution, torch, case, out):
     collect(solution, run_dir / 'kernel-map')
     write(run_dir / 'result.json', dict(load=name, full_generation_seconds=elapsed,
          full_token_match=True, route=route, windows=windows,
+         profile_boundary='Device synchronized immediately before profiler start and before profiler stop. '
+                          'The observed queue-drained windows do not reproduce normal replay queue depth.',
          limitation='Replay-window traces are profiled diagnostics. Cumulative device duration is not generation latency.'
          ))
     print('COMPLETE', name, elapsed, flush=True)

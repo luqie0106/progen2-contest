@@ -95,10 +95,18 @@ def summarize(events, roles):
     )
 
 
-def review(root):
-    if (root / 'failure.json').exists():
+def review(root, selected_loads=None):
+    if (root / 'failure.json').exists() and not selected_loads:
         raise ValueError('Collection failed. Inspect failure.json before interpreting partial results')
     cases = read(root / 'cases.json')
+    collection_complete = not (root / 'failure.json').exists() and all(
+        (root / case['id'] / 'result.json').exists() for case in cases)
+    if not collection_complete and not selected_loads:
+        raise ValueError('Collection incomplete. Select completed loads explicitly with --load')
+    if selected_loads:
+        if len(set(selected_loads)) != len(selected_loads) or set(selected_loads) - {case['id'] for case in cases}:
+            raise ValueError('Unknown or duplicate load selection')
+        cases = [case for case in cases if case['id'] in selected_loads]
     rows = []
     for case in cases:
         folder = root / case['id']
@@ -129,7 +137,7 @@ def review(root):
             unprofiled_host_submit_us_per_replay=plain['host_submit_us_per_replay'],
             windows=windows, eager_layer_observations=roles['eager_per_layer_device_us'],
             role_mapping_counts=roles['counts']))
-    report = dict(loads=rows, scope=[
+    report = dict(loads=rows, collection_complete=collection_complete, selected_loads=selected_loads, scope=[
         'Each window retains full generation, exact public tokens, capacity and current dispatch.',
         'Device activity correlation identifies a replay, not an internal CPU operator or model layer.',
         'Strict roles require exact full symbol, grid, block and unique eager call-site correspondence.',
@@ -143,7 +151,8 @@ def review(root):
         'API/device timestamp relationships rely on the profiler clock alignment. '
         'No traced gap fraction is multiplied by the unprofiled generation duration.',
     ])
-    (root / 'summary.json').write_text(json.dumps(report, indent=2) + '\n')
+    filename = 'partial-summary.json' if selected_loads else 'summary.json'
+    (root / filename).write_text(json.dumps(report, indent=2) + '\n')
     for row in rows:
         print(row['load'], 'full generation diagnostic', row['unprofiled_diagnostic_seconds'], 's')
         for window in row['windows']:
@@ -155,4 +164,6 @@ def review(root):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('measurement', type=Path)
-    review(parser.parse_args().measurement)
+    parser.add_argument('--load', action='append', help='Explicitly review completed loads from a partial collection.')
+    args = parser.parse_args()
+    review(args.measurement, args.load)

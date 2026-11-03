@@ -19,21 +19,37 @@ def save(name, obj):
 
 
 class Window:
-    def __init__(self, graph, profiler, first=33, steps=10):
+    def __init__(self, graph, profiler, first=33, steps=10, synchronize=None, phase=None):
         self.graph, self.profiler, self.count = graph, profiler, 0
         self.first, self.steps = first, steps
         self.started = False
         self.stopped = False
+        self.synchronize = synchronize
+        self.phase = phase
+
+    def boundary(self, phase):
+        if self.phase is not None:
+            self.phase(phase, self.count)
 
     def replay(self):
         self.count += 1
         if self.count == self.first:
+            if self.synchronize is not None:
+                self.boundary('drain_before_profile')
+                self.synchronize()
+            self.boundary('profiler_start')
             self.profiler.start()
             self.started = True
+            self.boundary('replay_window')
         self.graph.replay()
         if self.count == self.first + self.steps - 1:
+            if self.synchronize is not None:
+                self.boundary('drain_after_profile_replays')
+                self.synchronize()
+            self.boundary('profiler_stop')
             self.profiler.stop()
             self.stopped = True
+            self.boundary('profiler_stopped')
 
 
 def main():
