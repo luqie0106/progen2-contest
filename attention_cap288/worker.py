@@ -36,16 +36,21 @@ def load(*a, **kw):
         capacity = solution._key[1]
         expected = 'fused' if args.entry == 'candidate' and capacity == 288 else 'math'
         counts = {'fused': 0, 'math': 0}
-        if args.entry == 'candidate':
+        if args.entry == 'candidate' and capacity == 288:
+            if solution._step.__func__ is not type(solution)._fused_step:
+                raise ValueError('Expected fused decode step')
             original = solution._attention_fn
-            route = {'fused_attention': 'fused', 'math_attention': 'math'}.get(original.__name__)
-            if route != expected:
+            if original.__name__ != 'fused_attention':
                 raise ValueError('Unexpected capacity dispatch')
             def observe(*a, **kw):
-                counts[route] += 1
+                counts['fused'] += 1
                 return original(*a, **kw)
             solution._attention_fn = observe
         else:
+            if args.entry == 'candidate':
+                from graph_dataflow_compiled_tail.solution import Solution as Control
+                if solution._step.__func__ is not Control._step:
+                    raise ValueError('Expected exact control decode step')
             original = F.scaled_dot_product_attention
             def observe(*a, **kw):
                 counts['math'] += 1
@@ -54,7 +59,7 @@ def load(*a, **kw):
         try:
             capture()
         finally:
-            if args.entry == 'candidate': solution._attention_fn = original
+            if args.entry == 'candidate' and capacity == 288: solution._attention_fn = original
             else: F.scaled_dot_product_attention = original
         captures.append({'batch': solution._key[0], 'capacity': capacity,
                          'expected': expected, **counts})
