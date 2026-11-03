@@ -1,0 +1,21 @@
+# Compiled decode tail: local gate
+
+Base: `origin/integration/fp32-optimized@3321e466a48562fc950f95c0ad7b91ebb06f97cc`, entry `cross_module_gemm/solution.py`. This branch currently contains a probe only, not a model implementation.
+
+## Selected boundary
+
+Each block computes `(attention_out + mlp_out) + h`, then the next block applies `ln_1`. Probe those two adds plus the next LayerNorm, returning both the updated residual and normalized output; only 26 internal boundaries are counted. The first LN and final LN remain outside. QKV/fc_in share the joined GEMM; fc_in bias is a separate add before the existing custom GELU, whose kernel implements the GELU formula only. Joint RoPE covers Q/K rotary arithmetic; fc_out is the existing native LinearPlan (including bias initialization). Math SDPA, cache writes and attention output projection remain unchanged. No actual kernel count is inferred from source.
+
+The earlier double-add kernel is a different scope but already had an inconclusive ABBA, so it is not retested by itself. Earlier full-step compile explicitly disabled joint RoPE and custom GELU for launcher compatibility, creating graph breaks; the report's roughly 81 breaks is an estimate, not an independently measured count (`git show 1fb856a`).
+
+## Frozen local gate
+
+Run only on an otherwise idle BW DCU. `run.sh` records environment, source hashes, trace, generated Inductor code and seven alternating device-event samples, each covering 100 replays, for B1/B4/B8. Inputs are synthetic FP32 with model configuration's width and epsilon; the test does not claim real layer input coverage. The test changes an input after capture to verify fresh replay. The standalone trace is collected outside timing and is not a full-model profiler.
+
+Before integration, all three cases must pass eager and replay `allclose(rtol=1e-5, atol=1e-5)`, compile with `fullgraph=True`, and show actual kernel fusion with no extra layout conversion in trace/generated code. Every batch must save at least 0.5 µs and 10% in median measured replay time; otherwise stop at `NO_GAIN` (numerical failures are `NUMERICAL_FAILURE`). If trace is missing device events, kernel counts are unavailable, not zero evidence. Check generated code for intermediate allocation: the residual output is necessarily retained for the next block; any other intermediate must be documented. Device-event replay timings can include launch gaps; they are a local screen, not an isolated kernel duration or a full-generation result. The estimated savings are 26 × measured difference per decode step, not a forecast of end-to-end performance; multiply by actual decode steps as appropriate.
+
+Passing the local gate only permits implementing the boundary inside the existing full-step graph. It does not authorize a performance claim. Then run full public Token validation and a four-load generation screen against the exact integration control. Freeze the latter's thresholds before running: every load must have 100% Token match and valid Graph/state; at least one load must improve by 2% or more and none regress by 1% or more, using paired same-session means. Stop before formal ABBA if any gate fails. Do not integrate into `integration` without separate user confirmation.
+
+## Fused attention quick survey
+
+`NO_READY_CANDIDATE`: [Triton 3.0 fused attention tutorial](https://github.com/triton-lang/triton/blob/v3.0.0/python/tutorials/06-fused-attention.py) is a full-sequence FlashAttention example, with its example test in FP16, not a ready FP32 Q=1, head 96, static-KV implementation. Current [AITER unified attention](https://github.com/ROCm/aiter/blob/main/aiter/ops/triton/attention/unified_attention.py) includes decode and effective-length handling but expects a paged cache/block table; its current code and gfx936 / HIP 6.1 / Triton 3.0 / FP32 combination have not been established. Adapting it would require compatibility and layout work, so no claim that it cannot work; no kernel has been tested here. No new FlashAttention implementation or split-KV experiment was started.
