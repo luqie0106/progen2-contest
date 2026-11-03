@@ -30,12 +30,14 @@ class Solution(B1):
                     tensor.zero_()
             self._rows_clean = True
 
-    def _verify_rows(self, inputs, positions, sizes):
+    def _verify_rows(self, inputs, positions, sizes, single_native=False):
         import torch
         from torch.nn import functional as F
         from cross_module_gemm.core import project
 
         batch, width = inputs.shape
+        if single_native and (width != 1 or batch not in (1, 4, 8)):
+            raise ValueError('Native single-step plans require [B1/B4/B8,1,D]')
         absolute = positions[:, None] + torch.arange(width, device=self.device)[None, :]
         cache_positions = torch.arange(self._row_keys[0].shape[2], device=self.device)
         mask = ((cache_positions[None, None, :] <= absolute[:, :, None])
@@ -56,19 +58,27 @@ class Solution(B1):
         h = self.model.transformer.drop(self.model.transformer.wte(inputs))
         for layer, block in enumerate(self.blocks):
             x = block.ln_1(h)
-            qkv, mlp_input = project(x, self._joined_weights[layer], self._joined_biases[layer], self.width)
+            if single_native:
+                qkv, mlp_input = self._joined_projection(layer, x)
+            else:
+                qkv, mlp_input = project(x, self._joined_weights[layer], self._joined_biases[layer], self.width)
             q, v, k = qkv.split(self.width, dim=-1)
             shape = (batch, width, self.heads, self.head_width)
             q = rotate(q.view(shape)).transpose(1, 2)
             k = rotate(k.view(shape)).transpose(1, 2)
-            self._row_keys[layer].scatter_(2, scatter_index, k)
-            self._row_values[layer].scatter_(2, scatter_index, v.view(shape).transpose(1, 2))
-            out = F.scaled_dot_product_attention(q, self._row_keys[layer], self._row_values[layer],
+            keys, values = self._row_keys[layer][:batch], self._row_values[layer][:batch]
+            keys.scatter_(2, scatter_index, k)
+            values.scatter_(2, scatter_index, v.view(shape).transpose(1, 2))
+            out = F.scaled_dot_product_attention(q, keys, values,
                 attn_mask=mask[:, None], dropout_p=0.0, is_causal=False, scale=self.scales[layer])
             out = out.transpose(1, 2).contiguous().view(batch, width, self.width)
             out = block.attn.resid_dropout(block.attn.out_proj(out))
             mlp = block.mlp
-            h = out + mlp.dropout(mlp.fc_out(mlp.act(mlp_input))) + h
+            if single_native:
+                mlp_out = self._joined_tail(layer, mlp_input)
+            else:
+                mlp_out = mlp.dropout(mlp.fc_out(mlp.act(mlp_input)))
+            h = out + mlp_out + h
         logits = self.model.lm_head(self.model.transformer.ln_f(h))
         return self.allowed_ids[logits.index_select(-1, self.allowed_ids).argmax(dim=-1)]
 

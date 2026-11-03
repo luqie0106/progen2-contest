@@ -69,7 +69,7 @@ def check_full(result):
     return dict(offline_check='PASS', decision=result['decision'], totals=result['totals'])
 
 
-def row_position_check(solution, load, torch):
+def row_position_check(solution, load, torch, single_verifier=None):
     """Mixed offsets/widths and nonzero discarded KV vs sequential FP32 model."""
     device = solution.device
     encoded = [solution.tokenizer.encode(prefix).ids for prefix in load['prefixes']]
@@ -100,6 +100,11 @@ def row_position_check(solution, load, torch):
         parallel = solution._verify_rows(torch.tensor(padded, dtype=torch.long, device=device),
             torch.tensor(positions, dtype=torch.long, device=device),
             torch.tensor([len(row) for row in forced], dtype=torch.long, device=device)).cpu().tolist()
+        single = None
+        if single_verifier is not None:
+            single = single_verifier(
+                torch.tensor([[row[0]] for row in forced], dtype=torch.long, device=device),
+                torch.tensor(positions, dtype=torch.long, device=device)).cpu().tolist()
         sequential = []
         for inputs, past in zip(forced, pasts):
             predictions = []
@@ -112,9 +117,11 @@ def row_position_check(solution, load, torch):
             sequential.append(predictions)
         parallel = [predictions[:len(inputs)] for predictions, inputs in zip(parallel, forced)]
         solution.reset()
+    single_exact = single is None or single == [[row[0]] for row in sequential]
     return dict(load=load['id'], positions=positions, widths=[len(row) for row in forced],
                 forced_inputs=forced, parallel=parallel, sequential=sequential,
-                exact=parallel == sequential, discarded_kv_fill=0.125)
+                single_graph=single, single_graph_exact=single_exact,
+                exact=parallel == sequential and single_exact, discarded_kv_fill=0.125)
 
 
 def full_screen(solution, cases, result, save, torch, contest):

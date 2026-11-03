@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from multi_token_verification.lookup import accept, propose, plan_rows, commit_rows
+from multi_token_verification.lookup import accept, propose, plan_rows, commit_rows, compact_indices
 from tools.multi_token_full import check_metrics
 
 
@@ -75,6 +75,49 @@ def main():
                            logical_kv_lengths=[12 + count - 1] * batch, iterations=iterations)
         check_metrics(metrics, batch, 12, count, k)
     assert mixed_progress
+    buckets_seen = set()
+    for batch, k, count in itertools.product((4, 8), (4, 8, 16), (2, 17, 64)):
+        prompts = [[(row + i * i) % 7 for i in range(12)] for row in range(batch)]
+        histories = [prompt + [next_token(prompt, row)] for row, prompt in enumerate(prompts)]
+        expected = []
+        for row, prompt in enumerate(prompts):
+            sequence = list(prompt)
+            for _ in range(count):
+                sequence.append(next_token(sequence, row))
+            expected.append(sequence)
+        caches = [prompt + [None] * (count + 16) for prompt in prompts]
+        slots = list(range(batch))
+        iterations = []
+        while any(len(row) - 12 < count for row in histories):
+            packed = compact_indices(histories, slots, 12, count)
+            if packed is not None:
+                assert len(packed) < len(slots) and len(packed) in (1, 2, 4)
+                selected = [list(caches[index]) for index in packed]
+                caches[:len(packed)] = selected
+                slots = [slots[index] for index in packed]
+            buckets_seen.add(len(slots))
+            current = [histories[slot] for slot in slots]
+            plan = plan_rows(current, 12, count, k)
+            predictions = []
+            for index, (inputs, position) in enumerate(zip(plan['inputs'], plan['positions'])):
+                assert position + len(inputs) <= len(caches[index])
+                caches[index][position:position + len(inputs)] = inputs
+                predictions.append([next_token(caches[index][:position + j + 1], slots[index])
+                                    for j in range(len(inputs))])
+            committed = commit_rows(current, plan, predictions, 12)
+            rows = [dict(active=False, candidates=0, accepted=0, advanced=0,
+                         generated=len(history) - 12, logical_kv_length=len(history) - 1)
+                    for history in histories]
+            for index, (slot, state) in enumerate(zip(slots, committed)):
+                rows[slot] = state
+                assert caches[index][:state['logical_kv_length']] == histories[slot][:-1]
+                checks += 1
+            iterations.append(dict(rows=rows))
+        assert histories == expected
+        check_metrics(dict(kv_fp32=True, generated=[count] * batch,
+                           logical_kv_lengths=[12 + count - 1] * batch, iterations=iterations),
+                      batch, 12, count, k)
+    assert buckets_seen == {1, 2, 4, 8}
     for size in range(1, 9):
         for history in itertools.product(range(2), repeat=size):
             history = list(history)

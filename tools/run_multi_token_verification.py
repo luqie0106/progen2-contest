@@ -37,6 +37,10 @@ def check(path):
     if result['status'] != 'completed':
         raise ValueError('Incomplete/failed screen. Inspect result.json and run.log')
     assert result['identity']['integration_base'] == BASE_SHA
+    if result.get('stage') == 'recovery':
+        from tools.multi_token_recovery import check_recovery
+        print(json.dumps(check_recovery(result), indent=2))
+        return
     if result.get('stage') == 'probe':
         from tools.multi_token_probe import check_probe
         print(json.dumps(check_probe(result), indent=2))
@@ -146,6 +150,8 @@ def run(output, stage='b1', probe_trace=False):
         from multi_token_verification.solution import Solution, Control
         if stage in ('full', 'probe'):
             from multi_token_verification.batched import Solution
+        if stage == 'recovery':
+            from multi_token_verification.recovery import Solution
         from tools.bench_joined_gemm_inductor import precision_state
 
         if not torch.cuda.is_available() or torch.version.hip is None:
@@ -162,14 +168,16 @@ def run(output, stage='b1', probe_trace=False):
         if hasattr(torch.cuda, 'tunable'):
             torch.cuda.tunable.enable(False)
             torch.cuda.tunable.tuning_enable(False)
+        computation_sources = ['submission/solution.py', 'long_kv_attention/solution.py',
+                               'multi_token_verification/solution.py',
+                               'multi_token_verification/lookup.py', 'multi_token_verification/batched.py']
+        if stage == 'recovery':
+            computation_sources.append('multi_token_verification/recovery.py')
         result['identity'] = dict(commit=git('rev-parse', 'HEAD'), branch=git('branch', '--show-current'),
             status=git('status', '--short'), integration_base=BASE_SHA,
             torch=torch.__version__, hip=torch.version.hip, device=str(properties), arch=arch,
             computation_sha256={name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
-                                for name in ('submission/solution.py', 'long_kv_attention/solution.py',
-                                             'multi_token_verification/solution.py',
-                                             'multi_token_verification/lookup.py',
-                                             'multi_token_verification/batched.py')})
+                                for name in computation_sources})
         subprocess.run(['git', '-C', str(ROOT), 'merge-base', '--is-ancestor', BASE_SHA, 'HEAD'], check=True)
         cases = json.loads((ROOT / 'public_test_data/public_cases.json').read_text())['loads']
         load = next(row for row in cases if row['batch_size'] == 1)
@@ -183,7 +191,7 @@ def run(output, stage='b1', probe_trace=False):
             parameters_fp32=all(p.dtype == torch.float32 for p in solution.model.parameters()),
             state=precision_state(torch))
         assert result['precision']['parameters_fp32']
-        if stage != 'probe':
+        if stage not in ('probe', 'recovery'):
             solution.prepare_verifier(16)
         # Record actual loaded libraries once, outside all timed intervals.
         from tools.run_storage import set_run_permissions
@@ -192,6 +200,14 @@ def run(output, stage='b1', probe_trace=False):
                             if '/' in line and any(key in line for key in ('rocblas', 'hipblas', 'progen_mlp_native'))})
         result['identity']['loaded_libraries'] = [dict(path=name, sha256=file_sha(name)) for name in libraries]
         save()
+        if stage == 'recovery':
+            from tools.multi_token_recovery import recovery_screen
+            recovery_screen(solution, cases, result, save, torch, contest)
+            result['status'] = 'completed'
+            save()
+            set_run_permissions(output)
+            check(output)
+            return
         if stage == 'probe':
             from tools.multi_token_probe import probe_screen
             probe_screen(solution, cases, result, save, torch, output, probe_trace)
@@ -356,7 +372,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path)
     parser.add_argument('--check', type=Path)
-    parser.add_argument('--stage', choices=('b1', 'full', 'probe'), default='b1')
+    parser.add_argument('--stage', choices=('b1', 'full', 'probe', 'recovery'), default='b1')
     parser.add_argument('--probe-trace', action='store_true', help='Capture one Eager and one Graph verification per B>1 load')
     args = parser.parse_args()
     if args.check:

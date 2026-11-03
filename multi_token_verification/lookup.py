@@ -66,3 +66,15 @@ def commit_rows(histories, plan, predictions, prefix_length):
                          advanced=len(emitted), generated=len(history) - prefix_length,
                          logical_kv_length=len(history) - 1))
     return rows
+
+
+def compact_indices(histories, slots, prefix_length, count):
+    """Pack active rows only when a smaller power-of-two bucket is available."""
+    live = [index for index, slot in enumerate(slots) if len(histories[slot]) - prefix_length < count]
+    if not live:
+        return None
+    bucket = 1 << (len(live) - 1).bit_length()
+    if bucket == len(slots):
+        return None
+    padding = [index for index, slot in enumerate(slots) if len(histories[slot]) - prefix_length == count]
+    return live + padding[:bucket - len(live)]
