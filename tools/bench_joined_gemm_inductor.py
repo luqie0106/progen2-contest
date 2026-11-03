@@ -120,7 +120,7 @@ def test_graph_capture(fn, args, torch):
     torch.cuda.synchronize()
     g.replay()
     torch.cuda.synchronize()
-    return out, g
+    return out.clone(), g
 
 
 def main(args):
@@ -134,6 +134,9 @@ def main(args):
         import torch._inductor.config as cfg
         inductor_allow_tf32_default = cfg.allow_tf32
         cfg.allow_tf32 = False
+        # max-autotune on this DAS build reuses a cudagraph output buffer; disable
+        # it so each call returns a fresh tensor and the outer graph capture stays clean.
+        cfg.triton.cudagraphs = False
     except Exception:
         pass
 
@@ -163,7 +166,7 @@ def main(args):
         try:
             compiled = torch.compile(linear_fn, mode='max-autotune')
             t0 = time.perf_counter()
-            out_compiled = compiled(*call_args)
+            out_compiled = compiled(*call_args).clone()
             torch.cuda.synchronize()
             compile_seconds = time.perf_counter() - t0
         except Exception as exc:
@@ -178,7 +181,7 @@ def main(args):
             print(json.dumps({'M': m, 'compile_error': compile_error}, indent=2), flush=True)
             continue
 
-        out_baseline = linear_fn(*call_args)
+        out_baseline = linear_fn(*call_args).clone()
         torch.cuda.synchronize()
 
         # A/B interleaved timing.
