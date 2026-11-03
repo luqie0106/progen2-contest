@@ -37,6 +37,10 @@ def check(path):
     if result['status'] != 'completed':
         raise ValueError('Incomplete/failed screen. Inspect result.json and run.log')
     assert result['identity']['integration_base'] == BASE_SHA
+    if result.get('stage') == 'probe':
+        from tools.multi_token_probe import check_probe
+        print(json.dumps(check_probe(result), indent=2))
+        return
     if result.get('stage') == 'full':
         from tools.multi_token_full import check_full
         print(json.dumps(check_full(result), indent=2))
@@ -107,7 +111,7 @@ def summarize(metrics, original_step_ms):
         phases=metrics['phases'])
 
 
-def run(output, stage='b1'):
+def run(output, stage='b1', probe_trace=False):
     # Reproduce the official one-thread/FP32 settings, with all new caches under
     # this run. public_test.configure_runtime writes inside the repo, so the
     # driver sets its equivalent environment here before importing Torch.
@@ -140,7 +144,7 @@ def run(output, stage='b1'):
         import torch
         import public_test as contest
         from multi_token_verification.solution import Solution, Control
-        if stage == 'full':
+        if stage in ('full', 'probe'):
             from multi_token_verification.batched import Solution
         from tools.bench_joined_gemm_inductor import precision_state
 
@@ -179,7 +183,8 @@ def run(output, stage='b1'):
             parameters_fp32=all(p.dtype == torch.float32 for p in solution.model.parameters()),
             state=precision_state(torch))
         assert result['precision']['parameters_fp32']
-        solution.prepare_verifier(16)
+        if stage != 'probe':
+            solution.prepare_verifier(16)
         # Record actual loaded libraries once, outside all timed intervals.
         from tools.run_storage import set_run_permissions
         maps = Path('/proc/self/maps').read_text()
@@ -187,6 +192,14 @@ def run(output, stage='b1'):
                             if '/' in line and any(key in line for key in ('rocblas', 'hipblas', 'progen_mlp_native'))})
         result['identity']['loaded_libraries'] = [dict(path=name, sha256=file_sha(name)) for name in libraries]
         save()
+        if stage == 'probe':
+            from tools.multi_token_probe import probe_screen
+            probe_screen(solution, cases, result, save, torch, output, probe_trace)
+            result['status'] = 'completed'
+            save()
+            set_run_permissions(output)
+            check(output)
+            return
         if stage == 'full':
             from tools.multi_token_full import full_screen
             full_screen(solution, cases, result, save, torch, contest)
@@ -343,11 +356,12 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path)
     parser.add_argument('--check', type=Path)
-    parser.add_argument('--stage', choices=('b1', 'full'), default='b1')
+    parser.add_argument('--stage', choices=('b1', 'full', 'probe'), default='b1')
+    parser.add_argument('--probe-trace', action='store_true', help='Capture one Eager and one Graph verification per B>1 load')
     args = parser.parse_args()
     if args.check:
         check(args.check)
     elif args.output:
-        run(args.output.resolve(), args.stage)
+        run(args.output.resolve(), args.stage, args.probe_trace)
     else:
         parser.error('Specify --output or --check')
