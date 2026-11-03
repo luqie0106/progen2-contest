@@ -42,7 +42,9 @@ def cpu():
     # Reject a good combined mean whose second mirror regresses.
     def samples(b1=.97, b2=.97):
         return {str(i): dict(A1=[1.]*5, A2=[1.]*5, B1=[b1]*5, B2=[b2]*5) for i in range(4)}
-    assert summarize(samples(), 'joined')['decision'] == 'POSITIVE_CANDIDATE'
+    report = summarize(samples(), 'joined')
+    assert report['decision'] == 'POSITIVE_CANDIDATE'
+    assert json.loads(json.dumps(report)) == report, 'Saved report cannot be exactly recomputed'
     assert summarize(samples(.94, 1.001), 'joined')['decision'] == 'NO_GAIN'
     data = samples(); data['2']['B2'] = [1.1]*5
     assert summarize(data, 'joined')['decision'] == 'NO_GAIN'

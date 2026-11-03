@@ -4,7 +4,7 @@ import statistics as S
 
 BASE = '73327dfe67d3c91c9ffd24e12ad9115e7f3b9ed2'
 ORDER = ('A1', 'B1', 'B2', 'A2')
-POLICY = dict(base=BASE, order=ORDER, warmup=3, repeat=5,
+POLICY = dict(base=BASE, order=list(ORDER), warmup=3, repeat=5,
               local_joined='Exact tensors; >=1% aggregate reduction for each B1/B4/B8; every sample regression <1%',
               local_attention='FP32 allclose atol=rtol=1e-4; >=3% aggregate reduction B8; every sample regression <1%',
               joined='Load2 and Load3 each >=1% mean reduction, both mirrors positive; all other loads regress <1%; sum decreases',
