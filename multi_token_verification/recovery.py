@@ -3,6 +3,7 @@ import time
 
 from multi_token_verification.batched import Solution as Prototype
 from multi_token_verification.lookup import plan_rows, commit_rows, compact_indices
+from multi_token_verification.adaptive import AdaptiveK, limit_plan
 
 
 class Solution(Prototype):
@@ -12,10 +13,10 @@ class Solution(Prototype):
         previous = getattr(self, '_row_key', None)
         super()._allocate_rows(batch, capacity)
         if previous != self._row_key:
-            self._fallback_graph = None
+            self._fallback_graphs = {}
             self._fallback_key = None
 
-    def prepare_fallback(self, batch, capacity):
+    def prepare_fallback(self, batch, capacity, all_buckets=False):
         """Capture one row-position-aware step on input-independent dummy state."""
         import torch
         with torch.cuda.device(self.device), torch.inference_mode(), self._math():
@@ -24,28 +25,35 @@ class Solution(Prototype):
             self._fallback_positions = torch.zeros(batch, dtype=torch.long, device=self.device)
             self._fallback_sizes = torch.ones(batch, dtype=torch.long, device=self.device)
             self._rows_clean = False
-            stream = torch.cuda.Stream(device=self.device)
-            stream.wait_stream(torch.cuda.current_stream(self.device))
-            with torch.cuda.stream(stream):
-                for _ in range(3):
-                    self._verify_rows(self._fallback_input, self._fallback_positions,
-                                      self._fallback_sizes, single_native=True)
-            torch.cuda.current_stream(self.device).wait_stream(stream)
-            torch.cuda.synchronize(self.device)
-            graph = torch.cuda.CUDAGraph()
-            with torch.cuda.graph(graph):
-                self._fallback_output = self._verify_rows(self._fallback_input, self._fallback_positions,
-                                                          self._fallback_sizes, single_native=True)
-            torch.cuda.synchronize(self.device)
-            self._fallback_graph = graph
+            buckets = [bucket for bucket in (1, 2, 4, 8) if bucket <= batch] if all_buckets else [batch]
+            self._fallback_graphs = {}
+            for bucket in buckets:
+                inputs = self._fallback_input[:bucket]
+                positions = self._fallback_positions[:bucket]
+                sizes = self._fallback_sizes[:bucket]
+                native = bucket in (1, 4, 8)
+                stream = torch.cuda.Stream(device=self.device)
+                stream.wait_stream(torch.cuda.current_stream(self.device))
+                with torch.cuda.stream(stream):
+                    for _ in range(3):
+                        self._verify_rows(inputs, positions, sizes, single_native=native)
+                torch.cuda.current_stream(self.device).wait_stream(stream)
+                torch.cuda.synchronize(self.device)
+                graph = torch.cuda.CUDAGraph()
+                with torch.cuda.graph(graph):
+                    output = self._verify_rows(inputs, positions, sizes, single_native=native)
+                torch.cuda.synchronize(self.device)
+                self._fallback_graphs[bucket] = (graph, output)
             self._fallback_key = (batch, capacity)
             self.reset()
 
     def fallback_predictions(self, inputs, positions):
-        self._fallback_input.copy_(inputs)
-        self._fallback_positions.copy_(positions)
-        self._fallback_graph.replay()
-        return self._fallback_output
+        batch = inputs.shape[0]
+        self._fallback_input[:batch].copy_(inputs)
+        self._fallback_positions[:batch].copy_(positions)
+        graph, output = self._fallback_graphs[batch]
+        graph.replay()
+        return output
 
     def prepare_compact(self, batch, capacity):
         """Warm every reachable bucket/width, including GELU's constexpr N."""
@@ -73,7 +81,7 @@ class Solution(Prototype):
         import torch
         prefixes = self._check_prefixes(prefixes)
         batch, count = len(prefixes), int(max_new_tokens)
-        if self.experiment_mode not in ('fallback', 'compact'):
+        if self.experiment_mode not in ('fallback', 'compact', 'compact-fallback', 'adaptive'):
             raise ValueError('Unknown recovery experiment mode')
         if batch not in (4, 8) or count <= 0 or self.candidate_k not in (4, 8, 16):
             raise ValueError('Expected B4/B8, positive count and K=4/8/16')
@@ -83,11 +91,18 @@ class Solution(Prototype):
             raise ValueError('Invalid context lengths')
         self._metrics_batch = batch
         self.iterations, self.phase_times = [], {}
+        use_compaction = self.experiment_mode in ('compact', 'compact-fallback', 'adaptive')
+        use_graph = self.experiment_mode in ('fallback', 'compact-fallback', 'adaptive')
+        policy = AdaptiveK(batch) if self.experiment_mode == 'adaptive' else None
         with torch.cuda.device(self.device), torch.inference_mode(), self._math():
             self._allocate_rows(batch, length + count)
-            if (self.experiment_mode == 'fallback' and count > 1
+            if (use_graph and count > 1
                     and getattr(self, '_fallback_key', None) != self._row_key):
                 raise ValueError('prepare_fallback must run for this request shape before generation')
+            if use_graph and use_compaction and count > 1:
+                expected = {bucket for bucket in (1, 2, 4, 8) if bucket <= batch}
+                if set(self._fallback_graphs) != expected:
+                    raise ValueError('Compacted Graph modes require prepare_fallback(all_buckets=True)')
             if not self._rows_clean:
                 self.reset()
             self._rows_clean = False
@@ -108,7 +123,7 @@ class Solution(Prototype):
                 iteration_started = time.perf_counter()
                 compact_started = time.perf_counter()
                 payload = 0
-                if self.experiment_mode == 'compact':
+                if use_compaction:
                     packed = compact_indices(histories, slots, length, count)
                     if packed is not None:
                         indices = torch.tensor(packed, dtype=torch.long, device=self.device)
@@ -120,12 +135,16 @@ class Solution(Prototype):
                 current = [histories[slot] for slot in slots]
                 lookup_started = time.perf_counter()
                 plan = plan_rows(current, length, count, self.candidate_k)
+                limits = None
+                if policy is not None:
+                    limits = policy.limits()
+                    plan = limit_plan(current, plan, [limits[slot] for slot in slots])
                 lookup_s = time.perf_counter() - lookup_started
                 launched = time.perf_counter()
                 inputs = torch.tensor(plan['inputs'], dtype=torch.long, device=self.device)
                 positions = torch.tensor(plan['positions'], dtype=torch.long, device=self.device)
                 route = 'eager'
-                if self.experiment_mode == 'fallback' and not any(plan['candidates']):
+                if use_graph and not any(plan['candidates']):
                     predicted = self.fallback_predictions(inputs, positions)
                     route = 'single_graph'
                 else:
@@ -142,7 +161,9 @@ class Solution(Prototype):
                         for history in histories]
                 for slot, row in zip(slots, committed):
                     rows[slot] = row
-                self.iterations.append(dict(rows=rows, route=route, bucket=len(slots),
+                if policy is not None:
+                    policy.observe(rows)
+                self.iterations.append(dict(rows=rows, route=route, bucket=len(slots), candidate_limits=limits,
                     compact_enqueue_wall_s=compact_s, compact_payload_bytes=payload,
                     lookup_wall_s=lookup_s, model_enqueue_wall_s=enqueue_s, download_sync_wall_s=sync_s,
                     management_enqueue_wall_s=time.perf_counter() - managed,

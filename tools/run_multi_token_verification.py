@@ -37,6 +37,10 @@ def check(path):
     if result['status'] != 'completed':
         raise ValueError('Incomplete/failed screen. Inspect result.json and run.log')
     assert result['identity']['integration_base'] == BASE_SHA
+    if result.get('stage') == 'adaptive':
+        from tools.multi_token_adaptive import check_adaptive
+        print(json.dumps(check_adaptive(result), indent=2))
+        return
     if result.get('stage') in ('recovery', 'compact-repeat'):
         from tools.multi_token_recovery import check_recovery
         print(json.dumps(check_recovery(result), indent=2))
@@ -150,7 +154,7 @@ def run(output, stage='b1', probe_trace=False, prior_recovery_run=None):
         from multi_token_verification.solution import Solution, Control
         if stage in ('full', 'probe'):
             from multi_token_verification.batched import Solution
-        if stage in ('recovery', 'compact-repeat'):
+        if stage in ('recovery', 'compact-repeat', 'adaptive'):
             from multi_token_verification.recovery import Solution
         from tools.bench_joined_gemm_inductor import precision_state
 
@@ -171,8 +175,10 @@ def run(output, stage='b1', probe_trace=False, prior_recovery_run=None):
         computation_sources = ['submission/solution.py', 'long_kv_attention/solution.py',
                                'multi_token_verification/solution.py',
                                'multi_token_verification/lookup.py', 'multi_token_verification/batched.py']
-        if stage in ('recovery', 'compact-repeat'):
+        if stage in ('recovery', 'compact-repeat', 'adaptive'):
             computation_sources.append('multi_token_verification/recovery.py')
+        if stage == 'adaptive':
+            computation_sources.append('multi_token_verification/adaptive.py')
         result['identity'] = dict(commit=git('rev-parse', 'HEAD'), branch=git('branch', '--show-current'),
             status=git('status', '--short'), integration_base=BASE_SHA,
             torch=torch.__version__, hip=torch.version.hip, device=str(properties), arch=arch,
@@ -191,7 +197,7 @@ def run(output, stage='b1', probe_trace=False, prior_recovery_run=None):
             parameters_fp32=all(p.dtype == torch.float32 for p in solution.model.parameters()),
             state=precision_state(torch))
         assert result['precision']['parameters_fp32']
-        if stage not in ('probe', 'recovery', 'compact-repeat'):
+        if stage not in ('probe', 'recovery', 'compact-repeat', 'adaptive'):
             solution.prepare_verifier(16)
         # Record actual loaded libraries once, outside all timed intervals.
         from tools.run_storage import set_run_permissions
@@ -200,6 +206,14 @@ def run(output, stage='b1', probe_trace=False, prior_recovery_run=None):
                             if '/' in line and any(key in line for key in ('rocblas', 'hipblas', 'progen_mlp_native'))})
         result['identity']['loaded_libraries'] = [dict(path=name, sha256=file_sha(name)) for name in libraries]
         save()
+        if stage == 'adaptive':
+            from tools.multi_token_adaptive import adaptive_screen
+            adaptive_screen(solution, cases, result, save, torch, contest)
+            result['status'] = 'completed'
+            save()
+            set_run_permissions(output)
+            check(output)
+            return
         if stage in ('recovery', 'compact-repeat'):
             from tools.multi_token_recovery import recovery_screen
             recovery_screen(solution, cases, result, save, torch, contest, prior_recovery_run)
@@ -372,7 +386,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path)
     parser.add_argument('--check', type=Path)
-    parser.add_argument('--stage', choices=('b1', 'full', 'probe', 'recovery', 'compact-repeat'), default='b1')
+    parser.add_argument('--stage', choices=('b1', 'full', 'probe', 'recovery', 'compact-repeat', 'adaptive'), default='b1')
     parser.add_argument('--probe-trace', action='store_true', help='Capture one Eager and one Graph verification per B>1 load')
     parser.add_argument('--prior-recovery-run', type=Path, help='Explicit prior recovery directory for compact-repeat')
     args = parser.parse_args()

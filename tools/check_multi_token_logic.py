@@ -6,6 +6,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from multi_token_verification.lookup import accept, propose, plan_rows, commit_rows, compact_indices
+from multi_token_verification.adaptive import AdaptiveK, limit_plan
 from tools.multi_token_full import check_metrics
 from tools.multi_token_recovery import check_compact_preparation
 
@@ -77,7 +78,7 @@ def main():
         check_metrics(metrics, batch, 12, count, k)
     assert mixed_progress
     buckets_seen = set()
-    for batch, k, count in itertools.product((4, 8), (4, 8, 16), (2, 17, 64)):
+    for batch, k, count, adaptive_enabled in itertools.product((4, 8), (4, 8, 16), (2, 17, 64), (False, True)):
         prompts = [[(row + i * i) % 7 for i in range(12)] for row in range(batch)]
         histories = [prompt + [next_token(prompt, row)] for row, prompt in enumerate(prompts)]
         expected = []
@@ -88,6 +89,7 @@ def main():
             expected.append(sequence)
         caches = [prompt + [None] * (count + 16) for prompt in prompts]
         slots = list(range(batch))
+        policy = AdaptiveK(batch) if adaptive_enabled else None
         iterations = []
         while any(len(row) - 12 < count for row in histories):
             packed = compact_indices(histories, slots, 12, count)
@@ -99,6 +101,9 @@ def main():
             buckets_seen.add(len(slots))
             current = [histories[slot] for slot in slots]
             plan = plan_rows(current, 12, count, k)
+            if policy is not None:
+                limits = policy.limits()
+                plan = limit_plan(current, plan, [limits[slot] for slot in slots])
             predictions = []
             for index, (inputs, position) in enumerate(zip(plan['inputs'], plan['positions'])):
                 assert position + len(inputs) <= len(caches[index])
@@ -113,12 +118,25 @@ def main():
                 rows[slot] = state
                 assert caches[index][:state['logical_kv_length']] == histories[slot][:-1]
                 checks += 1
+            if policy is not None:
+                policy.observe(rows)
             iterations.append(dict(rows=rows))
         assert histories == expected
         check_metrics(dict(kv_fp32=True, generated=[count] * batch,
                            logical_kv_lengths=[12 + count - 1] * batch, iterations=iterations),
                       batch, 12, count, k)
     assert buckets_seen == {1, 2, 4, 8}
+    policy = AdaptiveK(1)
+    assert policy.limits() == [16]
+    policy.observe([dict(active=True, candidates=16, accepted=0)])
+    for remaining in (4, 3, 2, 1):
+        assert policy.limits() == [0] and policy.cooldown == [remaining]
+        policy.observe([dict(active=True, candidates=0, accepted=0)])
+    assert policy.limits() == [4]
+    policy.observe([dict(active=True, candidates=4, accepted=4)])
+    assert policy.limits() == [8]
+    policy.observe([dict(active=True, candidates=8, accepted=8)])
+    assert policy.limits() == [16]
     for batch in (4, 8):
         shapes = [dict(batch=bucket, width=width, gelu_elements=bucket * width * 4 * 1536)
                   for bucket in (1, 2, 4, 8) if bucket <= batch for width in range(1, 18)]
