@@ -11,6 +11,7 @@
 #include <memory>
 #include <limits>
 #include <chrono>
+#include <cstdint>
 static_assert(sizeof(rocblas_int)==4, "Only measured LP64 ABI supported");
 
 namespace py = pybind11;
@@ -20,15 +21,23 @@ using Query = rocblas_status (*)(rocblas_handle, rocblas_operation, rocblas_oper
     rocblas_int, const void*, rocblas_datatype, rocblas_int, const void*, const void*,
     rocblas_datatype, rocblas_int, void*, rocblas_datatype, rocblas_int,
     rocblas_datatype, rocblas_gemm_algo, uint32_t, rocblas_int*, rocblas_int*);
-static void check(rocblas_status s) {
-    TORCH_CHECK(s == rocblas_status_success, "rocBLAS status ", int(s));
+static void check(rocblas_status s, const char* operation="rocBLAS") {
+    TORCH_CHECK(s == rocblas_status_success, operation, " status ", int(s));
 }
 
 class LinearPlan {
     Tensor w_, b_;
     rocblas_handle handle_ = nullptr;
+    std::shared_ptr<LinearPlan> handle_owner_;
     std::map<int64_t, int> routes_;
     int64_t k_, n_;
+    void validate_parameters() {
+        TORCH_CHECK(w_.is_cuda() && w_.scalar_type()==at::kFloat && w_.dim()==2 && w_.is_contiguous(),
+                    "FP32 row-major weight required");
+        k_=w_.size(1); n_=w_.size(0);
+        TORCH_CHECK(b_.device()==w_.device() && b_.scalar_type()==at::kFloat && b_.dim()==1 &&
+                    b_.numel()==n_ && b_.is_contiguous(), "FP32 contiguous bias required");
+    }
     void validate(const Tensor& x) const {
         TORCH_CHECK(!at::GradMode::is_enabled(), "Inference mode required");
         TORCH_CHECK(x.is_cuda() && x.device() == w_.device() && x.scalar_type() == at::kFloat,
@@ -71,19 +80,25 @@ class LinearPlan {
     }
 public:
     LinearPlan(Tensor w, Tensor b, std::map<int64_t, int> routes):w_(w), b_(b), routes_(routes) {
-        TORCH_CHECK(w.is_cuda() && w.scalar_type()==at::kFloat && w.dim()==2 && w.is_contiguous(),
-                    "FP32 row-major weight required");
-        k_=w.size(1); n_=w.size(0);
-        TORCH_CHECK(b.device()==w.device() && b.scalar_type()==at::kFloat && b.dim()==1 &&
-                    b.numel()==n_ && b.is_contiguous(), "FP32 contiguous bias required");
+        validate_parameters();
         c10::cuda::CUDAGuard guard(w.device());
-        check(rocblas_create_handle(&handle_));
+        check(rocblas_create_handle(&handle_), "rocblas_create_handle");
         // Set once, never toggle inside a Linear/MLP call.
-        check(rocblas_set_pointer_mode(handle_, rocblas_pointer_mode_host));
-        check(rocblas_set_atomics_mode(handle_, rocblas_atomics_allowed));
-        check(rocblas_set_math_mode(handle_, rocblas_default_math));
+        check(rocblas_set_pointer_mode(handle_, rocblas_pointer_mode_host), "rocblas_set_pointer_mode");
+        check(rocblas_set_atomics_mode(handle_, rocblas_atomics_allowed), "rocblas_set_atomics_mode");
+        check(rocblas_set_math_mode(handle_, rocblas_default_math), "rocblas_set_math_mode");
     }
-    ~LinearPlan() { if (handle_) rocblas_destroy_handle(handle_); }
+    // The caller must keep all plans sharing this owner on one ordered stream.
+    // Keeping the owner alive also keeps its rocBLAS workspace alive for Graphs.
+    LinearPlan(Tensor w, Tensor b, std::map<int64_t, int> routes,
+               std::shared_ptr<LinearPlan> owner):w_(w), b_(b), handle_owner_(owner), routes_(routes) {
+        validate_parameters();
+        TORCH_CHECK(owner && owner->handle_ && owner->w_.device()==w_.device(),
+                    "A live same-device handle owner is required");
+        handle_=owner->handle_;
+    }
+    ~LinearPlan() { if (handle_ && !handle_owner_) rocblas_destroy_handle(handle_); }
+    uintptr_t handle_id() const { return reinterpret_cast<uintptr_t>(handle_); }
     Tensor run(Tensor x, int index) { return execute(x, index); }
     Tensor forward(Tensor x) {
         validate(x);
@@ -128,6 +143,8 @@ public:
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {
     py::class_<LinearPlan,std::shared_ptr<LinearPlan>>(m,"LinearPlan")
         .def(py::init<Tensor,Tensor,std::map<int64_t,int>>())
+        .def(py::init<Tensor,Tensor,std::map<int64_t,int>,std::shared_ptr<LinearPlan>>())
+        .def_property_readonly("handle_id",&LinearPlan::handle_id)
         .def("run",&LinearPlan::run).def("forward",&LinearPlan::forward)
         .def("enumerate",&LinearPlan::enumerate).def("diagnose",&LinearPlan::diagnose);
     m.def("library",[](){ Dl_info info{};

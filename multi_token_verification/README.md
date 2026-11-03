@@ -482,7 +482,8 @@ load3 从 222 轮、接受 289 个，变为 219 轮、接受 292 个，仍有 15
 复用当前 integration 的完整单步计算、联合 RoPE 直写 KV、capacity-288
 Triton attention、compiled tail 和原生 fc_out 的 M4 路由。
 两组共享只读权重，各自拥有 KV、位置、输出缓冲、Graph 内存池和 27 个
-fc_out 原生 LinearPlan，构造函数为每个 plan 创建独立 rocBLAS handle。
+fc_out 原生 LinearPlan。同组的 plan 共用一个独立 rocBLAS handle，
+各层沿同一 Stream 顺序执行，两组的 handle 与临时工作区分别独立。
 组视图通过独立对象保存投影入口，模型原模块保持其实际对象身份。
 
 joined projection、attention out projection 和 lm_head 使用 FP32 Inductor
@@ -495,7 +496,7 @@ Triton GEMM。编译配置固定 `max_autotune_gemm_backends=TRITON`、
 先对原 B8 执行完整原 generate 对照，再从当前请求独立 prefill 构造两组
 初始 KV 和 pending Token。任何参考输出均只在驱动中作返回后的比较。
 两组 Graph 在各自 Stream 上预热和捕获。记录状态指针、内存池标识、
-Stream 标识、54 个独立原生 plan 的数量及源模块身份检查。
+Stream 标识、54 个独立原生 plan 的数量、两个 handle 的实际标识及源模块身份检查。
 
 串行和并行均按相同次序提交相同两个 Graph，只在串行路径中令第二组
 等待第一组结束。两种路径使用同一主机线程和同一张分配 DCU。
@@ -518,3 +519,29 @@ Stream 事件区间。区间重叠包含空闲时间，不能直接认定 Kernel
 本地所有权模拟、晋级与失败证据回归检查通过。
 已有 14,762 个候选/对齐/提交控制检查继续通过。
 这些检查不涵盖真实 HIP 执行，并发正确性和性能等待服务器实测。
+
+## 并行探针初始化失败与修复
+
+执行提交 `364654aeb34d1807c2c957a6b1b159f3c7103b18` 的用户回传日志显示，
+原 B8 Graph 捕获后，新增私有 LinearPlan 构造阶段返回 `rocBLAS status 5`。
+原始包为 `20261103T131009Z-exp-multi-token-verification-7j4thfv3.tar`，
+当前仅收到终端日志，包内状态尚未本地复核。该轮没有并行样本，结论 INCONCLUSIVE。
+旧构造函数共用一条错误消息，日志不足以区分 handle 创建和随后模式设置的失败。
+设备空闲显存及具体失败层也未记录，不能断言整卡显存已耗尽。
+
+原实现为两组共新增 54 个独立 handle。修复保持 54 个有各自权重与 bias 的 plan，
+每组仅第一个 plan 创建 handle，随后 26 个 plan 持有该首 plan 的共享所有权。
+共享所有权保证最后一个使用者释放后再销毁 handle，两个组的 handle 完全独立。
+初始化前释放 PyTorch 未使用缓存，并记录释放前后及每组分配后的物理空闲显存、
+PyTorch allocated/reserved。构造失败会携带具体 rocBLAS 初始化操作与层号。
+实际 handle 标识须满足同组一致、两组互异且与原模型所有原生 handle 互异。
+
+rocBLAS 临时显存按 handle 管理，同一 Stream 顺序执行的内核可复用该临时区。
+[ROCm 6.1.2 内存管理说明](https://rocm.docs.amd.com/projects/rocBLAS/en/docs-6.1.2/reference/memory-alloc.html)
+
+本次扩展新增带 handle owner 的构造重载与只读 handle 标识，
+原有三参数调用继续创建自身 handle。native execute/forward 的计算体与失败轮逐字一致。
+源代码变化将生成新的扩展构建身份，下一轮记录实际加载路径和哈希，并重新执行
+原 B8 完整输出门槛及两组 Graph 的 Token、KV、FP32、性能门槛。
+本地所有权模拟、11 个无效证据拒绝检查和既有候选控制检查通过。
+原生扩展的实际编译、显存分配和并发行为仍需真实 DCU 验收。

@@ -13,8 +13,10 @@ from tools.multi_token_parallel import check_parallel
 
 def main():
     class LinearPlan:
-        def __init__(self, weight, bias, routes):
+        def __init__(self, weight, bias, routes, owner=None):
             self.weight, self.bias, self.routes = weight, bias, routes
+            self.owner = owner
+            self.handle_id = owner.handle_id if owner else id(self)
 
         def forward(self, value):
             return value
@@ -42,7 +44,10 @@ def main():
         workers = [private_group(control, lambda value, *args: value) for _ in range(2)]
     assert control._key == (8, 288) and control._step() is control
     assert len({id(plan) for worker in workers for plan in worker._private_plans}) == 54
+    handles = [{plan.handle_id for plan in worker._private_plans} for worker in workers]
+    assert all(len(row) == 1 for row in handles) and handles[0].isdisjoint(handles[1])
     for worker in workers:
+        assert all(plan.owner is worker._private_plans[0] for plan in worker._private_plans[1:])
         assert worker._step() is worker and worker._key == (4, 288)
         assert worker._joined_weights is control._joined_weights
         assert worker.model is not control.model and worker.model.transformer is control.model.transformer
@@ -60,7 +65,9 @@ def main():
                     states=[dict(state) for _ in range(groups)])
 
     probe = dict(group_rows=[list(range(4)), list(range(4, 8))],
-        isolation=dict(state_disjoint=True, native_plans_disjoint=True, graph_pools_disjoint=True,
+        isolation=dict(state_disjoint=True, native_plans_disjoint=True, native_handles_disjoint=True,
+                       native_handle_ids=[[1000] * 27, [2000] * 27], original_native_handle_ids=[3000, 4000],
+                       graph_pools_disjoint=True,
                        streams_distinct=True, source_modules_unchanged=True, readonly_weights_shared=True,
                        native_plan_count=54, state_pointers=[list(range(60)), list(range(100, 160))],
                        graph_pools=[[0, 1], [0, 2]], stream_ids=[1, 2]),
@@ -83,6 +90,9 @@ def main():
     mutations = [
         lambda p: p['isolation']['state_pointers'][1].__setitem__(0, 0),
         lambda p: p['isolation']['graph_pools'].__setitem__(1, [0, 1]),
+        lambda p: p['isolation']['native_handle_ids'][1].__setitem__(0, 1000),
+        lambda p: p['isolation']['native_handle_ids'][1].__setitem__(0, 3000),
+        lambda p: p['isolation']['native_handle_ids'].__setitem__(1, [1000] * 27),
         lambda p: p['compile_options'].__setitem__('autotune_fallback_to_aten', True),
         lambda p: p['alternating'][2]['outputs'].__setitem__(0, 'C' * 256),
         lambda p: p['alternating'][2]['states'][0].__setitem__('position', 32 + 256),
@@ -99,7 +109,7 @@ def main():
             pass
         else:
             raise AssertionError('Invalid parallel evidence passed its offline gate')
-    print('PASS private group ownership, probe promotion and 8 evidence rejection regressions. No HIP validation.')
+    print('PASS private group/handle ownership, probe promotion and 11 evidence rejection regressions. No HIP validation.')
 
 
 if __name__ == '__main__':

@@ -10,10 +10,14 @@ def check_parallel(result):
     probe = result['parallel_probe']
     assert probe['group_rows'] == [list(range(4)), list(range(4, 8))]
     isolation = probe['isolation']
-    assert all(isolation[key] for key in ('state_disjoint', 'native_plans_disjoint',
+    assert all(isolation[key] for key in ('state_disjoint', 'native_plans_disjoint', 'native_handles_disjoint',
                                          'graph_pools_disjoint', 'streams_distinct',
                                          'source_modules_unchanged', 'readonly_weights_shared'))
     assert isolation['native_plan_count'] == 54
+    handles = [set(row) for row in isolation['native_handle_ids']]
+    assert len(handles) == 2 and all(len(row) == 1 for row in handles)
+    assert handles[0].isdisjoint(handles[1])
+    assert all(row.isdisjoint(isolation['original_native_handle_ids']) for row in handles)
     pointers = [set(row) for row in isolation['state_pointers']]
     assert len(pointers) == 2 and all(len(row) == 60 for row in pointers)
     assert pointers[0].isdisjoint(pointers[1])
@@ -117,7 +121,24 @@ def parallel_screen(solution, cases, result, save, torch, contest):
         compiled = torch.compile(linear, fullgraph=True, dynamic=False, options=options)
         original_modules = (solution.model.lm_head, tuple(block.attn.out_proj for block in solution.blocks))
         print('PARALLEL_PREPARE private B4 Graphs, Triton-only projections, native private fc_out', flush=True)
-        workers = [private_group(solution, compiled) for _ in range(2)]
+
+        def memory_state():
+            free, total = torch.cuda.mem_get_info(device)
+            return dict(free_bytes=free, total_bytes=total,
+                        torch_allocated_bytes=torch.cuda.memory_allocated(device),
+                        torch_reserved_bytes=torch.cuda.memory_reserved(device))
+
+        probe['memory_before_empty_cache'] = memory_state()
+        torch.cuda.empty_cache()
+        probe['memory_after_empty_cache'] = memory_state()
+        workers = []
+        probe['group_allocation_memory'] = []
+        for group in range(2):
+            print('PARALLEL_GROUP_ALLOCATE group=%d memory=%s' % (group, memory_state()), flush=True)
+            save()
+            workers.append(private_group(solution, compiled))
+            probe['group_allocation_memory'].append(memory_state())
+            save()
         streams = [torch.cuda.Stream(device=device) for _ in workers]
         slices = [slice(0, 4), slice(4, 8)]
         pools = []
@@ -132,12 +153,19 @@ def parallel_screen(solution, cases, result, save, torch, contest):
         pointers = [set(state_pointers(worker)) for worker in workers]
         original_pointers = set(state_pointers(solution))
         plans = [plan for worker in workers for plan in worker._private_plans]
+        native_handles = [[plan.handle_id for plan in worker._private_plans] for worker in workers]
+        original_handles = {parts[role].__self__.handle_id for parts in solution._joined_parts
+                            for role in ('fc_in', 'fc_out')}
         probe['isolation'] = dict(
             state_disjoint=pointers[0].isdisjoint(pointers[1])
                            and all(row.isdisjoint(original_pointers) for row in pointers),
             native_plans_disjoint=len({id(plan) for plan in plans}) == len(plans)
                 and {id(plan) for plan in plans}.isdisjoint(
                     id(parts['fc_out'].__self__) for parts in solution._joined_parts),
+            native_handles_disjoint=(len(set(native_handles[0])) == len(set(native_handles[1])) == 1
+                and set(native_handles[0]).isdisjoint(native_handles[1])
+                and all(set(row).isdisjoint(original_handles) for row in native_handles)),
+            native_handle_ids=native_handles, original_native_handle_ids=sorted(original_handles),
             native_plan_count=len(plans), graph_pools_disjoint=pools[0] != pools[1],
             streams_distinct=streams[0].cuda_stream != streams[1].cuda_stream,
             source_modules_unchanged=(solution.model.lm_head is original_modules[0]
@@ -149,7 +177,7 @@ def parallel_screen(solution, cases, result, save, torch, contest):
             state_pointers=[sorted(row) for row in pointers],
             graph_pools=[list(pool) for pool in pools], stream_ids=[stream.cuda_stream for stream in streams])
         save()
-        if not all(probe['isolation'][key] for key in ('state_disjoint', 'native_plans_disjoint',
+        if not all(probe['isolation'][key] for key in ('state_disjoint', 'native_plans_disjoint', 'native_handles_disjoint',
                    'graph_pools_disjoint', 'streams_distinct', 'source_modules_unchanged', 'readonly_weights_shared')):
             raise ValueError('Private group isolation gate failed')
 

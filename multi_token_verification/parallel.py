@@ -33,12 +33,17 @@ def private_group(control, compiled):
     worker._compiled_linear = compiled
     worker._joined_parts = []
     worker._private_plans = []
-    for block, parts in zip(control.blocks, control._joined_parts):
+    for layer, (block, parts) in enumerate(zip(control.blocks, control._joined_parts)):
         original = block.mlp.fc_out
         plan_type = type(parts['fc_out'].__self__)
         if plan_type.__name__ != 'LinearPlan':
             raise ValueError('Expected the integrated native fc_out plan')
-        plan = plan_type(original.weight, original.bias, {4: ROUTES['fc_out'][4]})
+        arguments = (original.weight, original.bias, {4: ROUTES['fc_out'][4]})
+        try:
+            plan = (plan_type(*arguments, worker._private_plans[0]) if worker._private_plans
+                    else plan_type(*arguments))
+        except RuntimeError as error:
+            raise RuntimeError('Private fc_out plan initialization failed at layer %d' % layer) from error
         worker._private_plans.append(plan)
         worker._joined_parts.append(dict(parts, fc_out=plan.forward))
     worker._key = None
