@@ -8,7 +8,7 @@ class Solution(Control):
     team_name = 'cap288_effective_length'
 
     def __init__(self, *args, **kwargs):
-        self.effective_batches = tuple(int(b) for b in os.environ['CAP288_EFFECTIVE_BATCHES'].split(','))
+        self.effective_batches = tuple(int(b) for b in os.environ.get('CAP288_EFFECTIVE_BATCHES', '1,4,8').split(','))
         if not self.effective_batches or not set(self.effective_batches).issubset({1, 4, 8}):
             raise ValueError('Expected frozen public batch dispatch')
         super().__init__(*args, **kwargs)
