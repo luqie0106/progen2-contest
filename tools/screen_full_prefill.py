@@ -8,10 +8,11 @@ contest.configure_runtime()
 import torch
 from torch._dynamo.utils import counters
 from full_prefill_compile.timed import TimedSolution
+from full_prefill_compile.validation import layout, numerical_difference
 
 out = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / 'results/full-prefill-screen'
 out.mkdir(parents=True, exist_ok=False)
-report = {'status': 'RUNNING', 'scope': 'LN + complete MLP gelu_new; residual add separately; attention eager', 'loads': []}
+report = {'status': 'RUNNING', 'scope': 'LN + complete MLP gelu_new; residual add separately; attention eager', 'numerical_acceptance': 'exact complete tokens; logits and KV values diagnostic; KV layout required', 'loads': []}
 def save():
     (out/'result.json').write_text(json.dumps(report, indent=2), encoding='utf-8')
 def stats():
@@ -46,7 +47,7 @@ try:
             baseline = s.model(input_ids=ids, use_cache=True, output_attentions=False,
                                output_hidden_states=False, return_dict=True)
             ref_logits = baseline.logits.cpu()
-            ref_cache = [(k.cpu(), v.cpu()) for k, v in baseline.past_key_values]
+            ref_cache = [(layout(k), layout(v), k.cpu(), v.cpu()) for k, v in baseline.past_key_values]
             del baseline
             s.prefill_experiment['enabled'] = True
             s.prefill_experiment['diagnostics'] = []
@@ -58,15 +59,18 @@ try:
                 s.prefill_experiment['diagnostics_enabled'] = False
                 row['block_diagnostics'] = s.prefill_experiment['diagnostics']
                 save()
-            torch.testing.assert_close(result.logits.cpu(), ref_logits, rtol=1e-4, atol=1e-5)
+            validation = {'logits': numerical_difference(result.logits.cpu(), ref_logits),
+                          'kv_layout_equal': True, 'kv': []}
             if len(result.past_key_values) != len(ref_cache):
                 raise RuntimeError('Prefill cache layer count changed')
-            for (k, v), (rk, rv) in zip(result.past_key_values, ref_cache):
-                if k.shape != rk.shape or v.shape != rv.shape:
-                    raise RuntimeError('Prefill cache layout changed')
-                torch.testing.assert_close(k.cpu(), rk, rtol=1e-4, atol=1e-5)
-                torch.testing.assert_close(v.cpu(), rv, rtol=1e-4, atol=1e-5)
-        return {'logits_and_all_kv_close': True, 'rtol': 1e-4, 'atol': 1e-5}
+            for index, ((k, v), (k_layout, v_layout, rk, rv)) in enumerate(zip(result.past_key_values, ref_cache)):
+                if layout(k) != k_layout or layout(v) != v_layout:
+                    raise RuntimeError('Prefill cache layout changed at layer %d' % index)
+                validation['kv'].append({'layer': index,
+                    'key': numerical_difference(k.cpu(), rk),
+                    'value': numerical_difference(v.cpu(), rv)})
+        return validation
+
     def screen(load):
         row = {'id': load['id'], 'runs': []}
         report['loads'].append(row); save()

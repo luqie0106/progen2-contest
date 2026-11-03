@@ -2,6 +2,7 @@ import math
 import unittest
 import torch
 from full_prefill_compile.candidate import install, normalized_mlp
+from full_prefill_compile.validation import layout, numerical_difference
 
 class Attention(torch.nn.Module):
     def forward(self, x, **kwargs):
@@ -26,6 +27,16 @@ class Block(torch.nn.Module):
         h = out[0] + self.mlp(x) + hidden_states
         return (h,) + (out[1:] if use_cache else out[2:])
 class TestCandidate(unittest.TestCase):
+    def test_numerical_differences_are_diagnostic_and_layout_is_explicit(self):
+        ref = torch.zeros(2, 3)
+        actual = ref.clone()
+        actual[0, 0] = 0.01
+        report = numerical_difference(actual, ref)
+        self.assertEqual(report['mismatched_at_previous_tolerance'], 1)
+        self.assertEqual(report['total'], 6)
+        self.assertNotEqual(layout(ref), layout(ref.t()))
+        self.assertEqual(layout(ref), layout(actual))
+
     def test_gelu_uses_frozen_cubic_association(self):
         torch.manual_seed(121)
         h = torch.randn(4, 512, 8)
