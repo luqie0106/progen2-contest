@@ -19,3 +19,17 @@ Passing the local gate only permits implementing the boundary inside the existin
 ## Fused attention quick survey
 
 `NO_READY_CANDIDATE`: [Triton 3.0 fused attention tutorial](https://github.com/triton-lang/triton/blob/v3.0.0/python/tutorials/06-fused-attention.py) is a full-sequence FlashAttention example, with its example test in FP16, not a ready FP32 Q=1, head 96, static-KV implementation. Current [AITER unified attention](https://github.com/ROCm/aiter/blob/main/aiter/ops/triton/attention/unified_attention.py) includes decode and effective-length handling but expects a paged cache/block table; its current code and gfx936 / HIP 6.1 / Triton 3.0 / FP32 combination have not been established. Adapting it would require compatibility and layout work, so no claim that it cannot work; no kernel has been tested here. No new FlashAttention implementation or split-KV experiment was started.
+
+## Local gate result: 20261103T010625Z-uicLG5
+
+BW/gfx936, execution SHA `61acf772fe18a6942ffed63dfc7bdb252e944f97`; Torch 2.4.1/HIP 6.1.25065/Triton 3.0.0. Exit 0. Synthetic local `allclose` and changed-input standalone Graph replay passed for all three batches. Maximum LayerNorm absolute differences B1/B4/B8 were 1.19e-7 / 2.38e-7 / 9.54e-7; residuals matched bitwise on these inputs. Trace contained 3 eager device kernels vs 1 compiled Triton kernel in every case. Output code shows two output buffers and one fused add/LayerNorm kernel, with no layout copy. `fullgraph=True` compiled the local function; this does not prove the complete model graph.
+
+| Batch | Eager replay median µs | Compiled replay median µs | Reduction |
+|---|---:|---:|---:|
+| 1 | 35.992 | 29.058 | 19.27% |
+| 4 | 40.494 | 36.360 | 10.21% |
+| 8 | 34.616 | 29.526 | 14.70% |
+
+These replay timings include possible host submission gaps. The single separately collected trace lists eager device durations 13.60/10.88/11.04 µs vs compiled 4.48/4.64/4.64 µs; these are single profiler observations, not robust latency samples. Local gate passed; actual full-model performance remains unknown. Evidence tar SHA-256: `c90c6be2fb17807ae72a3413bce6702d535b3a2e731383514d5810a40e3b21fc`; the local tar remains under `results/` and is not part of the commit.
+
+`solution.py` now supplies the opt-in candidate: the original step is transformed at three audited expressions; first LayerNorm and the final residual remain unchanged. Warmup triggers compilation before the unchanged Graph capture. `run_screen.sh` runs full four-load public Token and lifecycle gates for control and candidate, followed by one control/candidate four-load screen with 3 warmups and 5 measured repetitions each. The existing worker checks Graph state progression and tokens. All stages are serial, and failure stops the session. A successful screen is not ABBA or official scoring; user confirmation is still required before an integration merge.
