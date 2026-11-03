@@ -49,6 +49,7 @@ if [ ! -e progen2 ]; then ln -s /root/progen2-contest/progen2 progen2; fi
 bash tools/run_graph_elementwise_server.sh
 ```
 
-The launcher symlinks the model assets, pins the accepted native extension
-artifact, runs the local check, then the gate → four-load screen → positive-only
-ABBA, and archives the evidence as `<out>.tar`.
+The launcher symlinks the model assets, reuses the frozen native extension
+(from `TORCH_EXTENSIONS_DIR` when exported, otherwise a deterministic rebuild of
+`mlp_native/native.cpp`), runs the local check, then the gate → four-load screen →
+positive-only ABBA, and archives the evidence as `<out>.tar`.
