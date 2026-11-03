@@ -55,6 +55,26 @@ python tools/bench_joined_gemm_inductor.py --out /public/home/xdzs2026_b0651/res
 
 输出 `result.json`（含每 M 的 baseline/inductor 延迟、kernel 名、数值、Graph 捕获）。
 
+## Phase-1 实测结果（真实 BW，20261103T102141）
+
+| M | rocBLAS baseline (median) | Inductor 编译函数 (median) | 降时 | Graph 捕获 |
+|---|---:|---:|---:|:--:|
+| 1 | 0.116 ms | 0.416 ms | −258% | FAILED |
+| 4 | 0.112 ms | 0.413 ms | −269% | FAILED |
+| 8 | 0.114 ms | 0.406 ms | −256% | FAILED |
+
+关键发现：
+
+- **Inductor 未回退**：autotune 生成了 Triton GEMM kernel（M=1 最优 `triton_mm_10`
+  0.0616 ms，M=4 最优 0.0621 ms）。FP32 保持（TF32 warning 显示未启用）。
+- **Triton kernel 本身更快**：62µs vs rocBLAS eager 114µs（约 −45%）。
+- **但 torch.compile host 开销 ~350µs/次**（Dynamo guard + Inductor dispatch）主导了
+  实测：416µs ≈ 350µs(host) + 62µs(kernel)。CUDA event 计时把 GPU 等 host 的空转也算进去。
+- **Graph 捕获三档全 FAILED**：外层 `torch.cuda.CUDAGraph` 无法捕获编译函数，故无法
+  借 Full-step Graph 的 replay 消除 host 开销。
+- 结论待 `graph_capture_error` 定位：若是 Inductor 固有限制 → `NO_GAIN`；若是
+  cudagraphs 开关名不对（DAS build）→ 换正确关闭方式再试一次。
+
 ## 相关既有证据（队友 `feat/compiled-decode-tail`，已终审 NO_GAIN）
 
 - 队友已在此 DAS build（Torch 2.4.1 / HIP 6.1.25065 / Triton 3.0.0）上用
