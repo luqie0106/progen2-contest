@@ -27,7 +27,7 @@ def main():
     before = {'head': git('rev-parse', 'HEAD'), 'branch': git('branch', '--show-current'),
               'tracked_changes': git('status', '--porcelain', '--untracked-files=no')}
     write('identity.json', before)
-    if before['branch'] != 'feat/compiled-decode-tail' or before['tracked_changes']:
+    if before['branch'] not in ('feat/compiled-decode-tail', 'exp/compiled-tail-premerge') or before['tracked_changes']:
         raise ValueError('Expected clean tracked experiment branch')
     source_paths = ['compiled_decode_tail/solution.py', 'compiled_decode_tail/probe.py', 'compiled_decode_tail/compat.py',
                     'compiled_decode_tail/worker.py', 'compiled_decode_tail/screen.py',
