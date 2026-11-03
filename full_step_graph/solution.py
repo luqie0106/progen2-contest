@@ -150,6 +150,10 @@ class Solution(CurrentCombination):
         self._clear()  # Capture executes dummy work; no dummy state reaches prefill.
         print('FULL_STEP_GRAPH_CAPTURED batch=%d capacity=%d'%self._key,flush=True)
 
+    def _replay_decode(self, steps):
+        for _ in range(steps):self._graph.replay()
+        self._last_replays = steps
+
     def generate(self, prefixes, max_new_tokens):
         import torch
         prefixes = self._check_prefixes(prefixes)
@@ -187,8 +191,7 @@ class Solution(CurrentCombination):
             self._counter.fill_(1)
             del result
             if self.decode_mode=='graph':
-                for _ in range(count-1):self._graph.replay()
-                self._last_replays = count-1
+                self._replay_decode(count-1)
                 if count>1:self._last_logits = self._decode_logits
             else:
                 with self._math():
