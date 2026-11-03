@@ -1,0 +1,38 @@
+{
+  "archive_sha256": "308eaebc99ca23658b87b97972e17b89f39898cc66fff71116a3f9cf1a0d81fc",
+  "classification": "Actual ATen linear scope + native fc_out; no kernel-name guessing. Event-instrumented spans, not original Graph budget.",
+  "loads": {
+    "load1_b1_l32_g256": {
+      "outer_ms": {
+        "control": 6.762116253376007,
+        "segments": 10.211535215377808
+      },
+      "perturbation_percent": 51.010938480681524,
+      "diagnostic_scope_ms": {
+        "data": 0.48336000239942223,
+        "dropout_marker": 0.3071799920289777,
+        "small": 1.181779499980621,
+        "linear_gemm": 4.306997375329956,
+        "attention": 1.3466397523880005
+      },
+      "outside_recorded_scopes_ms": 2.5855785932508297,
+      "steps": 8
+    },
+    "load3_b4_l32_g512": {
+      "outer_ms": {
+        "control": 8.407875895500183,
+        "segments": 11.881454110145569
+      },
+      "perturbation_percent": 41.3133858993377,
+      "diagnostic_scope_ms": {
+        "data": 0.5296596205444075,
+        "dropout_marker": 0.3088198679033667,
+        "small": 1.2228197494405322,
+        "linear_gemm": 4.505257379030809,
+        "attention": 2.7311188746243715
+      },
+      "outside_recorded_scopes_ms": 2.583778618602082,
+      "steps": 8
+    }
+  }
+}

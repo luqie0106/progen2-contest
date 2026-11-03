@@ -1,0 +1,157 @@
+{
+  "archive_sha256": "17d65dae404b0e2a1630b8ba42ed4420693f95f367bb9a40440e51e6c9eaf04f",
+  "loads": {
+    "load1_b1_l32_g256": {
+      "continuous": {
+        "mode": "continuous",
+        "replay_index_zero_based": 128,
+        "steps": 8,
+        "host_replay_submit_s": [
+          0.0026533121708780527,
+          0.004236352862790227,
+          0.005362615920603275,
+          0.006020827917382121,
+          0.006355465156957507,
+          0.006564998999238014,
+          0.0067298628855496645,
+          0.006812934065237641
+        ],
+        "host_replay_submit_total_s": 0.0447363699786365,
+        "window_submit_wall_s": 0.04483917308971286,
+        "completion_wait_s": 0.01037059398368001,
+        "synchronized_window_wall_s": 0.05520976707339287,
+        "synchronized_mean_step_ms": 6.9012208841741085,
+        "host_replay_submit_mean_us": 5592.046247329563,
+        "device_window_ms": 55.14396667480469,
+        "device_mean_step_ms": 6.892995834350586,
+        "single_step_device_ms": []
+      },
+      "profile": {
+        "mode": "profile",
+        "replay_index_zero_based": 128,
+        "steps": 8,
+        "host_replay_submit_s": [
+          0.0032380041666328907,
+          0.004643921973183751,
+          0.005567268934100866,
+          0.006320704938843846,
+          0.0068892259150743484,
+          0.007063028868287802,
+          0.0072769830003380775,
+          0.0073343850672245026
+        ],
+        "host_replay_submit_total_s": 0.048333522863686085,
+        "window_submit_wall_s": 0.048484575003385544,
+        "completion_wait_s": 0.0125053059309721,
+        "synchronized_window_wall_s": 0.06098988093435764,
+        "synchronized_mean_step_ms": 7.623735116794705,
+        "host_replay_submit_mean_us": 6041.690357960761,
+        "device_window_ms": 60.88684844970703,
+        "device_mean_step_ms": 7.610856056213379,
+        "single_step_device_ms": [],
+        "attribution": {
+          "device_status": "observed_partial_semantics",
+          "kernel_count": 4840,
+          "attribution_policy": "device activity correlation -> unique hipGraphLaunch runtime event",
+          "graph_launch_count": 8,
+          "excluded_non_graph_or_ambiguous_activities": 16,
+          "kernel_count_per_step": 605.0,
+          "device_activity_count": 5072,
+          "category_cumulative_us": {
+            "unresolved": 53217.89,
+            "device_copy": 1124.1599999999985
+          },
+          "category_us_per_step": {
+            "unresolved": 6652.23625,
+            "device_copy": 140.5199999999998
+          },
+          "device_interval_union_us": 54341.56396484375,
+          "graph_launch_host_calls": {
+            "hipGraphLaunch": [
+              8,
+              47835.092000000004
+            ]
+          },
+          "limitation": "Kernel names only; matrix kernels can serve Linear or Attention. No guessed layer/shape attribution. No device events means this profiler did not expose graph internals, not one kernel per graph. Cumulative device times and profiled wall time are not ordinary inference latency."
+        }
+      },
+      "recomputed_busy_ms_per_step": 6.792695495605469
+    },
+    "load3_b4_l32_g512": {
+      "continuous": {
+        "mode": "continuous",
+        "replay_index_zero_based": 128,
+        "steps": 8,
+        "host_replay_submit_s": [
+          0.0027671039570122957,
+          0.004502969095483422,
+          0.005983517970889807,
+          0.006757213035598397,
+          0.007345164893195033,
+          0.007711141835898161,
+          0.007990446873009205,
+          0.008179220836609602
+        ],
+        "host_replay_submit_total_s": 0.05123677849769592,
+        "window_submit_wall_s": 0.0513329510577023,
+        "completion_wait_s": 0.01639767293818295,
+        "synchronized_window_wall_s": 0.06773062399588525,
+        "synchronized_mean_step_ms": 8.466327999485657,
+        "host_replay_submit_mean_us": 6404.59731221199,
+        "device_window_ms": 67.66381072998047,
+        "device_mean_step_ms": 8.457976341247559,
+        "single_step_device_ms": []
+      },
+      "profile": {
+        "mode": "profile",
+        "replay_index_zero_based": 128,
+        "steps": 8,
+        "host_replay_submit_s": [
+          0.003388986922800541,
+          0.004943086998537183,
+          0.006303533911705017,
+          0.007132289931178093,
+          0.0076749909203499556,
+          0.008206202182918787,
+          0.008382095023989677,
+          0.008606150047853589
+        ],
+        "host_replay_submit_total_s": 0.05463733593933284,
+        "window_submit_wall_s": 0.05480013904161751,
+        "completion_wait_s": 0.018624637043103576,
+        "synchronized_window_wall_s": 0.07342477608472109,
+        "synchronized_mean_step_ms": 9.178097010590136,
+        "host_replay_submit_mean_us": 6829.666992416605,
+        "device_window_ms": 73.32077026367188,
+        "device_mean_step_ms": 9.165096282958984,
+        "single_step_device_ms": [],
+        "attribution": {
+          "device_status": "observed_partial_semantics",
+          "kernel_count": 5064,
+          "attribution_policy": "device activity correlation -> unique hipGraphLaunch runtime event",
+          "graph_launch_count": 8,
+          "excluded_non_graph_or_ambiguous_activities": 16,
+          "kernel_count_per_step": 633.0,
+          "device_activity_count": 5072,
+          "category_cumulative_us": {
+            "unresolved": 66551.33100000006,
+            "device_copy": 39.519999999999996
+          },
+          "category_us_per_step": {
+            "unresolved": 8318.916375000008,
+            "device_copy": 4.9399999999999995
+          },
+          "device_interval_union_us": 66590.462890625,
+          "graph_launch_host_calls": {
+            "hipGraphLaunch": [
+              8,
+              54097.375
+            ]
+          },
+          "limitation": "Kernel names only; matrix kernels can serve Linear or Attention. No guessed layer/shape attribution. No device events means this profiler did not expose graph internals, not one kernel per graph. Cumulative device times and profiled wall time are not ordinary inference latency."
+        }
+      },
+      "recomputed_busy_ms_per_step": 8.323807861328126
+    }
+  }
+}

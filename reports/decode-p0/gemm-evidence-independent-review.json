@@ -1,0 +1,63 @@
+{
+  "scope": "Independent CPU offline audit of saved real BW evidence; no new hardware run",
+  "package_sha256": "dea459b2a451f30c00ab4cd973b29bd558c58518aed213a01dd160c94d402161",
+  "local": {
+    "sha": "79e016133bf82c3e414b00f6a9df59fa9fc323c5",
+    "sources_verified": 58,
+    "compiled_artifacts_verified": 10,
+    "real_inputs": 243,
+    "numerical_checks_passed": 486,
+    "max_abs_error": 4.9591064453125e-05,
+    "timings": [
+      {
+        "M": 1,
+        "control_us": 83.03492334153917,
+        "candidate_us": 75.3788502128036,
+        "reduction_percent": 9.220304927897171
+      },
+      {
+        "M": 4,
+        "control_us": 85.86374035588017,
+        "candidate_us": 104.14565315953007,
+        "reduction_percent": -21.29177313715511
+      }
+    ],
+    "decision": "NO_GAIN"
+  },
+  "full_model": {
+    "sha": "b88fb0db6e9370e3f5966e858097b282fef1dc88",
+    "sources_verified": 60,
+    "compiled_artifacts_verified": 5,
+    "requests_verified": 16,
+    "token_positions_verified": 18432,
+    "capture_routing": "PASS",
+    "measured_graph_storage_stability": "PASS",
+    "loads": [
+      {
+        "load": "load1_b1_l32_g256",
+        "control_s": 1.8088584345532581,
+        "candidate_s": 1.7698580479482189,
+        "reduction_percent": 2.1560773281117163
+      },
+      {
+        "load": "load2_b8_l32_g256",
+        "control_s": 2.3057055234676227,
+        "candidate_s": 2.3114612124627456,
+        "reduction_percent": -0.2496281045667459
+      },
+      {
+        "load": "load3_b4_l32_g512",
+        "control_s": 4.374828481930308,
+        "candidate_s": 4.375624177977443,
+        "reduction_percent": -0.018188051266943006
+      },
+      {
+        "load": "load4_b4_l512_g64",
+        "control_s": 0.6516680289059877,
+        "candidate_s": 0.6519293189048767,
+        "reduction_percent": -0.04009556818793669
+      }
+    ],
+    "decision": "NO_GAIN"
+  }
+}
