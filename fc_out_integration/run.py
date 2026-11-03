@@ -141,11 +141,18 @@ def run(folder):
     identity = source_identity(); head = identity['head']
     write(folder/'identity.json',identity); write(folder/'policy.json',POLICY)
     pre = read(ROOT/'fc_out_full/prerequisite.json'); write(folder/'prerequisite.json',pre)
+    native_path = os.environ.get('PROGEN_MLP_NATIVE_SO')
+    if not native_path:
+        raise ValueError('Set PROGEN_MLP_NATIVE_SO to the previously accepted extension')
+    native_path = Path(native_path).resolve(strict=True)
+    if hashlib.sha256(native_path.read_bytes()).hexdigest() != pre['runtime_identity']['extension_sha256']:
+        raise ValueError('Pinned extension differs from the accepted SHA-256')
     expected = dict(pre['reference_source_sha256'],**{'fc_out_splitk4/kernel.py':pre['kernel_source_sha256']})
     if any(identity['sources'][name] != digest for name,digest in expected.items()):raise ValueError('Reused local computation source differs')
     (folder/'cases.json').write_bytes((ROOT/'public_test_data/public_cases.json').read_bytes())
     cases = read(folder/'cases.json')['loads']
-    env = dict(os.environ,CAP288_EFFECTIVE_RUN=str(folder),CAP288_EFFECTIVE_BATCHES='1,4,8',
+    env = dict(os.environ,PROGEN_MLP_NATIVE_SO=str(native_path),
+               CAP288_EFFECTIVE_RUN=str(folder),CAP288_EFFECTIVE_BATCHES='1,4,8',
                PYTORCH_TUNABLEOP_ENABLED='0',PYTORCH_TUNABLEOP_TUNING='0',PROGEN_QK_JOINT_ROPE='1',
                PROGEN_QKV_GROUPED='1',PYTHONHASHSEED='20261103',TRITON_CACHE_DIR=str(folder/'triton'),
                TORCHINDUCTOR_CACHE_DIR=str(folder/'inductor'))

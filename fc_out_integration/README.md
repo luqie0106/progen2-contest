@@ -21,7 +21,12 @@ failed experiments remain inactive. Historical `fc_out_full/FULL_MODEL_REVIEW.md
 remains **NO_GO_FULL_CANDIDATE**; its C/B improvement is motivation, not new PASS.
 
 Run `python fc_out_integration/check.py` for CPU routing/cache/gate checks.
-Run `python fc_out_integration/run.py` on the actual DCU. This executes new full
+Set `PROGEN_MLP_NATIVE_SO` to the previously accepted native extension on the
+DCU, then run `python fc_out_integration/run.py`. Both arms explicitly load the
+same verified binary. The first DCU attempt at `84dbcc3` stopped after tokens-A
+when the JIT extension failed the accepted SHA-256 check. Its evidence is
+`20261103T231750Z-detached-5_cg5iav.tar`. The binary mismatch remains unresolved
+for that run. This executes new full
 public Tokens, the original five-request mixed-route lifecycle, and six extra
 same-capacity requests for A/B before a single A1/B1/B2/A2. Same four public loads,
 unchanged Benchmark, fresh sequential processes, three warmups and five measured

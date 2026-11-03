@@ -1,6 +1,9 @@
 """Observe fc_out around the existing K16/full-Graph worker and timers."""
 import argparse
+import hashlib
+import importlib.util
 import json
+import os
 from pathlib import Path
 import runpy
 import statistics
@@ -23,6 +26,17 @@ holder = {}; routes = []; kernels = {}
 
 
 def load(*a,**kw):
+    from mlp_native import runtime as native_runtime
+    path = Path(os.environ['PROGEN_MLP_NATIVE_SO'])
+    prerequisite = json.loads((ROOT/'fc_out_full/prerequisite.json').read_text())
+    expected = prerequisite['runtime_identity']['extension_sha256']
+    if hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+        raise ValueError('Pinned extension differs from the accepted SHA-256')
+    # The shared worker has configured and imported Torch before calling load.
+    spec = importlib.util.spec_from_file_location(path.stem, path)
+    native = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(native)
+    native_runtime.load_native = lambda: native
     solution = original_load(*a,**kw)
     from fc_out_full.fc_callable import FixedFCOut
     from fc_out_splitk4.probe import metadata
