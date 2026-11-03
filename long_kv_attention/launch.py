@@ -18,13 +18,15 @@ try:
     def git(*args):
         return subprocess.check_output(['git', *args], cwd=ROOT, text=True).strip()
     identity = {'head': git('rev-parse', 'HEAD'), 'branch': git('branch', '--show-current'),
-                'status': git('status', '--porcelain'), 'sources': {}}
+                'status': git('status', '--porcelain'),
+                'tracked_status': git('status', '--porcelain', '--untracked-files=no'),
+                'sources': {}}
     for p in ('long_kv_attention/kernel.py', 'long_kv_attention/local_probe.py',
               'attention_cap288/solution.py', 'attention_cap288/kernel.py'):
         identity['sources'][p] = hashlib.sha256((ROOT/p).read_bytes()).hexdigest()
     (run/'identity.json').write_text(json.dumps(identity, indent=2)+'\n')
-    if identity['branch'] != 'exp/long-kv-attention' or identity['status']:
-        raise ValueError('Expected a clean exp/long-kv-attention checkout')
+    if identity['branch'] != 'exp/long-kv-attention' or identity['tracked_status']:
+        raise ValueError('Expected exp/long-kv-attention with no tracked changes')
     env = dict(os.environ, PYTORCH_TUNABLEOP_ENABLED='0', PYTORCH_TUNABLEOP_TUNING='0',
                PROGEN_QK_JOINT_ROPE='1', PROGEN_QKV_GROUPED='1', PYTHONHASHSEED='20261101')
     with (run/'console.log').open('w') as log:
