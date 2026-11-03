@@ -1,3 +1,24 @@
+# 当前 FP32 integration：Graph Dataflow + Compiled Tail
+
+默认公开测试入口 `submission/solution.py` 直接导出 **`graph_dataflow_compiled_tail/solution.py`** 的 `Solution`；后者是正式 ABBA 的实际候选。控制入口 `cross_module_gemm/solution.py` 保留。组合保持 Full-step Graph、静态 KV、Joined Projection、Native MLP、Joint RoPE，并启用 RoPE 直写 KV 和局部 compiled residual/LayerNorm。
+
+独立正式 ABBA 执行 SHA `3b855fce881d97edf899d0bdc7d4af2cff723ff8`，四负载降时 11.214298%、5.687599%、5.201007%、4.819935%，镜像及全样本分离均通过；92,160/92,160 计时 Token 一致。完整 Token/生命周期使用已通过且计算源码未变的证据。结果和边界见 [正式验证](analysis/graph-dataflow-compiled-tail/FORMAL.md)。默认入口仅直接重导出已验证类，不改变其计算；未另跑合并后 BW 回归。以下为历史记录，其中“当前入口”只指当时状态。
+
+---
+
+# Graph dataflow 预合并工作区（尚未集成）
+
+本 `exp/graph-dataflow-premerge` 工作区的候选入口为
+`graph_dataflow_fusion/solution.py`；最新 integration 对照仍为
+`cross_module_gemm/solution.py@3321e466a48562fc950f95c0ad7b91ebb06f97cc`。
+保留完整 Cross-module GEMM + Full-step Graph 组合。
+用户授权带 Load 4 严格样本分离失败记录推进预合并；其确认轮平均降时为
+4.166381%，不是平均回退。两轮正式结果仍保留 NO_GO_A，不改写成通过。
+组合 Token/Graph/端到端快筛尚待 DCU 执行；integration/main 未合入。
+证据、风险及复用说明见 `reports/graph-dataflow-fusion/PREMERGE.md`。
+
+---
+
 # 当前 FP32 integration 入口：跨模块 GEMM
 
 当前分支：`integration/fp32-optimized`。执行入口：**`cross_module_gemm/solution.py`**。
