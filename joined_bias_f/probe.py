@@ -49,8 +49,8 @@ def main(out):
                 self.samples[layer].append(x.clone())
             return super()._joined_projection(layer, x)
 
-    model = Capture(ROOT/'progen2/checkpoints/progen2-medium', ROOT/'progen2/tokenizer.json')
     audit = CaptureNodes()
+    model = Capture(ROOT/'progen2/checkpoints/progen2-medium', ROOT/'progen2/tokenizer.json')
     native = load_native()
     library = Path(native.library())
     write(out/'runtime.json', dict(native_path=str(library),

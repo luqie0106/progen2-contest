@@ -4,14 +4,23 @@ from collections import Counter
 from pathlib import Path
 
 
+class DlInfo(C.Structure):
+    _fields_ = [('filename', C.c_char_p), ('base', C.c_void_p),
+                ('symbol', C.c_char_p), ('address', C.c_void_p)]
+
+
 class CaptureNodes:
     def __init__(self):
-        paths = {line.split()[-1] for line in Path('/proc/self/maps').read_text().splitlines()
-                 if 'libamdhip64.so' in line and line.split()[-1].startswith('/')}
-        if len(paths) != 1:
-            raise RuntimeError('Expected one actually loaded HIP runtime')
-        self.library = str(next(iter(paths)))
-        self.hip = C.CDLL(self.library)
+        import torch
+        # Resolve within PyTorch's loaded dependency tree. Other loaded libraries
+        # and vendor-specific HIP filenames do not identify Torch's runtime.
+        self.hip = C.CDLL(torch._C.__file__)
+        dladdr = C.CDLL(None).dladdr
+        dladdr.argtypes = [C.c_void_p, C.POINTER(DlInfo)]
+        info = DlInfo()
+        if dladdr(C.cast(self.hip.hipStreamGetCaptureInfo_v2, C.c_void_p), C.byref(info)) != 1:
+            raise RuntimeError('Cannot identify the HIP capture API used by PyTorch')
+        self.library = str(Path(info.filename.decode()).resolve())
         pointer = C.c_void_p
         self.hip.hipStreamGetCaptureInfo_v2.argtypes = [
             pointer, C.POINTER(C.c_int), C.POINTER(C.c_ulonglong),

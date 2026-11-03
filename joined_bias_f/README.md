@@ -6,6 +6,14 @@ Status **INCONCLUSIVE**, awaiting real gfx936 execution. Base is
 The existing ordinary F kernel is reused unchanged with `persistent=False`
 (168 programs). The source feature branch is merged with its history intact.
 
+The first DCU attempt, `20261103T100527Z-exp-joined-bias-f-27layer-836lxpxj`,
+stopped during HIP runtime discovery before input sampling. No F numerical or
+performance samples were collected. The checker now resolves capture symbols
+through PyTorch's loaded module dependencies and records their actual library
+using `dladdr`. The binding check runs before model compilation. Local shared
+library stub checks cover vendor-style filenames and multiple loaded runtimes.
+Actual HIP capture and the original numerical/performance gates remain pending.
+
 Latest integration already includes capacity288 fused attention, long-KV Tile128,
 and joined Inductor GEMM. It contains neither this ordinary F replacement nor a
 new fc_out implementation. The effective-length capacity288 variant remains a
