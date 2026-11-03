@@ -68,19 +68,20 @@ def main():
         return start.elapsed_time(end) * 1000.0 / repeat  # us per call
 
     report = {"out_proj_shape": list(w.shape), "cases": []}
-    for m in args.m:
-        x = torch.randn((m, 1, 1536), dtype=torch.float32, device=device)
-        indices = plan.enumerate(x)
-        print(f"\n=== M={m}: {len(indices)} solutions, benchmarking ===", flush=True)
-        rows = []
-        for idx in indices:
-            t = bench(x, idx, args.warmup, args.repeat)
-            rows.append({"index": int(idx), "us": t})
-        rows.sort(key=lambda r: r["us"])
-        report["cases"].append({"M": m, "solutions": len(indices), "top": rows[:args.top]})
-        print(f"  top {args.top} for M={m}:", flush=True)
-        for r in rows[:args.top]:
-            print(f"    idx={r['index']:6d}  {r['us']:8.2f} us/call", flush=True)
+    with torch.inference_mode():
+        for m in args.m:
+            x = torch.randn((m, 1, 1536), dtype=torch.float32, device=device)
+            indices = plan.enumerate(x)
+            print(f"\n=== M={m}: {len(indices)} solutions, benchmarking ===", flush=True)
+            rows = []
+            for idx in indices:
+                t = bench(x, idx, args.warmup, args.repeat)
+                rows.append({"index": int(idx), "us": t})
+            rows.sort(key=lambda r: r["us"])
+            report["cases"].append({"M": m, "solutions": len(indices), "top": rows[:args.top]})
+            print(f"  top {args.top} for M={m}:", flush=True)
+            for r in rows[:args.top]:
+                print(f"    idx={r['index']:6d}  {r['us']:8.2f} us/call", flush=True)
 
     print("\n=== frozen routes suggestion (out_proj) ===", flush=True)
     suggestion = {}
