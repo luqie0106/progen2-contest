@@ -1,0 +1,176 @@
+"""Full-token gate and exploratory Load3 ABBA; never promotes or merges."""
+import argparse
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+import statistics
+import subprocess
+import sys
+import tarfile
+import traceback
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT), str(ROOT / 'tools')]
+from mlp_native_common import write
+from run_storage import create_run_dir, set_run_permissions
+from load23_decode_diagnostic.run import seed_accepted_cache
+
+BASE = '48b1f1370f2b07eb41905b87ce6fcc08fa5e6b01'
+TARGET = 'load3_b4_l32_g512'
+STAGES = ('tokens-A', 'tokens-B', 'A1', 'B1', 'B2', 'A2')
+SOURCES = ('load3_n32_token/solution.py', 'load3_n32_token/worker.py',
+           'load3_n32_token/run.py', 'load3_joined_n32/kernel.py',
+           'fc_out_integration/solution.py', 'load23_scoped/solution.py',
+           'fc_out_splitk4/kernel.py', 'submission/solution.py')
+POLICY = dict(base=BASE, stages=STAGES, warmup=1, repeat=3, target=TARGET,
+              token_gate='all four full public outputs exact in both arms and all timed Load3 outputs exact',
+              numerical_scope='final tokens; no intermediate tensor equality requirement',
+              screen='Load3 pooled mean reduction >0%; report mirrored means without using them as a gate',
+              classification='exploratory only; four-load formal validation still required')
+
+
+def read(path):
+    return json.loads(path.read_text())
+
+
+def git(*args):
+    return subprocess.check_output(['git', *args], cwd=ROOT, text=True).strip()
+
+
+def review(folder):
+    from full_step_graph_common import check_progress
+    if read(folder / 'policy.json') != json.loads(json.dumps(POLICY)):
+        raise ValueError('Policy differs')
+    case_data = read(ROOT / 'public_test_data/public_cases.json')['loads']
+    cases = {c['id']: c for c in case_data}
+    identity = read(folder / 'execution.json')
+    for name, digest in identity['sources'].items():
+        source = subprocess.check_output(['git', 'show', identity['head'] + ':' + name], cwd=ROOT)
+        if hashlib.sha256(source).hexdigest() != digest:
+            raise ValueError('Source identity differs: ' + name)
+    expected = read(ROOT / 'fc_out_full/prerequisite.json')
+    samples = {}
+    for stage in STAGES:
+        path = folder / stage
+        if read(folder / (stage + '-exit.json'))['exit_code'] != 0:
+            raise ValueError('Failed stage: ' + stage)
+        arm = stage[-1] if stage.startswith('tokens') else stage[0]
+        mode = 'tokens' if stage.startswith('tokens') else 'bench'
+        if read(path / 'complete.json') != dict(arm=arm, mode=mode):
+            raise ValueError('Incomplete stage: ' + stage)
+        runtime = read(path / 'runtime.json')
+        if any(runtime[k] != v for k, v in expected['runtime_identity'].items()):
+            raise ValueError('Runtime identity differs')
+        records = read(path / 'records.json')
+        if mode == 'tokens':
+            if [r['load'] for r in records] != [c['id'] for c in case_data]:
+                raise ValueError('Incomplete full-token gate')
+        else:
+            if len(records) != 4 or [r['warmup'] for r in records] != [True, False, False, False]:
+                raise ValueError('Incomplete benchmark samples')
+            if [r['timed'] for r in records] != [False, True, True, True]:
+                raise ValueError('Invalid sample phases')
+            if any(r['load'] != TARGET for r in records):
+                raise ValueError('Wrong load')
+            samples[stage] = [r['elapsed_s'] for r in records[1:]]
+        for row in records:
+            if not math.isfinite(row['elapsed_s']) or row['elapsed_s'] <= 0:
+                raise ValueError('Invalid time')
+            if not row['warmup'] and row['outputs'] != cases[row['load']]['reference_outputs']:
+                raise ValueError('Generated Token mismatch')
+            if row['load'] == TARGET:
+                case = cases[TARGET]
+                check_progress(row['diagnostics'], 'C', case['batch_size'], case['prefix_tokens'], case['new_tokens'])
+                if row['n32_active'] != (arm == 'B'):
+                    raise ValueError('N32 route differs')
+            elif row['n32_active']:
+                raise ValueError('N32 enabled for another request')
+            if row['timed'] and row['capture_before'] != row['capture_after']:
+                raise ValueError('Graph captured during timing')
+            if row['timed'] and (not row['compile']['available'] or row['compile']['new_backend_invocations'] != 0):
+                raise ValueError('Compilation observation failed')
+        kernels = read(path / 'fc-out-kernels.json')
+        for role, digest in expected['candidate_kernels']['4'].items():
+            item = kernels[role]['hsaco']
+            if item['sha256'] != digest or hashlib.sha256((path / item['file']).read_bytes()).hexdigest() != digest:
+                raise ValueError('fc_out binary differs')
+        if arm == 'B':
+            item = read(path / 'joined-n32-kernel.json')['hsaco']
+            if hashlib.sha256((path / item['file']).read_bytes()).hexdigest() != item['sha256']:
+                raise ValueError('Saved N32 binary differs')
+    means = {k: statistics.mean(v) for k, v in samples.items()}
+    reduction = 100 * (1 - statistics.mean(samples['B1'] + samples['B2']) /
+                       statistics.mean(samples['A1'] + samples['A2']))
+    mirrors = [100 * (1 - means['B' + i] / means['A' + i]) for i in ('1', '2')]
+    return dict(decision='SCREEN_CANDIDATE' if reduction > 0 else 'NO_GAIN',
+                samples_s=samples, means_s=means, reduction_pct=reduction, mirrors_pct=mirrors,
+                scope='Load3 exploratory screen; not formal Benchmark or four-load acceptance')
+
+
+def run(folder, accepted):
+    head = git('rev-parse', 'HEAD')
+    if git('status', '--porcelain', '--untracked-files=no'):
+        raise ValueError('Tracked changes')
+    subprocess.run(['git', 'merge-base', '--is-ancestor', BASE, head], cwd=ROOT, check=True)
+    sources = {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in SOURCES}
+    for p, digest in sources.items():
+        blob = subprocess.check_output(['git', 'show', head + ':' + p], cwd=ROOT)
+        if hashlib.sha256(blob).hexdigest() != digest:
+            raise ValueError('Source differs: ' + p)
+    write(folder / 'execution.json', dict(head=head, base=BASE, sources=sources))
+    write(folder / 'policy.json', POLICY)
+    seed_accepted_cache(folder, accepted)
+    env = dict(os.environ, PYTORCH_TUNABLEOP_ENABLED='0', PYTORCH_TUNABLEOP_TUNING='0',
+               PROGEN_QK_JOINT_ROPE='1', PROGEN_QKV_GROUPED='1', CAP288_EFFECTIVE_BATCHES='1,4,8',
+               PYTHONHASHSEED='20261101', TRITON_CACHE_DIR=str(folder / 'triton'),
+               TORCHINDUCTOR_CACHE_DIR=str(folder / 'inductor'), CAP288_EFFECTIVE_RUN=str(folder))
+    for stage in STAGES:
+        arm = stage[-1] if stage.startswith('tokens') else stage[0]
+        mode = 'tokens' if stage.startswith('tokens') else 'bench'
+        print('BEGIN', stage, flush=True)
+        with (folder / (stage + '.log')).open('w') as log:
+            result = subprocess.run([sys.executable, '-u', str(ROOT / 'load3_n32_token/worker.py'),
+                                     '--out', str(folder / stage), '--arm', arm, '--mode', mode],
+                                    cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
+        write(folder / (stage + '-exit.json'), {'exit_code': result.returncode})
+        print('END', stage, result.returncode, flush=True)
+        if result.returncode:
+            raise ValueError('Stage failed: ' + stage)
+    report = review(folder)
+    write(folder / 'report.json', report)
+    print('DECISION', report['decision'], flush=True)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--accepted-cache-archive', type=Path)
+    parser.add_argument('--review', type=Path)
+    args = parser.parse_args()
+    if args.review:
+        if (args.review / 'exit-code.txt').read_text().strip() != '0':
+            raise SystemExit('Failed run; inspect saved evidence')
+        if review(args.review) != read(args.review / 'report.json'):
+            raise SystemExit('Saved report differs')
+        print('LOAD3_N32_TOKEN_SCREEN_OFFLINE_CHECK_PASS')
+    else:
+        folder = create_run_dir(Path('/public/home/xdzs2026_b0651/results'), ROOT)
+        archive, code = folder.parent / (folder.name + '.tar'), 0
+        print('RESULT_DIRECTORY', folder, flush=True)
+        try:
+            if args.accepted_cache_archive is None:
+                raise ValueError('Expected --accepted-cache-archive')
+            run(folder, args.accepted_cache_archive)
+        except BaseException as exc:
+            code = 1
+            write(folder / 'failure.json', {'error': str(exc), 'traceback': traceback.format_exc()})
+            traceback.print_exc()
+        finally:
+            (folder / 'exit-code.txt').write_text(str(code) + '\n')
+            set_run_permissions(folder)
+            with tarfile.open(archive, 'w', dereference=False) as tar:
+                tar.add(folder, arcname=folder.name)
+            archive.chmod(0o777)
+            print('EVIDENCE_TAR', archive, flush=True)
+        sys.exit(code)
