@@ -10,13 +10,13 @@ tokenizer_path, device='cuda:0')`；`generate(prefixes, max_new_tokens)` 返回
 | 负载 | 路径 | 主要实现（相对于 submission/src/） |
 |---|---|---|
 | Load1 | K16 多 Token 验证，宽度 17 预捕获 FP32 验证 Graph | load14_verify_graph/、multi_token_verification/ |
-| Load2 | W16A32 Joined/fc_out + 有效长度 Attention + 单步 Graph | w16a32/、fc_out_integration/、cap288_effective_length/、load23_scoped/ |
-| Load3 | W16A32 Joined/fc_out + 长 KV Tile128 + 单步 Graph | w16a32/、fc_out_integration/、long_kv_attention/、load23_scoped/ |
+| Load2 | W16A32 Joined/fc_out/out_proj + 有效长度 Attention + 单步 Graph | w16a32/、w16a32_outproj/、fc_out_integration/、cap288_effective_length/、load23_scoped/ |
+| Load3 | W16A32 Joined/fc_out/out_proj + 长 KV Tile128 + 单步 Graph | w16a32/、w16a32_outproj/、fc_out_integration/、long_kv_attention/、load23_scoped/ |
 | Load4 | K16 多 Token 验证生成 | multi_token_verification/batched.py |
 
 其他共享优化包括静态 KV、联合 QK RoPE、Joined Projection、原生 FP32
 MLP、自定义 GELU、RoPE 直写 KV、compiled residual/LayerNorm。
-计算、累加、激活、KV 均为 FP32，不启用 TF32。Load2/3 的 Joined 与 fc_out 权重从公共 FP32 权重
+计算、累加、激活、KV 均为 FP32，不启用 TF32。Load2/3 的 Joined、fc_out 与 Attention out_proj 权重从公共 FP32 权重
 就近舍入为 FP16 存储，载入后转 FP32 计算；其余负载权重保持 FP32。多 Token 仅用于 Load1/4。
 
 `src/reference_api.py` 是原基准类的独立源码副本（供继承及常量复用），
@@ -25,6 +25,15 @@ MLP、自定义 GELU、RoPE 直写 KV、compiled residual/LayerNorm。
 
 ## 验收记录与边界
 
+最新集成源 `integration/fp32-optimized@7df3ce15a1702b2b257b8661a697223d2b473af6`：在下述组合上加入
+Load2/3 W16A32 out_proj。执行提交 `01f2fa1` 的正式 ABBA（相对 `w16a32_load1_graph`）降时
+Load2 5.63%、Load3 5.59%，Load1/4 未改动；101,376/101,376 Token 一致，证据包
+`20261104T141650Z-exp-w16a32-outproj-kmzkzbom.tar`（SHA-256 `b20cfab5…0a97`）本地离线复核通过。
+新增 `src/w16a32_outproj/solution.py` 与更新的 `src/w16a32/kernel.py` 与 integration 逐字节相同。
+上一版 main `f13f09f` 的官方四负载测试为 0.3835/1.1847/2.3089/0.2157 s、四负载 100%；
+本版尚需重新运行官方测试作为最终提交记录。
+
+上一阶段：
 集成源为 `integration/fp32-optimized@a93ab3e81aaf414903c1e15c8dd882c1cc998214`，用户 2026-11-04
 授权合入。执行提交 `a4fa384` 的正式 ABBA（相对 `fc_out_integration`）降时 Load1 19.03%、
 Load2 7.25%、Load3 5.84%、Load4 0.20%，101,376/101,376 Token 一致；证据包

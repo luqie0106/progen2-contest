@@ -81,7 +81,7 @@ def kernel_coverage():
                for s in range(4) for b in range(blocks) for k in range(64)]
     assert sorted(indices) == list(range(6144))
     source = (ROOT / 'w16a32/kernel.py').read_text()
-    assert source.count(".to(tl.float32)") == 2 and source.count("input_precision='ieee'") == 2
+    assert source.count(".to(tl.float32)") == 3 and source.count("input_precision='ieee'") == 3
 
 
 def main():
