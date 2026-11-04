@@ -69,3 +69,29 @@ different instrumentation, so the result is a diagnostic comparison, not
 same-work ABBA, a Benchmark score or a complete candidate result. Native JIT
 hash differences require inspection and must not automatically be called a
 numerical algorithm change. No candidate rerun or automatic promotion occurs.
+
+### 2026-11-04 diagnostic result
+
+Evidence `20261104T023933Z-exp-jacobi-draft-giveh901.tar`, SHA-256
+`2e39ff4352385f1649efcfc8083fd95128a4dc676065b5408d06edde2b74f1b1`,
+executed `49c4c272fa999c99b40258f266426fea16ac1649`; exit 0 and offline PASS.
+It consumed prior result SHA-256
+`dd07883312809d71f96559d0bb7105335b2cbbdf040a2db519c44721f8cca407`.
+
+| Load | min prior candidate tokens | prior candidate wall s | control boundary wall s |
+|---|---:|---:|---:|
+| Load2 | 28 | 0.324655 | 0.144667 |
+| Load3 | 30 | 0.297382 | 0.149835 |
+
+This is an unfavorable diagnostic, not a same-work full-generation comparison:
+the limitations above still apply and prior candidate rows advanced different
+amounts. Full control output and saved candidate prefixes matched; FP32,
+no-timer-capture, single Graph and fc_out binding gates passed. Relevant source
+hashes and recorded HIP/rocBLAS libraries match the prior record. Native JIT
+hashes differ: prior `a8af1297644db0afe620b6740f46779ab84647aecf62ae8234ff7b8d95676c0f`,
+control `09c98e76c20578d787b21cabb463c3a39ba1d6595e725325c39887e97f952b6f`.
+Compile/link commands match after removing the run-directory component, but the
+archives omit the binaries, preventing a binary diff. Some autotune winners
+also differ. No claim is made that the numerical algorithm changed or that the
+two runs have identical compiled artifacts. The raw decision remains
+`INCONCLUSIVE`; do not promote this candidate from these observations.
