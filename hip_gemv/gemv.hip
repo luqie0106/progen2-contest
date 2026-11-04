@@ -22,7 +22,7 @@ void gemv_kernel(const float* __restrict__ x, int x_stride,
 #pragma unroll
   for (int m = 0; m < M; ++m) acc[m] = 0.f;
   for (int k0 = lane * 8; k0 < k_total; k0 += kWave * 8) {
-    const uint4 packed = __builtin_nontemporal_load(reinterpret_cast<const uint4*>(row + k0));
+    const uint4 packed = *reinterpret_cast<const uint4*>(row + k0);
     const __half2* h2 = reinterpret_cast<const __half2*>(&packed);
     float wf[8];
 #pragma unroll
