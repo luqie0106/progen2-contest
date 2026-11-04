@@ -19,7 +19,8 @@ import traceback
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 BASE_SHA = '73327dfe67d3c91c9ffd24e12ad9115e7f3b9ed2'
-REAL_BASE_SHA = '2ba9c3a83f5585c1a90fee70ff471f9ba1c053f6'
+LEGACY_REAL_BASE_SHA = '2ba9c3a83f5585c1a90fee70ff471f9ba1c053f6'
+REAL_BASE_SHA = '48b1f1370f2b07eb41905b87ce6fcc08fa5e6b01'
 
 
 def git(*args):
@@ -38,7 +39,10 @@ def check(path):
     result = json.loads((path / 'result.json').read_text())
     if result['status'] != 'completed':
         raise ValueError('Incomplete/failed screen. Inspect result.json and run.log')
-    assert result['identity']['integration_base'] == (REAL_BASE_SHA if result.get('stage') in ('real-history', 'real-b2', 'real-backoff') else BASE_SHA)
+    stage = result.get('stage')
+    allowed_bases = ((REAL_BASE_SHA, LEGACY_REAL_BASE_SHA) if stage in ('real-history', 'real-b2')
+                     else (REAL_BASE_SHA,) if stage == 'real-backoff' else (BASE_SHA,))
+    assert result['identity']['integration_base'] in allowed_bases
     if result.get('stage') == 'real-backoff':
         from tools.multi_token_backoff import check_backoff
         print(json.dumps(check_backoff(result), indent=2))
@@ -227,7 +231,9 @@ def run(output, stage='b1', probe_trace=False, prior_recovery_run=None, prior_bu
                                         'multi_token_verification/fallback.py',
                                         'load14_load23_scoped/solution.py', 'load23_scoped/solution.py',
                                         'load23_joined/solution.py', 'load23_attention/solution.py',
-                                        'cap288_effective_length/solution.py', 'mlp_native/native.cpp'])
+                                        'cap288_effective_length/solution.py', 'mlp_native/native.cpp',
+                                        'fc_out_integration/solution.py', 'fc_out_full/fc_callable.py',
+                                        'fc_out_splitk4/kernel.py', 'load23_subset/config.py'])
         if stage == 'real-b2':
             computation_sources.append('tools/multi_token_b2.py')
         if stage == 'real-backoff':

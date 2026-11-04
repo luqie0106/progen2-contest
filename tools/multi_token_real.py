@@ -23,10 +23,16 @@ def control_screen(cases, result, save, torch, root, device):
         start = time.perf_counter()
         outputs = control.generate(load['prefixes'], count)
         torch.cuda.synchronize(device)
-        row = dict(id=load['id'], time_s=time.perf_counter() - start, outputs=outputs,
+        elapsed = time.perf_counter() - start
+        fc_out_enabled = getattr(control, '_fc_out_enabled', False)
+        fc_out_bound = (fc_out_enabled and len(control._joined_parts) == len(control._fixed_fc_out) > 0 and all(
+            parts['fc_out'] is fn for parts, fn in zip(control._joined_parts, control._fixed_fc_out))
+        )
+        row = dict(id=load['id'], time_s=elapsed, outputs=outputs,
                    exact=outputs == load['reference_outputs'],
                    captures_before=captures_before, captures_after=control._capture_count,
-                   route=control.route_diagnostics())
+                   route=control.route_diagnostics(), fc_out_enabled=fc_out_enabled,
+                   fc_out_bound=fc_out_bound)
         result['real_controls'].append(row)
         save()
         print('REAL_CONTROL', row['id'], 'full_s=', row['time_s'], 'exact=', row['exact'], flush=True)
@@ -34,6 +40,8 @@ def control_screen(cases, result, save, torch, root, device):
             raise ValueError('Full control Token gate failed')
         if row['captures_before'] != row['captures_after'] or row['route']['route'] != 'single-graph':
             raise ValueError('Control captured a Graph in the timer or used the wrong route')
+        if not row['fc_out_enabled'] or not row['fc_out_bound']:
+            raise ValueError('Latest integration fc_out route not active')
     del control
     gc.collect()
     torch.cuda.empty_cache()

@@ -24,6 +24,7 @@ def check_backoff(result):
     for row in controls.values():
         assert row['exact'] and row['time_s'] > 0
         assert row['captures_before'] == row['captures_after'] and row['route']['route'] == 'single-graph'
+        assert row['fc_out_enabled'] and row['fc_out_bound']
     variants = result['backoff_variants']
     assert [v['backoff'] for v in variants] == [False, True]
     times = []
