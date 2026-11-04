@@ -1,0 +1,24 @@
+# Width-17 Joined screen, 2026-11-04
+
+Evidence `20261104T094209Z-exp-load14-k16-cost-1gzwsj_p.tar`, SHA-256
+`255f6db6410e2c6de4ac51e537cef1088ed2e601c53985fa1d6eed8e2bed7ac7`;
+execution `0665022e7b9b88686b9ba2c583d2c463ae7a426a`. The single-operator
+A1/B1/B2/A2 samples pass the predeclared >2% mirrored gate, with finite outputs
+and the original `allclose(rtol=1e-5, atol=1e-5)` gate:
+
+| Shape | Control mean | Candidate mean | Mean reduction | Mirror reductions |
+| --- | ---: | ---: | ---: | --- |
+| [1,17,1536] | 245.328 us | 146.124 us | 40.437% | 39.207%, 41.622% |
+| [4,17,1536] | 396.440 us | 206.128 us | 48.005% | 47.917%, 48.093% |
+
+These are stream-event fixed-input operator intervals, not generation savings.
+The one saved complete candidate Load1 output matches the public reference and
+its verifier route was observed. During the following Load2 request, a compiler
+observer count increased and the run stopped with exit 1, as designed; the log
+contains the first batch-8 Graph capture but does not identify the compile call.
+No Load2 output record was committed, no four-load Token or lifecycle gate
+passed, and no generation performance screen ran. Overall: **INCONCLUSIVE**.
+The untouched Load2/3 Graph routes had not been warmed before the observer
+baseline; they are plausible sources, not an established cause. The follow-up
+prewarms those routes and reuses this run's operator samples subject to the
+recorded source, environment and cache checks; it keeps the compile gate.

@@ -62,3 +62,18 @@ Run `python -u load14_k16_cost/joined_screen.py` on a real gfx936. On success
 or failure, retrieve the printed `EVIDENCE_TAR`. A successful screen is checked
 automatically; use `python load14_k16_cost/joined_screen.py --check <dir>` for
 independent offline checking of the same run. No product route is modified.
+
+### Resume after 20261104T094209Z compile stop
+
+The operator gates in that run passed. Before the full-output gate completed,
+Load2's first Graph capture increased the compile observer count; the exact
+compiler invocation was not saved. `--resume-from <exact prior directory>`
+reuses its fixed, hash-checked operator samples and copies its compile caches
+into the new run. Before freezing the same compile-count gate, it prewarms the
+original Load2/3 routes and checks their complete outputs. It checks prior
+source/environment identities, native binary SHA, cached width-17 wrapper
+and Triton binary hashes, and repeats the operator numerical check. If those
+conditions or the unchanged compile gate fail, the run stops with its evidence;
+it does not retime or select new operator samples. Cache comparison records
+available on-disk evidence; it does not independently instrument which binary
+is loaded by every backend call.

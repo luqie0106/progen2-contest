@@ -5,6 +5,7 @@ import json
 import math
 import os
 from pathlib import Path
+import shutil
 import statistics
 import subprocess
 import sys
@@ -24,6 +25,16 @@ POLICY = dict(shapes=[[1, 17], [4, 17]], operator_order=['A1', 'B1', 'B2', 'A2']
               accuracy='FP32; finite and allclose rtol=1e-5 atol=1e-5 at joined operator; exact full public outputs',
               no_retry=True, profiler=False,
               scope='Only observed width 17 verifier Joined; all other widths and paths unchanged')
+PRIOR_SHA = {
+    'screen.json': '45a8758ff38936e6ea36935b750ba0a19af838ec4d7dd2a22920323a5708ce4a',
+    'identity.json': '86ecf2eccffddc3d748d6b388021477143dd925e55e3e57508fefb45774b1aa0',
+    'compiled-artifacts.json': '5ddc7d7f8b69e4c698954b7d42f6b161481a1e9551d04768f1ebe26ebb1633cd',
+    'runtime.json': '41e27194b0daea9145e6b7ae49b3ca543fdd3b6d1767ffb9fa84e2b9f60ea484',
+}
+PRIOR_WRAPPER_SHA = {
+    '(1, 17, 1536)': '26c48186d90276f1423f155efc719c6be30e538277925bdc6806f571c7c403ca',
+    '(4, 17, 1536)': '0a611faa7ebc22cc89768e896ad7ab1207874a3dd06de7617a580f69d82b6da6',
+}
 
 
 def mean(xs):
@@ -39,8 +50,68 @@ def paired(samples, threshold):
                 reduction_pct=100*(1-b/a), passed=all(pairs) and b < (1-threshold)*a)
 
 
+def prior_operator(prior):
+    for name,digest in PRIOR_SHA.items():
+        if sha(prior/name) != digest:
+            raise ValueError('Prior evidence hash mismatch: '+name)
+    identity = json.loads((prior/'identity.json').read_text())
+    data = json.loads((prior/'screen.json').read_text())
+    if identity['head'] != '0665022e7b9b88686b9ba2c583d2c463ae7a426a' or identity['tracked_status']:
+        raise ValueError('Unexpected prior execution identity')
+    if data['policy'] != POLICY or data['status'] != 'running':
+        raise ValueError('Unexpected prior policy or prior screen state')
+    if (prior/'exit-code.txt').read_text().strip() != '1' or 'Unexpected compilation during candidate generation' not in (prior/'run.log').read_text():
+        raise ValueError('Prior evidence is not the expected compilation stop')
+    if set(data['operator']) != {'load1','load4'}:
+        raise ValueError('Prior operator screen is incomplete')
+    for name,item in data['operator'].items():
+        samples=item['samples_ms']
+        if not item['finite'] or not item['allclose'] or set(samples)!=set(POLICY['operator_order']):
+            raise ValueError(name+': invalid prior operator data')
+        if any(len(s)!=20 or any(not math.isfinite(x) or x<=0 for x in s) for s in samples.values()):
+            raise ValueError(name+': incomplete prior operator samples')
+        if paired(samples,.02)!=item['comparison'] or not item['comparison']['passed']:
+            raise ValueError(name+': prior operator gate did not pass')
+    for name,digest in identity['sources_sha256'].items():
+        if name != 'load14_k16_cost/joined_screen.py' and sha(ROOT/name) != digest:
+            raise ValueError('Computational source changed since prior screen: '+name)
+    return data['operator']
+
+
+def candidate_wrappers(directory):
+    found={}
+    for shape in ('(1, 17, 1536)', '(4, 17, 1536)'):
+        rows=[]
+        for path in directory.rglob('*.py'):
+            content=path.read_text(errors='replace')
+            if 'assert_size_stride' in content and 'triton_tem_fused_mm_0' in content and shape in content:
+                rows.append((str(path.relative_to(directory)),sha(path)))
+        if len(rows) != 1:
+            raise ValueError('Expected one cached width-17 wrapper for '+shape)
+        found[shape]=rows[0]
+    return found
+
+
 def check(run):
     data = json.loads((run / 'screen.json').read_text())
+    if data.get('operator_evidence', '').startswith('prior run'):
+        if data['operator'] != prior_operator(run/'prior'):
+            raise ValueError('Reused operator data differs from prior evidence')
+        if set(data['resumed_numerics']) != {'load1','load4'} or any(not x['finite'] or not x['allclose'] for x in data['resumed_numerics'].values()):
+            raise ValueError('Resumed numerical check missing')
+        if data['cache_reuse']['before'] != data['cache_reuse']['after']:
+            raise ValueError('Candidate-style binaries changed during preparation')
+        if data['cache_reuse']['wrappers_before'] != data['cache_reuse']['wrappers_after']:
+            raise ValueError('Candidate wrapper cache changed during preparation')
+        if {key:row[1] for key,row in data['cache_reuse']['wrappers_before'].items()} != PRIOR_WRAPPER_SHA:
+            raise ValueError('Prior generated wrappers differ')
+        old=json.loads((run/'prior/compiled-artifacts.json').read_text())
+        prior_binaries={name:digest for name,digest in old.items() if name.startswith('triton/') and name.endswith('/triton_.hsaco')}
+        if len(prior_binaries) < 2:
+            raise ValueError('Prior candidate-style binary evidence missing')
+        for name,digest in prior_binaries.items():
+            if data['cache_reuse']['before'].get(name) != digest:
+                raise ValueError('Prior compiled binary missing or changed')
     if data['status'] != 'completed' or data['decision'] not in ('STOP_OPERATOR_GATE', 'STOP_GENERATION_GATE', 'POSITIVE_SCREEN'):
         raise ValueError('Incomplete screen')
     if set(data['operator']) != {'load1', 'load4'}:
@@ -114,7 +185,10 @@ def worker(run):
         raise ValueError('Expected FP32 parameters')
     native = Path(load_native().__file__).resolve()
     write(run/'runtime.json', dict(native_path=str(native), native_sha256=sha(native), metadata=solution.metadata))
-    data = dict(status='running', decision='INCONCLUSIVE', policy=POLICY, operator={}, token_gate=[], lifecycle=[], generation={})
+    resumed = (run/'prior').is_dir()
+    old_operator = prior_operator(run/'prior') if resumed else None
+    data = dict(status='running', decision='INCONCLUSIVE', policy=POLICY, operator={}, token_gate=[], lifecycle=[], generation={},
+                operator_evidence='prior run 20261104T094209Z-exp-load14-k16-cost-1gzwsj_p' if resumed else 'current run')
     write(run/'screen.json', data)
     original_project = core.project
     originals = {name:getattr(solution,name) for name in ('_verify','_verify_rows')}
@@ -172,6 +246,23 @@ def worker(run):
             if record['route']!='multi-k16' or not box:
                 raise ValueError(name + ': expected actual width 17 verifier input')
             captured[name]=box
+        if resumed:
+            # Warm the two untouched single-token routes before freezing the
+            # compile counters. First captures may compile lazily on DCU.
+            data['control_prewarm'] = []
+            for index in (1,2):
+                record=generate(cases[index], 'A')
+                if record['route'] != 'single-graph': raise ValueError('Unexpected prewarm route')
+                data['control_prewarm'].append(record)
+            old_runtime=json.loads((run/'prior/runtime.json').read_text())
+            if sha(native) != old_runtime['native_sha256']:
+                raise ValueError('Native binary differs from prior screen; cannot reuse its operator gate')
+            old_environment=json.loads((run/'prior/environment-after.json').read_text())
+            current_environment=environment(torch)
+            for key in ('torch','hip','arch','precision','tunable','loaded_libraries'):
+                if current_environment[key] != old_environment[key]:
+                    raise ValueError('Environment differs from prior screen: '+key)
+            write(run/'screen.json',data)
         import torch._inductor.compile_fx as compile_fx
         import triton.compiler.compiler as triton_compiler
         counts={'inductor':0,'triton':0}
@@ -184,9 +275,33 @@ def worker(run):
                 return call
             setattr(module,name,observe(fn,key))
         with torch.inference_mode():
+            # If prior measurements are reused, the already validated Triton
+            # cache was copied before startup. Check that shape preparation
+            # neither changes nor creates a candidate-style binary.
+            def candidate_binaries():
+                return {str(p.relative_to(run)):sha(p) for p in (run/'triton').rglob('triton_.hsaco') if p.is_file()}
+            binary_before = candidate_binaries() if resumed else None
+            if resumed:
+                wrapper_before=candidate_wrappers(run/'inductor')
+                if {key:row[1] for key,row in wrapper_before.items()} != PRIOR_WRAPPER_SHA:
+                    raise ValueError('Prior generated wrappers differ')
+                old_artifacts=json.loads((run/'prior/compiled-artifacts.json').read_text())
+                prior_binaries={name:digest for name,digest in old_artifacts.items() if name.startswith('triton/') and name.endswith('/triton_.hsaco')}
+                if len(prior_binaries) < 2: raise ValueError('Prior candidate-style binary evidence missing')
+                for name,digest in prior_binaries.items():
+                    if binary_before.get(name) != digest:
+                        raise ValueError('Prior compiled binary missing or changed: '+name)
             for x,weight,bias,width in captured.values():
                 solution._compiled_linear(x,weight)
             torch.cuda.synchronize()
+            if resumed:
+                binary_after=candidate_binaries()
+                wrapper_after=candidate_wrappers(run/'inductor')
+                data['cache_reuse']=dict(before=binary_before,after=binary_after,
+                                         wrappers_before=wrapper_before,wrappers_after=wrapper_after)
+                write(run/'screen.json',data)
+                if binary_after != binary_before or wrapper_after != wrapper_before:
+                    raise ValueError('Candidate cache changed; prior operator evidence cannot be reused')
             baseline_counts=dict(counts)
             data['compile_counts_after_prepare']=baseline_counts
             write(run/'screen.json',data)
@@ -198,6 +313,12 @@ def worker(run):
                 close=all(bool(torch.allclose(p,q,rtol=1e-5,atol=1e-5)) for p,q in zip(a,b))
                 max_abs=max(float((p-q).abs().max()) for p,q in zip(a,b))
                 item=dict(shape=list(x.shape), finite=finite, allclose=close, max_abs=max_abs, samples_ms={})
+                if resumed:
+                    if not finite or not close: raise ValueError(name+': resumed operator numerical gate failed')
+                    data['operator'][name]=old_operator[name]
+                    data.setdefault('resumed_numerics',{})[name]=item
+                    write(run/'screen.json',data)
+                    continue
                 data['operator'][name]=item
                 write(run/'screen.json',data)
                 if not finite or not close:
@@ -271,6 +392,7 @@ def main():
     p=argparse.ArgumentParser()
     p.add_argument('--worker',type=Path)
     p.add_argument('--check',type=Path)
+    p.add_argument('--resume-from',type=Path)
     args=p.parse_args()
     if args.check:
         print(json.dumps(check(args.check),indent=2)); return 0
@@ -293,6 +415,17 @@ def main():
         write(run/'policy.json',POLICY)
         subprocess.run(['git','-C',str(ROOT),'merge-base','--is-ancestor',BASE,head],check=True)
         if tracked: raise ValueError('Tracked changes; inspect identity.json')
+        if args.resume_from:
+            prior=args.resume_from.resolve()
+            prior_operator(prior)
+            saved=run/'prior'; saved.mkdir()
+            for name in ('identity.json','screen.json','run.log','exit-code.txt','runtime.json','environment-after.json','compiled-artifacts.json'):
+                shutil.copy2(prior/name,saved/name)
+            for name in ('triton','inductor'):
+                shutil.copytree(prior/name,run/name,symlinks=True)
+            shutil.copytree(prior/'.cache/torch_extensions',run/'.cache/torch_extensions',symlinks=True)
+            write(run/'prior-evidence.json',dict(path=str(prior), screen_sha256=sha(prior/'screen.json'),
+                  identity_sha256=sha(prior/'identity.json'), note='Prior operator samples reused; full Token gate restarted after route prewarm.'))
         with (run/'run.log').open('w') as log:
             proc=subprocess.run([sys.executable,'-u',str(Path(__file__).resolve()),'--worker',str(run)],
                                 cwd=ROOT,stdout=log,stderr=subprocess.STDOUT)
