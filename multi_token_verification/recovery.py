@@ -145,6 +145,10 @@ class Solution(Prototype):
         else:
             policy = AdaptiveK(batch) if self.experiment_mode in ('adaptive', 'adaptive-graph', 'history-graph') else None
         caches = [HistoryCandidates(self._output_chars) for _ in range(batch)] if self.experiment_mode in ('history-graph', 'history-wide') else None
+        jacobi = getattr(self, 'jacobi_draft', False)
+        if jacobi:
+            from multi_token_verification.jacobi import JacobiDraft
+            drafts = [JacobiDraft() for _ in range(batch)]
         with torch.cuda.device(self.device), torch.inference_mode(), self._math():
             self._allocate_rows(batch, length + count)
             if (use_graph and count > 1
@@ -187,8 +191,15 @@ class Solution(Prototype):
                 compact_s = time.perf_counter() - compact_started
                 current = [histories[slot] for slot in slots]
                 lookup_started = time.perf_counter()
-                limits = policy.limits() if policy is not None else None
-                if caches is not None:
+                limits = ([self.candidate_k] * batch if jacobi else
+                          policy.limits() if policy is not None else None)
+                if jacobi:
+                    active = [len(row) - length < count for row in current]
+                    proposals = [drafts[slot].propose(row, min(self.candidate_k, count - (len(row) - length) - 1))
+                                 if live else [] for slot, row, live in zip(slots, current, active)]
+                    plan = limit_plan(current, dict(active=active, candidates=proposals,
+                        positions=[len(row) - 1 for row in current]), [self.candidate_k] * len(slots))
+                elif caches is not None:
                     plan = history_plan(current, [caches[slot] for slot in slots], length, count,
                                         [min(self.candidate_k, limits[slot]) for slot in slots])
                 else:
@@ -222,9 +233,11 @@ class Solution(Prototype):
                 rows = [dict(active=False, candidates=0, accepted=0, advanced=0,
                              generated=len(history) - length, logical_kv_length=len(history) - 1)
                         for history in histories]
-                for slot, row in zip(slots, committed):
+                for slot, row, predictions, size in zip(slots, committed, actual, plan['sizes']):
                     rows[slot] = row
-                if policy is not None:
+                    if jacobi and row['active']:
+                        drafts[slot].observe(predictions[:size], row['accepted'])
+                if policy is not None and not jacobi:
                     policy.observe(rows)
                 self.iterations.append(dict(rows=rows, route=route, bucket=len(slots), candidate_limits=limits,
                     compact_enqueue_wall_s=compact_s, compact_payload_bytes=payload,
@@ -235,6 +248,8 @@ class Solution(Prototype):
                     unpadded_matrix_rows=len(slots) * len(plan['inputs'][0]),
                     useful_input_positions=sum(size for size, live in zip(plan['sizes'], plan['active']) if live),
                     events=None))
+                if jacobi and len(self.iterations) >= self.jacobi_max_rounds:
+                    break
             self.phase_times['decode_wall_s'] = time.perf_counter() - decode_started
             self._row_final = dict(generated=[len(row) - length for row in histories],
                                   logical_kv_lengths=[len(row) - 1 for row in histories])
