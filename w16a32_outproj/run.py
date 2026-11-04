@@ -39,6 +39,18 @@ POLICY = dict(base=BASE, stages=STAGES, warmup=1, repeat=3, targets=TARGETS,
               numerical_scope='final tokens; no intermediate tensor equality requirement',
               screen='Either Load2/3 pooled mean reduction >0%; report each load and mirrors',
               classification='exploratory screen; formal ABBA required before merge')
+FORMAL = dict(POLICY, warmup=3, repeat=5,
+              gate='Load2/3 each >=1% mean reduction, both mirrors positive, strict sample separation; every load pooled and each mirror regression <1%; sum of means decreases',
+              classification='formal ABBA; merge remains a manual decision')
+FORMAL.pop('screen')
+
+
+def policy_of(folder):
+    saved = read(folder / 'policy.json')
+    for policy in (POLICY, FORMAL):
+        if saved == json.loads(json.dumps(policy)):
+            return policy
+    raise ValueError('Policy differs')
 
 
 def read(path):
@@ -52,8 +64,9 @@ def git(*args):
 def review(folder):
     from full_step_graph_common import check_progress
     from tools.multi_token_full import check_metrics
-    if read(folder / 'policy.json') != json.loads(json.dumps(POLICY)):
-        raise ValueError('Policy differs')
+    policy = policy_of(folder)
+    warm, rep = policy['warmup'], policy['repeat']
+    per = warm + rep
     case_data = read(ROOT / 'public_test_data/public_cases.json')['loads']
     cases = {c['id']: c for c in case_data}
     identity = read(folder / 'execution.json')
@@ -82,14 +95,14 @@ def review(folder):
             if [r['load'] for r in records] != [c['id'] for c in case_data]:
                 raise ValueError('Incomplete full-token gate')
         else:
-            if len(records) != 16 or [r['warmup'] for r in records] != [True, False, False, False] * 4:
+            if len(records) != 4 * per or [r['warmup'] for r in records] != ([True] * warm + [False] * rep) * 4:
                 raise ValueError('Incomplete benchmark samples')
-            if [r['timed'] for r in records] != [False, True, True, True] * 4:
+            if [r['timed'] for r in records] != ([False] * warm + [True] * rep) * 4:
                 raise ValueError('Invalid sample phases')
-            if [r['load'] for r in records] != [c['id'] for c in case_data for _ in range(4)]:
+            if [r['load'] for r in records] != [c['id'] for c in case_data for _ in range(per)]:
                 raise ValueError('Wrong load order')
             for index, case in enumerate(case_data):
-                samples[case['id']][stage] = [r['elapsed_s'] for r in records[index * 4 + 1:index * 4 + 4]]
+                samples[case['id']][stage] = [r['elapsed_s'] for r in records[index * per + warm:index * per + per]]
         for row in records:
             if not math.isfinite(row['elapsed_s']) or row['elapsed_s'] <= 0:
                 raise ValueError('Invalid time')
@@ -129,12 +142,17 @@ def review(folder):
         mirrors = [100 * (1 - means['B' + i] / means['A' + i]) for i in ('1', '2')]
         rows.append(dict(load=load, samples_s=stages, means_s=means,
                          reduction_pct=reduction, mirrors_pct=mirrors))
+    if policy is FORMAL:
+        from load23.confirm_policy import compare
+        gate = compare({c['id']: samples[c['id']] for c in case_data}, 'A', 'B', {1: 1, 2: 1}, (1, 2))
+        return dict(decision='PERFORMANCE_PASS_PENDING_MERGE_DECISION' if gate['passed'] else 'NO_GO',
+                    comparison=gate, loads=rows, merge='NOT_DONE', official_score='NOT_MEASURED')
     passed = [row['load'] for row in rows if row['load'] in TARGETS and row['reduction_pct'] > 0]
     return dict(decision='SCREEN_CANDIDATE' if passed else 'NO_GAIN', candidate_loads=passed, loads=rows,
                 scope='exploratory; out_proj changes only Load2/3 Graphs; not formal acceptance')
 
 
-def run(folder, accepted):
+def run(folder, accepted, policy):
     head = git('rev-parse', 'HEAD')
     if git('status', '--porcelain', '--untracked-files=no'):
         raise ValueError('Tracked changes')
@@ -145,7 +163,7 @@ def run(folder, accepted):
         if hashlib.sha256(blob).hexdigest() != digest:
             raise ValueError('Source differs: ' + p)
     write(folder / 'execution.json', dict(head=head, base=BASE, sources=sources))
-    write(folder / 'policy.json', POLICY)
+    write(folder / 'policy.json', policy)
     seed_accepted_cache(folder, accepted)
     env = dict(os.environ, PYTORCH_TUNABLEOP_ENABLED='0', PYTORCH_TUNABLEOP_TUNING='0',
                PROGEN_QK_JOINT_ROPE='1', PROGEN_QKV_GROUPED='1', CAP288_EFFECTIVE_BATCHES='1,4,8',
@@ -157,7 +175,8 @@ def run(folder, accepted):
         print('BEGIN', stage, flush=True)
         with (folder / (stage + '.log')).open('w') as log:
             result = subprocess.run([sys.executable, '-u', str(ROOT / 'w16a32_outproj/worker.py'),
-                                     '--out', str(folder / stage), '--arm', arm, '--mode', mode],
+                                     '--out', str(folder / stage), '--arm', arm, '--mode', mode,
+                                     '--warmup', str(policy['warmup']), '--repeat', str(policy['repeat'])],
                                     cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
         write(folder / (stage + '-exit.json'), {'exit_code': result.returncode})
         print('END', stage, result.returncode, flush=True)
@@ -172,13 +191,14 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--accepted-cache-archive', type=Path)
     parser.add_argument('--review', type=Path)
+    parser.add_argument('--formal', action='store_true')
     args = parser.parse_args()
     if args.review:
         if (args.review / 'exit-code.txt').read_text().strip() != '0':
             raise SystemExit('Failed run; inspect saved evidence')
         if review(args.review) != read(args.review / 'report.json'):
             raise SystemExit('Saved report differs')
-        print('W16A32_OUTPROJ_SCREEN_OFFLINE_CHECK_PASS')
+        print('W16A32_OUTPROJ_OFFLINE_CHECK_PASS', read(args.review / 'report.json')['decision'])
     else:
         folder = create_run_dir(Path('/public/home/xdzs2026_b0651/results'), ROOT)
         archive, code = folder.parent / (folder.name + '.tar'), 0
@@ -186,7 +206,7 @@ if __name__ == '__main__':
         try:
             if args.accepted_cache_archive is None or not args.accepted_cache_archive.is_file():
                 raise ValueError('Expected --accepted-cache-archive to be the accepted .tar file')
-            run(folder, args.accepted_cache_archive)
+            run(folder, args.accepted_cache_archive, FORMAL if args.formal else POLICY)
         except BaseException as exc:
             code = 1
             write(folder / 'failure.json', {'error': str(exc), 'traceback': traceback.format_exc()})

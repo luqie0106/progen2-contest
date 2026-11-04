@@ -11,7 +11,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / 'tools')]
 from mlp_native_common import write
 
 
-def run(out, arm, mode):
+def run(out, arm, mode, warmup=1, repeat=3):
     import public_test as contest
     from cap288_effective_length.runtime import install_run_cache
     install_run_cache()
@@ -125,8 +125,9 @@ def run(out, arm, mode):
             generate(case)
     else:
         for case in cases:
-            generate(case, warmup=True)
-            for _ in range(3):
+            for _ in range(warmup):
+                generate(case, warmup=True)
+            for _ in range(repeat):
                 generate(case, timed=True)
     write(out / 'complete.json', {'arm': arm, 'mode': mode})
 
@@ -136,6 +137,8 @@ if __name__ == '__main__':
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--arm', choices=('A', 'B'), required=True)
     parser.add_argument('--mode', choices=('tokens', 'bench'), required=True)
+    parser.add_argument('--warmup', type=int, default=1)
+    parser.add_argument('--repeat', type=int, default=3)
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=False)
-    run(args.out, args.arm, args.mode)
+    run(args.out, args.arm, args.mode, args.warmup, args.repeat)
