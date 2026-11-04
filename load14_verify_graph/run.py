@@ -176,8 +176,8 @@ if __name__ == '__main__':
         archive, code = folder.parent / (folder.name + '.tar'), 0
         print('RESULT_DIRECTORY', folder, flush=True)
         try:
-            if args.accepted_cache_archive is None:
-                raise ValueError('Expected --accepted-cache-archive')
+            if args.accepted_cache_archive is None or not args.accepted_cache_archive.is_file():
+                raise ValueError('Expected --accepted-cache-archive to be the accepted .tar file')
             run(folder, args.accepted_cache_archive)
         except BaseException as exc:
             code = 1
