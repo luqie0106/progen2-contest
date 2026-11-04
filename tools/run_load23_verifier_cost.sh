@@ -3,13 +3,15 @@ set -euo pipefail
 results=/public/home/xdzs2026_b0651/results
 repo="$results/load23-joined-pUkqwp3z"
 base=48b1f1370f2b07eb41905b87ce6fcc08fa5e6b01
+mode="${1:-verifier-cost}"
+case "$mode" in verifier-cost|load3-trace) ;; *) echo "Unknown diagnostic mode: $mode" >&2; exit 2;; esac
 cd "$repo"
 test "$(pwd -P)" = "$repo"
 git status --short --branch
 test -z "$(git status --porcelain --untracked-files=no)"
 commit=$(git rev-parse HEAD)
 git merge-base --is-ancestor "$base" "$commit"
-git diff --quiet "$base" "$commit" -- . ':(exclude)tools/run_load23_verifier_cost.sh'
+git diff --quiet "$base" "$commit" -- . ':(exclude)tools/run_load23_verifier_cost.sh' ':(exclude)tools/load3_graph_trace.py'
 test -s progen2/checkpoints/progen2-medium/pytorch_model.bin
 ls -lh submission/solution.py tools/multi_token_probe.py multi_token_verification/recovery.py
 export PROGEN_MLP_NATIVE_SO="$repo/.cache/torch_extensions/progen_mlp_native_d9b8d6505cff/progen_mlp_native_d9b8d6505cff.so"
@@ -47,7 +49,7 @@ PY
     exit "$code"
 }
 trap finish EXIT
-python -u - "$run_dir" "$commit" <<'PY' 2>&1 | tee "$run_dir/probe.log"
+python -u - "$run_dir" "$commit" "$mode" <<'PY' 2>&1 | tee "$run_dir/probe.log"
 import inspect
 import json
 import statistics
@@ -99,6 +101,9 @@ assert sha(inspect.getsourcefile(type(model.model.transformer))) == expected_mod
 assert sha(native.__file__) == pre['extension_sha256']
 cases = json.loads((root / 'public_test_data/public_cases.json').read_text())['loads']
 targets = cases[1:3]
+trace_only = sys.argv[3] == 'load3-trace'
+if trace_only:
+    targets = targets[1:]
 result = dict(status='running', commit=sys.argv[2], model_metadata=model.metadata,
               assets=assets, native_sha256=sha(native.__file__),
               precision=dict(parameters_fp32=all(p.dtype == torch.float32 for p in model.model.parameters()),
@@ -125,6 +130,16 @@ for case in targets:
         samples.append(elapsed)
     result['integration'].append(dict(load=case['id'], samples_s=samples, exact=True))
     save()
+if trace_only:
+    from tools.load3_graph_trace import profile
+    result['trace'] = profile(model, targets[0], torch, out, root)
+    after = environment(torch)
+    write(out / 'environment-after.json', after)
+    assert all(after[key] == value for key, value in pre['environment'].items())
+    result['status'] = 'completed'
+    save()
+    print('LOAD3_GRAPH_TRACE_PASS')
+    sys.exit(0)
 model._bind_fc(False)
 probe_screen(model, cases, result, save, torch, out, False)
 
