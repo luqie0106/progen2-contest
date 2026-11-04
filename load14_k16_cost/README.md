@@ -28,3 +28,7 @@ runs under `/public/home/xdzs2026_b0651/results/`, after setting permissions to
 777, and prints exact `RESULT_DIRECTORY` and `EVIDENCE_TAR`. No retry occurs.
 Verify the printed directory with `python load14_k16_cost/run.py --check <dir>`.
 This does not run full four-load Token or a performance gate.
+
+The full Git status, including untracked files, is recorded in `identity.json`.
+Untracked files alone do not stop the diagnostic. Changes to tracked files do
+stop it and must be inspected; no files are cleaned, stashed or overwritten.

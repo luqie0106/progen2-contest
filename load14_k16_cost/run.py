@@ -210,16 +210,18 @@ def main():
     try:
         head = git('rev-parse', 'HEAD')
         status = git('status', '--porcelain')
+        tracked_status = git('status', '--porcelain', '--untracked-files=no')
         write(run / 'identity.json', {'head': head, 'branch': git('branch', '--show-current'),
-              'base': BASE, 'status': status, 'sources_sha256': {p: sha(ROOT / p) for p in (
+              'base': BASE, 'status': status, 'tracked_status': tracked_status,
+              'sources_sha256': {p: sha(ROOT / p) for p in (
                   'submission/solution.py', 'fc_out_integration/solution.py',
                   'load14_multi_token_attention/solution.py', 'multi_token_verification/solution.py',
                   'multi_token_verification/batched.py', 'multi_token_verification/lookup.py',
                   'cross_module_gemm/core.py', 'public_test.py',
                   'public_test_data/public_cases.json', 'load14_k16_cost/run.py')}})
         subprocess.run(['git', '-C', str(ROOT), 'merge-base', '--is-ancestor', BASE, head], check=True)
-        if status:
-            raise ValueError('Expected a clean experiment checkout')
+        if tracked_status:
+            raise ValueError('Tracked files are modified; inspect identity.json before running')
         with (run / 'run.log').open('w') as log:
             proc = subprocess.run([sys.executable, '-u', str(Path(__file__).resolve()), '--worker', str(run)],
                                   cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
