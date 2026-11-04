@@ -42,7 +42,7 @@ def library(cache=None):
     return _LIB
 
 
-def gemv(x, weight, bias, bias_start, out, waves=4):
+def gemv(x, weight, bias, bias_start, out, config=14):
     """out[M, N] = x[M, K] @ weight[N, K].T (+ bias on columns >= bias_start), FP32 accumulate."""
     import torch
     if (x.dtype != torch.float32 or weight.dtype != torch.float16 or out.dtype != torch.float32
@@ -53,7 +53,7 @@ def gemv(x, weight, bias, bias_start, out, waves=4):
                                       or bias.numel() != weight.shape[0] - bias_start))):
         raise ValueError('Unsupported W16 GEMV layout; no fallback')
     lib = library()
-    status = lib['fn'](x.shape[0], waves, x.data_ptr(), x.stride(0), weight.data_ptr(),
+    status = lib['fn'](x.shape[0], config, x.data_ptr(), x.stride(0), weight.data_ptr(),
                        None if bias is None else bias.data_ptr(), out.data_ptr(), out.stride(0),
                        weight.shape[0], weight.shape[1], bias_start,
                        torch.cuda.current_stream(x.device).cuda_stream)
