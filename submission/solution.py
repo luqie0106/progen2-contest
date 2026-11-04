@@ -1,2 +1,2 @@
-"""Experimental integration: retain K16 and add Load2/3 fc_out split-K4."""
-from fc_out_integration.solution import Solution
+"""Integration entry: Load2/3 W16A32 Joined/fc_out plus Load1 captured verifier Graph."""
+from w16a32_load1_graph.solution import Solution

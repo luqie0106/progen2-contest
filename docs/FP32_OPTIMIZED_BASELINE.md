@@ -1,3 +1,30 @@
+# 当前 integration：Load2/3 W16A32 + Load1 验证 Graph
+
+用户于 2026-11-04 授权合入。执行提交 `a4fa384c14e4902b26a62c472200d22806186f05`，
+基点 `48b1f1370f2b07eb41905b87ce6fcc08fa5e6b01`。默认入口 `submission/solution.py`
+导出 `w16a32_load1_graph.solution.Solution`：
+
+- Load2/3：Joined 与 fc_out 权重以 FP16 存储，载入后转 FP32，IEEE FP32 点积与累加；
+  激活、偏置、KV 与输出均为 FP32。分块与已验收 F168 / split-K4 相同。
+- Load1：K16 宽验证改为预捕获的宽度 17 FP32 Graph 回放；Load4 保持 integration K16。
+
+正式 ABBA（3 预热、5 计时、A1/B1/B2/A2）对照为 `fc_out_integration`：
+
+| 负载 | 对照 (s) | 候选 (s) | 降时 | 镜像 1 / 2 | 严格分离 |
+| --- | ---: | ---: | ---: | --- | --- |
+| Load1 | 0.4815 | 0.3898 | 19.034% | 19.658% / 18.408% | 是 |
+| Load2 | 1.2660 | 1.1742 | 7.252% | 5.618% / 8.871% | 是 |
+| Load3 | 2.4573 | 2.3137 | 5.842% | 4.050% / 7.566% | 是 |
+| Load4 | 0.2163 | 0.2158 | 0.198% | -0.001% / 0.396% | 否 |
+
+完整与计时 Token 101,376/101,376 一致；计时内无 Graph 捕获、无新编译。
+证据包 `20261104T134630Z-exp-w16a32-load1-graph-5bkkwy0j.tar`，SHA-256
+`042b806cb0c131c06e58a8082e97e97d2a34fc75974ff04b3640454f3b477d4c`，本地离线复核通过。
+这是开发测量，不是正式竞赛成绩；Load2/3 权重存储已不再是全程 FP32。
+合并后未另跑 DCU 回归。
+
+---
+
 # 当前 FP32 integration：Load2/3 fc_out split-K4
 
 验收基点为 `2ba9c3a83f5585c1a90fee70ff471f9ba1c053f6`，DCU 执行提交为
