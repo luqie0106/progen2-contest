@@ -14,8 +14,8 @@ not select this experiment.
 
 `run.py` first executes all four public requests in separate control and
 candidate processes; every returned Token must match the existing reference.
-It then runs a Load3 A1/B1/B2/A2 screen, each process with one warmup and three
-full-generation samples. Every measured output must match; Graph capture and
+It then runs a four-load A1/B1/B2/A2 screen, each process and each load with one
+warmup and three full-generation samples. Every measured output must match; Graph capture and
 observed compiler backend calls must not occur during timing. Identity records,
 the actual accepted native extension, accepted fc_out HSACOs, N32 HSACO,
 model assets, raw outputs, samples, logs and exit codes are preserved.
@@ -23,8 +23,10 @@ Cache initialization and identity collection occur outside timers. Run does
 not change the original benchmark script or timing rules; this exploratory
 one-warmup/three-repeat screen is not a four-load formal ABBA or official score.
 
-A positive pooled Load3 mean reduction is `SCREEN_CANDIDATE`; both mirrored
-comparisons are reported even when mixed. This is a deliberately permissive
+A positive pooled Load3 mean reduction is `SCREEN_CANDIDATE`; all four loads
+and both mirrored comparisons are reported even when mixed. The other paths
+are unchanged, so changes on them alone do not establish a benefit from N32.
+This is a deliberately permissive
 candidate flag, not evidence that a small or noisy gain is stable. A zero or
 negative pooled change is `NO_GAIN`. The screen does not compare intermediate
 activations for equality; all four complete public outputs are the correctness

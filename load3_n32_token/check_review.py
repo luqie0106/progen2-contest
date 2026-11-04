@@ -51,9 +51,9 @@ def main():
             if arm == 'B':
                 put(out / 'joined-n32-kernel.json', kernels['partial'])
             records = []
-            for index, case in enumerate(cases if mode == 'tokens' else [byname[run.TARGET]] * 4):
+            for index, case in enumerate(cases if mode == 'tokens' else [case for case in cases for _ in range(4)]):
                 target = case['id'] == run.TARGET
-                warmup = mode == 'bench' and index == 0
+                warmup = mode == 'bench' and index % 4 == 0
                 row = dict(load=case['id'], warmup=warmup, timed=mode == 'bench' and not warmup,
                            elapsed_s={'A1': 1.0, 'B1': 0.99, 'B2': 1.005, 'A2': 1.0}.get(stage, 1.0),
                            outputs=case['reference_outputs'], capture_before=1, capture_after=1,
@@ -69,7 +69,7 @@ def main():
             assert run.review(folder)['decision'] == 'SCREEN_CANDIDATE'
             path = folder / 'B1/records.json'
             rows = json.loads(path.read_text())
-            rows[1]['outputs'][0] = 'C' * 512
+            rows[9]['outputs'][0] = 'C' * 512
             put(path, rows)
             try:
                 run.review(folder)

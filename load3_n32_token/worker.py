@@ -108,10 +108,10 @@ def run(out, arm, mode):
         for case in cases:
             generate(case)
     else:
-        case = next(c for c in cases if c['id'] == 'load3_b4_l32_g512')
-        generate(case, warmup=True)
-        for _ in range(3):
-            generate(case, timed=True)
+        for case in cases:
+            generate(case, warmup=True)
+            for _ in range(3):
+                generate(case, timed=True)
     write(out / 'complete.json', {'arm': arm, 'mode': mode})
 
 

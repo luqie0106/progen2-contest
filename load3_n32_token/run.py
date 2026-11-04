@@ -1,4 +1,4 @@
-"""Full-token gate and exploratory Load3 ABBA; never promotes or merges."""
+"""Full-token gate and exploratory four-load ABBA; never promotes or merges."""
 import argparse
 import hashlib
 import json
@@ -25,9 +25,9 @@ SOURCES = ('load3_n32_token/solution.py', 'load3_n32_token/worker.py',
            'fc_out_integration/solution.py', 'load23_scoped/solution.py',
            'fc_out_splitk4/kernel.py', 'submission/solution.py')
 POLICY = dict(base=BASE, stages=STAGES, warmup=1, repeat=3, target=TARGET,
-              token_gate='all four full public outputs exact in both arms and all timed Load3 outputs exact',
+              token_gate='all four full public outputs exact in both arms and all timed outputs exact',
               numerical_scope='final tokens; no intermediate tensor equality requirement',
-              screen='Load3 pooled mean reduction >0%; report mirrored means without using them as a gate',
+              screen='Load3 pooled mean reduction >0%; report all loads and mirrored means without other load gates',
               classification='exploratory only; four-load formal validation still required')
 
 
@@ -51,7 +51,7 @@ def review(folder):
         if hashlib.sha256(source).hexdigest() != digest:
             raise ValueError('Source identity differs: ' + name)
     expected = read(ROOT / 'fc_out_full/prerequisite.json')
-    samples = {}
+    samples = {c['id']: {} for c in case_data}
     for stage in STAGES:
         path = folder / stage
         if read(folder / (stage + '-exit.json'))['exit_code'] != 0:
@@ -68,13 +68,14 @@ def review(folder):
             if [r['load'] for r in records] != [c['id'] for c in case_data]:
                 raise ValueError('Incomplete full-token gate')
         else:
-            if len(records) != 4 or [r['warmup'] for r in records] != [True, False, False, False]:
+            if len(records) != 16 or [r['warmup'] for r in records] != [True, False, False, False] * 4:
                 raise ValueError('Incomplete benchmark samples')
-            if [r['timed'] for r in records] != [False, True, True, True]:
+            if [r['timed'] for r in records] != [False, True, True, True] * 4:
                 raise ValueError('Invalid sample phases')
-            if any(r['load'] != TARGET for r in records):
-                raise ValueError('Wrong load')
-            samples[stage] = [r['elapsed_s'] for r in records[1:]]
+            if [r['load'] for r in records] != [c['id'] for c in case_data for _ in range(4)]:
+                raise ValueError('Wrong load order')
+            for index, case in enumerate(case_data):
+                samples[case['id']][stage] = [r['elapsed_s'] for r in records[index * 4 + 1:index * 4 + 4]]
         for row in records:
             if not math.isfinite(row['elapsed_s']) or row['elapsed_s'] <= 0:
                 raise ValueError('Invalid time')
@@ -100,13 +101,19 @@ def review(folder):
             item = read(path / 'joined-n32-kernel.json')['hsaco']
             if hashlib.sha256((path / item['file']).read_bytes()).hexdigest() != item['sha256']:
                 raise ValueError('Saved N32 binary differs')
-    means = {k: statistics.mean(v) for k, v in samples.items()}
-    reduction = 100 * (1 - statistics.mean(samples['B1'] + samples['B2']) /
-                       statistics.mean(samples['A1'] + samples['A2']))
-    mirrors = [100 * (1 - means['B' + i] / means['A' + i]) for i in ('1', '2')]
-    return dict(decision='SCREEN_CANDIDATE' if reduction > 0 else 'NO_GAIN',
-                samples_s=samples, means_s=means, reduction_pct=reduction, mirrors_pct=mirrors,
-                scope='Load3 exploratory screen; not formal Benchmark or four-load acceptance')
+    rows = []
+    for case in case_data:
+        load = case['id']
+        stages = samples[load]
+        means = {k: statistics.mean(v) for k, v in stages.items()}
+        reduction = 100 * (1 - statistics.mean(stages['B1'] + stages['B2']) /
+                           statistics.mean(stages['A1'] + stages['A2']))
+        mirrors = [100 * (1 - means['B' + i] / means['A' + i]) for i in ('1', '2')]
+        rows.append(dict(load=load, samples_s=stages, means_s=means,
+                         reduction_pct=reduction, mirrors_pct=mirrors))
+    target = next(row for row in rows if row['load'] == TARGET)
+    return dict(decision='SCREEN_CANDIDATE' if target['reduction_pct'] > 0 else 'NO_GAIN', loads=rows,
+                scope='four-load exploratory screen; N32 changes only Load3; not formal acceptance')
 
 
 def run(folder, accepted):
