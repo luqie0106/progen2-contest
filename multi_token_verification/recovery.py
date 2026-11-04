@@ -3,7 +3,7 @@ import time
 
 from multi_token_verification.batched import Solution as Prototype
 from multi_token_verification.lookup import plan_rows, commit_rows, compact_indices
-from multi_token_verification.adaptive import AdaptiveK, WideAdaptiveK, limit_plan, graph_width
+from multi_token_verification.adaptive import AdaptiveK, WideAdaptiveK, WideBackoffK, limit_plan, graph_width
 from multi_token_verification.history import HistoryCandidates, history_plan
 from multi_token_verification.fallback import fallback_predictions
 
@@ -140,8 +140,10 @@ class Solution(Prototype):
         use_compaction = self.experiment_mode in ('compact', 'compact-fallback', 'adaptive', 'adaptive-graph', 'history-graph', 'history-wide')
         use_graph = self.experiment_mode in ('fallback', 'compact-fallback', 'adaptive', 'adaptive-graph', 'history-graph', 'history-wide')
         wide_graph = self.experiment_mode in ('adaptive-graph', 'history-graph', 'history-wide')
-        policy = (WideAdaptiveK(batch) if self.experiment_mode == 'history-wide' else
-                  AdaptiveK(batch) if self.experiment_mode in ('adaptive', 'adaptive-graph', 'history-graph') else None)
+        if self.experiment_mode == 'history-wide':
+            policy = WideBackoffK(batch) if getattr(self, 'history_backoff', False) else WideAdaptiveK(batch)
+        else:
+            policy = AdaptiveK(batch) if self.experiment_mode in ('adaptive', 'adaptive-graph', 'history-graph') else None
         caches = [HistoryCandidates(self._output_chars) for _ in range(batch)] if self.experiment_mode in ('history-graph', 'history-wide') else None
         with torch.cuda.device(self.device), torch.inference_mode(), self._math():
             self._allocate_rows(batch, length + count)

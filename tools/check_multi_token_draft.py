@@ -8,7 +8,7 @@ from multi_token_verification.history import HistoryCandidates, history_plan
 from multi_token_verification.lookup import commit_rows
 from multi_token_verification.adaptive import graph_width
 from tools.multi_token_draft import summarize
-from multi_token_verification.adaptive import WideAdaptiveK
+from multi_token_verification.adaptive import WideAdaptiveK, WideBackoffK
 
 
 def main():
@@ -56,6 +56,18 @@ def main():
     policy.observe([dict(active=True, candidates=64, accepted=0),
                     dict(active=True, candidates=4, accepted=4)])
     assert policy.limits() == [0, 8]
+    policy = WideBackoffK(2)
+    fail = dict(active=True, candidates=4, accepted=0)
+    idle = dict(active=True, candidates=0, accepted=0)
+    for cooldown in (4, 8, 16, 32, 32):
+        policy.observe([fail, idle])
+        assert policy.cooldown == [cooldown, 0]
+        for _ in range(cooldown):
+            policy.observe([idle, idle])
+        assert policy.limits() == [4, 4]
+    policy.observe([dict(active=True, candidates=4, accepted=1), idle])
+    policy.observe([fail, idle])
+    assert policy.cooldown == [4, 0]
     print('PASS %d legal-history scenarios including divergent B8 progress and rejected KV overwrite; CPU simulation only' % checks)
 
 

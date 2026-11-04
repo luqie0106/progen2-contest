@@ -46,6 +46,25 @@ class WideAdaptiveK(AdaptiveK):
                 self.caps[index] = min(64, 2 * previous[index])
 
 
+class WideBackoffK(WideAdaptiveK):
+    """Increase per-row cooldown after consecutive verified zero matches."""
+    def __init__(self, batch):
+        super().__init__(batch)
+        self.misses = [0] * batch
+
+    def observe(self, rows):
+        previous_cooldown = list(self.cooldown)
+        super().observe(rows)
+        for index, row in enumerate(rows):
+            if not row['active'] or previous_cooldown[index] or not row['candidates']:
+                continue
+            if row['accepted']:
+                self.misses[index] = 0
+            else:
+                self.misses[index] = min(4, self.misses[index] + 1)
+                self.cooldown[index] = 4 << (self.misses[index] - 1)
+
+
 def limit_plan(histories, plan, limits):
     """Truncate existing request-history proposals, then rebuild padding."""
     plan['candidates'] = [candidates[:limit] for candidates, limit in zip(plan['candidates'], limits)]
