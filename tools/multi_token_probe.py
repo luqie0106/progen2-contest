@@ -12,13 +12,13 @@ def check_probe(result):
     assert result['status'] == 'completed'
     assert result['precision']['parameters_fp32'] and not result['precision']['tf32']
     assert result['precision']['matmul'] == 'highest'
-    assert len(result['probes']) == 9
+    assert len(result['probes']) == (2 if result.get('probe_wide') else 9)
     for probe in result['probes']:
         assert [row['mode'] for row in probe['samples']] == ['eager', 'graph', 'graph', 'eager']
         assert all(row['exact'] and row['wall_ms'] > 0 and row['stream_ms'] > 0 for row in probe['samples'])
         assert probe['capture_exact']
     if result['probe_trace_requested']:
-        assert len(result['probe_traces']) == 3
+        assert len(result['probe_traces']) == (2 if result.get('probe_wide') else 3)
         for trace in result['probe_traces']:
             assert trace['device_activity_count'] > 0
             assert {window['mode'] for window in trace['windows']} == {'eager', 'graph'}
@@ -68,10 +68,10 @@ def profile_pair(eager, graph, prefix, torch):
     return summary
 
 
-def probe_screen(solution, cases, result, save, torch, output, trace_requested):
+def probe_screen(solution, cases, result, save, torch, output, trace_requested, wide=False):
     result.update(scope='Fixed-work Eager/Graph diagnosis, real prompts and FP32 model',
                   decision='INCONCLUSIVE', probes=[], probe_traces=[],
-                  probe_trace_requested=trace_requested,
+                  probe_trace_requested=trace_requested, probe_wide=wide,
                   limitations=['Stream event time can include idle gaps from host submission.',
                                'Prediction download wall time includes pending GPU work.',
                                'Trace busy unions describe captured activity, not hardware utilization.',
@@ -85,6 +85,9 @@ def probe_screen(solution, cases, result, save, torch, output, trace_requested):
             'AMD_SERIALIZE_KERNEL', 'AMD_SERIALIZE_COPY')},
         external_tools={key: shutil.which(key) for key in ('hy-smi', 'rocprof', 'rocprofv3', 'rocprof-compute', 'perf')})
     selected = [load for load in cases if load['batch_size'] > 1]
+    if wide:
+        selected = [load for load in selected if load['prefix_tokens'] == 32]
+        solution.verification_padding = 64
     with torch.cuda.device(solution.device), torch.inference_mode(), solution._math():
         for load in selected:
             batch, length = load['batch_size'], load['prefix_tokens']
@@ -100,10 +103,13 @@ def probe_screen(solution, cases, result, save, torch, output, trace_requested):
             first = solution.allowed_ids[logits.argmax(dim=-1)].cpu().tolist()
             del prefill
             widths = (1, 5, 9, 17) if length == 32 else (17,)
+            if wide:
+                widths = (65,)
             for width in widths:
                 # Forced continuations are copied only from this request's
                 # prompt. This is a cost probe, not candidate acceptance data.
-                inputs = torch.tensor([[token] + (row[-(width - 1):] if width > 1 else [])
+                inputs = torch.tensor([[token] + (((row * ((width - 2) // len(row) + 1))[:width - 1]
+                                                  if wide else row[-(width - 1):]) if width > 1 else [])
                                        for row, token in zip(encoded, first)],
                                       dtype=torch.long, device=solution.device)
                 positions = torch.full((batch,), length, dtype=torch.long, device=solution.device)
@@ -174,8 +180,8 @@ def probe_screen(solution, cases, result, save, torch, output, trace_requested):
                 print(f'PROBE {load["id"]} M={batch * width} Eager={means["eager"]:.3f}ms '
                       f'Graph={means["graph"]:.3f}ms', flush=True)
                 save()
-                if trace_requested and width == 17:
-                    summary = profile_pair(eager, graph.replay, output / (load['id'] + '.verify17'), torch)
+                if trace_requested and width == (65 if wide else 17):
+                    summary = profile_pair(eager, graph.replay, output / (load['id'] + '.verify%d' % width), torch)
                     summary['load'] = load['id']
                     result['probe_traces'].append(summary)
                     save()
