@@ -68,20 +68,23 @@ def check_real(result):
 
 
 def real_screen(solution, cases, result, save, torch):
-    result.update(real_loads=[], scope='Legal adaptive history complete generation, Load2/3',
+    result.update(real_loads=[], scope=('Four-layer autoregressive Draft complete generation, Load2/3'
+                                       if getattr(solution, 'draft_layers', 0)
+                                       else 'Legal adaptive history complete generation, Load2/3'),
                   decision='INCONCLUSIVE', timing='Synchronized complete generate; reset and preparation outside',
                   limitations=['One control followed by one candidate per load; order effects are possible.',
                                'Mixed row K still shares rectangular width; compaction has real KV copy cost.'])
     solution.verification_padding = 64
     solution.experiment_mode = 'history-wide'
-    solution.candidate_k = 64
+    solution.candidate_k = 4 if getattr(solution, 'draft_layers', 0) else 64
     for load in cases:
         batch, length, count = load['batch_size'], load['prefix_tokens'], load['new_tokens']
         if batch == 1 or length != 32:
             continue
         solution.prepare_fallback(batch, length + count, all_buckets=True)
         solution.prepare_verification_graphs(batch, length + count, all_buckets=True,
-                                             widths=(5, 9, 17, 33, 65))
+                                             widths=(5,) if getattr(solution, 'draft_layers', 0)
+                                             else (5, 9, 17, 33, 65))
         # Warmup uses different public warmup prompts, with fresh request-local tables.
         solution.reset()
         solution.generate(load['warmup_prefixes'], count)

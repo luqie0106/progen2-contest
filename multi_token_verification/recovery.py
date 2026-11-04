@@ -145,6 +145,10 @@ class Solution(Prototype):
         else:
             policy = AdaptiveK(batch) if self.experiment_mode in ('adaptive', 'adaptive-graph', 'history-graph') else None
         caches = [HistoryCandidates(self._output_chars) for _ in range(batch)] if self.experiment_mode in ('history-graph', 'history-wide') else None
+        draft_layers = getattr(self, 'draft_layers', 0)
+        if draft_layers:
+            from multi_token_verification.layer_draft import LayerDraft
+            drafts = [LayerDraft(self.model, self.allowed_ids, self.device, draft_layers) for _ in range(batch)]
         with torch.cuda.device(self.device), torch.inference_mode(), self._math():
             self._allocate_rows(batch, length + count)
             if (use_graph and count > 1
@@ -187,8 +191,15 @@ class Solution(Prototype):
                 compact_s = time.perf_counter() - compact_started
                 current = [histories[slot] for slot in slots]
                 lookup_started = time.perf_counter()
-                limits = policy.limits() if policy is not None else None
-                if caches is not None:
+                limits = ([self.candidate_k] * batch if draft_layers else
+                          policy.limits() if policy is not None else None)
+                if draft_layers:
+                    active = [len(row) - length < count for row in current]
+                    proposals = [drafts[slot].propose(row, min(self.candidate_k, count - (len(row) - length) - 1))
+                                 if live else [] for slot, row, live in zip(slots, current, active)]
+                    plan = limit_plan(current, dict(active=active, candidates=proposals,
+                        positions=[len(row) - 1 for row in current]), [self.candidate_k] * len(slots))
+                elif caches is not None:
                     plan = history_plan(current, [caches[slot] for slot in slots], length, count,
                                         [min(self.candidate_k, limits[slot]) for slot in slots])
                 else:
@@ -224,7 +235,9 @@ class Solution(Prototype):
                         for history in histories]
                 for slot, row in zip(slots, committed):
                     rows[slot] = row
-                if policy is not None:
+                    if draft_layers:
+                        drafts[slot].commit(row['accepted'])
+                if policy is not None and not draft_layers:
                     policy.observe(rows)
                 self.iterations.append(dict(rows=rows, route=route, bucket=len(slots), candidate_limits=limits,
                     compact_enqueue_wall_s=compact_s, compact_payload_bytes=payload,
