@@ -32,3 +32,33 @@ This does not run full four-load Token or a performance gate.
 The full Git status, including untracked files, is recorded in `identity.json`.
 Untracked files alone do not stop the diagnostic. Changes to tracked files do
 stop it and must be inspected; no files are cleaned, stashed or overwritten.
+
+## Width-17 max-autotune Joined screen
+
+`joined_screen.py` follows the 20261104T093003Z Load1/4 result: actual verifier
+width 17 appeared in 16/23 and 3/4 calls. The candidate replaces the Joined
+linear only inside width-17 verifier calls for B1/B4; all other widths keep the
+existing function. The single-operator screen captures real verifier inputs,
+compares the existing and max-autotune functions with full bias/slicing, and
+requires finite/allclose FP32 outputs. It runs 20 event samples per position in
+A1/B1/B2/A2 order, with each mirrored candidate mean strictly more than 2%
+faster for each target shape. This is a screening threshold, not a statement
+that lesser signals are zero or negative.
+
+If both shapes pass, one candidate instance must pass all four public complete
+outputs and a five-request no-reset lifecycle, with compiler observers unchanged
+after warmup. The same instance then runs a complete-generation target-load
+screen in A1/B1/B2/A2 order, with 3 warmups and 5 measured requests per load
+and position. Each target must improve in both mirrored means and overall. The
+screen stops on any gate failure; `STOP_OPERATOR_GATE` and
+`STOP_GENERATION_GATE` mean the specified screen did not pass. They are not
+proof that no alternative implementation can gain. A positive result is only
+a provisional development signal, not a formal four-load ABBA or merge.
+Actual load- and position-specific samples, outputs, route diagnostics,
+compiler observations, identities and environments are saved in the run.
+All stages are predeclared and there is no automatic retry.
+
+Run `python -u load14_k16_cost/joined_screen.py` on a real gfx936. On success
+or failure, retrieve the printed `EVIDENCE_TAR`. A successful screen is checked
+automatically; use `python load14_k16_cost/joined_screen.py --check <dir>` for
+independent offline checking of the same run. No product route is modified.
