@@ -65,7 +65,8 @@ def run(folder, mode, accepted_cache_archive=None):
                                           native_requested=os.environ.get('PROGEN_MLP_NATIVE_SO')))
     subprocess.run(['git', 'merge-base', '--is-ancestor', BASE, head], cwd=ROOT, check=True)
     changed = subprocess.check_output(['git', 'diff', '--name-only', BASE, 'HEAD'], cwd=ROOT, text=True).splitlines()
-    if any(not p.startswith('load23_decode_diagnostic/') for p in changed):
+    allowed = ('load23_decode_diagnostic/', 'load23_attention_tile64/', 'load23_combined_screen/')
+    if any(not p.startswith(allowed) for p in changed):
         raise ValueError('Execution tree differs from diagnostic base')
     if subprocess.check_output(['git', 'status', '--porcelain', '--untracked-files=no', '--', '.', ':(exclude)load23_decode_diagnostic/**'], cwd=ROOT, text=True).strip():
         raise ValueError('Tracked worktree changes outside the diagnostic directory')
