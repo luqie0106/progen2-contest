@@ -60,3 +60,32 @@ def gemv(x, weight, bias, bias_start, out, config=14):
     if status:
         raise RuntimeError('W16 GEMV launch status %d' % status)
     return out
+
+
+def gemv_splitk(x, weight, bias, bias_start, out, partial, config, kslice):
+    """Split-K variant; partial is a preallocated FP32 buffer of (K/kslice)*M*N elements."""
+    import ctypes
+    import torch
+    m, k = x.shape
+    n = weight.shape[0]
+    if (x.dtype != torch.float32 or weight.dtype != torch.float16 or out.dtype != torch.float32
+            or partial.dtype != torch.float32 or partial.numel() < (k // kslice) * m * n
+            or x.stride(1) != 1 or out.stride(1) != 1 or not weight.is_contiguous()
+            or weight.shape[1] != k or tuple(out.shape) != (m, n)
+            or (bias is not None and bias.numel() != n - bias_start)):
+        raise ValueError('Unsupported split-K W16 GEMV layout; no fallback')
+    lib = library()
+    fn = lib.get('splitk')
+    if fn is None:
+        fn = ctypes.CDLL(lib['path']).w16_gemv_splitk
+        fn.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p,
+                       ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int,
+                       ctypes.c_void_p, ctypes.c_void_p]
+        fn.restype = ctypes.c_int
+        lib['splitk'] = fn
+    status = fn(m, config, kslice, x.data_ptr(), x.stride(0), weight.data_ptr(),
+                None if bias is None else bias.data_ptr(), out.data_ptr(), out.stride(0), n, k, bias_start,
+                partial.data_ptr(), torch.cuda.current_stream(x.device).cuda_stream)
+    if status:
+        raise RuntimeError('Split-K W16 GEMV launch status %d' % status)
+    return out

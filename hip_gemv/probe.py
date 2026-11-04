@@ -9,7 +9,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-CONFIGS = (14, 24, 28, 48, 114, 124, 128, 144, 148)
+CONFIGS = (14, 24, 28, 48, 128, 148)
+SPLITK = {8: [(14, 512), (24, 512), (44, 512), (28, 512), (48, 512), (14, 1536), (24, 1536), (44, 1536), (28, 1536)],
+          4: [(24, 512), (44, 512)]}
 
 
 def sweep_time(torch, fn, replays=20):
@@ -35,7 +37,7 @@ def sweep_time(torch, fn, replays=20):
 def main(out):
     import torch
     from w16a32 import kernel as tri
-    from hip_gemv.runtime import gemv, library
+    from hip_gemv.runtime import gemv, gemv_splitk, library
 
     torch.backends.cuda.matmul.allow_tf32 = False
     device, layers = 'cuda:0', 27
@@ -50,6 +52,7 @@ def main(out):
         fc_out=(1536, 6144, 1536, 0, lambda x, w, b: tri.fc_out(x, w, b)),
         out_proj=(1536, 1536, 0, 1536, lambda x, w, b: tri.out_proj(x, w)))
     result = dict(device=torch.cuda.get_device_name(), so=dict(path=lib['path'], sha256=lib['sha256']), rows={})
+    partial = torch.empty(12 * 8 * 10752, device=device)
     for role, (n, k, nb, bias_start, triton_fn) in roles.items():
         w16 = [(torch.randn(n, k, device=device, generator=gen) * 0.02).half() for _ in range(layers)]
         bias = [torch.randn(nb, device=device, generator=gen) if nb else None for _ in range(layers)]
@@ -79,12 +82,23 @@ def main(out):
                 row['hip_c%d' % config] = dict(ms=ms, gb_s=layers * n * k * 2 / ms / 1e6, bitwise_vs_scalar=bitwise,
                                               max_abs_vs_fp64=diff,
                                               max_abs_vs_triton=float((outs[0] - tri_flat).abs().max()))
+            for config, kslice in SPLITK[m]:
+                if k % kslice or n % ((config // 10) * (config % 10)):
+                    continue
+                outs = [torch.empty(m, n, device=device) for _ in range(layers)]
+                gemv_splitk(x2, w16[0], bias[0], bias_start, outs[0], partial, config, kslice)
+                ms = sweep_time(torch, lambda: [gemv_splitk(x2, w, b, bias_start, o, partial, config, kslice)
+                                                for w, b, o in zip(w16, bias, outs)])
+                row['hip_s%d_%d' % (config, kslice)] = dict(
+                    ms=ms, gb_s=layers * n * k * 2 / ms / 1e6, bitwise_vs_scalar=None,
+                    max_abs_vs_fp64=float((outs[0] - ref).abs().max()),
+                    max_abs_vs_triton=float((outs[0] - tri_flat).abs().max()))
             key = '%s-B%d' % (role, m)
             result['rows'][key] = row
-            best = min(('hip_c%d' % v for v in CONFIGS), key=lambda c: row[c]['ms'])
+            best = min((c for c in row if c.startswith('hip_')), key=lambda c: row[c]['ms'])
             print(key, 'triton %.3f ms' % row['triton_ms'], best, '%.3f ms %.0f GB/s' % (row[best]['ms'], row[best]['gb_s']),
                   'err hip %.2e triton %.2e' % (row[best]['max_abs_vs_fp64'], row['triton_max_abs_vs_fp64']),
-                  'packed_bitwise', all(row['hip_c%d' % c]['bitwise_vs_scalar'] for c in CONFIGS if c >= 100), flush=True)
+                  'unsplit_best %.3f' % min(row['hip_c%d' % c]['ms'] for c in CONFIGS), flush=True)
     out.write_text(json.dumps(result, indent=1))
     out.chmod(0o777)
     print('PROBE_JSON', out)
