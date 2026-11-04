@@ -5,12 +5,10 @@ not an optimization candidate or a Benchmark. It does not change inference.
 
 The ordinary `--profile-tokens 8` changes the request shape and disables the
 exact Load2/3 routing, so it is unsuitable for observing this integration.
-Instead, each fresh process performs a full public request and records eight
-actual graph replays, starting at replay index 64 (zero based). This is an
-early/middle window, not the complete generation or a stand-alone benchmark.
-The profiler is explicitly stopped and a trace exported at that boundary.
-It may not expose every internal graph kernel; no attribution or coverage is
-inferred from kernel names alone. Profiling and synchronization add overhead.
+Each load runs in a fresh process. After warmup, it runs the full public
+request twice, once with device events and once with the profiler, over replay
+indices 64–71 (zero based). Both passes reuse the warmed Graph and verify the
+entire output and KV progress. The device event pass excludes profiler overhead.
 
 Each process checks the active Attention, Joined and fc_out bindings and the
 accepted fc_out HSACO hashes, saves the native extension and runtime identity,
@@ -23,10 +21,13 @@ hash. Newly generated Triton/Inductor caches live under the run directory.
 The runner preserves failure logs and exit codes and packages the actual run
 under `/public/home/xdzs2026_b0651/results/`. After extracting that exact
 archive, `python load23_decode_diagnostic/review.py <extracted-run-directory>`
-checks the saved public outputs. In profile mode it creates an activity-name
-CSV for each load. Device activity durations are
-cumulative; they are not wall time, and names do not establish module ownership.
-The raw trace and full outputs remain in the original archive.
+rechecks the saved public outputs, progress, identity and split-K4 artifacts
+and rebuilds the profile summary. `paired-window.json` separates event timing
+from cumulative device activity. Its kernel counts and durations distinguish
+all observed activities from those with a unique correlation to a Graph launch.
+The exact-symbol observations are kept separate from operator attribution.
+Graph launch correlation cannot identify individual operators within a replay.
+The archive includes the raw trace, device activity CSV and full outputs.
 
 Local syntax and observer tests do not validate HIP, profiler graph visibility,
 or full Token outputs. Real-device execution and review remain pending.

@@ -19,20 +19,27 @@ LOADS = ('load2_b8_l32_g256', 'load3_b4_l32_g512')
 
 def run(folder, mode):
     head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
+    write(folder / 'execution.json', dict(head=head, base=BASE, mode=mode,
+                                          native_requested=os.environ.get('PROGEN_MLP_NATIVE_SO')))
     subprocess.run(['git', 'merge-base', '--is-ancestor', BASE, head], cwd=ROOT, check=True)
     changed = subprocess.check_output(['git', 'diff', '--name-only', BASE, 'HEAD'], cwd=ROOT, text=True).splitlines()
     if any(not p.startswith('load23_decode_diagnostic/') for p in changed):
         raise ValueError('Execution tree differs from diagnostic base')
     if subprocess.check_output(['git', 'status', '--porcelain', '--untracked-files=no', '--', '.', ':(exclude)load23_decode_diagnostic/**'], cwd=ROOT, text=True).strip():
         raise ValueError('Tracked worktree changes outside the diagnostic directory')
+    if mode == 'profile':
+        subprocess.run(['git', 'diff', '--quiet', 'HEAD', '--', 'load23_decode_diagnostic'], cwd=ROOT, check=True)
+    names = ('submission/solution.py', 'fc_out_integration/solution.py', 'fc_out_splitk4/kernel.py',
+             'load23_joined/solution.py', 'persistent_decode/kernel.py', 'load23_attention/solution.py',
+             'cap288_effective_length/solution.py', 'long_kv_attention/kernel.py',
+             'load23_decode_diagnostic/worker.py', 'load23_decode_diagnostic/overlap.py',
+             'load23_decode_diagnostic/run.py', 'load23_decode_diagnostic/profile_evidence.py',
+             'load23_decode_diagnostic/review.py')
+    write(folder / 'execution.json', dict(head=head, base=BASE, mode=mode,
+        native_requested=os.environ.get('PROGEN_MLP_NATIVE_SO'), sources={
+        p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in names}))
     if not os.environ.get('PROGEN_MLP_NATIVE_SO'):
         raise ValueError('Set PROGEN_MLP_NATIVE_SO to the accepted native extension')
-    names = ('submission/solution.py', 'fc_out_integration/solution.py', 'fc_out_splitk4/kernel.py',
-             'load23_joined/solution.py', 'load23_attention/solution.py', 'long_kv_attention/kernel.py',
-             'load23_decode_diagnostic/worker.py', 'load23_decode_diagnostic/overlap.py',
-             'load23_decode_diagnostic/run.py')
-    write(folder / 'execution.json', dict(head=head, base=BASE, mode=mode, sources={
-        p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in names}))
     env = dict(os.environ, PYTORCH_TUNABLEOP_ENABLED='0', PYTORCH_TUNABLEOP_TUNING='0',
                PROGEN_QK_JOINT_ROPE='1', PROGEN_QKV_GROUPED='1', PYTHONHASHSEED='20261101',
                CAP288_EFFECTIVE_BATCHES='1,4,8')
@@ -50,6 +57,9 @@ def run(folder, mode):
         print('END', load, result.returncode, flush=True)
         if result.returncode:
             raise RuntimeError('Worker failed; retain its log and stop')
+    if mode == 'profile':
+        from profile_evidence import review
+        write(folder / 'paired-window.json', review(folder, write_csv=True))
 
 
 if __name__ == '__main__':
