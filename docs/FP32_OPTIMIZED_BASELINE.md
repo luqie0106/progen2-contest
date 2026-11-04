@@ -1,3 +1,25 @@
+# 当前 integration：Load2/3 W16A32 out_proj
+
+用户于 2026-11-04 授权合入。执行提交 `01f2fa1c691d023c975adbe901919b8f8ca31e0b`，在已合入的
+`w16a32_load1_graph` 之上，把 Load2/3 单步 Graph 中的 Attention out_proj 换为 FP16 存储权重、
+FP32 IEEE 点积与累加的 split-K4 kernel；仅在 Load2/3 Graph 捕获期间替换，捕获后恢复原模块。
+默认入口 `submission/solution.py` 导出 `w16a32_outproj.solution.Solution`。
+
+正式 ABBA（3 预热、5 计时）对照为 `w16a32_load1_graph`：
+
+| 负载 | 对照 (s) | 候选 (s) | 降时 | 镜像 1 / 2 | 严格分离 |
+| --- | ---: | ---: | ---: | --- | --- |
+| Load1 | 0.3914 | 0.3883 | 0.802% | -0.694% / 2.281% | 否 |
+| Load2 | 1.1930 | 1.1258 | 5.630% | 6.400% / 4.850% | 是 |
+| Load3 | 2.3570 | 2.2252 | 5.592% | 4.694% / 6.494% | 是 |
+| Load4 | 0.2158 | 0.2159 | -0.061% | 0.391% / -0.516% | 否 |
+
+101,376/101,376 Token 一致；证据包 `20261104T141650Z-exp-w16a32-outproj-kmzkzbom.tar`，
+SHA-256 `b20cfab545e8c968047aac106cffdc3e82af1a78fa8a5bfcb0f35b6b36a00a97`，本地离线复核通过。
+开发测量，不是正式成绩；合并后未另跑 DCU 回归。
+
+---
+
 # 当前 integration：Load2/3 W16A32 + Load1 验证 Graph
 
 用户于 2026-11-04 授权合入。执行提交 `a4fa384c14e4902b26a62c472200d22806186f05`，
