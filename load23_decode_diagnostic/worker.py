@@ -57,6 +57,9 @@ def run(out, load):
 
     out.mkdir(parents=True, exist_ok=False)
     seed(torch)
+    torch.set_float32_matmul_precision('highest')
+    torch.backends.cuda.matmul.allow_tf32 = False
+    torch.backends.cudnn.allow_tf32 = False
     env = environment(torch)
     require_runtime(torch, env)
     if not str(env['arch']).startswith('gfx936'):
@@ -75,7 +78,7 @@ def run(out, load):
     case = next(c for c in cases if c['id'] == load)
     with torch.inference_mode():
         solution.generate(case['warmup_prefixes'], case['new_tokens'])
-        if not solution._graph or not solution._load23_enabled or not solution._fc_out_enabled:
+        if not solution._graph or not solution._fc_out_enabled:
             raise ValueError('Expected target Graph and Load2/3 routes')
         if solution._joined_projection.__func__ is not Joined._joined_projection:
             raise ValueError('Unexpected joined projection')

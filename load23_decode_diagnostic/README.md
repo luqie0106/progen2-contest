@@ -23,7 +23,8 @@ hash. Newly generated Triton/Inductor caches live under the run directory.
 The runner preserves failure logs and exit codes and packages the actual run
 under `/public/home/xdzs2026_b0651/results/`. After extracting that exact
 archive, `python load23_decode_diagnostic/review.py <extracted-run-directory>`
-creates an activity-name CSV for each load. Device activity durations are
+checks the saved public outputs. In profile mode it creates an activity-name
+CSV for each load. Device activity durations are
 cumulative; they are not wall time, and names do not establish module ownership.
 The raw trace and full outputs remain in the original archive.
 
@@ -35,7 +36,9 @@ in `OVERLAP_DESIGN.md`. It samples three positions per load during a complete
 eager request, saves sampled tensors and layout metadata, then compares the
 sequential and two-stream Graph outputs bit for bit against that same actual
 trajectory before recording five A/B/B/A cycles. It preserves every event
-sample. This tests a hot layer, not 27-layer rotation or complete generation
+sample. Offline review checks the sample order and repeated branch, residual,
+and KV comparisons, then reports paired timing by position. This tests a hot
+layer, not 27-layer rotation or complete generation
 speed. Eager and Graph mode may differ numerically; a mismatch stops the run and
 is evidence to investigate, not a performance result. Graph capture, stream
 safety, and execution have not yet been validated on the DCU.

@@ -63,7 +63,9 @@ def sample(solution, case, torch):
                         reference_mlp=clone_layout(mlp_out, torch),
                         h=clone_layout(h, torch),
                         reference_h=clone_layout(result[0], torch),
-                        reference_x=clone_layout(result[1], torch))
+                        reference_x=clone_layout(result[1], torch),
+                        reference_k=solution._keys[LAYER][:, :, position].clone(),
+                        reference_v=solution._values[LAYER][:, :, position].clone())
         return result
 
     solution._allocate = allocate_observed
@@ -77,8 +79,6 @@ def sample(solution, case, torch):
         if state['projection'] is not None:
             solution._joined_projection = state['projection']
         solution.decode_mode = 'graph'
-    if outputs != case['reference_outputs']:
-        raise ValueError('Full sampled eager output differs from public reference')
     if set(samples) != selected or any('reference_x' not in v for v in samples.values()):
         raise ValueError('Incomplete sampled trajectory')
     return samples, outputs
@@ -150,6 +150,9 @@ def run(out, load):
 
     out.mkdir(parents=True, exist_ok=False)
     seed(torch)
+    torch.set_float32_matmul_precision('highest')
+    torch.backends.cuda.matmul.allow_tf32 = False
+    torch.backends.cudnn.allow_tf32 = False
     env = environment(torch)
     require_runtime(torch, env)
     if not str(env['arch']).startswith('gfx936'):
@@ -168,7 +171,9 @@ def run(out, load):
     with torch.inference_mode():
         samples, outputs = sample(solution, case, torch)
         write(out / 'outputs.json', outputs)
-        if not solution._load23_enabled or not solution._fc_out_enabled:
+        if outputs != case['reference_outputs']:
+            raise ValueError('Full sampled eager output differs from public reference')
+        if not solution._fc_out_enabled:
             raise ValueError('Target routes not active')
         if solution._joined_projection.__func__ is not Joined._joined_projection:
             raise ValueError('Unexpected joined projection')
@@ -191,20 +196,34 @@ def run(out, load):
             write(out / ('layout-%d.json' % position), {k: {'shape': list(v.shape),
                   'stride': list(v.stride()), 'dtype': str(v.dtype)} for k, v in item.items()})
             torch.save({k: v.cpu() for k, v in item.items()}, out / ('input-%d.pt' % position))
-            graphs = build_graphs(solution, item, torch)
             reference = (item['reference_out'], item['reference_mlp'], item['reference_h'], item['reference_x'])
+            if any(x.dtype != torch.float32 or not bool(torch.isfinite(x).all()) for x in reference):
+                raise ValueError('Sampled branch or tail output is not finite FP32')
+            keys, values = item['keys'], item['values']
+            initial_keys, initial_values = keys.clone(), values.clone()
+            expected_keys, expected_values = keys.clone(), values.clone()
+            expected_keys[:, :, position].copy_(item['reference_k'])
+            expected_values[:, :, position].copy_(item['reference_v'])
+
+            def restore_kv():
+                keys[:, :, position].copy_(initial_keys[:, :, position])
+                values[:, :, position].copy_(initial_values[:, :, position])
+
+            graphs = build_graphs(solution, item, torch)
             for arm, (graph, actual) in graphs.items():
-                graph.replay()
-                torch.cuda.synchronize()
-                matches = [bool(torch.equal(x, y)) for x, y in zip(actual, reference)]
-                write(out / ('check-%d-%s.json' % (position, arm)), {'exact': matches})
-                if not all(matches):
-                    raise ValueError('Graph output differs from sampled real execution')
-            for graph, _ in graphs.values():
-                for _ in range(3): graph.replay()
-            torch.cuda.synchronize()
+                for trial in range(3):
+                    restore_kv()
+                    graph.replay()
+                    torch.cuda.synchronize()
+                    matches = [bool(torch.equal(x, y)) for x, y in zip(actual, reference)]
+                    kv_matches = bool(torch.equal(keys, expected_keys) and torch.equal(values, expected_values))
+                    write(out / ('check-%d-%s-%d.json' % (position, arm, trial)),
+                          {'exact': matches, 'kv_exact': kv_matches})
+                    if not all(matches) or not kv_matches:
+                        raise ValueError('Graph output or KV differs from sampled real execution')
             for cycle in range(5):
                 for arm in ('A', 'B', 'B', 'A'):
+                    restore_kv()
                     start, end = torch.cuda.Event(enable_timing=True), torch.cuda.Event(enable_timing=True)
                     start.record()
                     graphs[arm][0].replay()

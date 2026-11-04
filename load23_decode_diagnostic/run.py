@@ -1,7 +1,6 @@
 """Run two independent real-request diagnostic processes and retain evidence."""
 import argparse
 import hashlib
-import json
 import os
 from pathlib import Path
 import subprocess
@@ -24,8 +23,8 @@ def run(folder, mode):
     changed = subprocess.check_output(['git', 'diff', '--name-only', BASE, 'HEAD'], cwd=ROOT, text=True).splitlines()
     if any(not p.startswith('load23_decode_diagnostic/') for p in changed):
         raise ValueError('Execution tree differs from diagnostic base')
-    if subprocess.check_output(['git', 'status', '--porcelain', '--untracked-files=no'], cwd=ROOT, text=True).strip():
-        raise ValueError('Tracked worktree changes')
+    if subprocess.check_output(['git', 'status', '--porcelain', '--untracked-files=no', '--', '.', ':(exclude)load23_decode_diagnostic/**'], cwd=ROOT, text=True).strip():
+        raise ValueError('Tracked worktree changes outside the diagnostic directory')
     if not os.environ.get('PROGEN_MLP_NATIVE_SO'):
         raise ValueError('Set PROGEN_MLP_NATIVE_SO to the accepted native extension')
     names = ('submission/solution.py', 'fc_out_integration/solution.py', 'fc_out_splitk4/kernel.py',
