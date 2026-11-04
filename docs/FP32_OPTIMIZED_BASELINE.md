@@ -1,3 +1,27 @@
+# 当前 integration：Load3 HIP FP16-weight GEMV
+
+用户于 2026-11-04 授权合入。执行提交 `fb1c0ab3e7263dbb4fb634063bf4d55259b896cf`，在
+`w16a32_outproj` 之上把 Load3（B4）单步 Graph 的 Joined、fc_out、out_proj 换为手写 HIP GEMV：
+FP16 存储权重，每 wavefront 4 列、16 字节向量读取，FP32 `__fmaf_rn` 累加，固定 butterfly 归约。
+Load2（B8）仍走已验收 Triton；Load1/4 不变。`hipcc` 在构造时编译到缓存，计时前完成。
+默认入口 `submission/solution.py` 导出 `hip_gemv_load3.solution.Solution`。
+
+正式 ABBA（3 预热、5 计时）对照为 `w16a32_outproj`：
+
+| 负载 | 对照 (s) | 候选 (s) | 降时 | 镜像 1 / 2 | 严格分离 |
+| --- | ---: | ---: | ---: | --- | --- |
+| Load1 | 0.3918 | 0.3900 | 0.462% | 1.249% / -0.321% | 否 |
+| Load2 | 1.1294 | 1.0920 | 3.311% | 3.617% / 3.005% | 是（未改动，视为噪声） |
+| Load3 | 2.2235 | 1.9433 | 12.603% | 11.772% / 13.432% | 是 |
+| Load4 | 0.2159 | 0.2154 | 0.219% | 0.195% / 0.243% | 否 |
+
+101,376/101,376 Token 一致；证据包 `20261104T145001Z-exp-hip-fp16-gemv-ktxknoqo.tar`，
+SHA-256 `91cac6969f89dfe7570a6b64aae25e26a17d44a9691fca2102e2e776ae87bc36`，本地离线复核通过。
+所用 HIP `.so` SHA-256 `fc8c07f9cf8f2437d28418945b8fee07325942a3c53828488bbae3b667547e58`。
+开发测量，不是正式成绩；合并后未另跑 DCU 回归。
+
+---
+
 # 当前 integration：Load2/3 W16A32 out_proj
 
 用户于 2026-11-04 授权合入。执行提交 `01f2fa1c691d023c975adbe901919b8f8ca31e0b`，在已合入的
