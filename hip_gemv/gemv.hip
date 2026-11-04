@@ -84,11 +84,112 @@ void launch(const float* x, int xs, const __half* w, const float* bias, float* y
                      0, stream, x, xs, w, bias, y, ys, n, k, bias_start);
 }
 
-// config = WAVES * 10 + COLS, e.g. 14 = one wave, four columns.
+
+// Packed variant: pairs of activation rows share one FP16 weight value; each pair uses an IEEE
+// FMA on a 2-wide vector (v_pk_fma_f32 where available). Per-element arithmetic, operand order and
+// lane reduction match gemv_kernel exactly, so outputs should be bitwise identical.
+typedef float f2 __attribute__((ext_vector_type(2)));
+
+__device__ inline f2 fma2(f2 a, f2 b, f2 c) {
+#if __has_builtin(__builtin_elementwise_fma)
+  return __builtin_elementwise_fma(a, b, c);
+#else
+  return f2{__fmaf_rn(a.x, b.x, c.x), __fmaf_rn(a.y, b.y, c.y)};
+#endif
+}
+
+template <int M, int WAVES, int COLS>
+__global__ __launch_bounds__(kWave * WAVES)
+void gemv_packed(const float* __restrict__ x, int x_stride,
+                 const __half* __restrict__ w, const float* __restrict__ bias,
+                 float* __restrict__ y, int y_stride, int n_total, int k_total, int bias_start) {
+  static_assert(M % 2 == 0, "packed rows");
+  const int lane = threadIdx.x % kWave;
+  const int n0 = (blockIdx.x * WAVES + threadIdx.x / kWave) * COLS;
+  if (n0 >= n_total) return;
+  f2 acc[M / 2][COLS];
+#pragma unroll
+  for (int p = 0; p < M / 2; ++p)
+#pragma unroll
+    for (int c = 0; c < COLS; ++c) acc[p][c] = f2{0.f, 0.f};
+  for (int k0 = lane * 8; k0 < k_total; k0 += kWave * 8) {
+    float wf[COLS][8];
+#pragma unroll
+    for (int c = 0; c < COLS; ++c) {
+      const uint4 packed = *reinterpret_cast<const uint4*>(w + static_cast<int64_t>(n0 + c) * k_total + k0);
+      const __half2* h2 = reinterpret_cast<const __half2*>(&packed);
+#pragma unroll
+      for (int i = 0; i < 4; ++i) {
+        const float2 f = __half22float2(h2[i]);
+        wf[c][2 * i] = f.x;
+        wf[c][2 * i + 1] = f.y;
+      }
+    }
+#pragma unroll
+    for (int p = 0; p < M / 2; ++p) {
+      float a0[8], a1[8];
+      *reinterpret_cast<float4*>(a0) = *reinterpret_cast<const float4*>(x + (2 * p) * x_stride + k0);
+      *reinterpret_cast<float4*>(a0 + 4) = *reinterpret_cast<const float4*>(x + (2 * p) * x_stride + k0 + 4);
+      *reinterpret_cast<float4*>(a1) = *reinterpret_cast<const float4*>(x + (2 * p + 1) * x_stride + k0);
+      *reinterpret_cast<float4*>(a1 + 4) = *reinterpret_cast<const float4*>(x + (2 * p + 1) * x_stride + k0 + 4);
+#pragma unroll
+      for (int c = 0; c < COLS; ++c) {
+        f2 s = acc[p][c];
+#pragma unroll
+        for (int i = 0; i < 8; ++i) s = fma2(f2{a0[i], a1[i]}, f2{wf[c][i], wf[c][i]}, s);
+        acc[p][c] = s;
+      }
+    }
+  }
+#pragma unroll
+  for (int p = 0; p < M / 2; ++p)
+#pragma unroll
+    for (int c = 0; c < COLS; ++c) {
+      float v0 = acc[p][c].x, v1 = acc[p][c].y;
+#pragma unroll
+      for (int offset = kWave / 2; offset > 0; offset >>= 1) {
+        v0 += __shfl_xor(v0, offset, kWave);
+        v1 += __shfl_xor(v1, offset, kWave);
+      }
+      acc[p][c] = f2{v0, v1};
+    }
+  if (lane == 0) {
+#pragma unroll
+    for (int c = 0; c < COLS; ++c) {
+      const int n = n0 + c;
+      const float b = (bias != nullptr && n >= bias_start) ? bias[n - bias_start] : 0.f;
+#pragma unroll
+      for (int p = 0; p < M / 2; ++p) {
+        y[(2 * p) * y_stride + n] = acc[p][c].x + b;
+        y[(2 * p + 1) * y_stride + n] = acc[p][c].y + b;
+      }
+    }
+  }
+}
+
+template <int M, int WAVES, int COLS>
+void launch_packed(const float* x, int xs, const __half* w, const float* bias, float* y, int ys,
+                   int n, int k, int bias_start, hipStream_t stream) {
+  const int per_block = WAVES * COLS;
+  hipLaunchKernelGGL((gemv_packed<M, WAVES, COLS>), dim3((n + per_block - 1) / per_block), dim3(kWave * WAVES),
+                     0, stream, x, xs, w, bias, y, ys, n, k, bias_start);
+}
+
+// config = WAVES * 10 + COLS (e.g. 14 = one wave, four columns); +100 selects the packed kernel.
 template <int M>
 int dispatch(int config, const float* x, int xs, const __half* w, const float* bias, float* y, int ys,
              int n, int k, int bias_start, hipStream_t s) {
   if (n % (config % 10)) return -5;
+  if constexpr (M % 2 == 0) {
+    switch (config) {
+      case 114: launch_packed<M, 1, 4>(x, xs, w, bias, y, ys, n, k, bias_start, s); return 0;
+      case 124: launch_packed<M, 2, 4>(x, xs, w, bias, y, ys, n, k, bias_start, s); return 0;
+      case 128: launch_packed<M, 2, 8>(x, xs, w, bias, y, ys, n, k, bias_start, s); return 0;
+      case 144: launch_packed<M, 4, 4>(x, xs, w, bias, y, ys, n, k, bias_start, s); return 0;
+      case 148: launch_packed<M, 4, 8>(x, xs, w, bias, y, ys, n, k, bias_start, s); return 0;
+      default: break;
+    }
+  }
   switch (config) {
     case 11: launch<M, 1, 1>(x, xs, w, bias, y, ys, n, k, bias_start, s); break;
     case 14: launch<M, 1, 4>(x, xs, w, bias, y, ys, n, k, bias_start, s); break;
@@ -121,4 +222,12 @@ extern "C" int w16_gemv(int m, int config, const float* x, int x_stride, const v
   }
   if (status) return status;
   return static_cast<int>(hipGetLastError());
+}
+
+extern "C" int w16_gemv_packed_builtin() {
+#if __has_builtin(__builtin_elementwise_fma)
+  return 1;
+#else
+  return 0;
+#endif
 }

@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-CONFIGS = (11, 14, 18, 24, 28, 44, 48)
+CONFIGS = (14, 24, 28, 48, 114, 124, 128, 144, 148)
 
 
 def sweep_time(torch, fn, replays=20):
@@ -41,7 +41,9 @@ def main(out):
     device, layers = 'cuda:0', 27
     gen = torch.Generator(device=device).manual_seed(0)
     lib = library()
-    print('HIP_GEMV_SO', lib['path'], lib['sha256'], flush=True)
+    import ctypes
+    packed_builtin = ctypes.CDLL(lib['path']).w16_gemv_packed_builtin()
+    print('HIP_GEMV_SO', lib['path'], lib['sha256'], 'packed_builtin', packed_builtin, flush=True)
     # role: (N, K, bias length, bias_start, triton callable)
     roles = dict(
         joined=(10752, 1536, 6144, 4608, lambda x, w, b: tri.joined(x, w, b)),
@@ -68,14 +70,21 @@ def main(out):
                 diff = float((outs[0] - ref).abs().max())
                 ms = sweep_time(torch, lambda: [gemv(x2, w, b, bias_start, o, config)
                                                 for w, b, o in zip(w16, bias, outs)])
-                row['hip_c%d' % config] = dict(ms=ms, gb_s=layers * n * k * 2 / ms / 1e6,
+                if config >= 100:
+                    scalar = torch.empty(m, n, device=device)
+                    gemv(x2, w16[0], bias[0], bias_start, scalar, config - 100)
+                    bitwise = bool(torch.equal(scalar, outs[0]))
+                else:
+                    bitwise = None
+                row['hip_c%d' % config] = dict(ms=ms, gb_s=layers * n * k * 2 / ms / 1e6, bitwise_vs_scalar=bitwise,
                                               max_abs_vs_fp64=diff,
                                               max_abs_vs_triton=float((outs[0] - tri_flat).abs().max()))
             key = '%s-B%d' % (role, m)
             result['rows'][key] = row
             best = min(('hip_c%d' % v for v in CONFIGS), key=lambda c: row[c]['ms'])
             print(key, 'triton %.3f ms' % row['triton_ms'], best, '%.3f ms %.0f GB/s' % (row[best]['ms'], row[best]['gb_s']),
-                  'err hip %.2e triton %.2e' % (row[best]['max_abs_vs_fp64'], row['triton_max_abs_vs_fp64']), flush=True)
+                  'err hip %.2e triton %.2e' % (row[best]['max_abs_vs_fp64'], row['triton_max_abs_vs_fp64']),
+                  'packed_bitwise', all(row['hip_c%d' % c]['bitwise_vs_scalar'] for c in CONFIGS if c >= 100), flush=True)
     out.write_text(json.dumps(result, indent=1))
     out.chmod(0o777)
     print('PROBE_JSON', out)
