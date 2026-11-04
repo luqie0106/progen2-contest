@@ -75,3 +75,19 @@ artifacts, and all event samples. Run `review.py` on the exact run directory
 to recompute the decision. A passing result is a local operator result.
 A full candidate requires separate Token, lifecycle, Graph/KV and four-load
 unprofiled Benchmark validation.
+
+## Split-K4 fc_out N32 partial
+
+`run.py --mode fcout-n32 --accepted-cache-archive PATH` captures real post-GELU
+fc_out inputs from the current integration. It compares the accepted N64
+split-K4 with one N32 partial, increasing the first kernel from 96 to 192
+workgroups. Both arms use the same weights, four K partitions, 24 K64
+iterations per partition and the same accepted finish HSACO. The runner checks
+those identities and retains the actual N32 code object.
+
+Use the same three positions per load and 27-layer Graph sweeps as the layout
+probe. Check finite FP32 fc_out outputs bit for bit and check each Graph before
+and after timing. Keep all 20 events in each A1/B1/B2/A2 stage. All six positions
+must have at least 2% pooled median reduction and both mirrored medians positive.
+The offline review reads the raw activations, outputs and event samples and
+recomputes the local decision.

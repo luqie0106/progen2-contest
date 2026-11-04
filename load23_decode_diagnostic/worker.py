@@ -74,7 +74,7 @@ def observe(solution, torch, out, case, traced):
     return diagnostics, None if traced else observer.begin.elapsed_time(observer.end)
 
 
-def run(out, load, joined_layout=False):
+def run(out, load, probe=None):
     out.mkdir(parents=True, exist_ok=False)
     import public_test as contest
     from cap288_effective_length.runtime import install_run_cache
@@ -155,9 +155,9 @@ def run(out, load, joined_layout=False):
         for name, digest in prerequisite['candidate_kernels'][str(batch)].items():
             if kernels[name].get('hsaco', {}).get('sha256') != digest:
                 raise ValueError('Split-K4 binary differs from accepted artifact: ' + name)
-        if joined_layout:
+        if probe:
             from layout_probe import measure
-            measure(solution, case, torch, out)
+            measure(solution, case, torch, out, probe)
             return
         timed, window_ms = observe(solution, torch, out, case, traced=False)
         write(out / 'event-only-window.json', dict(replay_start=FIRST, replays=COUNT, elapsed_ms=window_ms))
@@ -175,6 +175,8 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--load', required=True)
-    parser.add_argument('--joined-layout', action='store_true')
+    probes = parser.add_mutually_exclusive_group()
+    probes.add_argument('--joined-layout', dest='probe', action='store_const', const='joined-layout')
+    probes.add_argument('--fcout-n32', dest='probe', action='store_const', const='fcout-n32')
     args = parser.parse_args()
-    run(args.out, args.load, args.joined_layout)
+    run(args.out, args.load, args.probe)

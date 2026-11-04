@@ -52,13 +52,13 @@ def review(folder):
     if (folder / 'exit-code.txt').read_text().strip() != '0':
         raise ValueError('Run did not finish: inspect logs and failure.json')
     mode = read_json(folder / 'execution.json')['mode']
-    if mode == 'joined-layout':
+    if mode in ('joined-layout', 'fcout-n32'):
         from layout_probe import review as review_layout
-        report = review_layout(folder)
-        if report != read_json(folder / 'joined-layout.json'):
-            raise ValueError('Saved layout summary differs from offline review')
+        report = review_layout(folder, mode)
+        if report != read_json(folder / f'{mode}.json'):
+            raise ValueError('Saved projection summary differs from offline review')
         print(json.dumps(report, indent=2))
-        print('LOAD23_JOINED_LAYOUT_OFFLINE_CHECK_PASS')
+        print('LOAD23_' + mode.upper().replace('-', '_') + '_OFFLINE_CHECK_PASS')
         return
     if mode == 'profile':
         from profile_evidence import review as review_profile

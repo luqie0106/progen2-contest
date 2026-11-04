@@ -16,6 +16,7 @@ from mlp_native_common import sha, write
 
 BASE = '48b1f1370f2b07eb41905b87ce6fcc08fa5e6b01'
 LOADS = ('load2_b8_l32_g256', 'load3_b4_l32_g512')
+PROBES = ('joined-layout', 'fcout-n32')
 
 
 ACCEPTED_RUN = '20261103T235507Z-detached-2_6e3lnl'
@@ -77,8 +78,9 @@ def run(folder, mode, accepted_cache_archive=None):
              'load23_decode_diagnostic/worker.py', 'load23_decode_diagnostic/overlap.py',
              'load23_decode_diagnostic/run.py', 'load23_decode_diagnostic/profile_evidence.py',
              'load23_decode_diagnostic/review.py')
-    if mode == 'joined-layout':
-        names += ('load23_decode_diagnostic/layout_probe.py', 'load23_decode_diagnostic/layout_kernel.py',
+    if mode in PROBES:
+        kernel = 'fcout_n32.py' if mode == 'fcout-n32' else 'layout_kernel.py'
+        names += ('load23_decode_diagnostic/layout_probe.py', 'load23_decode_diagnostic/' + kernel,
                   'linear_budget/probe.py', 'linear_budget/policy.py', 'fc_out_splitk4/probe.py')
     write(folder / 'execution.json', dict(head=head, base=BASE, mode=mode,
         native_requested=os.environ.get('PROGEN_MLP_NATIVE_SO'), sources={
@@ -97,7 +99,7 @@ def run(folder, mode, accepted_cache_archive=None):
         from linear_budget.run import telemetry
         telemetry(folder, load + '-before')
         worker = 'overlap.py' if mode == 'overlap' else 'worker.py'
-        options = ['--joined-layout'] if mode == 'joined-layout' else []
+        options = ['--' + mode] if mode in PROBES else []
         log_path = folder / (load + '.log')
         with log_path.open('w', encoding='utf-8') as log:
             result = subprocess.run([sys.executable, '-u', str(ROOT / 'load23_decode_diagnostic' / worker),
@@ -111,16 +113,16 @@ def run(folder, mode, accepted_cache_archive=None):
     if mode == 'profile':
         from profile_evidence import review
         write(folder / 'paired-window.json', review(folder, write_csv=True))
-    if mode == 'joined-layout':
+    if mode in PROBES:
         from layout_probe import review
-        report = review(folder)
-        write(folder / 'joined-layout.json', report)
+        report = review(folder, mode)
+        write(folder / f'{mode}.json', report)
         print('DECISION', report['decision'], flush=True)
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--mode', choices=('profile', 'overlap', 'joined-layout'), default='profile')
+    parser.add_argument('--mode', choices=('profile', 'overlap', *PROBES), default='profile')
     parser.add_argument('--accepted-cache-archive', type=Path,
                         help='Reuse the four split-K4 artifacts from the pinned acceptance archive')
     args = parser.parse_args()
