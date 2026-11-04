@@ -38,7 +38,11 @@ def check(path):
     result = json.loads((path / 'result.json').read_text())
     if result['status'] != 'completed':
         raise ValueError('Incomplete/failed screen. Inspect result.json and run.log')
-    assert result['identity']['integration_base'] == (REAL_BASE_SHA if result.get('stage') == 'real-history' else BASE_SHA)
+    assert result['identity']['integration_base'] == (REAL_BASE_SHA if result.get('stage') in ('real-history', 'real-b2') else BASE_SHA)
+    if result.get('stage') == 'real-b2':
+        from tools.multi_token_b2 import check_b2
+        print(json.dumps(check_b2(result), indent=2))
+        return
     if result.get('stage') == 'real-history':
         from tools.multi_token_real import check_real
         print(json.dumps(check_real(result), indent=2))
@@ -180,7 +184,7 @@ def run(output, stage='b1', probe_trace=False, prior_recovery_run=None, prior_bu
         import torch
         import public_test as contest
         from multi_token_verification.solution import Solution, Control
-        if stage in ('draft-history', 'compute-wide', 'real-history'):
+        if stage in ('draft-history', 'compute-wide', 'real-history', 'real-b2'):
             from multi_token_verification.recovery import Solution
         if stage in ('full', 'probe'):
             from multi_token_verification.batched import Solution
@@ -213,12 +217,15 @@ def run(output, stage='b1', probe_trace=False, prior_recovery_run=None, prior_bu
         if stage == 'compute-wide':
             computation_sources.extend(['tools/multi_token_compute.py', 'tools/multi_token_oracle.py',
                                         'multi_token_verification/recovery.py', 'multi_token_verification/adaptive.py'])
-        if stage == 'real-history':
+        if stage in ('real-history', 'real-b2'):
             computation_sources.extend(['tools/multi_token_real.py', 'multi_token_verification/history.py',
                                         'multi_token_verification/recovery.py', 'multi_token_verification/adaptive.py',
+                                        'multi_token_verification/fallback.py',
                                         'load14_load23_scoped/solution.py', 'load23_scoped/solution.py',
                                         'load23_joined/solution.py', 'load23_attention/solution.py',
                                         'cap288_effective_length/solution.py', 'mlp_native/native.cpp'])
+        if stage == 'real-b2':
+            computation_sources.append('tools/multi_token_b2.py')
         if stage in ('recovery', 'compact-repeat', 'adaptive', 'graph-buckets', 'history-cache', 'oracle-bound'):
             computation_sources.append('multi_token_verification/recovery.py')
         if stage == 'oracle-bound':
@@ -236,20 +243,23 @@ def run(output, stage='b1', probe_trace=False, prior_recovery_run=None, prior_bu
                 'mlp_native/native.cpp', 'mlp_native_decode_only/core.py',
                 'tools/bench_joined_gemm_inductor.py'])
         result['identity'] = dict(commit=git('rev-parse', 'HEAD'), branch=git('branch', '--show-current'),
-            status=git('status', '--short'), integration_base=REAL_BASE_SHA if stage == 'real-history' else BASE_SHA,
+            status=git('status', '--short'), integration_base=REAL_BASE_SHA if stage in ('real-history', 'real-b2') else BASE_SHA,
             torch=torch.__version__, hip=torch.version.hip, device=str(properties), arch=arch,
             computation_sha256={name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
                                 for name in computation_sources})
         subprocess.run(['git', '-C', str(ROOT), 'merge-base', '--is-ancestor',
-                        REAL_BASE_SHA if stage == 'real-history' else BASE_SHA, 'HEAD'], check=True)
+                        REAL_BASE_SHA if stage in ('real-history', 'real-b2') else BASE_SHA, 'HEAD'], check=True)
         cases = json.loads((ROOT / 'public_test_data/public_cases.json').read_text())['loads']
         load = next(row for row in cases if row['batch_size'] == 1)
         prefixes, warmup = load['prefixes'], load['warmup_prefixes']
         count = int(load['new_tokens'])
         result['reference'] = load['reference_outputs']
-        if stage == 'real-history':
+        if stage in ('real-history', 'real-b2'):
             from tools.multi_token_real import control_screen
-            control_screen(cases, result, save, torch, ROOT, device)
+            control_cases = ([row for row in cases if row['batch_size'] == 4
+                              and row['prefix_tokens'] == 32 and row['new_tokens'] == 512]
+                             if stage == 'real-b2' else cases)
+            control_screen(control_cases, result, save, torch, ROOT, device)
         solution = Solution(str(ROOT / 'progen2/checkpoints/progen2-medium'),
                             str(ROOT / 'progen2/tokenizer.json'), str(device))
         result['precision'] = dict(matmul=torch.get_float32_matmul_precision(),
@@ -257,7 +267,7 @@ def run(output, stage='b1', probe_trace=False, prior_recovery_run=None, prior_bu
             parameters_fp32=all(p.dtype == torch.float32 for p in solution.model.parameters()),
             state=precision_state(torch))
         assert result['precision']['parameters_fp32']
-        if stage not in ('probe', 'recovery', 'compact-repeat', 'adaptive', 'graph-buckets', 'history-cache', 'parallel-probe', 'oracle-bound', 'draft-history', 'compute-wide', 'real-history'):
+        if stage not in ('probe', 'recovery', 'compact-repeat', 'adaptive', 'graph-buckets', 'history-cache', 'parallel-probe', 'oracle-bound', 'draft-history', 'compute-wide', 'real-history', 'real-b2'):
             solution.prepare_verifier(16)
         # Record actual loaded libraries once, outside all timed intervals.
         from tools.run_storage import set_run_permissions
@@ -266,6 +276,14 @@ def run(output, stage='b1', probe_trace=False, prior_recovery_run=None, prior_bu
                             if '/' in line and any(key in line for key in ('rocblas', 'hipblas', 'progen_mlp_native'))})
         result['identity']['loaded_libraries'] = [dict(path=name, sha256=file_sha(name)) for name in libraries]
         save()
+        if stage == 'real-b2':
+            from tools.multi_token_b2 import b2_screen
+            b2_screen(solution, cases, result, save, torch)
+            result['status'] = 'completed'
+            save()
+            set_run_permissions(output)
+            check(output)
+            return
         if stage == 'real-history':
             from tools.multi_token_real import real_screen
             real_screen(solution, cases, result, save, torch)
@@ -494,7 +512,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path)
     parser.add_argument('--check', type=Path)
-    parser.add_argument('--stage', choices=('b1', 'full', 'probe', 'recovery', 'compact-repeat', 'adaptive', 'graph-buckets', 'history-cache', 'parallel-probe', 'oracle-bound', 'draft-history', 'compute-wide', 'real-history'), default='b1',
+    parser.add_argument('--stage', choices=('b1', 'full', 'probe', 'recovery', 'compact-repeat', 'adaptive', 'graph-buckets', 'history-cache', 'parallel-probe', 'oracle-bound', 'draft-history', 'compute-wide', 'real-history', 'real-b2'), default='b1',
                         help='oracle-bound intentionally uses references for diagnostics only, never submission scoring')
     parser.add_argument('--probe-trace', action='store_true', help='Capture one Eager and one Graph verification per B>1 load')
     parser.add_argument('--oracle-wide', action='store_true', help='Diagnostic K16/32/64 screen; no automatic repeats')

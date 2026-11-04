@@ -5,6 +5,7 @@ from multi_token_verification.batched import Solution as Prototype
 from multi_token_verification.lookup import plan_rows, commit_rows, compact_indices
 from multi_token_verification.adaptive import AdaptiveK, WideAdaptiveK, limit_plan, graph_width
 from multi_token_verification.history import HistoryCandidates, history_plan
+from multi_token_verification.fallback import fallback_predictions
 
 
 class Solution(Prototype):
@@ -50,13 +51,7 @@ class Solution(Prototype):
             self._fallback_key = (batch, capacity)
             self.reset()
 
-    def fallback_predictions(self, inputs, positions):
-        batch = inputs.shape[0]
-        self._fallback_input[:batch].copy_(inputs)
-        self._fallback_positions[:batch].copy_(positions)
-        graph, output = self._fallback_graphs[batch]
-        graph.replay()
-        return output
+    fallback_predictions = fallback_predictions
 
     def prepare_compact(self, batch, capacity):
         """Warm every reachable bucket/width, including GELU's constexpr N."""
@@ -207,6 +202,8 @@ class Solution(Prototype):
                 if use_graph and not any(plan['candidates']):
                     predicted = self.fallback_predictions(inputs, positions)
                     route = 'single_graph'
+                    if len(slots) == 2 and getattr(self, 'pad_two_fallback', False):
+                        route = 'single_graph_padded_b4'
                 else:
                     sizes = torch.tensor(plan['sizes'], dtype=torch.long, device=self.device)
                     if wide_graph:
@@ -232,7 +229,7 @@ class Solution(Prototype):
                     lookup_wall_s=lookup_s, model_enqueue_wall_s=enqueue_s, download_sync_wall_s=sync_s,
                     management_enqueue_wall_s=time.perf_counter() - managed,
                     iteration_wall_s=time.perf_counter() - iteration_started,
-                    matrix_rows=len(slots) * execution_width,
+                    matrix_rows=(4 if route == 'single_graph_padded_b4' else len(slots)) * execution_width,
                     unpadded_matrix_rows=len(slots) * len(plan['inputs'][0]),
                     useful_input_positions=sum(size for size, live in zip(plan['sizes'], plan['active']) if live),
                     events=None))
