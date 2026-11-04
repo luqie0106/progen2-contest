@@ -49,3 +49,23 @@ information at these positions; they do not prove end-to-end speedup. Load3's
 four inputs are the same as Load2's first four, so the two sets are not
 independent samples. The original bounded probe and original stop decision stay
 unchanged; no extrapolation or additional DCU run is implied.
+
+## Separate matched-progress control diagnostic
+
+`--stage jacobi-control --prior-jacobi-run <explicit-run-directory>` reads the
+saved result, checks its original offline gates, validates recorded source
+hashes and current device/software identity, and leaves the prior files intact.
+It warms each actual full-load control, preserves the full request shape and
+fc_out dispatch, then records a synchronized boundary when all control rows
+reach the slowest candidate row's saved progress. It continues to the full
+output and checks that output and each saved candidate prefix. The prior result
+hash, both loaded-library identities and current execution identity are saved.
+
+The control boundary excludes the final output conversion and requires a
+timing synchronization; the saved candidate timing includes partial output
+conversion. Candidate rows other than the slowest may have advanced farther.
+Prior public input hashes were not recorded. These are different runs with
+different instrumentation, so the result is a diagnostic comparison, not
+same-work ABBA, a Benchmark score or a complete candidate result. Native JIT
+hash differences require inspection and must not automatically be called a
+numerical algorithm change. No candidate rerun or automatic promotion occurs.

@@ -40,7 +40,7 @@ def check(path):
     if result['status'] != 'completed':
         raise ValueError('Incomplete/failed screen. Inspect result.json and run.log')
     stage = result.get('stage')
-    allowed_bases = ((REAL_BASE_SHA, LEGACY_REAL_BASE_SHA) if stage in ('real-history', 'real-b2', 'jacobi-probe')
+    allowed_bases = ((REAL_BASE_SHA, LEGACY_REAL_BASE_SHA) if stage in ('real-history', 'real-b2', 'jacobi-probe', 'jacobi-control')
                      else (REAL_BASE_SHA,) if stage == 'real-backoff' else (BASE_SHA,))
     assert result['identity']['integration_base'] in allowed_bases
     if result.get('stage') == 'real-backoff':
@@ -50,6 +50,10 @@ def check(path):
     if result.get('stage') == 'real-b2':
         from tools.multi_token_b2 import check_b2
         print(json.dumps(check_b2(result), indent=2))
+        return
+    if result.get('stage') == 'jacobi-control':
+        from tools.jacobi_matched_control import check_matched
+        print(json.dumps(check_matched(result), indent=2))
         return
     if result.get('stage') == 'jacobi-probe':
         from tools.multi_token_real import check_jacobi
@@ -161,7 +165,7 @@ def summarize(metrics, original_step_ms):
         phases=metrics['phases'])
 
 
-def run(output, stage='b1', probe_trace=False, prior_recovery_run=None, prior_bucket_run=None, oracle_wide=False, probe_wide=False):
+def run(output, stage='b1', probe_trace=False, prior_recovery_run=None, prior_bucket_run=None, oracle_wide=False, probe_wide=False, prior_jacobi_run=None):
     # Reproduce the official one-thread/FP32 settings, with all new caches under
     # this run. public_test.configure_runtime writes inside the repo, so the
     # driver sets its equivalent environment here before importing Torch.
@@ -229,7 +233,7 @@ def run(output, stage='b1', probe_trace=False, prior_recovery_run=None, prior_bu
         if stage == 'compute-wide':
             computation_sources.extend(['tools/multi_token_compute.py', 'tools/multi_token_oracle.py',
                                         'multi_token_verification/recovery.py', 'multi_token_verification/adaptive.py'])
-        if stage in ('real-history', 'real-b2', 'real-backoff', 'jacobi-probe'):
+        if stage in ('real-history', 'real-b2', 'real-backoff', 'jacobi-probe', 'jacobi-control'):
             computation_sources.extend(['tools/multi_token_real.py', 'multi_token_verification/history.py',
                                         'multi_token_verification/recovery.py', 'multi_token_verification/adaptive.py',
                                         'multi_token_verification/fallback.py',
@@ -238,8 +242,10 @@ def run(output, stage='b1', probe_trace=False, prior_recovery_run=None, prior_bu
                                         'cap288_effective_length/solution.py', 'mlp_native/native.cpp',
                                         'fc_out_integration/solution.py', 'fc_out_full/fc_callable.py',
                                         'fc_out_splitk4/kernel.py', 'load23_subset/config.py'])
-        if stage == 'jacobi-probe':
+        if stage in ('jacobi-probe', 'jacobi-control'):
             computation_sources.append('multi_token_verification/jacobi.py')
+        if stage == 'jacobi-control':
+            computation_sources.append('tools/jacobi_matched_control.py')
         if stage == 'real-b2':
             computation_sources.append('tools/multi_token_b2.py')
         if stage == 'real-backoff':
@@ -261,17 +267,24 @@ def run(output, stage='b1', probe_trace=False, prior_recovery_run=None, prior_bu
                 'mlp_native/native.cpp', 'mlp_native_decode_only/core.py',
                 'tools/bench_joined_gemm_inductor.py'])
         result['identity'] = dict(commit=git('rev-parse', 'HEAD'), branch=git('branch', '--show-current'),
-            status=git('status', '--short'), integration_base=REAL_BASE_SHA if stage in ('real-history', 'real-b2', 'real-backoff', 'jacobi-probe') else BASE_SHA,
+            status=git('status', '--short'), integration_base=REAL_BASE_SHA if stage in ('real-history', 'real-b2', 'real-backoff', 'jacobi-probe', 'jacobi-control') else BASE_SHA,
             torch=torch.__version__, hip=torch.version.hip, device=str(properties), arch=arch,
             computation_sha256={name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
                                 for name in computation_sources})
         subprocess.run(['git', '-C', str(ROOT), 'merge-base', '--is-ancestor',
-                        REAL_BASE_SHA if stage in ('real-history', 'real-b2', 'real-backoff', 'jacobi-probe') else BASE_SHA, 'HEAD'], check=True)
+                        REAL_BASE_SHA if stage in ('real-history', 'real-b2', 'real-backoff', 'jacobi-probe', 'jacobi-control') else BASE_SHA, 'HEAD'], check=True)
         cases = json.loads((ROOT / 'public_test_data/public_cases.json').read_text())['loads']
         load = next(row for row in cases if row['batch_size'] == 1)
         prefixes, warmup = load['prefixes'], load['warmup_prefixes']
         count = int(load['new_tokens'])
         result['reference'] = load['reference_outputs']
+        if stage == 'jacobi-control':
+            from tools.jacobi_matched_control import matched_screen
+            matched_screen(ROOT, prior_jacobi_run, result, save, torch, device, cases)
+            result['status'] = 'completed'
+            save()
+            check(output)
+            return
         if stage in ('real-history', 'real-b2', 'real-backoff', 'jacobi-probe'):
             from tools.multi_token_real import control_screen
             control_cases = ([row for row in cases if row['batch_size'] == 4
@@ -541,13 +554,14 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path)
     parser.add_argument('--check', type=Path)
-    parser.add_argument('--stage', choices=('b1', 'full', 'probe', 'recovery', 'compact-repeat', 'adaptive', 'graph-buckets', 'history-cache', 'parallel-probe', 'oracle-bound', 'draft-history', 'compute-wide', 'real-history', 'real-b2', 'real-backoff', 'jacobi-probe'), default='b1',
+    parser.add_argument('--stage', choices=('b1', 'full', 'probe', 'recovery', 'compact-repeat', 'adaptive', 'graph-buckets', 'history-cache', 'parallel-probe', 'oracle-bound', 'draft-history', 'compute-wide', 'real-history', 'real-b2', 'real-backoff', 'jacobi-probe', 'jacobi-control'), default='b1',
                         help='oracle-bound intentionally uses references for diagnostics only, never submission scoring')
     parser.add_argument('--probe-trace', action='store_true', help='Capture one Eager and one Graph verification per B>1 load')
     parser.add_argument('--oracle-wide', action='store_true', help='Diagnostic K16/32/64 screen; no automatic repeats')
     parser.add_argument('--probe-wide', action='store_true', help='Load2/3 fixed-work K64 Eager/Graph probe')
     parser.add_argument('--prior-recovery-run', type=Path, help='Explicit prior recovery directory for compact-repeat')
     parser.add_argument('--prior-bucket-run', type=Path, help='Explicit prior Graph bucket directory for history-cache')
+    parser.add_argument('--prior-jacobi-run', type=Path, help='Explicit prior jacobi-probe directory for matched control')
     args = parser.parse_args()
     if args.oracle_wide and args.stage != 'oracle-bound':
         parser.error('--oracle-wide requires --stage oracle-bound')
@@ -563,11 +577,13 @@ if __name__ == '__main__':
     if (args.stage == 'history-cache' and not args.check
             and not (args.prior_bucket_run / 'result.json').is_file()):
         parser.error('Prior Graph bucket result.json does not exist at the explicit directory')
+    if args.stage == 'jacobi-control' and not args.check and (args.prior_jacobi_run is None or not (args.prior_jacobi_run / 'result.json').is_file()):
+        parser.error('jacobi-control requires an explicit prior jacobi-probe directory with result.json')
     if args.check:
         check(args.check)
     elif args.output:
         run(args.output.resolve(), stage=args.stage, probe_trace=args.probe_trace,
             prior_recovery_run=args.prior_recovery_run, prior_bucket_run=args.prior_bucket_run,
-            oracle_wide=args.oracle_wide, probe_wide=args.probe_wide)
+            oracle_wide=args.oracle_wide, probe_wide=args.probe_wide, prior_jacobi_run=args.prior_jacobi_run)
     else:
         parser.error('Specify --output or --check')
