@@ -51,3 +51,27 @@ copies only those entries into the new run's Triton cache, and rewrites the
 cache manifests to point to the copies. `accepted-cache.json` records the
 source and copied paths. Each worker still checks the actual compiled HSACO
 against the original accepted hash before probe timing.
+
+## Joined F168 weight layout
+
+`run.py --mode joined-layout --accepted-cache-archive PATH` compares the
+current F168 with a copy of each FP32 weight in `[168, 24, 64, 64]` order.
+Each K64 iteration reads one contiguous 16 KiB block. Both arms use 168
+workgroups, the same dot shape, K accumulation order, bias, and output layout.
+Packing happens before timing and its additional storage is recorded.
+
+Each load runs in a fresh process. The warmed integration supplies the
+identity and split-K4 artifacts. A full public eager request with exact
+outputs supplies activations from all 27 layers at positions 32/159/286
+for Load2 and 32/287/542 for Load3. Each arm captures a 27-layer projection
+sweep per position. The probe checks finite FP32 QKV and fc_in outputs bit
+for bit and checks both Graphs before and after their measured stages.
+The A1/B1/B2/A2 order has three warm replays per stage, then all 20 measured
+event samples. The local gate requires at least 2% pooled median reduction
+and both mirrored median comparisons positive at each of the six positions.
+
+The archive contains original activations, eager output pairs, compiled
+artifacts, and all event samples. Run `review.py` on the exact run directory
+to recompute the decision. A passing result is a local operator result.
+A full candidate requires separate Token, lifecycle, Graph/KV and four-load
+unprofiled Benchmark validation.

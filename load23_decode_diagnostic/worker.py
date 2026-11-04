@@ -74,7 +74,7 @@ def observe(solution, torch, out, case, traced):
     return diagnostics, None if traced else observer.begin.elapsed_time(observer.end)
 
 
-def run(out, load):
+def run(out, load, joined_layout=False):
     out.mkdir(parents=True, exist_ok=False)
     import public_test as contest
     from cap288_effective_length.runtime import install_run_cache
@@ -155,6 +155,10 @@ def run(out, load):
         for name, digest in prerequisite['candidate_kernels'][str(batch)].items():
             if kernels[name].get('hsaco', {}).get('sha256') != digest:
                 raise ValueError('Split-K4 binary differs from accepted artifact: ' + name)
+        if joined_layout:
+            from layout_probe import measure
+            measure(solution, case, torch, out)
+            return
         timed, window_ms = observe(solution, torch, out, case, traced=False)
         write(out / 'event-only-window.json', dict(replay_start=FIRST, replays=COUNT, elapsed_ms=window_ms))
         profiled, _ = observe(solution, torch, out, case, traced=True)
@@ -171,5 +175,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--load', required=True)
+    parser.add_argument('--joined-layout', action='store_true')
     args = parser.parse_args()
-    run(args.out, args.load)
+    run(args.out, args.load, args.joined_layout)

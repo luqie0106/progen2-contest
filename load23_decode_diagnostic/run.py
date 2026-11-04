@@ -69,7 +69,7 @@ def run(folder, mode, accepted_cache_archive=None):
         raise ValueError('Execution tree differs from diagnostic base')
     if subprocess.check_output(['git', 'status', '--porcelain', '--untracked-files=no', '--', '.', ':(exclude)load23_decode_diagnostic/**'], cwd=ROOT, text=True).strip():
         raise ValueError('Tracked worktree changes outside the diagnostic directory')
-    if mode == 'profile':
+    if mode != 'overlap':
         subprocess.run(['git', 'diff', '--quiet', 'HEAD', '--', 'load23_decode_diagnostic'], cwd=ROOT, check=True)
     names = ('submission/solution.py', 'fc_out_integration/solution.py', 'fc_out_splitk4/kernel.py',
              'load23_joined/solution.py', 'persistent_decode/kernel.py', 'load23_attention/solution.py',
@@ -77,13 +77,16 @@ def run(folder, mode, accepted_cache_archive=None):
              'load23_decode_diagnostic/worker.py', 'load23_decode_diagnostic/overlap.py',
              'load23_decode_diagnostic/run.py', 'load23_decode_diagnostic/profile_evidence.py',
              'load23_decode_diagnostic/review.py')
+    if mode == 'joined-layout':
+        names += ('load23_decode_diagnostic/layout_probe.py', 'load23_decode_diagnostic/layout_kernel.py',
+                  'linear_budget/probe.py', 'linear_budget/policy.py', 'fc_out_splitk4/probe.py')
     write(folder / 'execution.json', dict(head=head, base=BASE, mode=mode,
         native_requested=os.environ.get('PROGEN_MLP_NATIVE_SO'), sources={
         p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in names}))
     if not os.environ.get('PROGEN_MLP_NATIVE_SO'):
         raise ValueError('Set PROGEN_MLP_NATIVE_SO to the accepted native extension')
-    if mode == 'profile' and accepted_cache_archive is None:
-        raise ValueError('Profile mode requires --accepted-cache-archive')
+    if mode != 'overlap' and accepted_cache_archive is None:
+        raise ValueError(f'{mode} requires --accepted-cache-archive')
     if accepted_cache_archive is not None:
         seed_accepted_cache(folder, accepted_cache_archive)
     env = dict(os.environ, PYTORCH_TUNABLEOP_ENABLED='0', PYTORCH_TUNABLEOP_TUNING='0',
@@ -93,11 +96,12 @@ def run(folder, mode, accepted_cache_archive=None):
         print('BEGIN', load, flush=True)
         from linear_budget.run import telemetry
         telemetry(folder, load + '-before')
-        worker = 'worker.py' if mode == 'profile' else 'overlap.py'
+        worker = 'overlap.py' if mode == 'overlap' else 'worker.py'
+        options = ['--joined-layout'] if mode == 'joined-layout' else []
         log_path = folder / (load + '.log')
         with log_path.open('w', encoding='utf-8') as log:
             result = subprocess.run([sys.executable, '-u', str(ROOT / 'load23_decode_diagnostic' / worker),
-                                     '--out', str(folder / load), '--load', load], cwd=ROOT,
+                                     '--out', str(folder / load), '--load', load, *options], cwd=ROOT,
                                     env=env, stdout=log, stderr=subprocess.STDOUT)
         write(folder / (load + '-exit.json'), {'exit_code': result.returncode})
         telemetry(folder, load + '-after')
@@ -107,11 +111,16 @@ def run(folder, mode, accepted_cache_archive=None):
     if mode == 'profile':
         from profile_evidence import review
         write(folder / 'paired-window.json', review(folder, write_csv=True))
+    if mode == 'joined-layout':
+        from layout_probe import review
+        report = review(folder)
+        write(folder / 'joined-layout.json', report)
+        print('DECISION', report['decision'], flush=True)
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--mode', choices=('profile', 'overlap'), default='profile')
+    parser.add_argument('--mode', choices=('profile', 'overlap', 'joined-layout'), default='profile')
     parser.add_argument('--accepted-cache-archive', type=Path,
                         help='Reuse the four split-K4 artifacts from the pinned acceptance archive')
     args = parser.parse_args()
