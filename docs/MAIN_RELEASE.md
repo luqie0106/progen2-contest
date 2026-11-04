@@ -9,14 +9,15 @@ tokenizer_path, device='cuda:0')`；`generate(prefixes, max_new_tokens)` 返回
 
 | 负载 | 路径 | 主要实现（相对于 submission/src/） |
 |---|---|---|
-| Load1 | K16 多 Token 验证生成 | multi_token_verification/、load14_multi_token_attention/ |
-| Load2 | 有效长度 Attention + scoped F168 Joined + 单步 Graph | cap288_effective_length/、load23_scoped/、load23_joined/ |
-| Load3 | 长 KV Tile128 + scoped F168 Joined + 单步 Graph | long_kv_attention/、load23_scoped/、load23_joined/ |
+| Load1 | K16 多 Token 验证，宽度 17 预捕获 FP32 验证 Graph | load14_verify_graph/、multi_token_verification/ |
+| Load2 | W16A32 Joined/fc_out + 有效长度 Attention + 单步 Graph | w16a32/、fc_out_integration/、cap288_effective_length/、load23_scoped/ |
+| Load3 | W16A32 Joined/fc_out + 长 KV Tile128 + 单步 Graph | w16a32/、fc_out_integration/、long_kv_attention/、load23_scoped/ |
 | Load4 | K16 多 Token 验证生成 | multi_token_verification/batched.py |
 
 其他共享优化包括静态 KV、联合 QK RoPE、Joined Projection、原生 FP32
 MLP、自定义 GELU、RoPE 直写 KV、compiled residual/LayerNorm。
-全程 FP32，不启用 TF32、FP16、BF16 或量化。多 Token 仅用于 Load1/4。
+计算、累加、激活、KV 均为 FP32，不启用 TF32。Load2/3 的 Joined 与 fc_out 权重从公共 FP32 权重
+就近舍入为 FP16 存储，载入后转 FP32 计算；其余负载权重保持 FP32。多 Token 仅用于 Load1/4。
 
 `src/reference_api.py` 是原基准类的独立源码副本（供继承及常量复用），
 不是运行时回退，不依赖评测器的 baseline/。`src/progen2/models/` 是
@@ -24,21 +25,14 @@ MLP、自定义 GELU、RoPE 直写 KV、compiled residual/LayerNorm。
 
 ## 验收记录与边界
 
-集成源为 `integration/fp32-optimized@179ad19a0bb0a557aed3550db731122c7f0c3694`。
-用户确认执行提交 `cb251585fca6212d663fb26eea2ac1daeac7df12` 的服务器结果
-`20261103T141500Z-exp-load14-k16-load23-scoped-premerge-bzkpcwri`
-显示 MERGE_ACCEPT，授权真实合并。该轮原始包未提供给本地，具体数值和
-离线复核状态不在此补造；旧交替确认 NO_GAIN 保留。
+集成源为 `integration/fp32-optimized@a93ab3e81aaf414903c1e15c8dd882c1cc998214`，用户 2026-11-04
+授权合入。执行提交 `a4fa384` 的正式 ABBA（相对 `fc_out_integration`）降时 Load1 19.03%、
+Load2 7.25%、Load3 5.84%、Load4 0.20%，101,376/101,376 Token 一致；证据包
+`20261104T134630Z-exp-w16a32-load1-graph-5bkkwy0j.tar`（SHA-256 `042b806c…7d4c`）本地离线复核通过。
 
-main 的交付整理仅移动实际依赖、将两个运行时函数从 probe/benchmark
-抽出、改为包内引用，并为已冻结的 Attention batches 提供 `1,4,8` 默认值。
-full_step_graph 的常量导入变更使文件 SHA 改变，源码身份检查同步记录新 SHA；
-计算表达式未改。整理后的独立目录尚未做真实 DCU 回归，不能把旧 ABBA
-直接声称为这一新文件布局的硬件验收。最终官方四负载测试须用此目录完成。
-
-本地已通过全运行源码语法检查、与 integration 原源码逐文件对应检查、
-两个拆出函数的 AST 等价检查、包内依赖路径及源码 SHA 检查。
-本地没有 Torch/Triton，未执行真实导入、模型构造或 DCU 测试。
+main 新增的 8 个 `submission/src/` 文件与 integration 原文件逐字节相同，无导入路径改动；
+默认入口改为 `w16a32_load1_graph.solution.Solution`。本地通过语法与 src 内依赖可达检查。
+本地没有 Torch/Triton，此独立目录尚未在 DCU 上运行；最终官方四负载测试须用此目录完成。
 
 ## 环境与正式运行
 

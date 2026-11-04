@@ -1,4 +1,60 @@
-# 当前 FP32 integration：Load1/4 K16 + Load2/3 scoped Joined
+# 当前 integration：Load2/3 W16A32 + Load1 验证 Graph
+
+用户于 2026-11-04 授权合入。执行提交 `a4fa384c14e4902b26a62c472200d22806186f05`，
+基点 `48b1f1370f2b07eb41905b87ce6fcc08fa5e6b01`。默认入口 `submission/solution.py`
+导出 `w16a32_load1_graph.solution.Solution`：
+
+- Load2/3：Joined 与 fc_out 权重以 FP16 存储，载入后转 FP32，IEEE FP32 点积与累加；
+  激活、偏置、KV 与输出均为 FP32。分块与已验收 F168 / split-K4 相同。
+- Load1：K16 宽验证改为预捕获的宽度 17 FP32 Graph 回放；Load4 保持 integration K16。
+
+正式 ABBA（3 预热、5 计时、A1/B1/B2/A2）对照为 `fc_out_integration`：
+
+| 负载 | 对照 (s) | 候选 (s) | 降时 | 镜像 1 / 2 | 严格分离 |
+| --- | ---: | ---: | ---: | --- | --- |
+| Load1 | 0.4815 | 0.3898 | 19.034% | 19.658% / 18.408% | 是 |
+| Load2 | 1.2660 | 1.1742 | 7.252% | 5.618% / 8.871% | 是 |
+| Load3 | 2.4573 | 2.3137 | 5.842% | 4.050% / 7.566% | 是 |
+| Load4 | 0.2163 | 0.2158 | 0.198% | -0.001% / 0.396% | 否 |
+
+完整与计时 Token 101,376/101,376 一致；计时内无 Graph 捕获、无新编译。
+证据包 `20261104T134630Z-exp-w16a32-load1-graph-5bkkwy0j.tar`，SHA-256
+`042b806cb0c131c06e58a8082e97e97d2a34fc75974ff04b3640454f3b477d4c`，本地离线复核通过。
+这是开发测量，不是正式竞赛成绩；Load2/3 权重存储已不再是全程 FP32。
+合并后未另跑 DCU 回归。
+
+---
+
+# 当前 FP32 integration：Load2/3 fc_out split-K4
+
+验收基点为 `2ba9c3a83f5585c1a90fee70ff471f9ba1c053f6`，DCU 执行提交为
+`a2b5ecf7c2e9ebb6c1311f977ccdd8f55ae21ee8`。默认入口
+`submission/solution.py` 导出 `fc_out_integration.solution.Solution`。
+仅 B8/L32/G256 与 B4/L32/G512 启用 fc_out split-K4，Load1/4 沿用 K16。
+合并树与验收提交的代码相同。
+
+| 负载 | 基点均值 (s) | 候选均值 (s) | 降时 | 镜像 1 / 2 降时 |
+| --- | ---: | ---: | ---: | ---: |
+| Load1 | 0.485539 | 0.484433 | 0.228% | +0.765% / -0.309% |
+| Load2 | 1.397935 | 1.258508 | 9.974% | +10.220% / +9.727% |
+| Load3 | 2.718887 | 2.469527 | 9.171% | +9.215% / +9.129% |
+| Load4 | 0.214983 | 0.215110 | -0.059% | -0.193% / +0.074% |
+
+单轮 A1/B1/B2/A2 的 92,160/92,160 个计时 Token 一致。公开 Token、
+生命周期、同容量切换、Graph/KV、编译与原始二进制身份通过离线复核。
+Load2/3 样本严格分离。所有汇总与镜像回退均严格小于 1%。
+进程峰值 reserved 显存均为 8,665,432,064 B，候选峰值 allocated 少 1,024 B。
+计时结束后的 inactive 路径 host allocate 采样中位数由 3.99–4.01 μs
+升至 5.04–5.07 μs。该测量包含观测器且在生成计时之外。
+
+证据包 `20261103T235507Z-detached-2_6e3lnl.tar` 的 SHA-256 为
+`a1f740f764182f7acf4ff9d29efd112ee817ac40e1e4a7b531f7eb8b82557426`。
+两次身份校验停止的历史结果及旧基点的 `NO_GO_FULL_CANDIDATE` 继续保留。
+这是相对当轮 integration 基点的测量，合并后未另跑 DCU 回归。
+
+---
+
+# 历史 FP32 integration：Load1/4 K16 + Load2/3 scoped Joined
 
 用户于 2026-11-03 确认服务器运行
 `20261103T141500Z-exp-load14-k16-load23-scoped-premerge-bzkpcwri`
