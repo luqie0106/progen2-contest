@@ -36,8 +36,9 @@ class Solution(Integration):
 
     def _allocate(self, batch, capacity):
         super()._allocate(batch, capacity)
+        # Integration prepares verifiers inside super().__init__, before FP16 weights exist.
         # Tie Joined to the exact fc_out request scope; its toggle already drops the Graph.
-        if self._fc_out_enabled:
+        if hasattr(self, '_half_joined') and self._fc_out_enabled:
             if (batch, capacity) not in JOINED_SHAPES:
                 raise ValueError('W16A32 fc_out scope outside Joined shapes')
             self._fp32_projection = self._joined_projection

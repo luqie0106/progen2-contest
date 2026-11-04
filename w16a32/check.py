@@ -23,6 +23,8 @@ def load():
 
     class Base:
         def __init__(self):
+            # Mirrors Integration preparing its B1 verifier before subclass attributes exist.
+            self._allocate(1, 288)
             self.blocks = [types.SimpleNamespace(mlp=types.SimpleNamespace(
                 fc_out=types.SimpleNamespace(weight=FakeTensor(), bias=object()))) for _ in range(3)]
             self._joined_weights = [FakeTensor() for _ in self.blocks]
@@ -37,6 +39,8 @@ def load():
         def _allocate(self, batch, capacity):
             # Mirrors Scoped resetting projection and fc_out toggle dropping the Graph.
             self._joined_projection = self._fp32
+            if not hasattr(self, '_fc_out_enabled'):
+                return
             active = (batch, capacity - self._fc_request_tokens, self._fc_request_tokens) in ((8, 32, 256), (4, 32, 512))
             if active != self._fc_out_enabled:
                 self._fc_out_enabled = active
