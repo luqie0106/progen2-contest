@@ -108,4 +108,7 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    import torch
+    # Both fc_out kernels reject grad-enabled calls, as in real decode.
+    with torch.inference_mode():
+        main()
