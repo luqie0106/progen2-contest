@@ -2,6 +2,7 @@
 import argparse
 import json
 import os
+import shutil
 from pathlib import Path
 import subprocess
 import sys
@@ -28,6 +29,8 @@ def main():
     parser.add_argument('--accepted-cache-archive', type=Path)
     parser.add_argument('--native-so', type=Path)
     parser.add_argument('--review', type=Path)
+    parser.add_argument('--resume-from', type=Path,
+                        help='Reuse a completed layout acquisition; run attention only')
     args = parser.parse_args()
     if args.review:
         report = review(args.review)
@@ -49,8 +52,21 @@ def main():
             order=['joined-layout', 'attention-tile64'],
             native=str(args.native_so), accepted_archive=str(args.accepted_cache_archive)))
         layout = folder / 'joined-layout'
-        layout.mkdir()
-        layout_run(layout, 'joined-layout', args.accepted_cache_archive)
+        if args.resume_from:
+            prior = args.resume_from.resolve(strict=True)
+            for load in ('load2_b8_l32_g256', 'load3_b4_l32_g512'):
+                if json.loads((prior / 'joined-layout' / (load + '-exit.json')).read_text()) != {'exit_code': 0}:
+                    raise ValueError('Prior layout worker did not complete: ' + load)
+            # Recompute the original committed-source and numerical checks
+            # before reusing any samples. No DCU acquisition is repeated.
+            layout_report = layout_review(prior / 'joined-layout')
+            shutil.copytree(prior / 'joined-layout', layout, symlinks=True)
+            write(layout / 'joined-layout.json', layout_report)
+            write(folder / 'prior-evidence.json', dict(path=str(prior),
+                  note='Completed layout acquisition reused after offline review; attention is new'))
+        else:
+            layout.mkdir()
+            layout_run(layout, 'joined-layout', args.accepted_cache_archive)
         # A completed NO_GAIN is not an execution failure. Continue to the
         # independent attention screen; never retry or select samples.
         attention = folder / 'attention-tile64'

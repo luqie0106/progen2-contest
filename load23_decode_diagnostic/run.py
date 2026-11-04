@@ -110,10 +110,10 @@ def run(folder, mode, accepted_cache_archive=None):
         if result.returncode:
             raise RuntimeError(f'{load} worker exited with {result.returncode}. See {log_path.name}')
     if mode == 'profile':
-        from profile_evidence import review
+        from load23_decode_diagnostic.profile_evidence import review
         write(folder / 'paired-window.json', review(folder, write_csv=True))
     if mode == 'joined-layout':
-        from layout_probe import review
+        from load23_decode_diagnostic.layout_probe import review
         report = review(folder)
         write(folder / 'joined-layout.json', report)
         print('DECISION', report['decision'], flush=True)
