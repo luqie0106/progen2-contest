@@ -62,3 +62,36 @@ full Token, lifecycle, measured compilation and performance gates remain.
 All generated binaries are still included and hashed in the evidence package.
 The cache listing alone does not establish the identity of the binary loaded by
 each call; the resumed generation screen is new performance evidence.
+
+## Full-generation screen: STOP_GENERATION_GATE
+
+Evidence `20261104T102347Z-exp-load14-k16-cost-lw4iwec7.tar`, SHA-256
+`bc7eeea58533902b5fa5cfb633a128d28680abcb39bba2097e4f4db60bae2c85`;
+execution `88b4677f5e837636fb22bfa1ca2d4312cac0e071`, base
+`48b1f1370f2b07eb41905b87ce6fcc08fa5e6b01`. Local offline check and an
+independent check of all four Token and five lifecycle diagnostics passed;
+recorded relevant source hashes match the execution checkout. Prior operator
+samples were reused, the prior native binary was directly pinned, and the
+recorded compiler counts remained unchanged after preparation.
+
+The candidate enabled compiled Joined only for width-17 B1/B4 verification.
+Same-instance full generation A1/B1/B2/A2, three warmups and five measured
+requests per load per position, gives:
+
+| Load | A mean | B mean | Candidate slowdown | A1/B1 slowdown | A2/B2 slowdown |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Load1 | 0.494467 s | 0.525984 s | 6.374% | 6.331% | 6.417% |
+| Load4 | 0.216768 s | 0.217463 s | 0.321% | 0.315% | 0.326% |
+
+Load1 samples separate in the slower direction; Load4 samples overlap. All
+measured target outputs match, and the candidate path was observed 432 times
+per Load1 request and 81 times per Load4 request. Both mirror comparisons for
+both loads fail the predeclared improvement gate. **STOP_GENERATION_GATE**;
+do not promote this candidate or automatically repeat the screen. The existing
+four-load Token check is not a four-load performance ABBA. This is a development
+measurement, not an official score.
+
+For context only, per-iteration host enqueue wall-time sums averaged 455.728 ms
+(A) and 487.105 ms (B) on Load1; these observer-influenced intervals are not
+independent kernel time or definitive root-cause attribution. The operator
+screen's prior event savings do not imply a full-generation gain.

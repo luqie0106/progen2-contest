@@ -77,3 +77,7 @@ those conditions or the unchanged compile gate fail, the run stops with its
 evidence; it does not retime or select new operator samples. Compiled artifacts
 remain in the evidence package. Having multiple cached wrappers or binaries is
 not itself a failure and does not prove which binary each call loaded.
+
+The actual width-17 screen completed with **STOP_GENERATION_GATE**: both target
+loads missed the predeclared full-generation gate. See
+`RESULT_JOINED_20261104.md`; the candidate is not integrated.
