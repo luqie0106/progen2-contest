@@ -1,0 +1,62 @@
+"""Build (outside timing) and call the FP16-weight HIP GEMV through ctypes."""
+import ctypes
+import hashlib
+import os
+from pathlib import Path
+import subprocess
+
+SOURCE = Path(__file__).with_name('gemv.hip')
+FLAGS = ['-O3', '-std=c++17', '-shared', '-fPIC', '-fno-fast-math', '--offload-arch=gfx936']
+_LIB = None
+
+
+def hip_root():
+    from torch.utils.cpp_extension import ROCM_HOME
+    return Path(os.environ.get('MLP_NATIVE_DTK_ROOT') or ROCM_HOME or '/opt/dtk').resolve()
+
+
+def library(cache=None):
+    """Compile once per source/flags hash into the cache directory and load it."""
+    global _LIB
+    if _LIB is not None:
+        return _LIB
+    key = hashlib.sha256(SOURCE.read_bytes() + repr(FLAGS).encode()).hexdigest()[:12]
+    cache = Path(cache or os.environ.get('HIP_GEMV_CACHE')
+                 or os.environ.get('TORCH_EXTENSIONS_DIR')
+                 or Path(__file__).resolve().parents[1] / '.cache' / 'hip_gemv')
+    cache.mkdir(parents=True, exist_ok=True)
+    binary = cache / ('w16_gemv_%s.so' % key)
+    if not binary.exists():
+        staged = binary.with_suffix('.tmp.so')
+        command = [str(hip_root() / 'bin' / 'hipcc'), *FLAGS, str(SOURCE), '-o', str(staged)]
+        result = subprocess.run(command, capture_output=True, text=True)
+        if result.returncode:
+            raise RuntimeError('hipcc failed; no fallback\n' + result.stdout + result.stderr)
+        staged.replace(binary)
+    lib = ctypes.CDLL(str(binary))
+    fn = lib.w16_gemv
+    fn.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p,
+                   ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_void_p]
+    fn.restype = ctypes.c_int
+    _LIB = dict(fn=fn, path=str(binary), sha256=hashlib.sha256(binary.read_bytes()).hexdigest())
+    return _LIB
+
+
+def gemv(x, weight, bias, bias_start, out, waves=4):
+    """out[M, N] = x[M, K] @ weight[N, K].T (+ bias on columns >= bias_start), FP32 accumulate."""
+    import torch
+    if (x.dtype != torch.float32 or weight.dtype != torch.float16 or out.dtype != torch.float32
+            or x.dim() != 2 or weight.dim() != 2 or out.dim() != 2 or x.stride(1) != 1
+            or out.stride(1) != 1 or not weight.is_contiguous() or weight.shape[1] != x.shape[1]
+            or tuple(out.shape) != (x.shape[0], weight.shape[0])
+            or (bias is not None and (bias.dtype != torch.float32 or not bias.is_contiguous()
+                                      or bias.numel() != weight.shape[0] - bias_start))):
+        raise ValueError('Unsupported W16 GEMV layout; no fallback')
+    lib = library()
+    status = lib['fn'](x.shape[0], waves, x.data_ptr(), x.stride(0), weight.data_ptr(),
+                       None if bias is None else bias.data_ptr(), out.data_ptr(), out.stride(0),
+                       weight.shape[0], weight.shape[1], bias_start,
+                       torch.cuda.current_stream(x.device).cuda_stream)
+    if status:
+        raise RuntimeError('W16 GEMV launch status %d' % status)
+    return out
