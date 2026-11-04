@@ -33,9 +33,10 @@ partial timing includes output conversion and other rows may have advanced
 further; the control boundary excludes final output conversion and adds a
 synchronization. This is a conservative, instrumented comparison, not
 same-work ABBA, complete generation or a Benchmark.
-The candidate model remains resident while the matched control is measured;
-there is no concurrent candidate inference, but the additional resident memory
-may affect the comparison.
+Before a fresh run's matched control, the candidate model is released and
+garbage collection runs outside timers, then the unused device cache is freed.
+This avoids deliberately keeping two target models resident; it does not prove
+that the server has enough free resources.
 
 Frozen first-screen rule: each partial candidate must be at least 2% faster
 than its matched-progress boundary, with all prefix/FP32/Graph/KV gates passing;
@@ -47,3 +48,28 @@ promotion occurs. Load3 inputs duplicate Load2's first four inputs.
 staging/overwrite check plus divergent-row greedy rollback simulations; it
 does not validate the model or DCU. Real device validation and the offline
 checker remain required.
+
+## 2026-11-04 failure and control-only diagnostic
+
+The saved run `20261104T045426Z-exp-embedding-probe-68qhx0p1` executed
+`80489e358d9641b8089fc1f92638b71178c8a1d6`, completed both eight-round
+candidate prefixes and both full controls, then failed with `rocBLAS status 5`
+while constructing the matched control with the candidate still resident.
+The exception indicates a memory-related library failure, but the exact
+resource shortage or instance shutdown cause is not established.
+
+`--stage embedding-control-only --prior-embedding-run <explicit-run>` checks
+and preserves that failed result, reuses its exact saved candidates, then loads
+only a single control model in a fresh process. It checks saved candidate
+prefixes, logical KV and FP32 gates, unchanged relevant candidate computation
+source, current Torch/HIP/device identity, and current reference consistency;
+it separately records actual matched-control libraries and the prior identity.
+No candidate generation is repeated. A new evidence archive includes the
+unchanged prior result. If input hashes were absent in that prior run, output
+and reference checks do not establish input identity.
+
+The original result stays `failed`; this later control is a cross-run diagnostic
+only. Its comparison cannot reinstate the original frozen gate, authorize
+promotion, supply a complete candidate run, or become an ABBA result. Binary
+hash differences from JIT build paths must be inspected rather than presumed
+to imply a changed numerical algorithm. Do not automatically retry on failure.
