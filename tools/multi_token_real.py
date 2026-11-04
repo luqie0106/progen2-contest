@@ -68,20 +68,23 @@ def check_real(result):
 
 
 def real_screen(solution, cases, result, save, torch):
-    result.update(real_loads=[], scope='Legal adaptive history complete generation, Load2/3',
-                  decision='INCONCLUSIVE', timing='Synchronized complete generate; reset and preparation outside',
+    embedding_probe = getattr(solution, 'embedding_probe', False)
+    result.update(real_loads=[], scope=('Prompt-mean embedding candidate, at most eight rounds, Load2/3'
+                                       if embedding_probe else 'Legal adaptive history complete generation, Load2/3'),
+                  decision='INCONCLUSIVE', timing=('Synchronized partial generate; reset and preparation outside'
+                                                    if embedding_probe else 'Synchronized complete generate; reset and preparation outside'),
                   limitations=['One control followed by one candidate per load; order effects are possible.',
                                'Mixed row K still shares rectangular width; compaction has real KV copy cost.'])
     solution.verification_padding = 64
     solution.experiment_mode = 'history-wide'
-    solution.candidate_k = 64
+    solution.candidate_k = 4 if embedding_probe else 64
     for load in cases:
         batch, length, count = load['batch_size'], load['prefix_tokens'], load['new_tokens']
         if batch == 1 or length != 32:
             continue
         solution.prepare_fallback(batch, length + count, all_buckets=True)
         solution.prepare_verification_graphs(batch, length + count, all_buckets=True,
-                                             widths=(5, 9, 17, 33, 65))
+                                             widths=(5,) if embedding_probe else (5, 9, 17, 33, 65))
         # Warmup uses different public warmup prompts, with fresh request-local tables.
         solution.reset()
         solution.generate(load['warmup_prefixes'], count)
@@ -98,7 +101,8 @@ def real_screen(solution, cases, result, save, torch):
         row = dict(id=load['id'], batch=batch, length=length, count=count, time_s=elapsed,
                    control_time_s=control['time_s'], reduction_pct=100 * (1 - elapsed / control['time_s']),
                    outputs=outputs, reference_outputs=load['reference_outputs'],
-                   exact=outputs == load['reference_outputs'], iterations=iterations,
+                   exact=(all(ref.startswith(out) for out, ref in zip(outputs, load['reference_outputs']))
+                          if embedding_probe else outputs == load['reference_outputs']), iterations=iterations,
                    phases=solution.phase_times, final=solution._row_final,
                    verification_calls=len(verification),
                    verification_submit_and_wait_s=sum(item['model_enqueue_wall_s'] + item['download_sync_wall_s'] for item in verification),
@@ -108,10 +112,18 @@ def real_screen(solution, cases, result, save, torch):
                    draft_s=sum(item['lookup_wall_s'] for item in iterations),
                    model_submit_and_wait_s=sum(item['model_enqueue_wall_s'] + item['download_sync_wall_s'] for item in iterations),
                    compaction_s=sum(item['compact_enqueue_wall_s'] for item in iterations))
+        if embedding_probe:
+            row.pop('reduction_pct')
+            row['kv_fp32'] = all(t.dtype == torch.float32 for t in (*solution._row_keys, *solution._row_values))
+            row['root_candidates'] = sum(item['candidates'] >= 1 for item in active_rows)
+            row['root_accepted'] = sum(item['accepted'] >= 1 for item in active_rows)
+            row['virtual_candidates'] = sum(item['candidates'] >= 2 for item in active_rows)
+            row['virtual_accepted'] = sum(item['accepted'] >= 2 for item in active_rows)
         result['real_loads'].append(row)
         save()
-        print('REAL_HISTORY', row['id'], 'full_s=', elapsed, 'exact=', row['exact'],
-              'control_s=', control['time_s'], 'reduction_pct=', row['reduction_pct'],
+        print('EMBEDDING_PROBE' if embedding_probe else 'REAL_HISTORY', row['id'],
+              'partial_s=' if embedding_probe else 'full_s=', elapsed, 'exact=', row['exact'],
+              'control_s=', control['time_s'], 'reduction_pct=', row.get('reduction_pct'),
               'calls=', len(iterations), 'draft_s=', row['draft_s'], flush=True)
         if not row['exact']:
-            raise ValueError('Full legal adaptive history Token gate failed')
+            raise ValueError('Candidate Token gate failed')

@@ -30,7 +30,7 @@ class Solution(B1):
                     tensor.zero_()
             self._rows_clean = True
 
-    def _verify_rows(self, inputs, positions, sizes, single_native=False):
+    def _verify_rows(self, inputs, positions, sizes, single_native=False, embedded=None):
         import torch
         from torch.nn import functional as F
         from cross_module_gemm.core import project
@@ -55,7 +55,7 @@ class Solution(B1):
             paired = torch.stack((-rotary[..., 1::2], rotary[..., ::2]), dim=-1).flatten(-2)
             return torch.cat((rotary * cos + paired * sin, tensor[..., rotary_width:]), dim=-1)
 
-        h = self.model.transformer.drop(self.model.transformer.wte(inputs))
+        h = self.model.transformer.drop(self.model.transformer.wte(inputs) if embedded is None else embedded)
         for layer, block in enumerate(self.blocks):
             x = block.ln_1(h)
             if single_native:

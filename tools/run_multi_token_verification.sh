@@ -35,6 +35,6 @@ trap finish EXIT
 echo "RUN_DIR=$out"
 git status --short --branch > "$out/git_status.txt"
 git rev-parse HEAD > "$out/commit.txt"
-git diff -- multi_token_verification mlp_native/native.cpp tools/run_multi_token_verification.py tools/multi_token_parallel.py tools/multi_token_oracle.py tools/multi_token_probe.py tools/multi_token_draft.py tools/multi_token_compute.py tools/multi_token_real.py tools/multi_token_b2.py tools/multi_token_backoff.py > "$out/source.diff"
+git diff -- multi_token_verification mlp_native/native.cpp tools/run_multi_token_verification.py tools/multi_token_embedding.py tools/multi_token_parallel.py tools/multi_token_oracle.py tools/multi_token_probe.py tools/multi_token_draft.py tools/multi_token_compute.py tools/multi_token_real.py tools/multi_token_b2.py tools/multi_token_backoff.py > "$out/source.diff"
 python tools/run_multi_token_verification.py --output "$out" "$@" 2>&1 | tee "$out/run.log"
 python tools/run_multi_token_verification.py --check "$out" 2>&1 | tee "$out/offline_check.log"

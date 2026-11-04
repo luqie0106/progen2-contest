@@ -145,6 +145,7 @@ class Solution(Prototype):
         else:
             policy = AdaptiveK(batch) if self.experiment_mode in ('adaptive', 'adaptive-graph', 'history-graph') else None
         caches = [HistoryCandidates(self._output_chars) for _ in range(batch)] if self.experiment_mode in ('history-graph', 'history-wide') else None
+        embedding_probe = getattr(self, 'embedding_probe', False)
         with torch.cuda.device(self.device), torch.inference_mode(), self._math():
             self._allocate_rows(batch, length + count)
             if (use_graph and count > 1
@@ -168,6 +169,9 @@ class Solution(Prototype):
             logits = result.logits[:, -1].index_select(-1, self.allowed_ids)
             first = self.allowed_ids[logits.argmax(dim=-1)].cpu().tolist()
             histories = [row + [token] for row, token in zip(encoded, first)]
+            if embedding_probe:
+                prompt_tensor = torch.tensor(encoded, dtype=torch.long, device=self.device)
+                prompt_mean = self.model.transformer.wte(prompt_tensor).mean(dim=1)
             del result
             self.phase_times['prefill_and_initial_state_wall_s'] = time.perf_counter() - started
             slots = list(range(batch))
@@ -187,8 +191,21 @@ class Solution(Prototype):
                 compact_s = time.perf_counter() - compact_started
                 current = [histories[slot] for slot in slots]
                 lookup_started = time.perf_counter()
-                limits = policy.limits() if policy is not None else None
-                if caches is not None:
+                limits = ([2] * batch if embedding_probe else policy.limits() if policy is not None else None)
+                if embedding_probe:
+                    active = [len(row) - length < count for row in current]
+                    draft_inputs = torch.tensor([[row[-1], 0] for row in current], dtype=torch.long, device=self.device)
+                    draft_positions = torch.tensor([len(row) - 1 for row in current], dtype=torch.long, device=self.device)
+                    draft_sizes = torch.full((len(slots),), 2, dtype=torch.long, device=self.device)
+                    draft_embedded = self.model.transformer.wte(draft_inputs)
+                    draft_embedded[:, 1, :].copy_(prompt_mean[slots])
+                    draft_predictions = self._verify_rows(draft_inputs, draft_positions, draft_sizes,
+                                                          embedded=draft_embedded).cpu().tolist()
+                    proposals = [prediction[:min(2, count - (len(row) - length) - 1)] if live else []
+                                 for prediction, row, live in zip(draft_predictions, current, active)]
+                    plan = limit_plan(current, dict(active=active, candidates=proposals,
+                        positions=[len(row) - 1 for row in current]), [2] * len(slots))
+                elif caches is not None:
                     plan = history_plan(current, [caches[slot] for slot in slots], length, count,
                                         [min(self.candidate_k, limits[slot]) for slot in slots])
                 else:
@@ -224,7 +241,7 @@ class Solution(Prototype):
                         for history in histories]
                 for slot, row in zip(slots, committed):
                     rows[slot] = row
-                if policy is not None:
+                if policy is not None and not embedding_probe:
                     policy.observe(rows)
                 self.iterations.append(dict(rows=rows, route=route, bucket=len(slots), candidate_limits=limits,
                     compact_enqueue_wall_s=compact_s, compact_payload_bytes=payload,
@@ -235,6 +252,8 @@ class Solution(Prototype):
                     unpadded_matrix_rows=len(slots) * len(plan['inputs'][0]),
                     useful_input_positions=sum(size for size, live in zip(plan['sizes'], plan['active']) if live),
                     events=None))
+                if embedding_probe and len(self.iterations) >= 8:
+                    break
             self.phase_times['decode_wall_s'] = time.perf_counter() - decode_started
             self._row_final = dict(generated=[len(row) - length for row in histories],
                                   logical_kv_lengths=[len(row) - 1 for row in histories])
