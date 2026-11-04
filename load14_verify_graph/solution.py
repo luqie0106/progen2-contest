@@ -11,7 +11,8 @@ from fc_out_integration.solution import Solution as Integration
 from multi_token_verification.lookup import commit_rows, plan_rows
 
 WIDTH = 17
-ROUTES = {(1, 256): 288, (4, 64): 576}
+# Load4 screened -0.924% with strict separation (20261104T131936Z); Load1 only.
+ROUTES = {(1, 256): 288}
 
 
 class _State:
@@ -27,6 +28,7 @@ class Solution(Integration):
         self._row_sets = {}
         self._verify_graphs = {}
         self._verify_replays = 0
+        self._last_route = 'unallocated'
         super().__init__(*args, **kwargs)
         for (batch, _), capacity in ROUTES.items():
             self._prepare_verify_graph(batch, capacity)
@@ -75,7 +77,8 @@ class Solution(Integration):
             self.reset()
 
     def _verify_rows(self, inputs, positions, sizes, single_native=False):
-        if self._eager_rows or single_native:
+        # Other multi-token requests (Load4) keep the integration eager verifier.
+        if self._eager_rows or single_native or self._last_route != 'verify-graph':
             return super()._verify_rows(inputs, positions, sizes, single_native)
         state = self._verify_graphs[self._row_key]
         batch, width = inputs.shape
@@ -146,6 +149,8 @@ class Solution(Integration):
         return [''.join(self._output_chars[int(token)] for token in row[length:]) for row in histories]
 
     def take_metrics(self):
+        if self._last_route != 'verify-graph':
+            return super().take_metrics()
         import torch
         torch.cuda.synchronize(self.device)
         rows = [dict(rows=r['rows']) for r in self.iterations]

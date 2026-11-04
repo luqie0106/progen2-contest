@@ -72,11 +72,11 @@ def load():
 def main():
     module, base = load()
     cls = module.Solution
-    assert module.ROUTES == {(1, 256): 288, (4, 64): 576} and module.WIDTH == 17
+    assert module.ROUTES == {(1, 256): 288} and module.WIDTH == 17
     prepared = []
     cls._prepare_verify_graph = lambda self, b, c: prepared.append((b, c))
     model = cls()
-    assert prepared == [(1, 288), (4, 576)] and model._eager_rows is False
+    assert prepared == [(1, 288)] and model._eager_rows is False
 
     # Replay copies padded inputs, positions and sizes; returns only real width.
     state = module._State()
@@ -95,6 +95,7 @@ def main():
     inputs = types.SimpleNamespace(shape=(4, 3))
     rows = [[1, 2, 3]] * 4
     model._verify_replays = 0
+    model._last_route = 'verify-graph'
     result = cls._verify_rows(model, type('T', (), dict(shape=(4, 3), __iter__=lambda s: iter(rows)))(),
                               [5, 6, 7, 8], [3, 3, 3, 3])
     assert result == ('output', 3) and replays == [1] and model._verify_replays == 1
@@ -112,14 +113,16 @@ def main():
     model._eager_rows = True
     assert cls._verify_rows(model, inputs, None, None) == 'eager'
     model._eager_rows = False
+    # Load4 multi-token keeps the integration eager verifier.
+    model._last_route = 'multi-k16'
+    assert cls._verify_rows(model, inputs, None, None) == 'eager'
 
     # Route selection: only exact Load1/4 shapes use the verifier Graph.
     model._generate_rows = lambda p, c, cap: ('rows', len(p), c, cap)
     base.calls.clear()
     assert model.generate(['x'], 256) == ('rows', 1, 256, 288) and model._last_route == 'verify-graph'
     assert model._fc_request_tokens == 256 and base.calls == [('bind', False)]
-    assert model.generate(['x'] * 4, 64) == ('rows', 4, 64, 576)
-    for batch, count in ((8, 256), (4, 512), (1, 255), (4, 63), (2, 64)):
+    for batch, count in ((8, 256), (4, 512), (4, 64), (1, 255), (4, 63), (2, 64)):
         assert model.generate(['x'] * batch, count) == 'integration' and model._last_route == 'single-graph'
     print('Load1/4 verifier Graph routing, padding and shape rejection: PASS')
 

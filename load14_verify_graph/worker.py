@@ -1,4 +1,4 @@
-"""Single-process, full-token or four-load Load1/4 verifier-Graph screen."""
+"""Single-process, full-token or four-load Load1-only verifier-Graph screen."""
 import argparse
 import json
 import os
@@ -105,11 +105,11 @@ def run(out, arm, mode):
         elif not warmup:
             row['diagnostics'] = model.route_diagnostics()
             write(out / 'records.json', records)
-            expected_route = 'verify-graph' if arm == 'B' else 'multi-k16'
+            expected_route = 'verify-graph' if arm == 'B' and case['id'] == 'load1_b1_l32_g256' else 'multi-k16'
             if row['diagnostics']['route'] != expected_route:
                 raise ValueError('Unexpected Load1/4 route')
             check_metrics(row['diagnostics']['metrics'], batch, length, count, 16)
-            if arm == 'B' and row['diagnostics']['verify_replays'] != len(row['diagnostics']['metrics']['iterations']):
+            if expected_route == 'verify-graph' and row['diagnostics']['verify_replays'] != len(row['diagnostics']['metrics']['iterations']):
                 raise ValueError('Verifier Graph replay count differs from iterations')
 
     if mode == 'tokens':

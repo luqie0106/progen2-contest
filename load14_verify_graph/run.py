@@ -18,7 +18,7 @@ from run_storage import create_run_dir, set_run_permissions
 from load23_decode_diagnostic.run import seed_accepted_cache
 
 BASE = '48b1f1370f2b07eb41905b87ce6fcc08fa5e6b01'
-TARGETS = ('load1_b1_l32_g256', 'load4_b4_l512_g64')
+TARGETS = ('load1_b1_l32_g256',)
 UNCHANGED = ('load2_b8_l32_g256', 'load3_b4_l32_g512')
 STAGES = ('tokens-A', 'tokens-B', 'A1', 'B1', 'B2', 'A2')
 SOURCES = ('load14_verify_graph/solution.py', 'load14_verify_graph/worker.py',
@@ -96,7 +96,7 @@ def review(folder):
             if row['load'] in UNCHANGED:
                 check_progress(row['diagnostics'], 'C', case['batch_size'], case['prefix_tokens'], case['new_tokens'])
             elif not row['warmup']:
-                if row['route'] != ('verify-graph' if arm == 'B' else 'multi-k16'):
+                if row['route'] != ('verify-graph' if arm == 'B' and row['load'] == 'load1_b1_l32_g256' else 'multi-k16'):
                     raise ValueError('Load1/4 route differs')
                 check_metrics(row['diagnostics']['metrics'], case['batch_size'], case['prefix_tokens'], case['new_tokens'], 16)
             if row['timed'] and row['capture_before'] != row['capture_after']:
@@ -123,7 +123,7 @@ def review(folder):
                          reduction_pct=reduction, mirrors_pct=mirrors))
     passed = [row['load'] for row in rows if row['load'] in TARGETS and row['reduction_pct'] > 0]
     return dict(decision='SCREEN_CANDIDATE' if passed else 'NO_GAIN', candidate_loads=passed, loads=rows,
-                scope='four-load exploratory screen; verifier Graph changes only Load1/4; not formal acceptance')
+                scope='four-load exploratory screen; verifier Graph changes only Load1; not formal acceptance')
 
 
 def run(folder, accepted):
