@@ -24,3 +24,28 @@ DCU correctness or performance. Real hardware and offline checking remain needed
 The reference Lookahead Decoding work motivates the trajectory idea, but uses
 additional branches and a candidate pool absent from this probe:
 https://arxiv.org/abs/2402.02057
+
+## Saved 2026-11-04 probe: offline same-position comparison
+
+Evidence `20261104T022023Z-exp-jacobi-draft-ndpc9ja0.tar`, SHA-256
+`1206d31514e9fa770e600599fd2a00fa2e42c1f5e61f00fc5dba6719321afba9`,
+executed `eee0b4f853020f7e966fc3184491871f9a0aeb15`. Run
+`python tools/analyze_jacobi_probe.py <explicit-evidence-tar>` to reproduce.
+
+For each saved row and round, the offline comparison keeps the Jacobi run's
+confirmed starting position and candidate count. It compares the saved accepted
+prefix with a counterfactual that repeats the last confirmed token, evaluated
+against the reference only after the probe. The comparator does not change
+future starting positions and has no measured runtime; it is not a full run.
+
+| Load | row-rounds | Jacobi accepted | repeat accepted | Jacobi first hits | repeat first hits |
+|---|---:|---:|---:|---:|---:|
+| Load2 | 128 | 273 | 196 | 96 | 58 |
+| Load3 | 64 | 163 | 123 | 51 | 33 |
+
+On Load2 row 3, the counts are 13 vs 2 accepted; on row 5, 11 vs 3.
+These observations show previous target predictions supplied additional useful
+information at these positions; they do not prove end-to-end speedup. Load3's
+four inputs are the same as Load2's first four, so the two sets are not
+independent samples. The original bounded probe and original stop decision stay
+unchanged; no extrapolation or additional DCU run is implied.
