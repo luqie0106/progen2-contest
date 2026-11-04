@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Bounded width-17 Joined screen; advance to generation only if operator gate passes."""
 import argparse
+import importlib.util
 import json
 import math
 import os
@@ -95,6 +96,12 @@ def candidate_wrappers(directory):
 def check(run):
     data = json.loads((run / 'screen.json').read_text())
     if data.get('operator_evidence', '').startswith('prior run'):
+        old_runtime=json.loads((run/'prior/runtime.json').read_text())
+        current_runtime=json.loads((run/'runtime.json').read_text())
+        pin=json.loads((run/'extension-pin.json').read_text())
+        local_copy=run/'pinned_native'/Path(pin['path']).name
+        if pin['sha256'] != old_runtime['native_sha256'] or current_runtime['native_sha256'] != pin['sha256'] or current_runtime['native_path'] != pin['path'] or sha(local_copy) != pin['sha256']:
+            raise ValueError('Loaded native binary does not match prior evidence')
         if data['operator'] != prior_operator(run/'prior'):
             raise ValueError('Reused operator data differs from prior evidence')
         if set(data['resumed_numerics']) != {'load1','load4'} or any(not x['finite'] or not x['allclose'] for x in data['resumed_numerics'].values()):
@@ -166,7 +173,7 @@ def worker(run):
     import torch
     import cross_module_gemm.core as core
     from mlp_native_environment import environment, require_runtime
-    from mlp_native.runtime import load_native
+    from mlp_native import runtime as native_runtime
     from tools.multi_token_full import check_metrics
     from full_step_graph_common import check_progress
     torch.set_num_threads(1)
@@ -178,14 +185,29 @@ def worker(run):
     if not str(before['arch']).startswith('gfx936'):
         raise RuntimeError('Expected real gfx936')
     write(run/'environment-before.json', before)
+    resumed = (run/'prior').is_dir()
+    if resumed:
+        old_runtime=json.loads((run/'prior/runtime.json').read_text())
+        native_path=run/'pinned_native'/Path(old_runtime['native_path']).name
+        expected=old_runtime['native_sha256']
+        if native_path.is_symlink() or sha(native_path) != expected:
+            raise ValueError('Pinned native binary differs from prior evidence')
+        spec=importlib.util.spec_from_file_location(native_path.stem, native_path)
+        native=importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(native)
+        if sha(Path(native.__file__).resolve()) != expected:
+            raise ValueError('Actually loaded native binary differs from prior evidence')
+        native_runtime.load_native=lambda native=native: native
+        sys.modules[native_path.stem]=native
+        write(run/'extension-pin.json',dict(path=str(Path(native.__file__).resolve()),sha256=expected,
+              loader='direct verified copy of prior artifact; no JIT'))
     cases = json.loads((ROOT/'public_test_data/public_cases.json').read_text())['loads']
     solution = contest.load_solution(ROOT/'submission', ROOT/'progen2/checkpoints/progen2-medium',
                                      ROOT/'progen2/tokenizer.json', 'cuda:0')
     if any(p.dtype != torch.float32 for p in solution.model.parameters()):
         raise ValueError('Expected FP32 parameters')
-    native = Path(load_native().__file__).resolve()
+    native = Path(native_runtime.load_native().__file__).resolve()
     write(run/'runtime.json', dict(native_path=str(native), native_sha256=sha(native), metadata=solution.metadata))
-    resumed = (run/'prior').is_dir()
     old_operator = prior_operator(run/'prior') if resumed else None
     data = dict(status='running', decision='INCONCLUSIVE', policy=POLICY, operator={}, token_gate=[], lifecycle=[], generation={},
                 operator_evidence='prior run 20261104T094209Z-exp-load14-k16-cost-1gzwsj_p' if resumed else 'current run')
@@ -254,6 +276,7 @@ def worker(run):
                 record=generate(cases[index], 'A')
                 if record['route'] != 'single-graph': raise ValueError('Unexpected prewarm route')
                 data['control_prewarm'].append(record)
+                write(run/'screen.json',data)
             old_runtime=json.loads((run/'prior/runtime.json').read_text())
             if sha(native) != old_runtime['native_sha256']:
                 raise ValueError('Native binary differs from prior screen; cannot reuse its operator gate')
@@ -423,7 +446,16 @@ def main():
                 shutil.copy2(prior/name,saved/name)
             for name in ('triton','inductor'):
                 shutil.copytree(prior/name,run/name,symlinks=True)
-            shutil.copytree(prior/'.cache/torch_extensions',run/'.cache/torch_extensions',symlinks=True)
+            native_path=Path(json.loads((prior/'runtime.json').read_text())['native_path'])
+            if native_path.is_symlink() or not native_path.resolve().is_relative_to(prior):
+                raise ValueError('Prior native path is not an ordinary file in the prior run')
+            expected=json.loads((prior/'runtime.json').read_text())['native_sha256']
+            if sha(native_path) != expected:
+                raise ValueError('Prior native binary changed')
+            pinned=run/'pinned_native'; pinned.mkdir()
+            shutil.copy2(native_path,pinned/native_path.name)
+            if sha(pinned/native_path.name) != expected:
+                raise ValueError('Copied native binary differs from prior evidence')
             write(run/'prior-evidence.json',dict(path=str(prior), screen_sha256=sha(prior/'screen.json'),
                   identity_sha256=sha(prior/'identity.json'), note='Prior operator samples reused; full Token gate restarted after route prewarm.'))
         with (run/'run.log').open('w') as log:

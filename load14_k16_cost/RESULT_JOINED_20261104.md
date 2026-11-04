@@ -22,3 +22,22 @@ The untouched Load2/3 Graph routes had not been warmed before the observer
 baseline; they are plausible sources, not an established cause. The follow-up
 prewarms those routes and reuses this run's operator samples subject to the
 recorded source, environment and cache checks; it keeps the compile gate.
+
+## First resume stopped at native binary identity
+
+Evidence `20261104T100517Z-exp-load14-k16-cost-ofqz0ra0.tar`, SHA-256
+`f369c81cf2774c430861f50747e3edb2521e9641f8fdb0289c828017e7d72449`,
+execution `27b7159eacd702657d5840424b01fdfd6f095b44`. The log shows Load1,
+Load2 and Load3 Graph captures before the native identity gate stopped the
+run; no resumed Token gate or generation samples were saved. Exit 1.
+The previous loaded `.so` SHA was `2aad7704768463201621806f41c82a3a861530a75f35d8c498cc525443b9910e`;
+the copied-cache rebuild produced `8d5111870c86c75a42d03b3444ec52875872c28fd69df305ad77060f45d0bae3`.
+Both `native.cpp` and hipified `native_hip.cpp` are byte-identical between
+packages; the build files refer to different run-directory source paths.
+This evidence does not establish equality of the two compiled binaries.
+The subsequent fix copies the original `.so`, verifies the expected SHA, and
+loads that copy directly before model construction, following the repository's
+existing pinned-extension pattern. It records and verifies the actual loaded
+path and SHA; there is no JIT fallback. The operator, Token and compile gates
+are unchanged, and the 20261104T094209Z operator samples remain the sole
+operator performance evidence.

@@ -71,7 +71,8 @@ compiler invocation was not saved. `--resume-from <exact prior directory>`
 reuses its fixed, hash-checked operator samples and copies its compile caches
 into the new run. Before freezing the same compile-count gate, it prewarms the
 original Load2/3 routes and checks their complete outputs. It checks prior
-source/environment identities, native binary SHA, cached width-17 wrapper
+source/environment identities, copies and directly loads the prior native
+extension after checking its SHA, and checks cached width-17 wrapper
 and Triton binary hashes, and repeats the operator numerical check. If those
 conditions or the unchanged compile gate fail, the run stops with its evidence;
 it does not retime or select new operator samples. Cache comparison records
