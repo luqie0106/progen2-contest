@@ -19,6 +19,7 @@ import traceback
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 BASE_SHA = '73327dfe67d3c91c9ffd24e12ad9115e7f3b9ed2'
+REAL_BASE_SHA = '2ba9c3a83f5585c1a90fee70ff471f9ba1c053f6'
 
 
 def git(*args):
@@ -37,7 +38,7 @@ def check(path):
     result = json.loads((path / 'result.json').read_text())
     if result['status'] != 'completed':
         raise ValueError('Incomplete/failed screen. Inspect result.json and run.log')
-    assert result['identity']['integration_base'] == BASE_SHA
+    assert result['identity']['integration_base'] == (REAL_BASE_SHA if result.get('stage') == 'real-history' else BASE_SHA)
     if result.get('stage') == 'real-history':
         from tools.multi_token_real import check_real
         print(json.dumps(check_real(result), indent=2))
@@ -214,7 +215,10 @@ def run(output, stage='b1', probe_trace=False, prior_recovery_run=None, prior_bu
                                         'multi_token_verification/recovery.py', 'multi_token_verification/adaptive.py'])
         if stage == 'real-history':
             computation_sources.extend(['tools/multi_token_real.py', 'multi_token_verification/history.py',
-                                        'multi_token_verification/recovery.py', 'multi_token_verification/adaptive.py'])
+                                        'multi_token_verification/recovery.py', 'multi_token_verification/adaptive.py',
+                                        'load14_load23_scoped/solution.py', 'load23_scoped/solution.py',
+                                        'load23_joined/solution.py', 'load23_attention/solution.py',
+                                        'cap288_effective_length/solution.py', 'mlp_native/native.cpp'])
         if stage in ('recovery', 'compact-repeat', 'adaptive', 'graph-buckets', 'history-cache', 'oracle-bound'):
             computation_sources.append('multi_token_verification/recovery.py')
         if stage == 'oracle-bound':
@@ -232,16 +236,20 @@ def run(output, stage='b1', probe_trace=False, prior_recovery_run=None, prior_bu
                 'mlp_native/native.cpp', 'mlp_native_decode_only/core.py',
                 'tools/bench_joined_gemm_inductor.py'])
         result['identity'] = dict(commit=git('rev-parse', 'HEAD'), branch=git('branch', '--show-current'),
-            status=git('status', '--short'), integration_base=BASE_SHA,
+            status=git('status', '--short'), integration_base=REAL_BASE_SHA if stage == 'real-history' else BASE_SHA,
             torch=torch.__version__, hip=torch.version.hip, device=str(properties), arch=arch,
             computation_sha256={name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
                                 for name in computation_sources})
-        subprocess.run(['git', '-C', str(ROOT), 'merge-base', '--is-ancestor', BASE_SHA, 'HEAD'], check=True)
+        subprocess.run(['git', '-C', str(ROOT), 'merge-base', '--is-ancestor',
+                        REAL_BASE_SHA if stage == 'real-history' else BASE_SHA, 'HEAD'], check=True)
         cases = json.loads((ROOT / 'public_test_data/public_cases.json').read_text())['loads']
         load = next(row for row in cases if row['batch_size'] == 1)
         prefixes, warmup = load['prefixes'], load['warmup_prefixes']
         count = int(load['new_tokens'])
         result['reference'] = load['reference_outputs']
+        if stage == 'real-history':
+            from tools.multi_token_real import control_screen
+            control_screen(cases, result, save, torch, ROOT, device)
         solution = Solution(str(ROOT / 'progen2/checkpoints/progen2-medium'),
                             str(ROOT / 'progen2/tokenizer.json'), str(device))
         result['precision'] = dict(matmul=torch.get_float32_matmul_precision(),
