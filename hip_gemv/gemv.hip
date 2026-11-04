@@ -298,7 +298,117 @@ int launch_splitk(const float* x, int xs, const __half* w, const float* bias, fl
   return 0;
 }
 
+// Column-per-lane variant on a pre-tiled weight layout. A tile is CW adjacent output columns; lane
+// (kq * CW + c) owns column c of the tile and K sub-blocks kq, kq + NQ, ... (NQ = 64 / CW) of 8 values.
+// Tiled layout per tile: [K / (8 * NQ)][NQ][CW][8] halves, so each wave load is 1 KiB contiguous.
+// The block's KSPLIT wavefronts split K into equal contiguous ranges; each lane owns COLS tiles.
+// Order per output: sequential FP32 FMA over the lane's K values, butterfly over the NQ kq-lanes,
+// then wave partials summed in wave order in LDS, plus bias. For CW == 64 the activation address is
+// wave-uniform (readfirstlane), so activations can be fetched through the scalar path.
+template <int M, int CW, int COLS, int KSPLIT>
+__global__ __launch_bounds__(kWave * KSPLIT)
+void gemv_tiled(const float* __restrict__ x, int x_stride, const __half* __restrict__ wt,
+                const float* __restrict__ bias, float* __restrict__ y, int y_stride,
+                int n_total, int k_total, int bias_start) {
+  constexpr int NQ = kWave / CW;
+  __shared__ float red[KSPLIT][M][COLS * CW];
+  const int lane = threadIdx.x % kWave;
+  const int wave = __builtin_amdgcn_readfirstlane(threadIdx.x / kWave);
+  const int kq = NQ == 1 ? 0 : lane / CW, c = lane % CW;
+  const int steps = k_total / (8 * NQ * KSPLIT);
+  const int kbo0 = wave * steps;
+  const int tile0 = blockIdx.x * COLS;
+  const __half* wp = wt + static_cast<int64_t>(tile0) * k_total * CW + (static_cast<int64_t>(kbo0) * kWave + lane) * 8;
+  float acc[COLS][M];
+#pragma unroll
+  for (int t = 0; t < COLS; ++t)
+#pragma unroll
+    for (int m = 0; m < M; ++m) acc[t][m] = 0.f;
+#pragma unroll 4
+  for (int s = 0; s < steps; ++s) {
+    float wf[COLS][8];
+#pragma unroll
+    for (int t = 0; t < COLS; ++t) {
+      const uint4 packed = *reinterpret_cast<const uint4*>(
+          wp + static_cast<int64_t>(t) * k_total * CW + static_cast<int64_t>(s) * kWave * 8);
+      const __half2* h2 = reinterpret_cast<const __half2*>(&packed);
+#pragma unroll
+      for (int i = 0; i < 4; ++i) {
+        const float2 f = __half22float2(h2[i]);
+        wf[t][2 * i] = f.x;
+        wf[t][2 * i + 1] = f.y;
+      }
+    }
+    const int k = ((kbo0 + s) * NQ + kq) * 8;
+#pragma unroll
+    for (int m = 0; m < M; ++m) {
+      const float4 a = *reinterpret_cast<const float4*>(x + m * x_stride + k);
+      const float4 b = *reinterpret_cast<const float4*>(x + m * x_stride + k + 4);
+#pragma unroll
+      for (int t = 0; t < COLS; ++t) {
+        float v = acc[t][m];
+        v = __fmaf_rn(a.x, wf[t][0], v);
+        v = __fmaf_rn(a.y, wf[t][1], v);
+        v = __fmaf_rn(a.z, wf[t][2], v);
+        v = __fmaf_rn(a.w, wf[t][3], v);
+        v = __fmaf_rn(b.x, wf[t][4], v);
+        v = __fmaf_rn(b.y, wf[t][5], v);
+        v = __fmaf_rn(b.z, wf[t][6], v);
+        v = __fmaf_rn(b.w, wf[t][7], v);
+        acc[t][m] = v;
+      }
+    }
+  }
+#pragma unroll
+  for (int t = 0; t < COLS; ++t)
+#pragma unroll
+    for (int m = 0; m < M; ++m) {
+      float v = acc[t][m];
+#pragma unroll
+      for (int offset = kWave / 2; offset >= CW; offset >>= 1) v += __shfl_xor(v, offset, kWave);
+      if (kq == 0) red[wave][m][t * CW + c] = v;
+    }
+  __syncthreads();
+  for (int i = threadIdx.x; i < M * COLS * CW; i += kWave * KSPLIT) {
+    const int m = i / (COLS * CW), cc = i % (COLS * CW);
+    float v = red[0][m][cc];
+#pragma unroll
+    for (int w = 1; w < KSPLIT; ++w) v += red[w][m][cc];
+    const int n = tile0 * CW + cc;
+    if (bias != nullptr && n >= bias_start) v += bias[n - bias_start];
+    y[m * y_stride + n] = v;
+  }
+}
+
+template <int M, int CW, int COLS, int KSPLIT>
+int launch_tiled(const float* x, int xs, const __half* w, const float* bias, float* y, int ys,
+                 int n, int k, int bias_start, hipStream_t stream) {
+  if (n % (CW * COLS) || k % (8 * (kWave / CW) * KSPLIT)) return -6;
+  hipLaunchKernelGGL((gemv_tiled<M, CW, COLS, KSPLIT>), dim3(n / (CW * COLS)), dim3(kWave * KSPLIT),
+                     0, stream, x, xs, w, bias, y, ys, n, k, bias_start);
+  return 0;
+}
+
 }  // namespace
+
+// Tiled entry; w must be in the layout described at gemv_tiled for the same cw.
+extern "C" int w16_gemv_tiled(int m, int cw, int cols, int ksplit, const float* x, int x_stride, const void* w,
+                              const float* bias, float* y, int y_stride, int n, int k, int bias_start,
+                              void* stream) {
+  if (!x || !w || !y || x_stride % 4) return -1;
+  if ((reinterpret_cast<uintptr_t>(x) | reinterpret_cast<uintptr_t>(w)) % 16) return -2;
+  const auto* wh = static_cast<const __half*>(w);
+  auto s = static_cast<hipStream_t>(stream);
+  int status = -3;
+#define TL(MM, CWW, CL, KS) if (m == MM && cw == CWW && cols == CL && ksplit == KS) \
+    status = launch_tiled<MM, CWW, CL, KS>(x, x_stride, wh, bias, y, y_stride, n, k, bias_start, s);
+#define TL_M(MM, CWW) TL(MM, CWW, 1, 4) TL(MM, CWW, 1, 8) TL(MM, CWW, 1, 16) TL(MM, CWW, 2, 4) TL(MM, CWW, 2, 8)
+  TL_M(8, 64) TL_M(8, 32) TL_M(8, 16) TL_M(8, 8) TL_M(4, 64) TL_M(4, 32) TL_M(4, 16) TL_M(4, 8)
+#undef TL_M
+#undef TL
+  if (status) return status;
+  return static_cast<int>(hipGetLastError());
+}
 
 // Split-K entry; partial must hold (k / kslice) * m * n floats. config = WAVES*10+COLS, kslice in {512,1536}.
 extern "C" int w16_gemv_splitk(int m, int config, int kslice, const float* x, int x_stride, const void* w,
