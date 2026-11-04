@@ -1,2 +1,2 @@
-"""Accepted FP32 integration: Load1/4 K16, Load2/3 scoped Joined Graph."""
-from load14_load23_scoped.solution import Solution
+"""Experimental integration: retain K16 and add Load2/3 fc_out split-K4."""
+from fc_out_integration.solution import Solution
