@@ -2,9 +2,13 @@
 import argparse
 import json
 import math
+import sys
 from statistics import median
 from pathlib import Path
 
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT), str(ROOT / 'tools')]
 
 POSITIONS = {'load2_b8_l32_g256': (32, 160, 286),
              'load3_b4_l32_g512': (32, 287, 542)}
@@ -66,7 +70,7 @@ def review(folder):
         return
     if mode != 'overlap':
         raise ValueError('Unknown diagnostic mode')
-    cases_path = Path(__file__).resolve().parents[1] / 'public_test_data/public_cases.json'
+    cases_path = ROOT / 'public_test_data/public_cases.json'
     cases = {case['id']: case for case in read_json(cases_path)['loads']}
     for name in POSITIONS:
         path = folder / name
