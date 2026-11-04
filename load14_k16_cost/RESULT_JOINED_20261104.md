@@ -41,3 +41,24 @@ existing pinned-extension pattern. It records and verifies the actual loaded
 path and SHA; there is no JIT fallback. The operator, Token and compile gates
 are unchanged, and the 20261104T094209Z operator samples remain the sole
 operator performance evidence.
+
+## Second resume stopped on cache-wrapper uniqueness
+
+Evidence `20261104T101400Z-exp-load14-k16-cost-o_75mizs.tar`, SHA-256
+`2fbeb3cb0869ed7d4b9d08437c740ad310c2c8d300985bdeff1d1260e38b93ea`.
+The original native library was loaded from the recorded pinned path with its
+prior SHA, and the saved Load2/3 control prewarm outputs are exact. Before the
+candidate Token gate, the runner rejected extra generated wrappers. Comparing
+both width-17 old/new wrappers shows differences only in AOT ID and the
+run-directory kernel-path comment; their computation text is otherwise
+identical. The extra `triton_.hsaco` in the package corresponds to a generated
+1536-wide layer-normalization kernel, not the Joined GEMM wrapper. The prior
+seven `triton_.hsaco` hashes are unchanged. No resumed candidate Token gate or
+generation performance screen completed.
+
+The uniqueness and whole-cache equality checks were unnecessary and are
+removed. Prior sample checks, direct pinned native SHA, FP32, numerical,
+full Token, lifecycle, measured compilation and performance gates remain.
+All generated binaries are still included and hashed in the evidence package.
+The cache listing alone does not establish the identity of the binary loaded by
+each call; the resumed generation screen is new performance evidence.

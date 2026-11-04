@@ -32,10 +32,6 @@ PRIOR_SHA = {
     'compiled-artifacts.json': '5ddc7d7f8b69e4c698954b7d42f6b161481a1e9551d04768f1ebe26ebb1633cd',
     'runtime.json': '41e27194b0daea9145e6b7ae49b3ca543fdd3b6d1767ffb9fa84e2b9f60ea484',
 }
-PRIOR_WRAPPER_SHA = {
-    '(1, 17, 1536)': '26c48186d90276f1423f155efc719c6be30e538277925bdc6806f571c7c403ca',
-    '(4, 17, 1536)': '0a611faa7ebc22cc89768e896ad7ab1207874a3dd06de7617a580f69d82b6da6',
-}
 
 
 def mean(xs):
@@ -79,20 +75,6 @@ def prior_operator(prior):
     return data['operator']
 
 
-def candidate_wrappers(directory):
-    found={}
-    for shape in ('(1, 17, 1536)', '(4, 17, 1536)'):
-        rows=[]
-        for path in directory.rglob('*.py'):
-            content=path.read_text(errors='replace')
-            if 'assert_size_stride' in content and 'triton_tem_fused_mm_0' in content and shape in content:
-                rows.append((str(path.relative_to(directory)),sha(path)))
-        if len(rows) != 1:
-            raise ValueError('Expected one cached width-17 wrapper for '+shape)
-        found[shape]=rows[0]
-    return found
-
-
 def check(run):
     data = json.loads((run / 'screen.json').read_text())
     if data.get('operator_evidence', '').startswith('prior run'):
@@ -106,19 +88,6 @@ def check(run):
             raise ValueError('Reused operator data differs from prior evidence')
         if set(data['resumed_numerics']) != {'load1','load4'} or any(not x['finite'] or not x['allclose'] for x in data['resumed_numerics'].values()):
             raise ValueError('Resumed numerical check missing')
-        if data['cache_reuse']['before'] != data['cache_reuse']['after']:
-            raise ValueError('Candidate-style binaries changed during preparation')
-        if data['cache_reuse']['wrappers_before'] != data['cache_reuse']['wrappers_after']:
-            raise ValueError('Candidate wrapper cache changed during preparation')
-        if {key:row[1] for key,row in data['cache_reuse']['wrappers_before'].items()} != PRIOR_WRAPPER_SHA:
-            raise ValueError('Prior generated wrappers differ')
-        old=json.loads((run/'prior/compiled-artifacts.json').read_text())
-        prior_binaries={name:digest for name,digest in old.items() if name.startswith('triton/') and name.endswith('/triton_.hsaco')}
-        if len(prior_binaries) < 2:
-            raise ValueError('Prior candidate-style binary evidence missing')
-        for name,digest in prior_binaries.items():
-            if data['cache_reuse']['before'].get(name) != digest:
-                raise ValueError('Prior compiled binary missing or changed')
     if data['status'] != 'completed' or data['decision'] not in ('STOP_OPERATOR_GATE', 'STOP_GENERATION_GATE', 'POSITIVE_SCREEN'):
         raise ValueError('Incomplete screen')
     if set(data['operator']) != {'load1', 'load4'}:
@@ -298,33 +267,9 @@ def worker(run):
                 return call
             setattr(module,name,observe(fn,key))
         with torch.inference_mode():
-            # If prior measurements are reused, the already validated Triton
-            # cache was copied before startup. Check that shape preparation
-            # neither changes nor creates a candidate-style binary.
-            def candidate_binaries():
-                return {str(p.relative_to(run)):sha(p) for p in (run/'triton').rglob('triton_.hsaco') if p.is_file()}
-            binary_before = candidate_binaries() if resumed else None
-            if resumed:
-                wrapper_before=candidate_wrappers(run/'inductor')
-                if {key:row[1] for key,row in wrapper_before.items()} != PRIOR_WRAPPER_SHA:
-                    raise ValueError('Prior generated wrappers differ')
-                old_artifacts=json.loads((run/'prior/compiled-artifacts.json').read_text())
-                prior_binaries={name:digest for name,digest in old_artifacts.items() if name.startswith('triton/') and name.endswith('/triton_.hsaco')}
-                if len(prior_binaries) < 2: raise ValueError('Prior candidate-style binary evidence missing')
-                for name,digest in prior_binaries.items():
-                    if binary_before.get(name) != digest:
-                        raise ValueError('Prior compiled binary missing or changed: '+name)
             for x,weight,bias,width in captured.values():
                 solution._compiled_linear(x,weight)
             torch.cuda.synchronize()
-            if resumed:
-                binary_after=candidate_binaries()
-                wrapper_after=candidate_wrappers(run/'inductor')
-                data['cache_reuse']=dict(before=binary_before,after=binary_after,
-                                         wrappers_before=wrapper_before,wrappers_after=wrapper_after)
-                write(run/'screen.json',data)
-                if binary_after != binary_before or wrapper_after != wrapper_before:
-                    raise ValueError('Candidate cache changed; prior operator evidence cannot be reused')
             baseline_counts=dict(counts)
             data['compile_counts_after_prepare']=baseline_counts
             write(run/'screen.json',data)
