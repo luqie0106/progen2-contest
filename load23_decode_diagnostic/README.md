@@ -43,3 +43,11 @@ layer, not 27-layer rotation or complete generation
 speed. Eager and Graph mode may differ numerically; a mismatch stops the run and
 is evidence to investigate, not a performance result. Graph capture, stream
 safety, and execution have not yet been validated on the DCU.
+
+The acceptance archive `20261103T235507Z-detached-2_6e3lnl.tar` contains the
+four accepted split-K4 cache entries. Profile mode requires its path via
+`--accepted-cache-archive`. The runner checks the archive and HSACO hashes,
+copies only those entries into the new run's Triton cache, and rewrites the
+cache manifests to point to the copies. `accepted-cache.json` records the
+source and copied paths. Each worker still checks the actual compiled HSACO
+against the original accepted hash before probe timing.
