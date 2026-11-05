@@ -8,8 +8,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-CASES = ((8, 288, (64, 160, 287)), (4, 544, (64, 300, 543)), (1, 288, (64, 287)))
-CONFIGS = ((64, 2), (64, 4), (32, 4), (32, 8), (64, 8), (128, 2), (128, 4))
+CASES = ((8, 288, (64, 128, 200, 287)), (4, 544, (64, 160, 300, 420, 543)))
+CONFIGS = ((64, 4, False), (64, 8, False), (64, 4, True), (64, 8, True), (32, 8, True), (32, 16, True), (64, 16, True))
 
 
 def main(out):
@@ -33,11 +33,11 @@ def main(out):
             row = dict(accepted_ms=sweep_time(torch, lambda: [accepted(q, k, v, pos, scale=scale, tile=128)
                                                               for k, v in zip(ks, vs)]),
                        accepted_max_abs_vs_fp64=float((base.double() - ref).abs().max()))
-            for tile, splits in CONFIGS:
-                got = split(q, ks[0], vs[0], pos, scale=scale, tile=tile, splits=splits)[0]
-                again = split(q, ks[0], vs[0], pos, scale=scale, tile=tile, splits=splits)[0]
-                row['split_%d_%d' % (tile, splits)] = dict(
-                    ms=sweep_time(torch, lambda: [split(q, k, v, pos, scale=scale, tile=tile, splits=splits)
+            for tile, splits, dyn in CONFIGS:
+                got = split(q, ks[0], vs[0], pos, scale=scale, tile=tile, splits=splits, dynamic=dyn)[0]
+                again = split(q, ks[0], vs[0], pos, scale=scale, tile=tile, splits=splits, dynamic=dyn)[0]
+                row['split_%d_%d%s' % (tile, splits, 'd' if dyn else '')] = dict(
+                    ms=sweep_time(torch, lambda: [split(q, k, v, pos, scale=scale, tile=tile, splits=splits, dynamic=dyn)
                                                   for k, v in zip(ks, vs)]),
                     deterministic=bool(torch.equal(got, again)),
                     max_abs_vs_fp64=float((got.double() - ref).abs().max()),

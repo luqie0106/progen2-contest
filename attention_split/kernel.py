@@ -17,14 +17,15 @@ def _split(Q, K, V, POS, M, L, ACC, QB: tl.constexpr, QH: tl.constexpr, QD: tl.c
            KB: tl.constexpr, KH: tl.constexpr, KT: tl.constexpr, KD: tl.constexpr,
            VB: tl.constexpr, VH: tl.constexpr, VT: tl.constexpr, VD: tl.constexpr,
            HEADS: tl.constexpr, CAP: tl.constexpr, SCALE: tl.constexpr,
-           TILE: tl.constexpr, SPLITS: tl.constexpr):
+           TILE: tl.constexpr, SPLITS: tl.constexpr, DYNAMIC: tl.constexpr = False):
     bh = tl.program_id(0)
     s = tl.program_id(1)
     b, h = bh // HEADS, bh % HEADS
     d = tl.arange(0, 128)
     offsets = tl.arange(0, TILE)
     length = tl.load(POS) + 1
-    per = tl.cdiv(tl.cdiv(CAP, TILE), SPLITS)
+    # DYNAMIC balances the live tiles (device length) instead of the static capacity across splits.
+    per = tl.cdiv(tl.cdiv(length, TILE), SPLITS) if DYNAMIC else tl.cdiv(tl.cdiv(CAP, TILE), SPLITS)
     lo = s * per
     hi = tl.minimum(lo + per, tl.cdiv(length, TILE))
     q = tl.load(Q + b*QB + h*QH + d*QD, d < 96, 0)
@@ -68,7 +69,7 @@ def _combine(M, L, ACC, O, OB: tl.constexpr, OH: tl.constexpr, OD: tl.constexpr,
     tl.store(O + b*OB + h*OH + d*OD, numerator/denominator, d < 96)
 
 
-def attention(q, k, v, position, scale=1/math.sqrt(96), tile=64, splits=4):
+def attention(q, k, v, position, scale=1/math.sqrt(96), tile=64, splits=4, dynamic=False):
     b, h, _, _ = q.shape
     out = torch.empty((b, h, 1, 96), device=q.device, dtype=q.dtype)
     m = torch.empty((b*h*splits,), device=q.device, dtype=torch.float32)
@@ -76,7 +77,7 @@ def attention(q, k, v, position, scale=1/math.sqrt(96), tile=64, splits=4):
     acc = torch.empty((b*h*splits, 128), device=q.device, dtype=torch.float32)
     first = _split[(b*h, splits)](q, k, v, position, m, l, acc,
         q.stride(0), q.stride(1), q.stride(3), *k.stride(), *v.stride(),
-        h, k.shape[2], scale, tile, splits, num_warps=4, num_stages=1, enable_fp_fusion=False)
+        h, k.shape[2], scale, tile, splits, dynamic, num_warps=4, num_stages=1, enable_fp_fusion=False)
     second = _combine[(b*h,)](m, l, acc, out, out.stride(0), out.stride(1), out.stride(3), h, splits,
         num_warps=4, num_stages=1, enable_fp_fusion=False)
     return out, (first, second)
