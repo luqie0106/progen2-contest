@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / 'tools')]
-VARIANTS = ('fp16', 6144, 128, 64, 32)
+VARIANTS = ('fp16', 6144, 128, 64, 32)  # 6144 caps at K: one scale per output row
 
 
 def fake_int8(torch, w32, group):
@@ -71,6 +71,7 @@ def main(out):
                 worst = max(worst, err)
             torch.cuda.synchronize()
         loads = {}
+        torch.set_grad_enabled(False)
         for case in cases:
             model.reset()
             model.generate(case['warmup_prefixes'], case['new_tokens'])
