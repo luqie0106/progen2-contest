@@ -203,3 +203,34 @@ def gemv_splitk(x, weight, bias, bias_start, out, partial, config, kslice):
     if status:
         raise RuntimeError('Split-K W16 GEMV launch status %d' % status)
     return out
+
+
+def gemv_tiled_bk2(x1, tiled1, x2, tiled2, bias, out, ksplit, bsplit):
+    """out = x1 @ W1.T + x2 @ W2.T (+ bias) in one cross-block split launch over the concatenated K."""
+    import torch
+    m, k1 = x1.shape
+    k2 = x2.shape[1]
+    n = out.shape[1]
+    if (x1.dtype != torch.float32 or x2.dtype != torch.float32 or out.dtype != torch.float32
+            or tiled1.dtype != torch.float16 or tiled2.dtype != torch.float16 or x2.shape[0] != m
+            or x1.stride(1) != 1 or x2.stride(1) != 1 or out.stride(1) != 1
+            or not tiled1.is_contiguous() or not tiled2.is_contiguous()
+            or tiled1.numel() != n * k1 or tiled2.numel() != n * k2
+            or (bias is not None and (bias.numel() != n or not bias.is_contiguous()))):
+        raise ValueError('Unsupported two-segment tiled W16 GEMV layout; no fallback')
+    lib = library()
+    fn = lib.get('tiled_bk2')
+    if fn is None:
+        fn = ctypes.CDLL(lib['path']).w16_gemv_tiled_bk2
+        fn.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p,
+                       ctypes.c_int, ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p, ctypes.c_int,
+                       ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_void_p]
+        fn.restype = ctypes.c_int
+        lib['tiled_bk2'] = fn
+    status = fn(m, ksplit, bsplit, x1.data_ptr(), x1.stride(0), tiled1.data_ptr(), k1,
+                x2.data_ptr(), x2.stride(0), tiled2.data_ptr(), k2,
+                None if bias is None else bias.data_ptr(), out.data_ptr(), out.stride(0), n,
+                torch.cuda.current_stream(x1.device).cuda_stream)
+    if status:
+        raise RuntimeError('Two-segment tiled W16 GEMV launch status %d' % status)
+    return out

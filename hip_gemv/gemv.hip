@@ -590,7 +590,113 @@ int launch_tiled_bk(const float* x, int xs, const __half* w, const float* bias, 
   return 0;
 }
 
+// Two-segment variant of gemv_tiled_bk (out_proj + fc_out in one launch): y = [x1 | x2] @ [W1 | W2].T + bias,
+// with W1 [N, K1] and W2 [N, K2] each tiled as for gemv_tiled (cw 64) and kept in their own buffers.
+// K sub-block kb < K1 / 8 reads x1/W1, otherwise x2/W2; the sub-block index is wave-uniform, so the
+// segment select is a uniform branch. Same per-lane FMA order, wave sum and BSPLIT combine as
+// gemv_tiled_bk over the concatenated K. Uses the same static partial/counter buffers.
+template <int M, int KSPLIT, int BSPLIT>
+__global__ __launch_bounds__(kWave * KSPLIT)
+void gemv_tiled_bk2(const float* __restrict__ x1, int x1_stride, const __half* __restrict__ w1, int k1,
+                    const float* __restrict__ x2, int x2_stride, const __half* __restrict__ w2, int k2,
+                    const float* __restrict__ bias, float* __restrict__ y, int y_stride, int n_total) {
+  constexpr int CW = 64;
+  __shared__ float red[KSPLIT][M][CW];
+  __shared__ int is_last;
+  const int lane = threadIdx.x % kWave;
+  const int wave = __builtin_amdgcn_readfirstlane(threadIdx.x / kWave);
+  const int bs = blockIdx.y, tile = blockIdx.x;
+  const int b1 = k1 / 8;
+  const int steps = (k1 + k2) / (8 * KSPLIT * BSPLIT);
+  const int kbo0 = (bs * KSPLIT + wave) * steps;
+  const __half* t1 = w1 + static_cast<int64_t>(tile) * k1 * CW + lane * 8;
+  const __half* t2 = w2 + static_cast<int64_t>(tile) * k2 * CW + lane * 8;
+  float acc[M];
+#pragma unroll
+  for (int m = 0; m < M; ++m) acc[m] = 0.f;
+#pragma unroll 4
+  for (int s = 0; s < steps; ++s) {
+    const int kb = kbo0 + s;
+    const bool first = kb < b1;
+    const __half* wp = first ? t1 + static_cast<int64_t>(kb) * kWave * 8 : t2 + static_cast<int64_t>(kb - b1) * kWave * 8;
+    const float* xp = first ? x1 + kb * 8 : x2 + (kb - b1) * 8;
+    const int xs = first ? x1_stride : x2_stride;
+    float wf[8];
+    const uint4 packed = *reinterpret_cast<const uint4*>(wp);
+    const __half2* h2 = reinterpret_cast<const __half2*>(&packed);
+#pragma unroll
+    for (int i = 0; i < 4; ++i) {
+      const float2 f = __half22float2(h2[i]);
+      wf[2 * i] = f.x;
+      wf[2 * i + 1] = f.y;
+    }
+#pragma unroll
+    for (int m = 0; m < M; ++m) {
+      const float4 a = *reinterpret_cast<const float4*>(xp + m * xs);
+      const float4 b = *reinterpret_cast<const float4*>(xp + m * xs + 4);
+      float v = acc[m];
+      v = __fmaf_rn(a.x, wf[0], v);
+      v = __fmaf_rn(a.y, wf[1], v);
+      v = __fmaf_rn(a.z, wf[2], v);
+      v = __fmaf_rn(a.w, wf[3], v);
+      v = __fmaf_rn(b.x, wf[4], v);
+      v = __fmaf_rn(b.y, wf[5], v);
+      v = __fmaf_rn(b.z, wf[6], v);
+      v = __fmaf_rn(b.w, wf[7], v);
+      acc[m] = v;
+    }
+  }
+#pragma unroll
+  for (int m = 0; m < M; ++m) red[wave][m][lane] = acc[m];
+  __syncthreads();
+  for (int i = threadIdx.x; i < M * CW; i += kWave * KSPLIT) {
+    const int m = i / CW, cc = i % CW;
+    float v = red[0][m][cc];
+#pragma unroll
+    for (int w = 1; w < KSPLIT; ++w) v += red[w][m][cc];
+    g_tile_partial[(static_cast<int64_t>(bs) * M + m) * n_total + tile * CW + cc] = v;
+  }
+  __threadfence();
+  __syncthreads();
+  if (threadIdx.x == 0) is_last = atomicAdd(&g_tile_counter[tile], 1u) == BSPLIT - 1;
+  __syncthreads();
+  if (!is_last) return;
+  __threadfence();
+  const volatile float* part = g_tile_partial;
+  for (int i = threadIdx.x; i < M * CW; i += kWave * KSPLIT) {
+    const int m = i / CW, n = tile * CW + i % CW;
+    float v = part[static_cast<int64_t>(m) * n_total + n];
+#pragma unroll
+    for (int b = 1; b < BSPLIT; ++b) v += part[(static_cast<int64_t>(b) * M + m) * n_total + n];
+    if (bias != nullptr) v += bias[n];
+    y[m * y_stride + n] = v;
+  }
+  if (threadIdx.x == 0) g_tile_counter[tile] = 0u;
+}
+
 }  // namespace
+
+// Two-segment cross-block split entry (cw 64); W1/W2 tiled by tile_weight(W, 64).
+extern "C" int w16_gemv_tiled_bk2(int m, int ksplit, int bsplit, const float* x1, int x1_stride, const void* w1,
+                                  int k1, const float* x2, int x2_stride, const void* w2, int k2,
+                                  const float* bias, float* y, int y_stride, int n, void* stream) {
+  if (!x1 || !x2 || !w1 || !w2 || !y || x1_stride % 4 || x2_stride % 4 || k1 % 8 || k2 % 8) return -1;
+  if ((reinterpret_cast<uintptr_t>(x1) | reinterpret_cast<uintptr_t>(x2) | reinterpret_cast<uintptr_t>(w1)
+       | reinterpret_cast<uintptr_t>(w2)) % 16) return -2;
+  if (n % 64 || n / 64 > kMaxTiles || (k1 + k2) % (8 * ksplit * bsplit)
+      || static_cast<int64_t>(bsplit) * m * n > kMaxPartial) return -6;
+  auto s = static_cast<hipStream_t>(stream);
+  const auto* h1 = static_cast<const __half*>(w1);
+  const auto* h2 = static_cast<const __half*>(w2);
+#define BK2(MM, KS, BS) if (m == MM && ksplit == KS && bsplit == BS) { \
+    hipLaunchKernelGGL((gemv_tiled_bk2<MM, KS, BS>), dim3(n / 64, BS), dim3(kWave * KS), 0, s, \
+                       x1, x1_stride, h1, k1, x2, x2_stride, h2, k2, bias, y, y_stride, n); \
+    return static_cast<int>(hipGetLastError()); }
+  BK2(8, 8, 4) BK2(8, 8, 8) BK2(8, 8, 10) BK2(8, 8, 12) BK2(8, 8, 15) BK2(8, 16, 4) BK2(8, 16, 6)
+  BK2(4, 8, 4) BK2(4, 8, 8) BK2(4, 8, 10) BK2(4, 16, 2) BK2(4, 16, 4) BK2(4, 16, 6)
+#undef BK2
+  return -3;
+}
 
 // Cross-block split entry; same tiled weight layout as w16_gemv_tiled (cols = 1).
 extern "C" int w16_gemv_tiled_bk(int m, int cw, int ksplit, int bsplit, const float* x, int x_stride,
