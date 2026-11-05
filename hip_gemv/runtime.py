@@ -234,3 +234,47 @@ def gemv_tiled_bk2(x1, tiled1, x2, tiled2, bias, out, ksplit, bsplit):
     if status:
         raise RuntimeError('Two-segment tiled W16 GEMV launch status %d' % status)
     return out
+
+
+def gemv_joined(x, tiled_q, tiled_mlp, bias, q_out, mlp_out, ksplit, rope=None):
+    """Q block (optionally with RoPE + KV stores) and MLP block (bias + gelu_new) in one launch.
+
+    rope = (sin, cos, position, cache_k, cache_v) or None; q_out is [m, 4608] without RoPE and
+    [m, 1536] (rotated q only) with RoPE.
+    """
+    import math
+    import torch
+    m, k = x.shape
+    if (x.dtype != torch.float32 or tiled_q.dtype != torch.float16 or tiled_mlp.dtype != torch.float16
+            or x.stride(1) != 1 or not tiled_q.is_contiguous() or not tiled_mlp.is_contiguous()
+            or tiled_q.numel() != 4608 * k or tiled_mlp.numel() != 6144 * k
+            or q_out.stride(1) != 1 or q_out.shape[0] != m or q_out.shape[1] != (1536 if rope else 4608)
+            or mlp_out.stride(1) != 1 or tuple(mlp_out.shape) != (m, 6144)
+            or bias.numel() != 6144 or not bias.is_contiguous()):
+        raise ValueError('Unsupported one-launch Joined layout; no fallback')
+    if rope is not None:
+        sin, cos, position, cache_k, cache_v = rope
+        if (not (sin.is_contiguous() and cos.is_contiguous()) or sin.shape != cos.shape
+                or position.dtype != torch.long or position.numel() != 1
+                or cache_k.stride() != cache_v.stride() or cache_k.stride(3) != 1 or cache_k.shape[0] < m):
+            raise ValueError('Unsupported one-launch Joined RoPE layout; no fallback')
+        extra = (sin.data_ptr(), cos.data_ptr(), sin.shape[1], position.data_ptr(), cache_k.data_ptr(),
+                 cache_v.data_ptr(), cache_k.stride(0), cache_k.stride(1), cache_k.stride(2))
+    else:
+        extra = (None, None, 0, None, None, None, 0, 0, 0)
+    lib = library()
+    fn = lib.get('joined')
+    if fn is None:
+        fn = ctypes.CDLL(lib['path']).w16_gemv_joined
+        fn.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p,
+                       ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p, ctypes.c_float, ctypes.c_void_p, ctypes.c_int,
+                       ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p,
+                       ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_void_p]
+        fn.restype = ctypes.c_int
+        lib['joined'] = fn
+    status = fn(m, ksplit, int(rope is not None), x.data_ptr(), x.stride(0), tiled_q.data_ptr(), tiled_mlp.data_ptr(),
+                k, bias.data_ptr(), math.sqrt(2.0 / math.pi), q_out.data_ptr(), q_out.stride(0),
+                mlp_out.data_ptr(), mlp_out.stride(0), *extra, torch.cuda.current_stream(x.device).cuda_stream)
+    if status:
+        raise RuntimeError('One-launch Joined W16 GEMV status %d' % status)
+    return q_out, mlp_out
