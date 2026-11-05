@@ -12,7 +12,7 @@ tokenizer_path, device='cuda:0')`；`generate(prefixes, max_new_tokens)` 返回
 | Load1 | K16 多 Token 验证，宽度 17 预捕获验证 Graph（FP16 权重 M=17 tiled HIP 投影） | load1_w16/、hip_gemv/、load14_verify_graph/、multi_token_verification/ |
 | Load2 | tiled HIP FP16-weight GEMV（Joined/fc_out/out_proj，fc_in+GELU 融合）+ split-KV Attention + 单步 Graph | gelu_fused/、hip_gemv/、hip_gemv_load2/、hip_gemv_load3/、w16a32/、w16a32_outproj/、fc_out_integration/、cap288_effective_length/、load23_scoped/ |
 | Load3 | tiled HIP FP16-weight GEMV（Joined/fc_out/out_proj，fc_in+GELU 融合）+ split-KV Attention + 单步 Graph | gelu_fused/、hip_gemv/、hip_gemv_load2/、hip_gemv_load3/、w16a32/、w16a32_outproj/、fc_out_integration/、long_kv_attention/、load23_scoped/ |
-| Load4 | K16 多 Token 验证生成 | multi_token_verification/batched.py |
+| Load4 | 一次 FP32 前向完成 prefill 与前缀历史查找候选（至多 63）的贪心校验，未完成行续接 K16 验证 | load4_oneshot/、multi_token_verification/ |
 
 其他共享优化包括静态 KV、联合 QK RoPE、Joined Projection、原生 FP32
 MLP、自定义 GELU、RoPE 直写 KV、compiled residual/LayerNorm。
@@ -24,6 +24,8 @@ MLP、自定义 GELU、RoPE 直写 KV、compiled residual/LayerNorm。
 源码结构检查所需的统一模型源码，不包含权重或 Tokenizer。
 
 ## 验收记录与边界
+
+最新集成源 `integration/fp32-optimized@66f392b`（用户 2026-11-05 授权按快筛合入 main）：Load4（B4/G64）一次前向完成 prefill 与候选验证（`src/load4_oneshot/`）。执行提交 `b61731f` 快筛 Load4 0.2164→0.1402 s（降 35.17%，两镜像35.21%/35.13%），其余负载未走该路由；四负载完整 Token 一致；证据包 `20261105T052311Z-exp-load4-oneshot-xrvogba2.tar`，SHA-256 `a0f71a7ec7bcedc4985e32b9774ce87fa8c8511df94f0c681a728f59f31b3cdb`。官方回归以 main 上 `run_public_test.sh submission` 为准。
 
 最新集成源 `integration/fp32-optimized@d20e593`（用户 2026-11-05 授权按快筛单独合入）：B8 cap288（Load2）Joined Q
 GEMV 收尾内完成 RoPE 与 KV 写入（`src/b8_qrope/`，算子级与原路径逐位一致）。执行提交 `cf4ca61` 快筛 Load2 降时
