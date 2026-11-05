@@ -606,6 +606,7 @@ extern "C" int w16_gemv_tiled_bk(int m, int cw, int ksplit, int bsplit, const fl
   BK(8, 8, 2) BK(8, 8, 4) BK(8, 8, 8) BK(8, 16, 2) BK(8, 16, 4) BK(8, 16, 8)
   BK(4, 8, 2) BK(4, 8, 4) BK(4, 8, 8) BK(4, 16, 2) BK(4, 16, 4) BK(4, 16, 8)
   BK(17, 4, 2) BK(17, 4, 4) BK(17, 4, 8) BK(17, 8, 2) BK(17, 8, 4)
+  BK(33, 4, 8)
 #undef BK
   if (status) return status;
   return static_cast<int>(hipGetLastError());
@@ -661,7 +662,7 @@ extern "C" int w16_gemv_tiled(int m, int cw, int cols, int ksplit, const float* 
     status = launch_tiled<MM, CWW, CL, KS>(x, x_stride, wh, bias, y, y_stride, n, k, bias_start, s);
 #define TL_M(MM, CWW) TL(MM, CWW, 1, 4) TL(MM, CWW, 1, 8) TL(MM, CWW, 1, 16) TL(MM, CWW, 2, 4) TL(MM, CWW, 2, 8)
   TL_M(8, 64) TL_M(8, 32) TL_M(8, 16) TL_M(8, 8) TL_M(4, 64) TL_M(4, 32) TL_M(4, 16) TL_M(4, 8)
-  TL(17, 64, 1, 4) TL(17, 64, 1, 8)
+  TL(17, 64, 1, 4) TL(17, 64, 1, 8) TL(33, 64, 1, 4)
 #undef TL_M
 #undef TL
   if (status) return status;
