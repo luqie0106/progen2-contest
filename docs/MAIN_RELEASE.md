@@ -25,6 +25,8 @@ MLP、自定义 GELU、RoPE 直写 KV、compiled residual/LayerNorm。
 
 ## 验收记录与边界
 
+prefill Graph（用户 2026-11-05 授权合入 main）：四个公开 prefill 形状（B1/B8/B4×32、B4×575）的原 FP32 前向在构造时捕获为 CUDA Graph，计时内回放（`src/prefill_graph/`），kernel 与顺序不变。官方测试 ABBA（`tools/official_abba.sh`，A=main 32447a5、B=exp/prefill-graph a3af3c8，各一次官方进程）：四次全部 100%；均值合计 2.5443→2.5114 s（降 1.30%），Load1 降 6.98%（镜像 +7.31%/+6.64%）、Load4 降 2.57%（+3.37%/+1.76%），Load2/3 镜像异号视为漂移；证据包 `official-abba-20261105T102330Z.tar`。官方回归以 main 上 `run_public_test.sh submission` 为准。
+
 最新集成源 `integration/fp32-optimized@3d5bcc8`（用户 2026-11-05 授权合入 main）：Load1 宽 17 验证 Graph 内 RoPE、q/k 转置与 KV scatter 合为一次 Triton launch（`src/load1_rope/`），算子探针 q/K/V 逐位一致。快筛（仅 Load1）降 20.71%（镜像 21.98% / 19.42%），完整 Token 一致；结果目录 `20261105T095532Z-exp-load1-rope-b6hul6_8`（runner 复核阶段失败后以 `36c0796` 离线复核）。官方回归以 main 上 `run_public_test.sh submission` 为准。
 
 最新集成源 `integration/fp32-optimized@0df65b1`：用户 2026-11-05 明确授权只接入 Load3。
