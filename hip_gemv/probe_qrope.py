@@ -27,7 +27,7 @@ def main(out):
     cos = torch.repeat_interleave(torch.cos(angles), 2, dim=1).contiguous()
     w = [tile_weight((torch.randn(4608, 1536, device=device, generator=gen) * 0.02).half(), 64) for _ in range(layers)]
     result = dict(so=dict(path=lib['path'], sha256=lib['sha256']), rows={})
-    for m, ks, cap in ((4, 4, 544), (8, 8, 288)):
+    for m, ks, cap in ((4, 4, 544), (4, 8, 544), (8, 8, 288)):
         x = torch.randn(m, 1536, device=device, generator=gen)
         rows = {}
         for pos in (0, 31, cap - 1):
@@ -39,12 +39,13 @@ def main(out):
             ck = torch.zeros(m, 16, cap, 96, device=device)
             cv = torch.zeros_like(ck)
             ref_q = apply_rope_cache(q.view(shape), k.view(shape), v.view(shape), sin, cos, position, ck, cv)
-            got_q = torch.empty(m, 1, 16, 96, device=device)
-            gk, gv = torch.zeros_like(ck), torch.zeros_like(cv)
-            gemv_q_rope(x, w[0], sin, cos, position, got_q, gk, gv, ks)
-            rows['pos_%d' % pos] = dict(q_bitwise=bool(torch.equal(ref_q.contiguous(), got_q)),
-                                        k_bitwise=bool(torch.equal(ck, gk)), v_bitwise=bool(torch.equal(cv, gv)),
-                                        q_max_abs=float((ref_q - got_q).abs().max()))
+            for mode in (0, 1, 2):
+                got_q = torch.empty(m, 1, 16, 96, device=device)
+                gk, gv = torch.zeros_like(ck), torch.zeros_like(cv)
+                gemv_q_rope(x, w[0], sin, cos, position, got_q, gk, gv, ks, mode)
+                rows['pos_%d_mode%d' % (pos, mode)] = '%s%s%s' % tuple(
+                    'qkv'[i] if e else '-' for i, e in enumerate((torch.equal(ref_q.contiguous(), got_q),
+                                                                  torch.equal(ck, gk), torch.equal(cv, gv))))
         position = torch.tensor(cap // 2, device=device)
         caches = [(torch.zeros(m, 16, cap, 96, device=device), torch.zeros(m, 16, cap, 96, device=device))
                   for _ in range(layers)]
@@ -60,8 +61,8 @@ def main(out):
         rows['separate_ms'] = sweep_time(torch, separate)
         rows['fused_ms'] = sweep_time(torch, lambda: [gemv_q_rope(x, wi, sin, cos, position, qo, ck, cv, ks)
                                                       for wi, qo, (ck, cv) in zip(w, qouts, caches)])
-        result['rows']['B%d' % m] = rows
-        print('B%d' % m, json.dumps(rows), flush=True)
+        result['rows']['B%d_ks%d' % (m, ks)] = rows
+        print('B%d_ks%d' % (m, ks), json.dumps(rows), flush=True)
     out.write_text(json.dumps(result, indent=1))
     out.chmod(0o777)
     print('PROBE_JSON', out)

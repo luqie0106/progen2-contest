@@ -401,7 +401,7 @@ void gemv_q_rope(const float* __restrict__ x, int x_stride, const __half* __rest
                  int k_total, const float* __restrict__ sin_t, const float* __restrict__ cos_t,
                  int rot, const long* __restrict__ position_ptr, float* __restrict__ q_out,
                  float* __restrict__ cache_k, float* __restrict__ cache_v, int cache_b, int cache_h,
-                 int cache_s) {
+                 int cache_s, int mode) {
 #pragma clang fp contract(off)
   constexpr int CW = 64, HEADS = 16, HW = 96, WIDTH = HEADS * HW;
   __shared__ float red[KSPLIT][M][CW];
@@ -466,9 +466,11 @@ void gemv_q_rope(const float* __restrict__ x, int x_stride, const __half* __rest
       const float partner = tile_v[m][cc ^ 1];
       const unsigned sign = (r & 1) == 0 ? 0x80000000u : 0u;
       const float rotated = __uint_as_float(__float_as_uint(partner) ^ sign);
-      const float x_cos = __fmul_rn(value, cos_t[position * rot + r]);
-      const float rotated_sin = __fmul_rn(rotated, sin_t[position * rot + r]);
-      result = __fadd_rn(x_cos, rotated_sin);
+      const float c = cos_t[position * rot + r], sn = sin_t[position * rot + r];
+      const float x_cos = __fmul_rn(value, c), rotated_sin = __fmul_rn(rotated, sn);
+      // mode 0: two rounded products + rounded add; 1/2: one product contracted into an FMA.
+      result = mode == 1 ? __fmaf_rn(value, c, rotated_sin)
+             : mode == 2 ? __fmaf_rn(rotated, sn, x_cos) : __fadd_rn(x_cos, rotated_sin);
     }
     if (part == 0) {
       q_out[(static_cast<int64_t>(m) * HEADS + head) * HW + r] = result;
@@ -629,7 +631,7 @@ extern "C" int w16_gemv_tiled_gelu(int m, int ksplit, const float* x, int x_stri
 extern "C" int w16_gemv_q_rope(int m, int ksplit, const float* x, int x_stride, const void* w, int k,
                                const float* sin_t, const float* cos_t, int rot, const long* position,
                                float* q_out, float* cache_k, float* cache_v, int cache_b, int cache_h,
-                               int cache_s, void* stream) {
+                               int cache_s, int mode, void* stream) {
   if (!x || !w || !q_out || !cache_k || !cache_v || x_stride % 4 || rot % 2 || rot > 96) return -1;
   if ((reinterpret_cast<uintptr_t>(x) | reinterpret_cast<uintptr_t>(w)) % 16) return -2;
   if (k % (8 * ksplit)) return -6;
@@ -638,9 +640,9 @@ extern "C" int w16_gemv_q_rope(int m, int ksplit, const float* x, int x_stride, 
   const dim3 grid(4608 / 64), block(kWave * ksplit);
 #define QR(MM, KS) if (m == MM && ksplit == KS) { \
     hipLaunchKernelGGL((gemv_q_rope<MM, KS>), grid, block, 0, s, x, x_stride, wh, k, sin_t, cos_t, rot, \
-                       position, q_out, cache_k, cache_v, cache_b, cache_h, cache_s); \
+                       position, q_out, cache_k, cache_v, cache_b, cache_h, cache_s, mode); \
     return static_cast<int>(hipGetLastError()); }
-  QR(4, 4) QR(8, 8)
+  QR(4, 4) QR(4, 8) QR(8, 8)
 #undef QR
   return -3;
 }

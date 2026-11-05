@@ -120,7 +120,7 @@ def gemv_tiled_gelu(x, tiled, bias, out, ksplit):
     return out
 
 
-def gemv_q_rope(x, tiled, sin, cos, position, q_out, cache_k, cache_v, ksplit):
+def gemv_q_rope(x, tiled, sin, cos, position, q_out, cache_k, cache_v, ksplit, mode=0):
     """Joined Q block (4608 = q|v|k) GEMV + RoPE; q -> q_out, rotated k and v -> cache at position."""
     import torch
     m, k = x.shape
@@ -137,12 +137,13 @@ def gemv_q_rope(x, tiled, sin, cos, position, q_out, cache_k, cache_v, ksplit):
         fn = ctypes.CDLL(lib['path']).w16_gemv_q_rope
         fn.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p, ctypes.c_int,
                        ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p,
-                       ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_void_p]
+                       ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int,
+                       ctypes.c_void_p]
         fn.restype = ctypes.c_int
         lib['q_rope'] = fn
     status = fn(m, ksplit, x.data_ptr(), x.stride(0), tiled.data_ptr(), k, sin.data_ptr(), cos.data_ptr(),
                 sin.shape[1], position.data_ptr(), q_out.data_ptr(), cache_k.data_ptr(), cache_v.data_ptr(),
-                cache_k.stride(0), cache_k.stride(1), cache_k.stride(2),
+                cache_k.stride(0), cache_k.stride(1), cache_k.stride(2), mode,
                 torch.cuda.current_stream(x.device).cuda_stream)
     if status:
         raise RuntimeError('Q+RoPE W16 GEMV launch status %d' % status)
