@@ -10,6 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 CONFIGS = (14, 24, 28, 48, 128, 148)
+BK = [(ks, bs) for ks in (8, 16) for bs in (2, 4, 8)]
 TILED = [(cw, cols, ks) for cw in (64, 32, 16, 8) for cols, ks in ((1, 4), (1, 8), (1, 16), (2, 4), (2, 8))]
 
 
@@ -36,7 +37,7 @@ def sweep_time(torch, fn, replays=20):
 def main(out):
     import torch
     from w16a32 import kernel as tri
-    from hip_gemv.runtime import gemv, gemv_tiled, library, tile_weight
+    from hip_gemv.runtime import gemv, gemv_tiled, gemv_tiled_bk, library, tile_weight
 
     torch.backends.cuda.matmul.allow_tf32 = False
     device, layers = 'cuda:0', 27
@@ -97,6 +98,27 @@ def main(out):
                 row['hip_t%d_%d_%d' % (cw, cols, ks)] = dict(
                     ms=ms, gb_s=layers * n * k * 2 / ms / 1e6, bitwise_vs_scalar=None,
                     deterministic=bool(torch.equal(again, outs[0])),
+                    max_abs_vs_fp64=float((outs[0] - ref).abs().max()),
+                    max_abs_vs_triton=float((outs[0] - tri_flat).abs().max()))
+            for ks, bs in BK:
+                if role == 'joined' or k % (8 * ks * bs):
+                    continue
+                if 64 not in tiles:
+                    tiles.clear()
+                    tiles[64] = [tile_weight(w, 64) for w in w16]
+                tiled = tiles[64]
+                outs = [torch.empty(m, n, device=device) for _ in range(layers)]
+                gemv_tiled_bk(x2, tiled[0], bias[0], bias_start, outs[0], ks, bs)
+                again = torch.empty(m, n, device=device)
+                gemv_tiled_bk(x2, tiled[0], bias[0], bias_start, again, ks, bs)
+                ms = sweep_time(torch, lambda: [gemv_tiled_bk(x2, t, b, bias_start, o, ks, bs)
+                                                for t, b, o in zip(tiled, bias, outs)])
+                # Graph replay must also reproduce the eager result (counter reset each call).
+                replay = outs[0].clone()
+                gemv_tiled_bk(x2, tiled[0], bias[0], bias_start, outs[0], ks, bs)
+                row['hip_b%d_%d' % (ks, bs)] = dict(
+                    ms=ms, gb_s=layers * n * k * 2 / ms / 1e6, bitwise_vs_scalar=None,
+                    deterministic=bool(torch.equal(again, outs[0]) and torch.equal(replay, again)),
                     max_abs_vs_fp64=float((outs[0] - ref).abs().max()),
                     max_abs_vs_triton=float((outs[0] - tri_flat).abs().max()))
             key = '%s-B%d' % (role, m)
