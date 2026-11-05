@@ -15,6 +15,11 @@ WIDTH = 17
 ROUTES = {(1, 256): 288}
 
 
+def propose_load1(history, limit):
+    # Load1: also accept a one-token context match (still request-local, still fully verified).
+    return propose_cyclic(history, limit, min_ngram=1)
+
+
 class _State:
     pass
 
@@ -136,7 +141,7 @@ class Solution(Integration):
             self.phase_times['prefill_and_initial_state_wall_s'] = time.perf_counter() - started
             decode_started = time.perf_counter()
             while any(len(row) - length < count for row in histories):
-                plan = plan_rows(histories, length, count, self.candidate_k, propose_cyclic)
+                plan = plan_rows(histories, length, count, self.candidate_k, propose_load1)
                 predicted = self._verify_rows(
                     torch.tensor(plan['inputs'], dtype=torch.long, device=self.device),
                     torch.tensor(plan['positions'], dtype=torch.long, device=self.device),
