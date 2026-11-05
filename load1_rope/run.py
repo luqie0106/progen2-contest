@@ -123,13 +123,7 @@ def review(folder):
                 raise ValueError('Graph captured during timing')
             if row['timed'] and (not row['compile']['available'] or row['compile']['new_backend_invocations'] != 0):
                 raise ValueError('Compilation observation failed')
-        kernels = read(path / 'fc-out-kernels.json')
-        for batch in ():  # both arms use HIP fc_out; no Triton W16A32 fc_out binary
-            for role, digest in expected['candidate_kernels'][batch].items():
-                item = kernels[batch][role]['hsaco']
-                if hashlib.sha256((path / item['file']).read_bytes()).hexdigest() != item['sha256']:
-                    raise ValueError('Saved fc_out binary differs')
-                fc_hashes.setdefault((batch, role), set()).add(item['sha256'])
+        # Load1-only screen: the worker writes fc-out-kernels.json only for Load2/3, so nothing to check here.
     if any(len(v) != 1 for v in fc_hashes.values()):
         raise ValueError('W16A32 fc_out binary differs between stages')
     rows = []
