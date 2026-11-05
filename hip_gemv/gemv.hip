@@ -685,7 +685,7 @@ void gemv_joined(const float* __restrict__ x, int x_stride, const __half* __rest
                  float* __restrict__ yq, int yq_stride, float* __restrict__ ym, int ym_stride,
                  const float* __restrict__ sin_t, const float* __restrict__ cos_t, int rot,
                  const long* __restrict__ position_ptr, float* __restrict__ cache_k, float* __restrict__ cache_v,
-                 int cache_b, int cache_h, int cache_s) {
+                 int cache_b, int cache_h, int cache_s, int mode) {
 #pragma clang fp contract(off)
   constexpr int CW = 64, Q_TILES = 4608 / CW, HEADS = 16, HW = 96, WIDTH = HEADS * HW;
   __shared__ float red[KSPLIT][M][CW];
@@ -769,7 +769,10 @@ void gemv_joined(const float* __restrict__ x, int x_stride, const __half* __rest
       const unsigned sign = (r & 1) == 0 ? 0x80000000u : 0u;
       const float rotated = __uint_as_float(__float_as_uint(partner) ^ sign);
       const float c = cos_t[position * rot + r], sn = sin_t[position * rot + r];
-      result = __fadd_rn(__fmul_rn(value, c), __fmul_rn(rotated, sn));
+      const float x_cos = __fmul_rn(value, c), rotated_sin = __fmul_rn(rotated, sn);
+      // Identical to gemv_q_rope: the runtime mode select keeps the two products separately rounded.
+      result = mode == 1 ? __fmaf_rn(value, c, rotated_sin)
+             : mode == 2 ? __fmaf_rn(rotated, sn, x_cos) : __fadd_rn(x_cos, rotated_sin);
     }
     if (part == 0) {
       yq[static_cast<int64_t>(m) * yq_stride + head * HW + r] = result;
@@ -800,7 +803,7 @@ extern "C" int w16_gemv_joined(int m, int ksplit, int rope, const float* x, int 
 #define JN(MM, KS, RP) if (m == MM && ksplit == KS && (rope != 0) == RP) { \
     hipLaunchKernelGGL((gemv_joined<MM, KS, RP>), grid, dim3(kWave * KS), 0, s, x, x_stride, hq, hm, k, bias, \
                        gelu_c, yq, yq_stride, ym, ym_stride, sin_t, cos_t, rot, position, cache_k, cache_v, \
-                       cache_b, cache_h, cache_s); \
+                       cache_b, cache_h, cache_s, 0); \
     return static_cast<int>(hipGetLastError()); }
   JN(4, 8, false) JN(8, 8, true) JN(8, 8, false)
 #undef JN
