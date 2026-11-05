@@ -1,3 +1,24 @@
+# 当前 integration：Load2/3 tiled HIP + 融合 fc_in/GELU
+
+用户于 2026-11-05 授权按快筛结果合入（未跑正式 ABBA）。执行提交 `c8110e537322188a2aadc3ee75403db8d6cc8410`
+（`exp/gelu-fc-out`），在 tiled HIP GEMV 之上把 B4/B8 Joined MLP 半部的 fc_in 偏置与 gelu_new 融合进 tiled
+kernel 收尾，`_joined_tail` 跳过独立 GELU。FP32 计算；与 Triton GELU 非逐位一致（算子探针 ≤2.4e-7），以完整 Token 门槛判定。
+
+快筛（1 预热、3 计时，对照 `hip_gemv_load2` integration caa762b）：
+
+| 负载 | 对照 (s) | 候选 (s) | 降时 | 镜像 1 / 2 | 严格分离 |
+| --- | ---: | ---: | ---: | --- | --- |
+| Load1 | 0.3895 | 0.3871 | 0.60% | 2.20% / -1.03% | 否 |
+| Load2 | 0.9375 | 0.9215 | 1.71% | 4.07% / -0.63% | 否 |
+| Load3 | 1.7485 | 1.7055 | 2.46% | 2.78% / 2.14% | 是 |
+| Load4 | 0.2170 | 0.2170 | -0.01% | -0.27% / 0.26% | 否 |
+
+四负载完整 Token 一致（256/2048/2048/256 字符）；证据包 `20261105T020755Z-exp-gelu-fc-out-kgrluu3e.tar`，
+SHA-256 `025e411d36e078302788de5fb6340e250df9b51ba15afa36428442f8d8509af0`，本地离线复核通过。
+合并后以 main 官方 `run_public_test.sh submission` 回归为准。
+
+---
+
 # 当前 integration：Load2/3 tiled HIP FP16-weight GEMV
 
 用户于 2026-11-05 授权合入（跳过正式 ABBA）。执行提交 `24c39507b0a7a1039528664cf2c340a03d92d7c7`（`exp/tiled-bk`），在 Load3 HIP GEMV 之上：
