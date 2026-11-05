@@ -3,4 +3,4 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / 'src'))
-from joined_one.solution import Solution
+from joined_b4_rope.solution import Solution

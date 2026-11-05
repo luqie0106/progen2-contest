@@ -11,7 +11,7 @@ tokenizer_path, device='cuda:0')`；`generate(prefixes, max_new_tokens)` 返回
 |---|---|---|
 | Load1 | K16 多 Token 验证，宽度 17 预捕获验证 Graph（FP16 权重 M=17 tiled HIP 投影） | load1_w16/、hip_gemv/、load14_verify_graph/、multi_token_verification/ |
 | Load2 | tiled HIP FP16-weight GEMV（Joined/out_proj+fc_out 合并，fc_in+GELU 融合）+ split-KV Attention + 单步 Graph | joined_one/、outfc_merged/、gelu_fused/、hip_gemv/、hip_gemv_load2/、hip_gemv_load3/、w16a32/、w16a32_outproj/、fc_out_integration/、cap288_effective_length/、load23_scoped/ |
-| Load3 | tiled HIP FP16-weight GEMV（Joined/out_proj+fc_out 合并，fc_in+GELU 融合）+ split-KV Attention + 单步 Graph | joined_one/、outfc_merged/、gelu_fused/、hip_gemv/、hip_gemv_load2/、hip_gemv_load3/、w16a32/、w16a32_outproj/、fc_out_integration/、long_kv_attention/、load23_scoped/ |
+| Load3 | tiled HIP FP16-weight GEMV（Joined 融合 RoPE/KV，out_proj+fc_out 合并，fc_in+GELU 融合）+ split-KV Attention + 单步 Graph | joined_b4_rope/、joined_one/、outfc_merged/、gelu_fused/、hip_gemv/、hip_gemv_load2/、hip_gemv_load3/、w16a32/、w16a32_outproj/、fc_out_integration/、long_kv_attention/、load23_scoped/ |
 | Load4 | 一次 FP32 前向完成 prefill 与前缀历史查找候选（至多 63）的贪心校验，未完成行续接 K16 验证 | load4_oneshot/、multi_token_verification/ |
 
 其他共享优化包括静态 KV、联合 QK RoPE、Joined Projection、原生 FP32
@@ -24,6 +24,17 @@ MLP、自定义 GELU、RoPE 直写 KV、compiled residual/LayerNorm。
 源码结构检查所需的统一模型源码，不包含权重或 Tokenizer。
 
 ## 验收记录与边界
+
+最新集成源 `integration/fp32-optimized@0df65b1`：用户 2026-11-05 明确授权只接入 Load3。
+独立入口改为 `joined_b4_rope.solution.Solution`，`src/joined_b4_rope/solution.py` 与 `src/hip_gemv/gemv.hip`
+和该 integration 原文件逐字节相同。仅 B4、key `(4, 544)` 的 Joined 新增 RoPE/KV 融合；Load2 委托原实现。
+执行提交 `0871d77f357d61fd543cdedf0b86bc00a35c4e2d` 快筛：Load3 1.467260→1.377299 s，降时 6.13%，
+镜像 4.58%/7.66%，样本严格分离；Load2 虽未走新计算路径，仍实测 0.774228→0.799807 s（回退 3.30%，
+镜像回退 3.04%/3.56%），原因未确定，不宣称其合并后性能不变。Load2/3 两臂 28 次非预热完整输出一致，
+Graph 与编译观测门槛离线复核通过；Load1/4 本轮未跑，未跑正式 ABBA。
+原始包 `20261105T062941Z-exp-joined-b4-rope-2kgohwit.tar`，SHA-256
+`0b9536f6c3aa8cc38d8ce2c9b6b40bad38c3ebe6c387af2d4d2bc10aae34ed34`。
+合并后官方四负载回归尚未执行，本记录不是新官方成绩。
 
 最新集成源 `integration/fp32-optimized@5d09cd3`（用户 2026-11-05 授权按快筛合入 main）：Load2/3 每层 Joined 的 Q 块（B8 含 RoPE+KV）与 MLP+GELU 合为一次 HIP launch（`src/joined_one/`、`src/hip_gemv/` 新增 `gemv_joined`），算子探针逐位一致。执行提交 `ffb7009` 快筛（仅 Load2/3）Load2 降 7.60%、Load3 降 7.26%，两镜像均为正，完整 Token 一致；证据包 `20261105T061216Z-exp-joined-one-zz62jtxv.tar`，SHA-256 `425d577cd24bf860fd75daf1f7e5b9244d5d65b64edcbfa262701f4d74800e47`。官方回归以 main 上 `run_public_test.sh submission` 为准。
 
