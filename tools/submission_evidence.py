@@ -54,7 +54,7 @@ def check(run):
         assert (evidence / f'{arm}.log').stat().st_size > 0, arm
         data = json.loads((evidence / f'{arm}_public.json').read_text())
         assert data['purpose'] == 'contest_test_record', arm
-        assert Path(data['submission']) == run / arm, arm
+        assert Path(data['submission']) == Path(identity['run_dir']) / arm, arm
         assert len(data['loads']) == len(cases) == 4, arm
         assert data['all_public_references_exact'] is True, arm
         for row, case in zip(data['loads'], cases):
@@ -105,7 +105,7 @@ def main():
     if args.check:
         check(args.check.resolve())
         return 0
-    run = create_run_dir(RESULTS, ROOT)
+    run = create_run_dir(RESULTS, ROOT).resolve()
     print(f'EVIDENCE_RUN {run}', flush=True)
     code = 1
     try:
@@ -129,7 +129,7 @@ def main():
         if evidence.exists():
             raise RuntimeError('Tracked submission/evidence must be removed before this run')
         evidence.mkdir()
-        identity = dict(git_commit=sha, git_branch=git('branch', '--show-current'),
+        identity = dict(run_dir=str(run), git_commit=sha, git_branch=git('branch', '--show-current'),
                         git_status=git('status', '--short', '--branch'),
                         source_sha256=hashes(run))
         write_json(run / 'identity.json', identity)
