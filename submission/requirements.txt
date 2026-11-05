@@ -1,0 +1,9 @@
+# Validated Python dependencies. Install offline before running the official test.
+# The environment must also provide vendor HIP PyTorch 2.4.1 and its matching
+# Triton, DTK/HIP 6.1.25065 (gfx936), rocBLAS headers/libraries, C++ compiler, ninja.
+# Do not replace vendor PyTorch/Triton with generic CUDA wheels.
+transformers==4.46.3
+tokenizers==0.20.3
+accelerate==1.5.2
+numpy==1.24.3
+ninja

@@ -9,6 +9,7 @@ __pycache__/
 *.py[cod]
 .cache/
 results/
+/submission/evidence/
 /data/
 .DS_Store
 
