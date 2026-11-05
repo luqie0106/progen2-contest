@@ -9,7 +9,7 @@ tokenizer_path, device='cuda:0')`；`generate(prefixes, max_new_tokens)` 返回
 
 | 负载 | 路径 | 主要实现（相对于 submission/src/） |
 |---|---|---|
-| Load1 | K16 多 Token 验证，宽度 17 预捕获验证 Graph（FP16 权重 M=17 tiled HIP 投影） | load1_w16/、hip_gemv/、load14_verify_graph/、multi_token_verification/ |
+| Load1 | K16 多 Token 验证，宽度 17 预捕获验证 Graph（FP16 权重 M=17 tiled HIP 投影，RoPE+KV 融合） | load1_rope/、load1_w16/、hip_gemv/、load14_verify_graph/、multi_token_verification/ |
 | Load2 | tiled HIP FP16-weight GEMV（Joined/out_proj+fc_out 合并，fc_in+GELU 融合）+ split-KV Attention + 单步 Graph | joined_one/、outfc_merged/、gelu_fused/、hip_gemv/、hip_gemv_load2/、hip_gemv_load3/、w16a32/、w16a32_outproj/、fc_out_integration/、cap288_effective_length/、load23_scoped/ |
 | Load3 | tiled HIP FP16-weight GEMV（Joined 融合 RoPE/KV，out_proj+fc_out 合并，fc_in+GELU 融合）+ split-KV Attention + 单步 Graph | joined_b4_rope/、joined_one/、outfc_merged/、gelu_fused/、hip_gemv/、hip_gemv_load2/、hip_gemv_load3/、w16a32/、w16a32_outproj/、fc_out_integration/、long_kv_attention/、load23_scoped/ |
 | Load4 | 一次 FP32 前向完成 prefill 与前缀历史查找候选（至多 63）的贪心校验，未完成行续接 K16 验证 | load4_oneshot/、multi_token_verification/ |
@@ -24,6 +24,8 @@ MLP、自定义 GELU、RoPE 直写 KV、compiled residual/LayerNorm。
 源码结构检查所需的统一模型源码，不包含权重或 Tokenizer。
 
 ## 验收记录与边界
+
+最新集成源 `integration/fp32-optimized@3d5bcc8`（用户 2026-11-05 授权合入 main）：Load1 宽 17 验证 Graph 内 RoPE、q/k 转置与 KV scatter 合为一次 Triton launch（`src/load1_rope/`），算子探针 q/K/V 逐位一致。快筛（仅 Load1）降 20.71%（镜像 21.98% / 19.42%），完整 Token 一致；结果目录 `20261105T095532Z-exp-load1-rope-b6hul6_8`（runner 复核阶段失败后以 `36c0796` 离线复核）。官方回归以 main 上 `run_public_test.sh submission` 为准。
 
 最新集成源 `integration/fp32-optimized@0df65b1`：用户 2026-11-05 明确授权只接入 Load3。
 独立入口改为 `joined_b4_rope.solution.Solution`，`src/joined_b4_rope/solution.py` 与 `src/hip_gemv/gemv.hip`
