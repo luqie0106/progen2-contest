@@ -305,11 +305,18 @@ int launch_splitk(const float* x, int xs, const __half* w, const float* bias, fl
 // Order per output: sequential FP32 FMA over the lane's K values, butterfly over the NQ kq-lanes,
 // then wave partials summed in wave order in LDS, plus bias. For CW == 64 the activation address is
 // wave-uniform (readfirstlane), so activations can be fetched through the scalar path.
-template <int M, int CW, int COLS, int KSPLIT>
+// gelu_new exactly as mlp_fusion/triton_gelu.py: no contraction, ocml tanh (Triton libdevice.tanh).
+__device__ inline float gelu_new(float x, float c) {
+  const float cubic = __fmul_rn(__fmul_rn(x, x), x);
+  const float inner = __fmul_rn(c, __fadd_rn(x, __fmul_rn(0.044715f, cubic)));
+  return __fmul_rn(__fmul_rn(0.5f, x), __fadd_rn(1.0f, tanhf(inner)));
+}
+
+template <int M, int CW, int COLS, int KSPLIT, bool GELU = false>
 __global__ __launch_bounds__(kWave * KSPLIT)
 void gemv_tiled(const float* __restrict__ x, int x_stride, const __half* __restrict__ wt,
                 const float* __restrict__ bias, float* __restrict__ y, int y_stride,
-                int n_total, int k_total, int bias_start) {
+                int n_total, int k_total, int bias_start, float gelu_c) {
   constexpr int NQ = kWave / CW;
   __shared__ float red[KSPLIT][M][COLS * CW];
   const int lane = threadIdx.x % kWave;
@@ -376,16 +383,17 @@ void gemv_tiled(const float* __restrict__ x, int x_stride, const __half* __restr
     for (int w = 1; w < KSPLIT; ++w) v += red[w][m][cc];
     const int n = tile0 * CW + cc;
     if (bias != nullptr && n >= bias_start) v += bias[n - bias_start];
+    if constexpr (GELU) v = gelu_new(v, gelu_c);
     y[m * y_stride + n] = v;
   }
 }
 
-template <int M, int CW, int COLS, int KSPLIT>
+template <int M, int CW, int COLS, int KSPLIT, bool GELU = false>
 int launch_tiled(const float* x, int xs, const __half* w, const float* bias, float* y, int ys,
-                 int n, int k, int bias_start, hipStream_t stream) {
+                 int n, int k, int bias_start, hipStream_t stream, float gelu_c = 0.f) {
   if (n % (CW * COLS) || k % (8 * (kWave / CW) * KSPLIT)) return -6;
-  hipLaunchKernelGGL((gemv_tiled<M, CW, COLS, KSPLIT>), dim3(n / (CW * COLS)), dim3(kWave * KSPLIT),
-                     0, stream, x, xs, w, bias, y, ys, n, k, bias_start);
+  hipLaunchKernelGGL((gemv_tiled<M, CW, COLS, KSPLIT, GELU>), dim3(n / (CW * COLS)), dim3(kWave * KSPLIT),
+                     0, stream, x, xs, w, bias, y, ys, n, k, bias_start, gelu_c);
   return 0;
 }
 
@@ -504,6 +512,21 @@ extern "C" int w16_gemv_tiled_bk(int m, int cw, int ksplit, int bsplit, const fl
   BK(8, 8, 2) BK(8, 8, 4) BK(8, 8, 8) BK(8, 16, 2) BK(8, 16, 4) BK(8, 16, 8)
   BK(4, 8, 2) BK(4, 8, 4) BK(4, 8, 8) BK(4, 16, 2) BK(4, 16, 4) BK(4, 16, 8)
 #undef BK
+  if (status) return status;
+  return static_cast<int>(hipGetLastError());
+}
+
+// Tiled entry with gelu_new applied after bias (fc_in epilogue); cw = 64, cols = 1 only.
+extern "C" int w16_gemv_tiled_gelu(int m, int ksplit, const float* x, int x_stride, const void* w,
+                                   const float* bias, float* y, int y_stride, int n, int k, float gelu_c,
+                                   void* stream) {
+  if (!x || !w || !y || !bias || x_stride % 4) return -1;
+  if ((reinterpret_cast<uintptr_t>(x) | reinterpret_cast<uintptr_t>(w)) % 16) return -2;
+  const auto* wh = static_cast<const __half*>(w);
+  auto s = static_cast<hipStream_t>(stream);
+  int status = -3;
+  if (m == 4 && ksplit == 4) status = launch_tiled<4, 64, 1, 4, true>(x, x_stride, wh, bias, y, y_stride, n, k, 0, s, gelu_c);
+  if (m == 8 && ksplit == 8) status = launch_tiled<8, 64, 1, 8, true>(x, x_stride, wh, bias, y, y_stride, n, k, 0, s, gelu_c);
   if (status) return status;
   return static_cast<int>(hipGetLastError());
 }

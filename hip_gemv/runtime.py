@@ -95,6 +95,31 @@ def gemv_tiled(x, tiled, bias, bias_start, out, cw, cols, ksplit):
     return out
 
 
+def gemv_tiled_gelu(x, tiled, bias, out, ksplit):
+    """out = gelu_new(x @ W.T + bias) with W pre-tiled at cw = 64 (fused fc_in epilogue)."""
+    import math
+    import torch
+    m, k = x.shape
+    n = out.shape[1]
+    if (x.dtype != torch.float32 or tiled.dtype != torch.float16 or out.dtype != torch.float32
+            or x.stride(1) != 1 or out.stride(1) != 1 or not tiled.is_contiguous() or tiled.numel() != n * k
+            or tiled.shape[0] * 64 != n or bias is None or bias.numel() != n or not bias.is_contiguous()):
+        raise ValueError('Unsupported tiled GELU W16 GEMV layout; no fallback')
+    lib = library()
+    fn = lib.get('tiled_gelu')
+    if fn is None:
+        fn = ctypes.CDLL(lib['path']).w16_gemv_tiled_gelu
+        fn.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p,
+                       ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_float, ctypes.c_void_p]
+        fn.restype = ctypes.c_int
+        lib['tiled_gelu'] = fn
+    status = fn(m, ksplit, x.data_ptr(), x.stride(0), tiled.data_ptr(), bias.data_ptr(), out.data_ptr(),
+                out.stride(0), n, k, math.sqrt(2.0 / math.pi), torch.cuda.current_stream(x.device).cuda_stream)
+    if status:
+        raise RuntimeError('Tiled GELU W16 GEMV launch status %d' % status)
+    return out
+
+
 def gemv_tiled_bk(x, tiled, bias, bias_start, out, ksplit, bsplit):
     """Cross-block K split of gemv_tiled (cw = 64, cols = 1); fused last-block reduction."""
     import torch
