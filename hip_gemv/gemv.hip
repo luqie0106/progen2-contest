@@ -84,11 +84,112 @@ void launch(const float* x, int xs, const __half* w, const float* bias, float* y
                      0, stream, x, xs, w, bias, y, ys, n, k, bias_start);
 }
 
-// config = WAVES * 10 + COLS, e.g. 14 = one wave, four columns.
+
+// Packed variant: pairs of activation rows share one FP16 weight value; each pair uses an IEEE
+// FMA on a 2-wide vector (v_pk_fma_f32 where available). Per-element arithmetic, operand order and
+// lane reduction match gemv_kernel exactly, so outputs should be bitwise identical.
+typedef float f2 __attribute__((ext_vector_type(2)));
+
+__device__ inline f2 fma2(f2 a, f2 b, f2 c) {
+#if __has_builtin(__builtin_elementwise_fma)
+  return __builtin_elementwise_fma(a, b, c);
+#else
+  return f2{__fmaf_rn(a.x, b.x, c.x), __fmaf_rn(a.y, b.y, c.y)};
+#endif
+}
+
+template <int M, int WAVES, int COLS>
+__global__ __launch_bounds__(kWave * WAVES)
+void gemv_packed(const float* __restrict__ x, int x_stride,
+                 const __half* __restrict__ w, const float* __restrict__ bias,
+                 float* __restrict__ y, int y_stride, int n_total, int k_total, int bias_start) {
+  static_assert(M % 2 == 0, "packed rows");
+  const int lane = threadIdx.x % kWave;
+  const int n0 = (blockIdx.x * WAVES + threadIdx.x / kWave) * COLS;
+  if (n0 >= n_total) return;
+  f2 acc[M / 2][COLS];
+#pragma unroll
+  for (int p = 0; p < M / 2; ++p)
+#pragma unroll
+    for (int c = 0; c < COLS; ++c) acc[p][c] = f2{0.f, 0.f};
+  for (int k0 = lane * 8; k0 < k_total; k0 += kWave * 8) {
+    float wf[COLS][8];
+#pragma unroll
+    for (int c = 0; c < COLS; ++c) {
+      const uint4 packed = *reinterpret_cast<const uint4*>(w + static_cast<int64_t>(n0 + c) * k_total + k0);
+      const __half2* h2 = reinterpret_cast<const __half2*>(&packed);
+#pragma unroll
+      for (int i = 0; i < 4; ++i) {
+        const float2 f = __half22float2(h2[i]);
+        wf[c][2 * i] = f.x;
+        wf[c][2 * i + 1] = f.y;
+      }
+    }
+#pragma unroll
+    for (int p = 0; p < M / 2; ++p) {
+      float a0[8], a1[8];
+      *reinterpret_cast<float4*>(a0) = *reinterpret_cast<const float4*>(x + (2 * p) * x_stride + k0);
+      *reinterpret_cast<float4*>(a0 + 4) = *reinterpret_cast<const float4*>(x + (2 * p) * x_stride + k0 + 4);
+      *reinterpret_cast<float4*>(a1) = *reinterpret_cast<const float4*>(x + (2 * p + 1) * x_stride + k0);
+      *reinterpret_cast<float4*>(a1 + 4) = *reinterpret_cast<const float4*>(x + (2 * p + 1) * x_stride + k0 + 4);
+#pragma unroll
+      for (int c = 0; c < COLS; ++c) {
+        f2 s = acc[p][c];
+#pragma unroll
+        for (int i = 0; i < 8; ++i) s = fma2(f2{a0[i], a1[i]}, f2{wf[c][i], wf[c][i]}, s);
+        acc[p][c] = s;
+      }
+    }
+  }
+#pragma unroll
+  for (int p = 0; p < M / 2; ++p)
+#pragma unroll
+    for (int c = 0; c < COLS; ++c) {
+      float v0 = acc[p][c].x, v1 = acc[p][c].y;
+#pragma unroll
+      for (int offset = kWave / 2; offset > 0; offset >>= 1) {
+        v0 += __shfl_xor(v0, offset, kWave);
+        v1 += __shfl_xor(v1, offset, kWave);
+      }
+      acc[p][c] = f2{v0, v1};
+    }
+  if (lane == 0) {
+#pragma unroll
+    for (int c = 0; c < COLS; ++c) {
+      const int n = n0 + c;
+      const float b = (bias != nullptr && n >= bias_start) ? bias[n - bias_start] : 0.f;
+#pragma unroll
+      for (int p = 0; p < M / 2; ++p) {
+        y[(2 * p) * y_stride + n] = acc[p][c].x + b;
+        y[(2 * p + 1) * y_stride + n] = acc[p][c].y + b;
+      }
+    }
+  }
+}
+
+template <int M, int WAVES, int COLS>
+void launch_packed(const float* x, int xs, const __half* w, const float* bias, float* y, int ys,
+                   int n, int k, int bias_start, hipStream_t stream) {
+  const int per_block = WAVES * COLS;
+  hipLaunchKernelGGL((gemv_packed<M, WAVES, COLS>), dim3((n + per_block - 1) / per_block), dim3(kWave * WAVES),
+                     0, stream, x, xs, w, bias, y, ys, n, k, bias_start);
+}
+
+// config = WAVES * 10 + COLS (e.g. 14 = one wave, four columns); +100 selects the packed kernel.
 template <int M>
 int dispatch(int config, const float* x, int xs, const __half* w, const float* bias, float* y, int ys,
              int n, int k, int bias_start, hipStream_t s) {
   if (n % (config % 10)) return -5;
+  if constexpr (M % 2 == 0) {
+    switch (config) {
+      case 114: launch_packed<M, 1, 4>(x, xs, w, bias, y, ys, n, k, bias_start, s); return 0;
+      case 124: launch_packed<M, 2, 4>(x, xs, w, bias, y, ys, n, k, bias_start, s); return 0;
+      case 128: launch_packed<M, 2, 8>(x, xs, w, bias, y, ys, n, k, bias_start, s); return 0;
+      case 144: launch_packed<M, 4, 4>(x, xs, w, bias, y, ys, n, k, bias_start, s); return 0;
+      case 148: launch_packed<M, 4, 8>(x, xs, w, bias, y, ys, n, k, bias_start, s); return 0;
+      default: break;
+    }
+  }
   switch (config) {
     case 11: launch<M, 1, 1>(x, xs, w, bias, y, ys, n, k, bias_start, s); break;
     case 14: launch<M, 1, 4>(x, xs, w, bias, y, ys, n, k, bias_start, s); break;
@@ -101,6 +202,351 @@ int dispatch(int config, const float* x, int xs, const __half* w, const float* b
   }
   return 0;
 }
+
+
+// Split-K variant for larger M: grid (N / (WAVES*COLS), SPLITS). Each block stages its K slice of all
+// M activation rows in LDS once; each wavefront owns COLS columns. Per-lane FP32 FMA over its strided
+// K positions, fixed butterfly reduction, then partial[split][m][n] is written. A second kernel adds the
+// SPLITS partials in index order plus bias. Accumulation order differs from the unsplit kernel.
+template <int M, int WAVES, int COLS, int KSLICE>
+__global__ __launch_bounds__(kWave * WAVES)
+void gemv_splitk(const float* __restrict__ x, int x_stride, const __half* __restrict__ w,
+                 float* __restrict__ partial, int n_total, int k_total) {
+  __shared__ float xs[M][KSLICE];
+  const int split = blockIdx.y;
+  const int kbase = split * KSLICE;
+  for (int i = threadIdx.x * 4; i < M * KSLICE; i += kWave * WAVES * 4) {
+    const int m = i / KSLICE, kk = i % KSLICE;
+    *reinterpret_cast<float4*>(&xs[m][kk]) = *reinterpret_cast<const float4*>(x + m * x_stride + kbase + kk);
+  }
+  __syncthreads();
+  const int lane = threadIdx.x % kWave;
+  const int n0 = (blockIdx.x * WAVES + threadIdx.x / kWave) * COLS;
+  if (n0 >= n_total) return;
+  float acc[M][COLS];
+#pragma unroll
+  for (int m = 0; m < M; ++m)
+#pragma unroll
+    for (int c = 0; c < COLS; ++c) acc[m][c] = 0.f;
+#pragma unroll
+  for (int kk = lane * 8; kk < KSLICE; kk += kWave * 8) {
+    float wf[COLS][8];
+#pragma unroll
+    for (int c = 0; c < COLS; ++c) {
+      const uint4 packed = *reinterpret_cast<const uint4*>(w + static_cast<int64_t>(n0 + c) * k_total + kbase + kk);
+      const __half2* h2 = reinterpret_cast<const __half2*>(&packed);
+#pragma unroll
+      for (int i = 0; i < 4; ++i) {
+        const float2 f = __half22float2(h2[i]);
+        wf[c][2 * i] = f.x;
+        wf[c][2 * i + 1] = f.y;
+      }
+    }
+#pragma unroll
+    for (int m = 0; m < M; ++m) {
+      float a[8];
+#pragma unroll
+      for (int i = 0; i < 8; ++i) a[i] = xs[m][kk + i];
+#pragma unroll
+      for (int c = 0; c < COLS; ++c) {
+        float t = acc[m][c];
+#pragma unroll
+        for (int i = 0; i < 8; ++i) t = __fmaf_rn(a[i], wf[c][i], t);
+        acc[m][c] = t;
+      }
+    }
+  }
+#pragma unroll
+  for (int m = 0; m < M; ++m)
+#pragma unroll
+    for (int c = 0; c < COLS; ++c) {
+      float v = acc[m][c];
+#pragma unroll
+      for (int offset = kWave / 2; offset > 0; offset >>= 1) v += __shfl_xor(v, offset, kWave);
+      acc[m][c] = v;
+    }
+  if (lane == 0) {
+#pragma unroll
+    for (int c = 0; c < COLS; ++c)
+#pragma unroll
+      for (int m = 0; m < M; ++m)
+        partial[(static_cast<int64_t>(split) * M + m) * n_total + n0 + c] = acc[m][c];
+  }
+}
+
+template <int M>
+__global__ void splitk_finish(const float* __restrict__ partial, const float* __restrict__ bias,
+                              float* __restrict__ y, int y_stride, int n_total, int splits, int bias_start) {
+  const int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i >= M * n_total) return;
+  const int m = i / n_total, n = i % n_total;
+  float v = partial[i];
+  for (int s = 1; s < splits; ++s) v += partial[static_cast<int64_t>(s) * M * n_total + i];
+  if (bias != nullptr && n >= bias_start) v += bias[n - bias_start];
+  y[m * y_stride + n] = v;
+}
+
+template <int M, int WAVES, int COLS, int KSLICE>
+int launch_splitk(const float* x, int xs, const __half* w, const float* bias, float* y, int ys,
+                  int n, int k, int bias_start, float* partial, hipStream_t stream) {
+  if (k % KSLICE || n % (WAVES * COLS)) return -6;
+  const int splits = k / KSLICE;
+  hipLaunchKernelGGL((gemv_splitk<M, WAVES, COLS, KSLICE>), dim3(n / (WAVES * COLS), splits), dim3(kWave * WAVES),
+                     0, stream, x, xs, w, partial, n, k);
+  hipLaunchKernelGGL((splitk_finish<M>), dim3((M * n + 255) / 256), dim3(256), 0, stream,
+                     partial, bias, y, ys, n, splits, bias_start);
+  return 0;
+}
+
+// Column-per-lane variant on a pre-tiled weight layout. A tile is CW adjacent output columns; lane
+// (kq * CW + c) owns column c of the tile and K sub-blocks kq, kq + NQ, ... (NQ = 64 / CW) of 8 values.
+// Tiled layout per tile: [K / (8 * NQ)][NQ][CW][8] halves, so each wave load is 1 KiB contiguous.
+// The block's KSPLIT wavefronts split K into equal contiguous ranges; each lane owns COLS tiles.
+// Order per output: sequential FP32 FMA over the lane's K values, butterfly over the NQ kq-lanes,
+// then wave partials summed in wave order in LDS, plus bias. For CW == 64 the activation address is
+// wave-uniform (readfirstlane), so activations can be fetched through the scalar path.
+template <int M, int CW, int COLS, int KSPLIT>
+__global__ __launch_bounds__(kWave * KSPLIT)
+void gemv_tiled(const float* __restrict__ x, int x_stride, const __half* __restrict__ wt,
+                const float* __restrict__ bias, float* __restrict__ y, int y_stride,
+                int n_total, int k_total, int bias_start) {
+  constexpr int NQ = kWave / CW;
+  __shared__ float red[KSPLIT][M][COLS * CW];
+  const int lane = threadIdx.x % kWave;
+  const int wave = __builtin_amdgcn_readfirstlane(threadIdx.x / kWave);
+  const int kq = NQ == 1 ? 0 : lane / CW, c = lane % CW;
+  const int steps = k_total / (8 * NQ * KSPLIT);
+  const int kbo0 = wave * steps;
+  const int tile0 = blockIdx.x * COLS;
+  const __half* wp = wt + static_cast<int64_t>(tile0) * k_total * CW + (static_cast<int64_t>(kbo0) * kWave + lane) * 8;
+  float acc[COLS][M];
+#pragma unroll
+  for (int t = 0; t < COLS; ++t)
+#pragma unroll
+    for (int m = 0; m < M; ++m) acc[t][m] = 0.f;
+#pragma unroll 4
+  for (int s = 0; s < steps; ++s) {
+    float wf[COLS][8];
+#pragma unroll
+    for (int t = 0; t < COLS; ++t) {
+      const uint4 packed = *reinterpret_cast<const uint4*>(
+          wp + static_cast<int64_t>(t) * k_total * CW + static_cast<int64_t>(s) * kWave * 8);
+      const __half2* h2 = reinterpret_cast<const __half2*>(&packed);
+#pragma unroll
+      for (int i = 0; i < 4; ++i) {
+        const float2 f = __half22float2(h2[i]);
+        wf[t][2 * i] = f.x;
+        wf[t][2 * i + 1] = f.y;
+      }
+    }
+    const int k = ((kbo0 + s) * NQ + kq) * 8;
+#pragma unroll
+    for (int m = 0; m < M; ++m) {
+      const float4 a = *reinterpret_cast<const float4*>(x + m * x_stride + k);
+      const float4 b = *reinterpret_cast<const float4*>(x + m * x_stride + k + 4);
+#pragma unroll
+      for (int t = 0; t < COLS; ++t) {
+        float v = acc[t][m];
+        v = __fmaf_rn(a.x, wf[t][0], v);
+        v = __fmaf_rn(a.y, wf[t][1], v);
+        v = __fmaf_rn(a.z, wf[t][2], v);
+        v = __fmaf_rn(a.w, wf[t][3], v);
+        v = __fmaf_rn(b.x, wf[t][4], v);
+        v = __fmaf_rn(b.y, wf[t][5], v);
+        v = __fmaf_rn(b.z, wf[t][6], v);
+        v = __fmaf_rn(b.w, wf[t][7], v);
+        acc[t][m] = v;
+      }
+    }
+  }
+#pragma unroll
+  for (int t = 0; t < COLS; ++t)
+#pragma unroll
+    for (int m = 0; m < M; ++m) {
+      float v = acc[t][m];
+#pragma unroll
+      for (int offset = kWave / 2; offset >= CW; offset >>= 1) v += __shfl_xor(v, offset, kWave);
+      if (kq == 0) red[wave][m][t * CW + c] = v;
+    }
+  __syncthreads();
+  for (int i = threadIdx.x; i < M * COLS * CW; i += kWave * KSPLIT) {
+    const int m = i / (COLS * CW), cc = i % (COLS * CW);
+    float v = red[0][m][cc];
+#pragma unroll
+    for (int w = 1; w < KSPLIT; ++w) v += red[w][m][cc];
+    const int n = tile0 * CW + cc;
+    if (bias != nullptr && n >= bias_start) v += bias[n - bias_start];
+    y[m * y_stride + n] = v;
+  }
+}
+
+template <int M, int CW, int COLS, int KSPLIT>
+int launch_tiled(const float* x, int xs, const __half* w, const float* bias, float* y, int ys,
+                 int n, int k, int bias_start, hipStream_t stream) {
+  if (n % (CW * COLS) || k % (8 * (kWave / CW) * KSPLIT)) return -6;
+  hipLaunchKernelGGL((gemv_tiled<M, CW, COLS, KSPLIT>), dim3(n / (CW * COLS)), dim3(kWave * KSPLIT),
+                     0, stream, x, xs, w, bias, y, ys, n, k, bias_start);
+  return 0;
+}
+
+// Cross-block K split of gemv_tiled (COLS = 1): grid (tiles, BSPLIT). Block bs covers K sub-blocks
+// [bs * KSPLIT * steps, (bs + 1) * KSPLIT * steps); inside it waves split as in gemv_tiled. Each block
+// writes its wave-ordered sum to a static partial buffer; the last-arriving block per tile (atomic
+// counter) adds the BSPLIT partials in index order plus bias and resets the counter. Same-stream
+// launches serialize, so the static buffers are reused safely; no host allocation, Graph-safe.
+constexpr int kMaxTiles = 4096;
+constexpr int kMaxPartial = 1 << 20;
+__device__ unsigned int g_tile_counter[kMaxTiles];
+__device__ float g_tile_partial[kMaxPartial];
+
+template <int M, int CW, int KSPLIT, int BSPLIT>
+__global__ __launch_bounds__(kWave * KSPLIT)
+void gemv_tiled_bk(const float* __restrict__ x, int x_stride, const __half* __restrict__ wt,
+                   const float* __restrict__ bias, float* __restrict__ y, int y_stride,
+                   int n_total, int k_total, int bias_start) {
+  constexpr int NQ = kWave / CW;
+  __shared__ float red[KSPLIT][M][CW];
+  __shared__ int is_last;
+  const int lane = threadIdx.x % kWave;
+  const int wave = __builtin_amdgcn_readfirstlane(threadIdx.x / kWave);
+  const int kq = NQ == 1 ? 0 : lane / CW, c = lane % CW;
+  const int bs = blockIdx.y, tile = blockIdx.x;
+  const int steps = k_total / (8 * NQ * KSPLIT * BSPLIT);
+  const int kbo0 = (bs * KSPLIT + wave) * steps;
+  const __half* wp = wt + static_cast<int64_t>(tile) * k_total * CW + (static_cast<int64_t>(kbo0) * kWave + lane) * 8;
+  float acc[M];
+#pragma unroll
+  for (int m = 0; m < M; ++m) acc[m] = 0.f;
+#pragma unroll 4
+  for (int s = 0; s < steps; ++s) {
+    float wf[8];
+    const uint4 packed = *reinterpret_cast<const uint4*>(wp + static_cast<int64_t>(s) * kWave * 8);
+    const __half2* h2 = reinterpret_cast<const __half2*>(&packed);
+#pragma unroll
+    for (int i = 0; i < 4; ++i) {
+      const float2 f = __half22float2(h2[i]);
+      wf[2 * i] = f.x;
+      wf[2 * i + 1] = f.y;
+    }
+    const int k = ((kbo0 + s) * NQ + kq) * 8;
+#pragma unroll
+    for (int m = 0; m < M; ++m) {
+      const float4 a = *reinterpret_cast<const float4*>(x + m * x_stride + k);
+      const float4 b = *reinterpret_cast<const float4*>(x + m * x_stride + k + 4);
+      float v = acc[m];
+      v = __fmaf_rn(a.x, wf[0], v);
+      v = __fmaf_rn(a.y, wf[1], v);
+      v = __fmaf_rn(a.z, wf[2], v);
+      v = __fmaf_rn(a.w, wf[3], v);
+      v = __fmaf_rn(b.x, wf[4], v);
+      v = __fmaf_rn(b.y, wf[5], v);
+      v = __fmaf_rn(b.z, wf[6], v);
+      v = __fmaf_rn(b.w, wf[7], v);
+      acc[m] = v;
+    }
+  }
+#pragma unroll
+  for (int m = 0; m < M; ++m) {
+    float v = acc[m];
+#pragma unroll
+    for (int offset = kWave / 2; offset >= CW; offset >>= 1) v += __shfl_xor(v, offset, kWave);
+    if (kq == 0) red[wave][m][c] = v;
+  }
+  __syncthreads();
+  for (int i = threadIdx.x; i < M * CW; i += kWave * KSPLIT) {
+    const int m = i / CW, cc = i % CW;
+    float v = red[0][m][cc];
+#pragma unroll
+    for (int w = 1; w < KSPLIT; ++w) v += red[w][m][cc];
+    g_tile_partial[(static_cast<int64_t>(bs) * M + m) * n_total + tile * CW + cc] = v;
+  }
+  __threadfence();
+  __syncthreads();
+  if (threadIdx.x == 0) is_last = atomicAdd(&g_tile_counter[tile], 1u) == BSPLIT - 1;
+  __syncthreads();
+  if (!is_last) return;
+  __threadfence();
+  const volatile float* part = g_tile_partial;
+  for (int i = threadIdx.x; i < M * CW; i += kWave * KSPLIT) {
+    const int m = i / CW, n = tile * CW + i % CW;
+    float v = part[static_cast<int64_t>(m) * n_total + n];
+#pragma unroll
+    for (int b = 1; b < BSPLIT; ++b) v += part[(static_cast<int64_t>(b) * M + m) * n_total + n];
+    if (bias != nullptr && n >= bias_start) v += bias[n - bias_start];
+    y[m * y_stride + n] = v;
+  }
+  if (threadIdx.x == 0) g_tile_counter[tile] = 0u;
+}
+
+template <int M, int CW, int KSPLIT, int BSPLIT>
+int launch_tiled_bk(const float* x, int xs, const __half* w, const float* bias, float* y, int ys,
+                    int n, int k, int bias_start, hipStream_t stream) {
+  if (n % CW || k % (8 * (kWave / CW) * KSPLIT * BSPLIT) || n / CW > kMaxTiles
+      || static_cast<int64_t>(BSPLIT) * M * n > kMaxPartial) return -6;
+  hipLaunchKernelGGL((gemv_tiled_bk<M, CW, KSPLIT, BSPLIT>), dim3(n / CW, BSPLIT), dim3(kWave * KSPLIT),
+                     0, stream, x, xs, w, bias, y, ys, n, k, bias_start);
+  return 0;
+}
+
+}  // namespace
+
+// Cross-block split entry; same tiled weight layout as w16_gemv_tiled (cols = 1).
+extern "C" int w16_gemv_tiled_bk(int m, int cw, int ksplit, int bsplit, const float* x, int x_stride,
+                                 const void* w, const float* bias, float* y, int y_stride, int n, int k,
+                                 int bias_start, void* stream) {
+  if (!x || !w || !y || x_stride % 4) return -1;
+  if ((reinterpret_cast<uintptr_t>(x) | reinterpret_cast<uintptr_t>(w)) % 16) return -2;
+  const auto* wh = static_cast<const __half*>(w);
+  auto s = static_cast<hipStream_t>(stream);
+  int status = -3;
+#define BK(MM, KS, BS) if (m == MM && cw == 64 && ksplit == KS && bsplit == BS) \
+    status = launch_tiled_bk<MM, 64, KS, BS>(x, x_stride, wh, bias, y, y_stride, n, k, bias_start, s);
+  BK(8, 8, 2) BK(8, 8, 4) BK(8, 8, 8) BK(8, 16, 2) BK(8, 16, 4) BK(8, 16, 8)
+  BK(4, 8, 2) BK(4, 8, 4) BK(4, 8, 8) BK(4, 16, 2) BK(4, 16, 4) BK(4, 16, 8)
+#undef BK
+  if (status) return status;
+  return static_cast<int>(hipGetLastError());
+}
+
+// Tiled entry; w must be in the layout described at gemv_tiled for the same cw.
+extern "C" int w16_gemv_tiled(int m, int cw, int cols, int ksplit, const float* x, int x_stride, const void* w,
+                              const float* bias, float* y, int y_stride, int n, int k, int bias_start,
+                              void* stream) {
+  if (!x || !w || !y || x_stride % 4) return -1;
+  if ((reinterpret_cast<uintptr_t>(x) | reinterpret_cast<uintptr_t>(w)) % 16) return -2;
+  const auto* wh = static_cast<const __half*>(w);
+  auto s = static_cast<hipStream_t>(stream);
+  int status = -3;
+#define TL(MM, CWW, CL, KS) if (m == MM && cw == CWW && cols == CL && ksplit == KS) \
+    status = launch_tiled<MM, CWW, CL, KS>(x, x_stride, wh, bias, y, y_stride, n, k, bias_start, s);
+#define TL_M(MM, CWW) TL(MM, CWW, 1, 4) TL(MM, CWW, 1, 8) TL(MM, CWW, 1, 16) TL(MM, CWW, 2, 4) TL(MM, CWW, 2, 8)
+  TL_M(8, 64) TL_M(8, 32) TL_M(8, 16) TL_M(8, 8) TL_M(4, 64) TL_M(4, 32) TL_M(4, 16) TL_M(4, 8)
+#undef TL_M
+#undef TL
+  if (status) return status;
+  return static_cast<int>(hipGetLastError());
+}
+
+// Split-K entry; partial must hold (k / kslice) * m * n floats. config = WAVES*10+COLS, kslice in {512,1536}.
+extern "C" int w16_gemv_splitk(int m, int config, int kslice, const float* x, int x_stride, const void* w,
+                               const float* bias, float* y, int y_stride, int n, int k, int bias_start,
+                               float* partial, void* stream) {
+  if (!x || !w || !y || !partial || x_stride % 4) return -1;
+  if ((reinterpret_cast<uintptr_t>(x) | reinterpret_cast<uintptr_t>(w)) % 16) return -2;
+  const auto* wh = static_cast<const __half*>(w);
+  auto s = static_cast<hipStream_t>(stream);
+  int status = -3;
+#define SK(MM, WV, CL, KS) if (m == MM && config == WV * 10 + CL && kslice == KS) \
+    status = launch_splitk<MM, WV, CL, KS>(x, x_stride, wh, bias, y, y_stride, n, k, bias_start, partial, s);
+  SK(8, 1, 4, 512) SK(8, 2, 4, 512) SK(8, 4, 4, 512) SK(8, 2, 8, 512) SK(8, 4, 8, 512)
+  SK(8, 1, 4, 1536) SK(8, 2, 4, 1536) SK(8, 4, 4, 1536) SK(8, 2, 8, 1536)
+  SK(4, 2, 4, 512) SK(4, 4, 4, 512)
+#undef SK
+  if (status) return status;
+  return static_cast<int>(hipGetLastError());
+}
+
+namespace {
 
 }  // namespace
 
@@ -121,4 +567,12 @@ extern "C" int w16_gemv(int m, int config, const float* x, int x_stride, const v
   }
   if (status) return status;
   return static_cast<int>(hipGetLastError());
+}
+
+extern "C" int w16_gemv_packed_builtin() {
+#if __has_builtin(__builtin_elementwise_fma)
+  return 1;
+#else
+  return 0;
+#endif
 }
