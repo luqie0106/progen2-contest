@@ -25,6 +25,12 @@ MLP、自定义 GELU、RoPE 直写 KV、compiled residual/LayerNorm。
 
 ## 验收记录与边界
 
+最新集成源 `integration/fp32-optimized@14d7c78`（用户 2026-11-05 授权按快筛合入）：B4（Load3）Joined Q 与融合
+MLP+GELU 的块内 K 拆分改为 8（`src/b4_ks8/`）。执行提交 `712e04b` 快筛 Load3 降时 3.08%（两镜像为正），
+Load2/4 回退 <0.5%，四负载完整 Token 一致；证据包 `20261105T033140Z-exp-b4-ks8-fuvumeaj.tar`
+（SHA-256 `71d1c9db…c5ca`）本地离线复核通过。上一版 main `ddfeb2d` 官方测试 0.3084/0.9348/1.6748/0.2155 s
+（合计 3.134 s）、四负载 100%；本版须重新运行官方测试。
+
 最新集成源 `integration/fp32-optimized@035da0e`（用户 2026-11-05 授权按快筛合入）：Load2/3 单步 Graph 的解码 Attention
 改用 split-KV 两段式 FP32 kernel（`src/attention_split/`）。执行提交 `2ff9f79` 快筛 Load3 降时 4.33%（严格分离），
 Load1/2/4 在 ±0.4% 内，四负载完整 Token 一致；证据包 `20261105T024948Z-exp-attention-split-3yq55giy.tar`

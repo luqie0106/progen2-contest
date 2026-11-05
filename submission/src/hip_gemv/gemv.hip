@@ -528,6 +528,7 @@ extern "C" int w16_gemv_tiled_gelu(int m, int ksplit, const float* x, int x_stri
   auto s = static_cast<hipStream_t>(stream);
   int status = -3;
   if (m == 4 && ksplit == 4) status = launch_tiled<4, 64, 1, 4, true>(x, x_stride, wh, bias, y, y_stride, n, k, 0, s, gelu_c);
+  if (m == 4 && ksplit == 8) status = launch_tiled<4, 64, 1, 8, true>(x, x_stride, wh, bias, y, y_stride, n, k, 0, s, gelu_c);
   if (m == 8 && ksplit == 8) status = launch_tiled<8, 64, 1, 8, true>(x, x_stride, wh, bias, y, y_stride, n, k, 0, s, gelu_c);
   if (status) return status;
   return static_cast<int>(hipGetLastError());
