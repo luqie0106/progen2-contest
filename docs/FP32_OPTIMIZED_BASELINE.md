@@ -1,3 +1,24 @@
+# 当前 integration：B4 Joined ksplit 8
+
+用户于 2026-11-05 授权按快筛结果合入（未跑正式 ABBA）。执行提交 `712e04b3040d97bcf553e3d428659a462b2663c9`
+（`exp/b4-ks8`），在 split-KV integration 之上把 B4（Load3）Joined Q 与融合 MLP+GELU 的块内 K 拆分由 4 改为 8；
+权重与 kernel 不变，仅求和分组变化。
+
+快筛（1 预热、3 计时，对照 `attention_split` integration 035da0e）：
+
+| 负载 | 对照 (s) | 候选 (s) | 降时 | 镜像 1 / 2 | 严格分离 |
+| --- | ---: | ---: | ---: | --- | --- |
+| Load1 | 0.3087 | 0.3001 | 2.79% | 3.09% / 2.49% | 是（未走该路由，视为漂移） |
+| Load2 | 0.9340 | 0.9381 | -0.44% | -0.19% / -0.69% | 否 |
+| Load3 | 1.6580 | 1.6069 | 3.08% | 1.02% / 5.07% | 否 |
+| Load4 | 0.2161 | 0.2167 | -0.29% | -0.32% / -0.25% | 否 |
+
+四负载完整 Token 一致（256/2048/2048/256 字符）；证据包 `20261105T033140Z-exp-b4-ks8-fuvumeaj.tar`，
+SHA-256 `71d1c9db5a3917e109bebc1ca10dddf3b8399e1a204fca1fb0e3583f242bc5ca`，本地离线复核通过。
+合并后以 main 官方 `run_public_test.sh submission` 回归为准。
+
+---
+
 # 当前 integration：split-KV 解码 Attention
 
 用户于 2026-11-05 授权按快筛结果合入（未跑正式 ABBA）。执行提交 `2ff9f793f45fc623352988dedd1e11fdab66f147`
