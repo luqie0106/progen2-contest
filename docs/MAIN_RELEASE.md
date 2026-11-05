@@ -25,6 +25,13 @@ MLP、自定义 GELU、RoPE 直写 KV、compiled residual/LayerNorm。
 
 ## 验收记录与边界
 
+最终冻结版本 main `e29989d`（用户 2026-11-05 决定冻结）：官方测试 `bash run_public_test.sh submission`
+0.2258/0.7933/1.3737/0.1396 s（合计 2.5324 s，低于上一版 `32447a5` 的 2.5461 s），四负载 100%，
+`PREFILL_GRAPH_CAPTURED` 四个形状齐全；`results/submission.log` SHA-256
+`398cb85de38c8be777f803c9bd012ca864973f8dff8e915411debd9a010735ff`，复制到 `submission/evidence/`。
+ABBA 显示合计差异部分属漂移。冻结时未继续的方向：Load2/3 多 Token（B8/B4 受最慢行拖累，已实测变慢）、
+HIP residual+LayerNorm 尾部（`b1bb759` 仅探针，无 DCU 结果）、整模型低精度（数值风险）。
+
 prefill Graph（用户 2026-11-05 授权合入 main）：四个公开 prefill 形状（B1/B8/B4×32、B4×575）的原 FP32 前向在构造时捕获为 CUDA Graph，计时内回放（`src/prefill_graph/`），kernel 与顺序不变。官方测试 ABBA（`tools/official_abba.sh`，A=main 32447a5、B=exp/prefill-graph a3af3c8，各一次官方进程）：四次全部 100%；均值合计 2.5443→2.5114 s（降 1.30%），Load1 降 6.98%（镜像 +7.31%/+6.64%）、Load4 降 2.57%（+3.37%/+1.76%），Load2/3 镜像异号视为漂移；证据包 `official-abba-20261105T102330Z.tar`。官方回归以 main 上 `run_public_test.sh submission` 为准。
 
 最新集成源 `integration/fp32-optimized@3d5bcc8`（用户 2026-11-05 授权合入 main）：Load1 宽 17 验证 Graph 内 RoPE、q/k 转置与 KV scatter 合为一次 Triton launch（`src/load1_rope/`），算子探针 q/K/V 逐位一致。快筛（仅 Load1）降 20.71%（镜像 21.98% / 19.42%），完整 Token 一致；结果目录 `20261105T095532Z-exp-load1-rope-b6hul6_8`（runner 复核阶段失败后以 `36c0796` 离线复核）。官方回归以 main 上 `run_public_test.sh submission` 为准。
