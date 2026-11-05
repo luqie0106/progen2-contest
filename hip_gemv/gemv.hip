@@ -674,7 +674,141 @@ void gemv_tiled_bk2(const float* __restrict__ x1, int x1_stride, const __half* _
   if (threadIdx.x == 0) g_tile_counter[tile] = 0u;
 }
 
+// Joined projection in one launch: blocks [0, 72) are the 4608-wide Q block (plain tiled GEMV, or with
+// ROPE the gemv_q_rope epilogue), blocks [72, 168) the 6144-wide MLP block with bias + gelu_new. Each
+// block runs exactly the per-tile code of gemv_tiled<M, 64, 1, KSPLIT> / gemv_q_rope<M, KSPLIT>, so the
+// outputs are expected bitwise equal to the two accepted launches; only the launch count changes.
+template <int M, int KSPLIT, bool ROPE>
+__global__ __launch_bounds__(kWave * KSPLIT)
+void gemv_joined(const float* __restrict__ x, int x_stride, const __half* __restrict__ wq,
+                 const __half* __restrict__ wm, int k_total, const float* __restrict__ bias, float gelu_c,
+                 float* __restrict__ yq, int yq_stride, float* __restrict__ ym, int ym_stride,
+                 const float* __restrict__ sin_t, const float* __restrict__ cos_t, int rot,
+                 const long* __restrict__ position_ptr, float* __restrict__ cache_k, float* __restrict__ cache_v,
+                 int cache_b, int cache_h, int cache_s, int mode) {
+#pragma clang fp contract(off)
+  constexpr int CW = 64, Q_TILES = 4608 / CW, HEADS = 16, HW = 96, WIDTH = HEADS * HW;
+  __shared__ float red[KSPLIT][M][CW];
+  __shared__ float tile_v[M][CW];
+  const int lane = threadIdx.x % kWave;
+  const int wave = __builtin_amdgcn_readfirstlane(threadIdx.x / kWave);
+  const bool is_q = blockIdx.x < Q_TILES;
+  const int tile0 = is_q ? blockIdx.x : blockIdx.x - Q_TILES;
+  const int steps = k_total / (8 * KSPLIT);
+  const int kbo0 = wave * steps;
+  const __half* wp = (is_q ? wq : wm) + static_cast<int64_t>(tile0) * k_total * CW
+                     + (static_cast<int64_t>(kbo0) * kWave + lane) * 8;
+  float acc[M];
+#pragma unroll
+  for (int m = 0; m < M; ++m) acc[m] = 0.f;
+#pragma unroll 4
+  for (int s = 0; s < steps; ++s) {
+    float wf[8];
+    const uint4 packed = *reinterpret_cast<const uint4*>(wp + static_cast<int64_t>(s) * kWave * 8);
+    const __half2* h2 = reinterpret_cast<const __half2*>(&packed);
+#pragma unroll
+    for (int i = 0; i < 4; ++i) {
+      const float2 f = __half22float2(h2[i]);
+      wf[2 * i] = f.x;
+      wf[2 * i + 1] = f.y;
+    }
+    const int k = (kbo0 + s) * 8;
+#pragma unroll
+    for (int m = 0; m < M; ++m) {
+      const float4 a = *reinterpret_cast<const float4*>(x + m * x_stride + k);
+      const float4 b = *reinterpret_cast<const float4*>(x + m * x_stride + k + 4);
+      float v = acc[m];
+      v = __fmaf_rn(a.x, wf[0], v);
+      v = __fmaf_rn(a.y, wf[1], v);
+      v = __fmaf_rn(a.z, wf[2], v);
+      v = __fmaf_rn(a.w, wf[3], v);
+      v = __fmaf_rn(b.x, wf[4], v);
+      v = __fmaf_rn(b.y, wf[5], v);
+      v = __fmaf_rn(b.z, wf[6], v);
+      v = __fmaf_rn(b.w, wf[7], v);
+      acc[m] = v;
+    }
+  }
+#pragma unroll
+  for (int m = 0; m < M; ++m) red[wave][m][lane] = acc[m];
+  __syncthreads();
+  if (!is_q || !ROPE) {
+    for (int i = threadIdx.x; i < M * CW; i += kWave * KSPLIT) {
+      const int m = i / CW, cc = i % CW;
+      float v = red[0][m][cc];
+#pragma unroll
+      for (int w = 1; w < KSPLIT; ++w) v += red[w][m][cc];
+      const int n = tile0 * CW + cc;
+      if (is_q) {
+        yq[m * yq_stride + n] = v;
+      } else {
+        v += bias[n];
+        ym[m * ym_stride + n] = gelu_new(v, gelu_c);
+      }
+    }
+    return;
+  }
+  for (int i = threadIdx.x; i < M * CW; i += kWave * KSPLIT) {
+    const int m = i / CW, cc = i % CW;
+    float v = red[0][m][cc];
+#pragma unroll
+    for (int w = 1; w < KSPLIT; ++w) v += red[w][m][cc];
+    tile_v[m][cc] = v;
+  }
+  __syncthreads();
+  const long position = *position_ptr;
+  for (int i = threadIdx.x; i < M * CW; i += kWave * KSPLIT) {
+    const int m = i / CW, cc = i % CW;
+    const int n = tile0 * CW + cc;
+    const int part = n / WIDTH, within = n % WIDTH;   // part 0 = q, 1 = v, 2 = k
+    const int head = within / HW, r = within % HW;
+    const float value = tile_v[m][cc];
+    float result = value;
+    if (part != 1 && r < rot) {
+      const float partner = tile_v[m][cc ^ 1];
+      const unsigned sign = (r & 1) == 0 ? 0x80000000u : 0u;
+      const float rotated = __uint_as_float(__float_as_uint(partner) ^ sign);
+      const float c = cos_t[position * rot + r], sn = sin_t[position * rot + r];
+      const float x_cos = __fmul_rn(value, c), rotated_sin = __fmul_rn(rotated, sn);
+      // Identical to gemv_q_rope: the runtime mode select keeps the two products separately rounded.
+      result = mode == 1 ? __fmaf_rn(value, c, rotated_sin)
+             : mode == 2 ? __fmaf_rn(rotated, sn, x_cos) : __fadd_rn(x_cos, rotated_sin);
+    }
+    if (part == 0) {
+      yq[static_cast<int64_t>(m) * yq_stride + head * HW + r] = result;
+    } else {
+      const int64_t dst = static_cast<int64_t>(m) * cache_b + static_cast<int64_t>(head) * cache_h
+                          + position * cache_s + r;
+      (part == 2 ? cache_k : cache_v)[dst] = result;
+    }
+  }
+}
+
 }  // namespace
+
+// One-launch Joined entry (cw 64, cols 1): Q block to yq (with RoPE + KV stores when rope != 0) and
+// MLP block with bias + gelu_new to ym. Rope arguments are ignored when rope == 0.
+extern "C" int w16_gemv_joined(int m, int ksplit, int rope, const float* x, int x_stride, const void* wq,
+                               const void* wm, int k, const float* bias, float gelu_c, float* yq, int yq_stride,
+                               float* ym, int ym_stride, const float* sin_t, const float* cos_t, int rot,
+                               const long* position, float* cache_k, float* cache_v, int cache_b, int cache_h,
+                               int cache_s, void* stream) {
+  if (!x || !wq || !wm || !yq || !ym || !bias || x_stride % 4 || k % (8 * ksplit)) return -1;
+  if ((reinterpret_cast<uintptr_t>(x) | reinterpret_cast<uintptr_t>(wq) | reinterpret_cast<uintptr_t>(wm)) % 16) return -2;
+  if (rope && (!sin_t || !cos_t || !position || !cache_k || !cache_v || rot % 2 || rot > 96)) return -1;
+  auto s = static_cast<hipStream_t>(stream);
+  const auto* hq = static_cast<const __half*>(wq);
+  const auto* hm = static_cast<const __half*>(wm);
+  const dim3 grid((4608 + 6144) / 64);
+#define JN(MM, KS, RP) if (m == MM && ksplit == KS && (rope != 0) == RP) { \
+    hipLaunchKernelGGL((gemv_joined<MM, KS, RP>), grid, dim3(kWave * KS), 0, s, x, x_stride, hq, hm, k, bias, \
+                       gelu_c, yq, yq_stride, ym, ym_stride, sin_t, cos_t, rot, position, cache_k, cache_v, \
+                       cache_b, cache_h, cache_s, 0); \
+    return static_cast<int>(hipGetLastError()); }
+  JN(4, 8, false) JN(8, 8, true) JN(8, 8, false)
+#undef JN
+  return -3;
+}
 
 // Two-segment cross-block split entry (cw 64); W1/W2 tiled by tile_weight(W, 64).
 extern "C" int w16_gemv_tiled_bk2(int m, int ksplit, int bsplit, const float* x1, int x1_stride, const void* w1,

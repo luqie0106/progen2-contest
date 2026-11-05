@@ -1,3 +1,22 @@
+# 当前 integration：Load2/3 Joined 单次 launch
+
+用户于 2026-11-05 授权按快筛结果合入（未跑正式 ABBA）。执行提交 `ffb700929e0e3a8f7665fbb65d95f7c603f8d260`
+（`exp/joined-one`），在 outfc_merged integration 之上：Load2/3 每层 Joined 的 Q 块（B8 含 RoPE+KV 写入）与 MLP+GELU
+块合为一次 HIP launch（`gemv_joined`，ksplit 8），各 block 代码与原两个 kernel 相同。算子探针 20261105T061107Z：
+q/MLP/k/v 全部逐位一致；B4 1.002→0.868 ms、B8 1.440→1.161 ms（27 层）。
+
+快筛（仅 Load2/3；1 预热、3 计时，对照 `outfc_merged` integration ac99f3c）：
+
+| 负载 | 对照 (s) | 候选 (s) | 降时 | 镜像 1 / 2 |
+| --- | ---: | ---: | ---: | --- |
+| Load2 | 0.8537 | 0.7889 | 7.60% | 4.03% / 10.98% |
+| Load3 | 1.5430 | 1.4309 | 7.26% | 8.80% / 5.72% |
+
+Load2/3 完整 Token 一致（两臂 28 次非预热输出）；证据包 `20261105T061216Z-exp-joined-one-zz62jtxv.tar`，SHA-256
+`425d577cd24bf860fd75daf1f7e5b9244d5d65b64edcbfa262701f4d74800e47`，本地离线复核通过。以 main 官方回归为准。
+
+---
+
 # 当前 integration：Load2/3 out_proj + fc_out 合并 tiled_bk
 
 用户于 2026-11-05 授权按快筛结果合入（未跑正式 ABBA）。执行提交 `81c9fe2673b19e136b1a142f67a720bba3a87d36`
