@@ -1,3 +1,69 @@
+# 当前 integration：Load1 验证 Graph 内 RoPE + KV 写入融合
+
+用户于 2026-11-05 授权按快筛结果合入 main（未跑正式 ABBA）。执行提交 `2e23933`（`exp/load1-rope`，复核修正
+`36c0796` 只删去 Load2/3 专用的 `fc-out-kernels.json` 读取），在 joined_b4_rope integration 之上：Load1 宽 17 验证
+Graph 内 `rotate()` ×2、q/k 转置与两次 `scatter_` 合为一次 Triton launch（`load1_rope/kernel.py`），同一乘积分别舍入
+与加法，q 以 [B,W,H,96] 存储、[B,H,W,96] 视图返回（与原 stride 一致）。算子探针 20261105T095515Z：q/K/V 在起点
+32/150/271/1014 全部逐位一致；27 层 3.18→0.19 ms。Load2/3/4 不变。
+
+快筛（仅 Load1；1 预热、3 计时，对照 joined_b4_rope integration 0df65b1）：Load1 A1/B1/B2/A2 =
+0.3086/0.2408/0.2430/0.3016 s，降 20.71%（镜像 21.98% / 19.42%），完整 Token 一致。结果目录
+`20261105T095532Z-exp-load1-rope-b6hul6_8`：六阶段退出码 0；runner 复核阶段因读取 Load1 不存在的文件失败
+（exit-code.txt 为 1），之后以 `36c0796` 对同一目录离线复核判定 SCREEN_CANDIDATE 并补写 report.json。
+以 main 官方 `run_public_test.sh submission` 回归为准。
+
+---
+
+# 当前 integration：仅 Load3 Joined + RoPE/KV 融合
+
+用户于 2026-11-05 授权根据快筛只接入 Load3。通过真实 merge 合入
+`exp/joined-b4-rope@0871d77f357d61fd543cdedf0b86bc00a35c4e2d`，基点为
+`integration/fp32-optimized@5d09cd32be72b706e9429b7e93daa245451e2c26`。
+默认入口 `submission/solution.py` 导出 `joined_b4_rope.solution.Solution`。
+新路径仅在 `m == 4` 且请求 key 为 `(4, 544)` 时生效：一次 Joined launch
+完成 Q/MLP+GELU、RoPE 与 KV 写入。其他请求委托原 `joined_one` 实现；
+HIP 仅增加 B4 RoPE 模板分派，原 B8 分派及计算代码未修改。
+
+本轮快筛（仅 Load2/3；A1/B1/B2/A2，每阶段 1 预热、3 计时）：
+
+| 负载 | 对照均值 (s) | 候选均值 (s) | 降时 | 镜像 1 / 2 | 处理 |
+| --- | ---: | ---: | ---: | --- | --- |
+| Load2 | 0.774228 | 0.799807 | -3.30% | -3.04% / -3.56% | 保留原计算路径；实际耗时回退，原因未确定 |
+| Load3 | 1.467260 | 1.377299 | 6.13% | 4.58% / 7.66% | 启用新路径 |
+
+Load3 全部候选计时样本低于全部对照样本。Load2 虽未走新计算路径，
+本轮仍实测回退，不能宣称合并后无回退；须由 main 四负载官方回归确认。
+Load1/4 未在本轮快筛运行。本轮为探索快筛，未运行正式 ABBA；用户明确授权据此合入。
+Load2/3 两臂 28 次非预热输出均与完整参考 Token 一致，Graph 与编译观测门槛经离线复核通过。
+B4_rope 探针 q/MLP/k/v 均逐位一致（用户提供输出）；探针原 JSON 不在快筛包中。
+
+原始证据包 `20261105T062941Z-exp-joined-b4-rope-2kgohwit.tar`，SHA-256
+`0b9536f6c3aa8cc38d8ce2c9b6b40bad38c3ebe6c387af2d4d2bc10aae34ed34`；
+本地从用户 Downloads 原包运行 `joined_b4_rope/run.py --review`，输出
+`JOINED_B4_ROPE_OFFLINE_CHECK_PASS SCREEN_CANDIDATE`。
+合并不改已测候选计算源码，仅更新入口与记录；正式成绩以 main 官方回归为准。
+
+---
+
+# 当前 integration：Load2/3 Joined 单次 launch
+
+用户于 2026-11-05 授权按快筛结果合入（未跑正式 ABBA）。执行提交 `ffb700929e0e3a8f7665fbb65d95f7c603f8d260`
+（`exp/joined-one`），在 outfc_merged integration 之上：Load2/3 每层 Joined 的 Q 块（B8 含 RoPE+KV 写入）与 MLP+GELU
+块合为一次 HIP launch（`gemv_joined`，ksplit 8），各 block 代码与原两个 kernel 相同。算子探针 20261105T061107Z：
+q/MLP/k/v 全部逐位一致；B4 1.002→0.868 ms、B8 1.440→1.161 ms（27 层）。
+
+快筛（仅 Load2/3；1 预热、3 计时，对照 `outfc_merged` integration ac99f3c）：
+
+| 负载 | 对照 (s) | 候选 (s) | 降时 | 镜像 1 / 2 |
+| --- | ---: | ---: | ---: | --- |
+| Load2 | 0.8537 | 0.7889 | 7.60% | 4.03% / 10.98% |
+| Load3 | 1.5430 | 1.4309 | 7.26% | 8.80% / 5.72% |
+
+Load2/3 完整 Token 一致（两臂 28 次非预热输出）；证据包 `20261105T061216Z-exp-joined-one-zz62jtxv.tar`，SHA-256
+`425d577cd24bf860fd75daf1f7e5b9244d5d65b64edcbfa262701f4d74800e47`，本地离线复核通过。以 main 官方回归为准。
+
+---
+
 # 当前 integration：Load2/3 out_proj + fc_out 合并 tiled_bk
 
 用户于 2026-11-05 授权按快筛结果合入（未跑正式 ABBA）。执行提交 `81c9fe2673b19e136b1a142f67a720bba3a87d36`
