@@ -67,7 +67,4 @@ for row in loads:
 print('SUM_SECONDS', sum(row['time_s'] for row in loads))
 print('SUBMISSION_RELEASE_CHECK_PASS')
 PY
-mkdir -p submission/evidence
-cp "$RUN/submission.log" "$RUN/submission_public.json" submission/evidence/
-chmod 777 submission/evidence submission/evidence/submission.log submission/evidence/submission_public.json
-sha256sum submission/evidence/submission.log submission/evidence/submission_public.json | tee "$RUN/evidence-sha256.txt"
+sha256sum "$RUN/submission.log" "$RUN/submission_public.json" | tee "$RUN/evidence-sha256.txt"
