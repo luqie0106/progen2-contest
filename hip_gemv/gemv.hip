@@ -389,6 +389,97 @@ void gemv_tiled(const float* __restrict__ x, int x_stride, const __half* __restr
   }
 }
 
+// Joined-Q projection with RoPE + static KV-cache stores in the epilogue (cw 64, cols 1).
+// Columns of the 4608-wide Q block are [q | v | k] x 16 heads x 96. Same per-column GEMV order as
+// gemv_tiled; the epilogue reproduces graph_dataflow_fusion._rope_cache bit for bit: rotary lanes
+// r < ROT use x*cos + (+/-partner)*sin as two separately rounded products and one rounded add,
+// the sign flip is an XOR of the IEEE sign bit, and v is stored unchanged. Pairs (r, r^1) lie in
+// one 64-column tile because tiles start on even columns.
+template <int M, int KSPLIT>
+__global__ __launch_bounds__(kWave * KSPLIT)
+void gemv_q_rope(const float* __restrict__ x, int x_stride, const __half* __restrict__ wt,
+                 int k_total, const float* __restrict__ sin_t, const float* __restrict__ cos_t,
+                 int rot, const long* __restrict__ position_ptr, float* __restrict__ q_out,
+                 float* __restrict__ cache_k, float* __restrict__ cache_v, int cache_b, int cache_h,
+                 int cache_s) {
+#pragma clang fp contract(off)
+  constexpr int CW = 64, HEADS = 16, HW = 96, WIDTH = HEADS * HW;
+  __shared__ float red[KSPLIT][M][CW];
+  __shared__ float tile_v[M][CW];
+  const int lane = threadIdx.x % kWave;
+  const int wave = __builtin_amdgcn_readfirstlane(threadIdx.x / kWave);
+  const int steps = k_total / (8 * KSPLIT);
+  const int kbo0 = wave * steps;
+  const int tile0 = blockIdx.x;
+  const __half* wp = wt + static_cast<int64_t>(tile0) * k_total * CW + (static_cast<int64_t>(kbo0) * kWave + lane) * 8;
+  float acc[M];
+#pragma unroll
+  for (int m = 0; m < M; ++m) acc[m] = 0.f;
+#pragma unroll 4
+  for (int s = 0; s < steps; ++s) {
+    float wf[8];
+    const uint4 packed = *reinterpret_cast<const uint4*>(wp + static_cast<int64_t>(s) * kWave * 8);
+    const __half2* h2 = reinterpret_cast<const __half2*>(&packed);
+#pragma unroll
+    for (int i = 0; i < 4; ++i) {
+      const float2 f = __half22float2(h2[i]);
+      wf[2 * i] = f.x;
+      wf[2 * i + 1] = f.y;
+    }
+    const int k = (kbo0 + s) * 8;
+#pragma unroll
+    for (int m = 0; m < M; ++m) {
+      const float4 a = *reinterpret_cast<const float4*>(x + m * x_stride + k);
+      const float4 b = *reinterpret_cast<const float4*>(x + m * x_stride + k + 4);
+      float v = acc[m];
+      v = __fmaf_rn(a.x, wf[0], v);
+      v = __fmaf_rn(a.y, wf[1], v);
+      v = __fmaf_rn(a.z, wf[2], v);
+      v = __fmaf_rn(a.w, wf[3], v);
+      v = __fmaf_rn(b.x, wf[4], v);
+      v = __fmaf_rn(b.y, wf[5], v);
+      v = __fmaf_rn(b.z, wf[6], v);
+      v = __fmaf_rn(b.w, wf[7], v);
+      acc[m] = v;
+    }
+  }
+#pragma unroll
+  for (int m = 0; m < M; ++m) red[wave][m][lane] = acc[m];
+  __syncthreads();
+  for (int i = threadIdx.x; i < M * CW; i += kWave * KSPLIT) {
+    const int m = i / CW, cc = i % CW;
+    float v = red[0][m][cc];
+#pragma unroll
+    for (int w = 1; w < KSPLIT; ++w) v += red[w][m][cc];
+    tile_v[m][cc] = v;
+  }
+  __syncthreads();
+  const long position = *position_ptr;
+  for (int i = threadIdx.x; i < M * CW; i += kWave * KSPLIT) {
+    const int m = i / CW, cc = i % CW;
+    const int n = tile0 * CW + cc;
+    const int part = n / WIDTH, within = n % WIDTH;   // part 0 = q, 1 = v, 2 = k
+    const int head = within / HW, r = within % HW;
+    const float value = tile_v[m][cc];
+    float result = value;
+    if (part != 1 && r < rot) {
+      const float partner = tile_v[m][cc ^ 1];
+      const unsigned sign = (r & 1) == 0 ? 0x80000000u : 0u;
+      const float rotated = __uint_as_float(__float_as_uint(partner) ^ sign);
+      const float x_cos = __fmul_rn(value, cos_t[position * rot + r]);
+      const float rotated_sin = __fmul_rn(rotated, sin_t[position * rot + r]);
+      result = __fadd_rn(x_cos, rotated_sin);
+    }
+    if (part == 0) {
+      q_out[(static_cast<int64_t>(m) * HEADS + head) * HW + r] = result;
+    } else {
+      const int64_t dst = static_cast<int64_t>(m) * cache_b + static_cast<int64_t>(head) * cache_h
+                          + position * cache_s + r;
+      (part == 2 ? cache_k : cache_v)[dst] = result;
+    }
+  }
+}
+
 template <int M, int CW, int COLS, int KSPLIT, bool GELU = false>
 int launch_tiled(const float* x, int xs, const __half* w, const float* bias, float* y, int ys,
                  int n, int k, int bias_start, hipStream_t stream, float gelu_c = 0.f) {
@@ -531,6 +622,27 @@ extern "C" int w16_gemv_tiled_gelu(int m, int ksplit, const float* x, int x_stri
   if (m == 8 && ksplit == 8) status = launch_tiled<8, 64, 1, 8, true>(x, x_stride, wh, bias, y, y_stride, n, k, 0, s, gelu_c);
   if (status) return status;
   return static_cast<int>(hipGetLastError());
+}
+
+// Joined-Q + RoPE + KV-cache store entry. sin/cos are contiguous [max_len, rot]; caches have unit
+// stride on the head width; q_out is contiguous [m, 1, 16, 96].
+extern "C" int w16_gemv_q_rope(int m, int ksplit, const float* x, int x_stride, const void* w, int k,
+                               const float* sin_t, const float* cos_t, int rot, const long* position,
+                               float* q_out, float* cache_k, float* cache_v, int cache_b, int cache_h,
+                               int cache_s, void* stream) {
+  if (!x || !w || !q_out || !cache_k || !cache_v || x_stride % 4 || rot % 2 || rot > 96) return -1;
+  if ((reinterpret_cast<uintptr_t>(x) | reinterpret_cast<uintptr_t>(w)) % 16) return -2;
+  if (k % (8 * ksplit)) return -6;
+  const auto* wh = static_cast<const __half*>(w);
+  auto s = static_cast<hipStream_t>(stream);
+  const dim3 grid(4608 / 64), block(kWave * ksplit);
+#define QR(MM, KS) if (m == MM && ksplit == KS) { \
+    hipLaunchKernelGGL((gemv_q_rope<MM, KS>), grid, block, 0, s, x, x_stride, wh, k, sin_t, cos_t, rot, \
+                       position, q_out, cache_k, cache_v, cache_b, cache_h, cache_s); \
+    return static_cast<int>(hipGetLastError()); }
+  QR(4, 4) QR(8, 8)
+#undef QR
+  return -3;
 }
 
 // Tiled entry; w must be in the layout described at gemv_tiled for the same cw.
