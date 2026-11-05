@@ -31,10 +31,12 @@ MLP、自定义 GELU、RoPE 直写 KV、compiled residual/LayerNorm。
 合并记录引用 `official-abba-20261105T121451Z`：Load1 耗时下降 20.89%，
 四负载均为 100%；该百分比相对于上一版 main，不是相对原始 FP32 baseline。
 
-重新生成最终提交 evidence：在服务器更新 main 后运行
-`python tools/submission_evidence.py`。它导出当前提交的独立 `submission/`
+重新生成最终提交 evidence：在服务器 fetch 更新 `origin/main` 后运行
+`python tools/submission_evidence.py`。它默认导出 `origin/main` 的独立 `submission/`
 和 FP32 `baseline/`，分别通过未修改的 `run_public_test.sh` 完成一次完整四负载
-测试，不重试、不拼接轮次。结果放在本轮明确打印的
+测试，不重试、不拼接轮次。无需切换当前分支或清理已暂存的 evidence；
+测试脚本也从同一提交导出，仅模型资源和缓存通过软链接复用原目录。
+结果放在本轮明确打印的
 `SUBMISSION_DIR/evidence/`：`baseline_public.json`、`submission_public.json`、
 `baseline.log`、`submission.log`。程序保留运行 SHA、源码哈希、逐次退出码；
 成功或失败退出均设置本轮产物权限并生成 `.tar`，路径由 `EVIDENCE_TAR` 打印。

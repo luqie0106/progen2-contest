@@ -79,14 +79,14 @@ def check(run):
 
 def run_test(run, arm):
     evidence = run / 'submission/evidence'
-    command = ['bash', str(ROOT / 'run_public_test.sh'), str(run / arm)]
+    command = ['bash', str(run / 'harness/run_public_test.sh'), str(run / arm)]
     env = dict(os.environ, RESULT_FILE=str(evidence / f'{arm}_public.json'),
                PYTHONUNBUFFERED='1')
     with (evidence / f'{arm}.log').open('w') as log:
         header = f"RESULT_FILE={env['RESULT_FILE']} {shlex.join(command)}\n"
         print(header, end='', flush=True)
         log.write(header)
-        with subprocess.Popen(command, cwd=ROOT, env=env, stdout=subprocess.PIPE,
+        with subprocess.Popen(command, cwd=run / 'harness', env=env, stdout=subprocess.PIPE,
                               stderr=subprocess.STDOUT, text=True) as process:
             for line in process.stdout:
                 print(line, end='', flush=True)
@@ -99,9 +99,13 @@ def run_test(run, arm):
 
 
 def main():
+    global ROOT
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', type=Path, help='Offline check of an explicit run directory')
+    parser.add_argument('--repo', type=Path, default=ROOT, help='Repository and shared assets directory')
+    parser.add_argument('--ref', default='origin/main', help='Committed source to export (default: origin/main)')
     args = parser.parse_args()
+    ROOT = args.repo.resolve()
     if args.check:
         check(args.check.resolve())
         return 0
@@ -109,12 +113,7 @@ def main():
     print(f'EVIDENCE_RUN {run}', flush=True)
     code = 1
     try:
-        sha = git('rev-parse', 'HEAD')
-        # Preserve unrelated work, but do not test uncommitted execution sources.
-        dirty = git('status', '--porcelain', '--untracked-files=all', '--',
-                    'submission', 'baseline', *HARNESS)
-        if dirty:
-            raise RuntimeError(f'Commit execution sources before running:\n{dirty}')
+        sha = git('rev-parse', args.ref)
         archive = subprocess.check_output(['git', '-C', str(ROOT), 'archive', sha,
                                            'submission', 'baseline', *HARNESS])
         subprocess.run(['tar', '-xf', '-', '-C', str(run)], input=archive, check=True)
@@ -124,12 +123,12 @@ def main():
             target = harness / name
             target.parent.mkdir(parents=True, exist_ok=True)
             (run / name).rename(target)
+        (harness / 'progen2').symlink_to(ROOT / 'progen2', target_is_directory=True)
+        (harness / '.cache').symlink_to(ROOT / '.cache', target_is_directory=True)
         evidence = run / 'submission/evidence'
-        # Never carry previous evidence into this run.
-        if evidence.exists():
-            raise RuntimeError('Tracked submission/evidence must be removed before this run')
         evidence.mkdir()
-        identity = dict(run_dir=str(run), git_commit=sha, git_branch=git('branch', '--show-current'),
+        identity = dict(run_dir=str(run), git_commit=sha, source_ref=args.ref,
+                        git_branch=git('branch', '--show-current'),
                         git_status=git('status', '--short', '--branch'),
                         source_sha256=hashes(run))
         write_json(run / 'identity.json', identity)
@@ -149,7 +148,9 @@ def main():
         set_run_permissions(run)
         bundle = run.with_suffix('.tar')
         with tarfile.open(bundle, 'w') as tar:
-            tar.add(run, arcname=run.name)
+            # Shared model/cache links are runtime resources, not evidence.
+            tar.add(run, arcname=run.name,
+                    filter=lambda member: None if member.issym() else member)
         bundle.chmod(0o777)
         print(f'SUBMISSION_DIR {run / "submission"}', flush=True)
         print(f'EVIDENCE_TAR {bundle}', flush=True)
