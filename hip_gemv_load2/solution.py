@@ -19,7 +19,10 @@ CW = 64
 
 def retile_inplace(weight):
     """Overwrite the FP16 storage with its tiled layout so no extra device memory stays allocated."""
-    weight.copy_(tile_weight(weight, CW).view(weight.shape))
+    import torch
+    # Accepted FP16 weights are inference tensors (built under inference_mode); in-place needs it too.
+    with torch.inference_mode():
+        weight.copy_(tile_weight(weight, CW).view(weight.shape))
     return weight.view(weight.shape[0] // CW, -1)
 
 
