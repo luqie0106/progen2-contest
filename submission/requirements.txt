@@ -1,9 +1,13 @@
-# Validated Python dependencies. Install offline before running the official test.
-# The environment must also provide vendor HIP PyTorch 2.4.1 and its matching
-# Triton, DTK/HIP 6.1.25065 (gfx936), rocBLAS headers/libraries, C++ compiler, ninja.
+# Validated Python dependencies. Install before running the official test.
+# Validated image: jupyterlab-pytorch:2.4.1-ubuntu22.04-dtk25.04-py3.10-devel
+# Keep the image's vendor torch 2.4.1+das.opt2.dtk2504 and
+# triton 3.0.0+das.opt4.dtk2504. DTK 25.04 / HIP 6.1.25065 targets gfx936.
+# Native builds also require rocBLAS headers/libraries and a C++17 compiler
+# (validated: rocBLAS 2.46.0.c2adc525-dirty, GCC 11.4.0).
 # Do not replace vendor PyTorch/Triton with generic CUDA wheels.
 transformers==4.46.3
 tokenizers==0.20.3
 accelerate==1.5.2
 numpy==1.24.3
-ninja
+setuptools==77.0.3
+ninja==1.11.1.3
