@@ -1,3 +1,19 @@
+# 当前 integration：Load1 验证 Graph 内 RoPE + KV 写入融合
+
+用户于 2026-11-05 授权按快筛结果合入 main（未跑正式 ABBA）。执行提交 `2e23933`（`exp/load1-rope`，复核修正
+`36c0796` 只删去 Load2/3 专用的 `fc-out-kernels.json` 读取），在 joined_b4_rope integration 之上：Load1 宽 17 验证
+Graph 内 `rotate()` ×2、q/k 转置与两次 `scatter_` 合为一次 Triton launch（`load1_rope/kernel.py`），同一乘积分别舍入
+与加法，q 以 [B,W,H,96] 存储、[B,H,W,96] 视图返回（与原 stride 一致）。算子探针 20261105T095515Z：q/K/V 在起点
+32/150/271/1014 全部逐位一致；27 层 3.18→0.19 ms。Load2/3/4 不变。
+
+快筛（仅 Load1；1 预热、3 计时，对照 joined_b4_rope integration 0df65b1）：Load1 A1/B1/B2/A2 =
+0.3086/0.2408/0.2430/0.3016 s，降 20.71%（镜像 21.98% / 19.42%），完整 Token 一致。结果目录
+`20261105T095532Z-exp-load1-rope-b6hul6_8`：六阶段退出码 0；runner 复核阶段因读取 Load1 不存在的文件失败
+（exit-code.txt 为 1），之后以 `36c0796` 对同一目录离线复核判定 SCREEN_CANDIDATE 并补写 report.json。
+以 main 官方 `run_public_test.sh submission` 回归为准。
+
+---
+
 # 当前 integration：仅 Load3 Joined + RoPE/KV 融合
 
 用户于 2026-11-05 授权根据快筛只接入 Load3。通过真实 merge 合入
