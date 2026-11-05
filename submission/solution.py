@@ -3,4 +3,4 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / 'src'))
-from prefill_graph.solution import Solution
+from load4_fp16_prefill.solution import Solution
