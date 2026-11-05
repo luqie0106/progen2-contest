@@ -15,6 +15,7 @@ def main(out):
     import torch
     from hip_gemv.probe import sweep_time
     from hip_gemv.runtime import gemv_joined, gemv_q_rope, gemv_tiled, gemv_tiled_gelu, library, tile_weight
+    from graph_dataflow_fusion.kernel import apply_rope_cache
 
     device, layers, rot, ks = 'cuda:0', 27, 48, 8
     gen = torch.Generator(device=device).manual_seed(0)
@@ -42,7 +43,14 @@ def main(out):
 
         def accepted():
             for i in range(layers):
-                if rope:
+                if rope and m == 4:
+                    # Accepted Load3 path: tiled Q GEMV, then the Triton _rope_cache kernel.
+                    gemv_tiled(x, wq[i], None, 0, qa[i], 64, 1, ks)
+                    q, v, k = qa[i].view(m, 1, 4608).split(1536, dim=-1)
+                    shape = (m, 1, 16, 96)
+                    qa[i][:, :1536].copy_(apply_rope_cache(q.view(shape), k.view(shape), v.view(shape), sin, cos,
+                                                           position, *caches[i]).reshape(m, 1536))
+                elif rope:
                     gemv_q_rope(x, wq[i], sin, cos, position, qa[i][:, :1536], *caches[i], ks)
                 else:
                     gemv_tiled(x, wq[i], None, 0, qa[i], 64, 1, ks)
