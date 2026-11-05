@@ -57,6 +57,7 @@ def main(load_id, out):
     if again != case['reference_outputs']:
         raise ValueError('Profiled Token output differs')
     totals, counts, names = collections.Counter(), collections.Counter(), collections.Counter()
+    name_us = collections.Counter()
     for event in prof.events():
         if getattr(event, 'device_type', None) is None or str(event.device_type) != 'DeviceType.CUDA':
             continue
@@ -64,19 +65,23 @@ def main(load_id, out):
         totals[label] += event.device_time if hasattr(event, 'device_time') else event.cuda_time
         counts[label] += 1
         names[event.name[:120]] += 1
+        name_us[event.name[:120]] += event.device_time if hasattr(event, 'device_time') else event.cuda_time
     total = sum(totals.values())
     steps = case['new_tokens']
     summary = dict(load=load_id, steps=steps, total_us_per_step=total / steps,
                    kernels_per_step=sum(counts.values()) / steps,
                    buckets={k: dict(us_per_step=v / steps, share=v / total, launches_per_step=counts[k] / steps)
                             for k, v in totals.most_common()},
-                   top_names=names.most_common(40))
+                   top_names=names.most_common(40),
+                   top_kernels_us_per_step=[(n, us / steps, names[n] / steps) for n, us in name_us.most_common(25)])
     model.reset()
     out.write_text(json.dumps(summary, indent=1))
     out.chmod(0o777)
     print(json.dumps({k: summary[k] for k in ('load', 'total_us_per_step', 'kernels_per_step')}))
     for k, v in summary['buckets'].items():
         print('%-20s %8.1f us %5.1f%% %6.1f launches' % (k, v['us_per_step'], 100 * v['share'], v['launches_per_step']))
+    for n, us, launches in summary['top_kernels_us_per_step'][:12]:
+        print('%8.1f us %6.2f launches  %s' % (us, launches, n[:90]))
     print('PROFILE_JSON', out)
 
 
