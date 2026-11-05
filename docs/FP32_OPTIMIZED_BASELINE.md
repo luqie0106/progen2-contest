@@ -1,3 +1,25 @@
+# 当前 integration：Load2/3 tiled HIP FP16-weight GEMV
+
+用户于 2026-11-05 授权合入（跳过正式 ABBA）。执行提交 `24c39507b0a7a1039528664cf2c340a03d92d7c7`（`exp/tiled-bk`），在 Load3 HIP GEMV 之上：
+Load2（B8）与 Load3（B4）单步 Graph 的 Joined 用 tiled 块内 K 拆分，fc_out 与 out_proj 用 tiled 跨块 K 拆分
+（末块按固定下标顺序归约 + 偏置，静态缓冲，Graph 安全）；FP16 权重 `__init__` 中原地重排，不增显存；
+FP32 激活与 FP32 `__fmaf_rn` 累加。Load1/4 不变。
+
+快筛（1 预热、3 计时，对照 `hip_gemv_load3`）：
+
+| 负载 | 对照 (s) | 候选 (s) | 降时 | 镜像 1 / 2 |
+| --- | ---: | ---: | ---: | --- |
+| Load1 | 0.3926 | 0.3916 | 0.24% | 0.95% / -0.47% |
+| Load2 | 1.0833 | 0.9404 | 13.19% | 11.81% / 14.58% |
+| Load3 | 1.9354 | 1.7077 | 11.76% | 11.78% / 11.74% |
+| Load4 | 0.2161 | 0.2163 | -0.10% | -0.11% / -0.08% |
+
+四负载完整 Token 一致（256/2048/2048/256 字符）；证据包 `20261105T014345Z-exp-tiled-bk-b0nkgzkl.tar`，
+SHA-256 `edf5106af5527697f9fc5f21699add5a79ea028572322295e622a099f831e89a`，本地离线复核通过。
+正式 ABBA：用户授权跳过；合并后以 main 官方 `run_public_test.sh submission` 回归为准。
+
+---
+
 # 当前 integration：Load3 HIP FP16-weight GEMV
 
 用户于 2026-11-04 授权合入。执行提交 `fb1c0ab3e7263dbb4fb634063bf4d55259b896cf`，在

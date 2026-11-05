@@ -10,8 +10,8 @@ tokenizer_path, device='cuda:0')`；`generate(prefixes, max_new_tokens)` 返回
 | 负载 | 路径 | 主要实现（相对于 submission/src/） |
 |---|---|---|
 | Load1 | K16 多 Token 验证，宽度 17 预捕获 FP32 验证 Graph | load14_verify_graph/、multi_token_verification/ |
-| Load2 | W16A32 Joined/fc_out/out_proj + 有效长度 Attention + 单步 Graph | w16a32/、w16a32_outproj/、fc_out_integration/、cap288_effective_length/、load23_scoped/ |
-| Load3 | 手写 HIP FP16-weight GEMV（Joined/fc_out/out_proj）+ 长 KV Tile128 + 单步 Graph | hip_gemv/、hip_gemv_load3/、w16a32/、w16a32_outproj/、fc_out_integration/、long_kv_attention/、load23_scoped/ |
+| Load2 | tiled HIP FP16-weight GEMV（Joined/fc_out/out_proj）+ 有效长度 Attention + 单步 Graph | hip_gemv/、hip_gemv_load2/、hip_gemv_load3/、w16a32/、w16a32_outproj/、fc_out_integration/、cap288_effective_length/、load23_scoped/ |
+| Load3 | tiled HIP FP16-weight GEMV（Joined/fc_out/out_proj）+ 长 KV Tile128 + 单步 Graph | hip_gemv/、hip_gemv_load2/、hip_gemv_load3/、w16a32/、w16a32_outproj/、fc_out_integration/、long_kv_attention/、load23_scoped/ |
 | Load4 | K16 多 Token 验证生成 | multi_token_verification/batched.py |
 
 其他共享优化包括静态 KV、联合 QK RoPE、Joined Projection、原生 FP32
@@ -24,6 +24,16 @@ MLP、自定义 GELU、RoPE 直写 KV、compiled residual/LayerNorm。
 源码结构检查所需的统一模型源码，不包含权重或 Tokenizer。
 
 ## 验收记录与边界
+
+最新集成源 `integration/fp32-optimized@caa762b`（用户 2026-11-05 授权合入，跳过正式 ABBA）：Load2（B8）与
+Load3（B4）单步 Graph 的 Joined、fc_out、out_proj 改用 `src/hip_gemv/gemv.hip` 的 tiled kernel（权重在构造时
+原地重排，不增显存；fc_out/out_proj 跨块 K 拆分，末块按固定顺序归约）。执行提交 `24c3950` 快筛（相对 Load3 HIP
+GEMV）Load2 降时 13.19%、Load3 11.76%，Load1/4 在 ±0.3% 内，四负载完整 Token 一致；证据包
+`20261105T014345Z-exp-tiled-bk-b0nkgzkl.tar`（SHA-256 `edf5106a…e89a`）本地离线复核通过。新增/更新 3 个 src 文件
+与 integration 逐字节相同。上一版 main `e2a64df` 官方测试 0.3945/1.0795/1.9480/0.2153 s、四负载 100%；
+本版须重新运行官方测试。
+
+上一阶段：
 
 最新集成源 `integration/fp32-optimized@de37d35aa4f6917ea0cf199db19d9d00126d2c38`：Load3（B4）单步 Graph 的
 三个投影改用 `src/hip_gemv/gemv.hip`。构造时由 `hipcc`（`MLP_NATIVE_DTK_ROOT` / Torch `ROCM_HOME` /
