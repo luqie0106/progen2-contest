@@ -1,3 +1,25 @@
+# 当前 integration：B8 Joined-Q + RoPE + KV 融合
+
+用户于 2026-11-05 授权按快筛结果单独合入（未跑正式 ABBA）。执行提交 `cf4ca61f83bb9ca92ecf65e281a2104c9e758393`
+（`exp/b8-qrope`），在 B4 ksplit 8 integration 之上：B8 cap288（Load2）Joined Q tiled GEMV 收尾内完成 RoPE 并把
+k/v 直接写入静态 KV，后续 `_rope_cache` 直接返回已旋转 q。算子探针 20261105T032830Z mode 0 与 tiled GEMV +
+`_rope_cache` 的 q/k/v 逐位一致。
+
+快筛（1 预热、3 计时，对照 `b4_ks8` integration 14d7c78）：
+
+| 负载 | 对照 (s) | 候选 (s) | 降时 | 镜像 1 / 2 | 严格分离 |
+| --- | ---: | ---: | ---: | --- | --- |
+| Load1 | 0.3060 | 0.3060 | -0.00% | -0.41% / 0.40% | 否 |
+| Load2 | 0.9315 | 0.9160 | 1.67% | 2.26% / 1.07% | 否 |
+| Load3 | 1.6080 | 1.5981 | 0.61% | -1.04% / 2.27% | 否 |
+| Load4 | 0.2158 | 0.2160 | -0.11% | 0.09% / -0.31% | 否 |
+
+四负载完整 Token 一致（256/2048/2048/256 字符）；证据包 `20261105T034331Z-exp-b8-qrope-v8boq927.tar`，
+SHA-256 `16bf41215063e2681ecc8c2cad24b40bff5609d0a583cee97582cd940750240f`，本地离线复核通过。
+合并后以 main 官方 `run_public_test.sh submission` 回归为准。
+
+---
+
 # 当前 integration：B4 Joined ksplit 8
 
 用户于 2026-11-05 授权按快筛结果合入（未跑正式 ABBA）。执行提交 `712e04b3040d97bcf553e3d428659a462b2663c9`

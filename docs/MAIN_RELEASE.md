@@ -25,6 +25,12 @@ MLP、自定义 GELU、RoPE 直写 KV、compiled residual/LayerNorm。
 
 ## 验收记录与边界
 
+最新集成源 `integration/fp32-optimized@d20e593`（用户 2026-11-05 授权按快筛单独合入）：B8 cap288（Load2）Joined Q
+GEMV 收尾内完成 RoPE 与 KV 写入（`src/b8_qrope/`，算子级与原路径逐位一致）。执行提交 `cf4ca61` 快筛 Load2 降时
+1.67%（两镜像为正），其余负载在 ±0.7% 内，四负载完整 Token 一致；证据包 `20261105T034331Z-exp-b8-qrope-v8boq927.tar`
+（SHA-256 `16bf4121…240f`）本地离线复核通过。上一版 main `421ae31` 官方测试 0.3000/0.9464/1.5877/0.2157 s
+（合计 3.050 s）、四负载 100%；本版须重新运行官方测试。
+
 最新集成源 `integration/fp32-optimized@14d7c78`（用户 2026-11-05 授权按快筛合入）：B4（Load3）Joined Q 与融合
 MLP+GELU 的块内 K 拆分改为 8（`src/b4_ks8/`）。执行提交 `712e04b` 快筛 Load3 降时 3.08%（两镜像为正），
 Load2/4 回退 <0.5%，四负载完整 Token 一致；证据包 `20261105T033140Z-exp-b4-ks8-fuvumeaj.tar`
