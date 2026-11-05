@@ -399,7 +399,7 @@ template <int M, int KSPLIT>
 __global__ __launch_bounds__(kWave * KSPLIT)
 void gemv_q_rope(const float* __restrict__ x, int x_stride, const __half* __restrict__ wt,
                  int k_total, const float* __restrict__ sin_t, const float* __restrict__ cos_t,
-                 int rot, const long* __restrict__ position_ptr, float* __restrict__ q_out,
+                 int rot, const long* __restrict__ position_ptr, float* __restrict__ q_out, int q_stride,
                  float* __restrict__ cache_k, float* __restrict__ cache_v, int cache_b, int cache_h,
                  int cache_s, int mode) {
 #pragma clang fp contract(off)
@@ -473,7 +473,7 @@ void gemv_q_rope(const float* __restrict__ x, int x_stride, const __half* __rest
              : mode == 2 ? __fmaf_rn(rotated, sn, x_cos) : __fadd_rn(x_cos, rotated_sin);
     }
     if (part == 0) {
-      q_out[(static_cast<int64_t>(m) * HEADS + head) * HW + r] = result;
+      q_out[static_cast<int64_t>(m) * q_stride + head * HW + r] = result;
     } else {
       const int64_t dst = static_cast<int64_t>(m) * cache_b + static_cast<int64_t>(head) * cache_h
                           + position * cache_s + r;
@@ -631,7 +631,7 @@ extern "C" int w16_gemv_tiled_gelu(int m, int ksplit, const float* x, int x_stri
 // stride on the head width; q_out is contiguous [m, 1, 16, 96].
 extern "C" int w16_gemv_q_rope(int m, int ksplit, const float* x, int x_stride, const void* w, int k,
                                const float* sin_t, const float* cos_t, int rot, const long* position,
-                               float* q_out, float* cache_k, float* cache_v, int cache_b, int cache_h,
+                               float* q_out, int q_stride, float* cache_k, float* cache_v, int cache_b, int cache_h,
                                int cache_s, int mode, void* stream) {
   if (!x || !w || !q_out || !cache_k || !cache_v || x_stride % 4 || rot % 2 || rot > 96) return -1;
   if ((reinterpret_cast<uintptr_t>(x) | reinterpret_cast<uintptr_t>(w)) % 16) return -2;
@@ -641,7 +641,7 @@ extern "C" int w16_gemv_q_rope(int m, int ksplit, const float* x, int x_stride, 
   const dim3 grid(4608 / 64), block(kWave * ksplit);
 #define QR(MM, KS) if (m == MM && ksplit == KS) { \
     hipLaunchKernelGGL((gemv_q_rope<MM, KS>), grid, block, 0, s, x, x_stride, wh, k, sin_t, cos_t, rot, \
-                       position, q_out, cache_k, cache_v, cache_b, cache_h, cache_s, mode); \
+                       position, q_out, q_stride, cache_k, cache_v, cache_b, cache_h, cache_s, mode); \
     return static_cast<int>(hipGetLastError()); }
   QR(4, 4) QR(4, 8) QR(8, 8)
 #undef QR

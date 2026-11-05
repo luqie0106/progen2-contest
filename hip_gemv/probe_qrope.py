@@ -42,7 +42,7 @@ def main(out):
             for mode in (0, 1, 2):
                 got_q = torch.empty(m, 1, 16, 96, device=device)
                 gk, gv = torch.zeros_like(ck), torch.zeros_like(cv)
-                gemv_q_rope(x, w[0], sin, cos, position, got_q, gk, gv, ks, mode)
+                gemv_q_rope(x, w[0], sin, cos, position, got_q.view(m, 1536), gk, gv, ks, mode)
                 rows['pos_%d_mode%d' % (pos, mode)] = '%s%s%s' % tuple(
                     'qkv'[i] if e else '-' for i, e in enumerate((torch.equal(ref_q.contiguous(), got_q),
                                                                   torch.equal(ck, gk), torch.equal(cv, gv))))
@@ -59,7 +59,7 @@ def main(out):
                 apply_rope_cache(q.view(shape), k.view(shape), v.view(shape), sin, cos, position, ck, cv)
         qouts = [torch.empty(m, 1, 16, 96, device=device) for _ in range(layers)]
         rows['separate_ms'] = sweep_time(torch, separate)
-        rows['fused_ms'] = sweep_time(torch, lambda: [gemv_q_rope(x, wi, sin, cos, position, qo, ck, cv, ks)
+        rows['fused_ms'] = sweep_time(torch, lambda: [gemv_q_rope(x, wi, sin, cos, position, qo.view(m, 1536), ck, cv, ks)
                                                       for wi, qo, (ck, cv) in zip(w, qouts, caches)])
         result['rows']['B%d_ks%d' % (m, ks)] = rows
         print('B%d_ks%d' % (m, ks), json.dumps(rows), flush=True)
