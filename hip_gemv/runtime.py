@@ -120,6 +120,36 @@ def gemv_tiled_gelu(x, tiled, bias, out, ksplit):
     return out
 
 
+def gemv_q_rope(x, tiled, sin, cos, position, q_out, cache_k, cache_v, ksplit, mode=0):
+    """Joined Q block (4608 = q|v|k) GEMV + RoPE; q -> q_out, rotated k and v -> cache at position."""
+    import torch
+    m, k = x.shape
+    if (x.dtype != torch.float32 or tiled.dtype != torch.float16 or x.stride(1) != 1
+            or not tiled.is_contiguous() or tiled.numel() != 4608 * k
+            or not (sin.is_contiguous() and cos.is_contiguous()) or sin.shape != cos.shape
+            or position.dtype != torch.long or position.numel() != 1
+            or not q_out.is_contiguous() or q_out.numel() != m * 1536
+            or cache_k.stride() != cache_v.stride() or cache_k.stride(3) != 1 or cache_k.shape[0] < m):
+        raise ValueError('Unsupported Q+RoPE layout; no fallback')
+    lib = library()
+    fn = lib.get('q_rope')
+    if fn is None:
+        fn = ctypes.CDLL(lib['path']).w16_gemv_q_rope
+        fn.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p, ctypes.c_int,
+                       ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p,
+                       ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int,
+                       ctypes.c_void_p]
+        fn.restype = ctypes.c_int
+        lib['q_rope'] = fn
+    status = fn(m, ksplit, x.data_ptr(), x.stride(0), tiled.data_ptr(), k, sin.data_ptr(), cos.data_ptr(),
+                sin.shape[1], position.data_ptr(), q_out.data_ptr(), cache_k.data_ptr(), cache_v.data_ptr(),
+                cache_k.stride(0), cache_k.stride(1), cache_k.stride(2), mode,
+                torch.cuda.current_stream(x.device).cuda_stream)
+    if status:
+        raise RuntimeError('Q+RoPE W16 GEMV launch status %d' % status)
+    return q_out
+
+
 def gemv_tiled_bk(x, tiled, bias, bias_start, out, ksplit, bsplit):
     """Cross-block K split of gemv_tiled (cw = 64, cols = 1); fused last-block reduction."""
     import torch
