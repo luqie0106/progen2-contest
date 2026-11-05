@@ -620,11 +620,10 @@ void gemv_tiled_bk2(const float* __restrict__ x1, int x1_stride, const __half* _
     for (int u = 0; u < PF; ++u) {
       const int kb = kbo0 + s0 + u;
       const __half* wp = kb < b1 ? t1 + static_cast<int64_t>(kb) * kWave * 8 : t2 + static_cast<int64_t>(kb - b1) * kWave * 8;
-      packed_pf[u] = s0 + u < steps ? *reinterpret_cast<const uint4*>(wp) : make_uint4(0u, 0u, 0u, 0u);
+      packed_pf[u] = *reinterpret_cast<const uint4*>(wp);
     }
 #pragma unroll
     for (int u = 0; u < PF; ++u) {
-    if (s0 + u >= steps) break;
     const int kb = kbo0 + s0 + u;
     const bool first = kb < b1;
     const float* xp = first ? x1 + kb * 8 : x2 + (kb - b1) * 8;
@@ -710,15 +709,14 @@ void gemv_joined(const float* __restrict__ x, int x_stride, const __half* __rest
 #pragma unroll
   for (int m = 0; m < M; ++m) acc[m] = 0.f;
   // PF weight vectors are loaded before any FMA of the group; per-lane FMA order is unchanged.
+  // steps % PF == 0 is checked on the host, so the group loop has no guards and fully unrolls.
   for (int s0 = 0; s0 < steps; s0 += PF) {
     uint4 packed[PF];
 #pragma unroll
     for (int u = 0; u < PF; ++u)
-      packed[u] = s0 + u < steps ? *reinterpret_cast<const uint4*>(wp + static_cast<int64_t>(s0 + u) * kWave * 8)
-                                 : make_uint4(0u, 0u, 0u, 0u);
+      packed[u] = *reinterpret_cast<const uint4*>(wp + static_cast<int64_t>(s0 + u) * kWave * 8);
 #pragma unroll
     for (int u = 0; u < PF; ++u) {
-      if (s0 + u >= steps) break;
       float wf[8];
       const __half2* h2 = reinterpret_cast<const __half2*>(&packed[u]);
 #pragma unroll
@@ -812,6 +810,7 @@ extern "C" int w16_gemv_joined(int m, int ksplit, int rope, const float* x, int 
   if (!x || !wq || !wm || !yq || !ym || !bias || x_stride % 4 || k % (8 * ksplit)) return -1;
   if ((reinterpret_cast<uintptr_t>(x) | reinterpret_cast<uintptr_t>(wq) | reinterpret_cast<uintptr_t>(wm)) % 16) return -2;
   if (rope && (!sin_t || !cos_t || !position || !cache_k || !cache_v || rot % 2 || rot > 96)) return -1;
+  if (pf <= 0 || (k / (8 * ksplit)) % pf) return -6;
   auto s = static_cast<hipStream_t>(stream);
   const auto* hq = static_cast<const __half*>(wq);
   const auto* hm = static_cast<const __half*>(wm);
@@ -838,6 +837,7 @@ extern "C" int w16_gemv_tiled_bk2(int m, int ksplit, int bsplit, const float* x1
        | reinterpret_cast<uintptr_t>(w2)) % 16) return -2;
   if (n % 64 || n / 64 > kMaxTiles || (k1 + k2) % (8 * ksplit * bsplit)
       || static_cast<int64_t>(bsplit) * m * n > kMaxPartial) return -6;
+  if (pf <= 0 || ((k1 + k2) / (8 * ksplit * bsplit)) % pf) return -6;
   auto s = static_cast<hipStream_t>(stream);
   const auto* h1 = static_cast<const __half*>(w1);
   const auto* h2 = static_cast<const __half*>(w2);
