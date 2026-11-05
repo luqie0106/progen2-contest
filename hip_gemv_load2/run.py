@@ -39,10 +39,10 @@ POLICY = dict(base=BASE, stages=STAGES, warmup=1, repeat=3, targets=TARGETS,
               control='hip_gemv_load3 integration de37d35 (formal ABBA 20261104T145001Z)',
               token_gate='all four full public outputs exact in both arms and all timed outputs exact',
               numerical_scope='final tokens; no intermediate tensor equality requirement',
-              screen='Load2 or Load3 pooled mean reduction >0%; report each load and mirrors',
+              screen='Load3 pooled mean reduction >0%; report each load and mirrors',
               classification='exploratory screen; formal ABBA required before merge')
 FORMAL = dict(POLICY, warmup=3, repeat=5,
-              gate='Load2 and Load3 >=1% mean reduction, both mirrors positive, strict sample separation; every load pooled and each mirror regression <1%; sum of means decreases',
+              gate='Load3 >=1% mean reduction, both mirrors positive, strict sample separation; every load pooled and each mirror regression <1%; sum of means decreases',
               classification='formal ABBA; merge remains a manual decision')
 FORMAL.pop('screen')
 
@@ -113,7 +113,7 @@ def review(folder):
             case = cases[row['load']]
             if row['load'] in TARGETS:
                 check_progress(row['diagnostics'], 'C', case['batch_size'], case['prefix_tokens'], case['new_tokens'])
-                if not row['w16_active'] or not row['out_active'] or row['tiled_active'] != (arm == 'B'):
+                if not row['w16_active'] or not row['out_active'] or row['tiled_active'] != (arm == 'B' and row['load'] == 'load3_b4_l32_g512'):
                     raise ValueError('W16A32, out_proj or tiled route differs')
             elif row['w16_active']:
                 raise ValueError('W16A32 enabled for another request')
@@ -146,12 +146,12 @@ def review(folder):
                          reduction_pct=reduction, mirrors_pct=mirrors))
     if policy is FORMAL:
         from load23.confirm_policy import compare
-        gate = compare({c['id']: samples[c['id']] for c in case_data}, 'A', 'B', {1: 1, 2: 1}, (1, 2))
+        gate = compare({c['id']: samples[c['id']] for c in case_data}, 'A', 'B', {2: 1}, (2,))
         return dict(decision='PERFORMANCE_PASS_PENDING_MERGE_DECISION' if gate['passed'] else 'NO_GO',
                     comparison=gate, loads=rows, merge='NOT_DONE', official_score='NOT_MEASURED')
     passed = [row['load'] for row in rows if row['load'] in TARGETS and row['reduction_pct'] > 0]
     return dict(decision='SCREEN_CANDIDATE' if passed else 'NO_GAIN', candidate_loads=passed, loads=rows,
-                scope='exploratory; tiled HIP GEMV changes Load2/Load3; not formal acceptance')
+                scope='exploratory; tiled HIP GEMV changes only Load3; not formal acceptance')
 
 
 def run(folder, accepted, policy):

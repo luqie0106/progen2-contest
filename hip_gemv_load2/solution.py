@@ -1,37 +1,28 @@
-"""Tiled HIP GEMV for Joined and out_proj at B4 (Load3) and B8 (Load2); fc_out unchanged.
+"""Load3-only fallback: tiled HIP GEMV for Joined and out_proj at B4; Load2 and fc_out unchanged.
 
-Probe 20261104T151932Z (27-layer sweep, ms): Joined B4 1.016->0.904, B8 Triton 1.404->1.090;
-out_proj B4 0.378->0.293, B8 Triton 0.460->0.450. fc_out tiled was not faster, so it keeps the
-accepted routes. Tiled FP16 weights are repacked once in __init__ (outside timing); FP32
-activations and FP32 FMA accumulation in a fixed order (differs from the untiled kernel).
+Probe 20261104T151932Z (27-layer sweep, ms): Joined B4 1.016->0.904, out_proj B4 0.378->0.293.
+Screen 20261104T152428Z (b64ab21, B4+B8): Load3 -6.91% strictly separated, Load2 +1.01% mixed.
+Tiled FP16 copies are built once in __init__ (outside timing); FP32 activations and FP32 FMA
+accumulation in a fixed order (differs from the untiled kernel).
 """
 from hip_gemv_load3.solution import Solution as Accepted
 from hip_gemv.runtime import gemv_tiled, tile_weight
 
-# Screen 20261104T152428Z (b64ab21, separate tiled copies): Load3 -6.91%, Load2 +1.01% (mixed mirrors),
-# Load1 -2.85% without using the tiled route; this revision retiles in place to keep device memory equal.
-
 # batch -> (cw, cols, ksplit)
-TILED_JOINED = {4: (64, 1, 4), 8: (64, 1, 8)}
-TILED_OUT_PROJ = {4: (64, 1, 16), 8: (64, 1, 16)}
+TILED_JOINED = {4: (64, 1, 4)}
+TILED_OUT_PROJ = {4: (64, 1, 16)}
 CW = 64
 
 
-def retile_inplace(weight):
-    """Overwrite the FP16 storage with its tiled layout so no extra device memory stays allocated."""
-    weight.copy_(tile_weight(weight, CW).view(weight.shape))
-    return weight.view(weight.shape[0] // CW, -1)
-
-
 class Solution(Accepted):
-    team_name = 'hip_gemv_tiled'
+    team_name = 'hip_gemv_tiled_load3'
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         import torch
-        # The untiled FP16 copies are only read by B4/B8 routes, all of which now use the tiled kernel.
-        self._tiled_q = tuple(retile_inplace(w) for w in self._half_q)
-        self._tiled_mlp = tuple(retile_inplace(w) for w in self._half_mlp)
+        # Load3-only: Load2 Triton still reads the untiled FP16 weights, so B4 uses separate tiled copies.
+        self._tiled_q = tuple(tile_weight(w, CW) for w in self._half_q)
+        self._tiled_mlp = tuple(tile_weight(w, CW) for w in self._half_mlp)
         accepted = self._half_out
 
         def make(routed):
@@ -39,7 +30,7 @@ class Solution(Accepted):
                 def __init__(self):
                     super().__init__()
                     self.routed = routed
-                    self.tiled = retile_inplace(routed.half_weight)
+                    self.tiled = tile_weight(routed.half_weight, CW)
 
                 def forward(self, x):
                     config = TILED_OUT_PROJ.get(x.shape[0])
@@ -69,5 +60,5 @@ class Solution(Accepted):
 
     @property
     def metadata(self):
-        return dict(super().metadata, hip_gemv_tiled_scope='B4/B8 Joined and out_proj',
+        return dict(super().metadata, hip_gemv_tiled_scope='B4 Joined and out_proj',
                     tiled_configs=dict(joined=TILED_JOINED, out_proj=TILED_OUT_PROJ))

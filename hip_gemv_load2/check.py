@@ -16,7 +16,7 @@ def main():
     combos = {tuple(map(int, c)) for c in re.findall(r'TL\(MM, CWW, (\d+), (\d+)\)', tl_m)}
     compiled = {(int(m), int(cw)) for m, cw in re.findall(r'TL_M\((\d+), (\d+)\)', hip.split(tl_m, 1)[1])}
     for name, shapes in SHAPES.items():
-        assert set(consts[name]) == {4, 8}, name
+        assert set(consts[name]) == {4}, name
         for m, (cw, cols, ks) in consts[name].items():
             assert cw == consts['CW'] and (m, cw) in compiled and (cols, ks) in combos, (name, m)
             for n, k in shapes:

@@ -75,7 +75,7 @@ def run(out, arm, mode, warmup=1, repeat=3):
                    capture_after=model._capture_count, compile=compilation,
                    w16_active=bool(getattr(model, '_fc_out_enabled', False)),
                    out_active=bool(getattr(model, '_out_captured', False) and getattr(model, '_fc_out_enabled', False)),
-                   tiled_active=bool(arm == 'B' and batch in (4, 8) and getattr(model, '_fc_out_enabled', False)),
+                   tiled_active=bool(arm == 'B' and batch == 4 and getattr(model, '_fc_out_enabled', False)),
                    route=getattr(model, '_last_route', None))
         records.append(row)
         write(out / 'records.json', records)
