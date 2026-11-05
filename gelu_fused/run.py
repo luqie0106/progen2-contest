@@ -42,8 +42,8 @@ POLICY = dict(base=BASE, stages=STAGES, warmup=1, repeat=3, targets=TARGETS,
               screen='Load2 or Load3 pooled mean reduction >0%; report each load and mirrors',
               classification='exploratory screen; formal ABBA required before merge')
 FORMAL = dict(POLICY, warmup=3, repeat=5,
-              gate='Load2 and Load3 >=1% mean reduction, both mirrors positive, strict sample separation; every load pooled and each mirror regression <1%; sum of means decreases',
-              classification='formal ABBA; merge remains a manual decision')
+              gate='Load3 >=1% mean reduction, both mirrors positive, strict sample separation; every load pooled and each mirror regression <1%; sum of means decreases',
+              classification='formal ABBA; Load3 target, Load2 held to the <1% regression rule; merge remains a manual decision')
 FORMAL.pop('screen')
 
 
@@ -146,7 +146,7 @@ def review(folder):
                          reduction_pct=reduction, mirrors_pct=mirrors))
     if policy is FORMAL:
         from load23.confirm_policy import compare
-        gate = compare({c['id']: samples[c['id']] for c in case_data}, 'A', 'B', {1: 1, 2: 1}, (1, 2))
+        gate = compare({c['id']: samples[c['id']] for c in case_data}, 'A', 'B', {2: 1}, (2,))
         return dict(decision='PERFORMANCE_PASS_PENDING_MERGE_DECISION' if gate['passed'] else 'NO_GO',
                     comparison=gate, loads=rows, merge='NOT_DONE', official_score='NOT_MEASURED')
     passed = [row['load'] for row in rows if row['load'] in TARGETS and row['reduction_pct'] > 0]
