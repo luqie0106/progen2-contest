@@ -957,3 +957,38 @@ extern "C" int w16_gemv_packed_builtin() {
   return 0;
 #endif
 }
+
+// Diagnostic only: streaming read of n16 16-byte vectors (grid-stride, UNROLL loads in flight per
+// thread), folded into one value per block so the loads cannot be removed. Measures the device read
+// bandwidth ceiling for the GEMV weight-streaming pattern.
+namespace {
+template <int UNROLL>
+__global__ __launch_bounds__(256)
+void stream_read(const uint4* __restrict__ p, long n16, unsigned* __restrict__ out) {
+  unsigned acc = 0;
+  const long stride = static_cast<long>(gridDim.x) * 256 * UNROLL;
+  for (long i = static_cast<long>(blockIdx.x) * 256 * UNROLL + threadIdx.x; i < n16; i += stride) {
+    uint4 v[UNROLL];
+#pragma unroll
+    for (int u = 0; u < UNROLL; ++u) {
+      const long j = i + static_cast<long>(u) * 256;
+      v[u] = j < n16 ? p[j] : make_uint4(0, 0, 0, 0);
+    }
+#pragma unroll
+    for (int u = 0; u < UNROLL; ++u) acc ^= v[u].x ^ v[u].y ^ v[u].z ^ v[u].w;
+  }
+  if (acc == 0x9e3779b9u) out[blockIdx.x] = acc;
+}
+}  // namespace
+
+extern "C" int w16_stream_read(const void* p, long bytes, int blocks, int unroll, unsigned* out, void* stream) {
+  if (!p || !out || bytes % 16 || blocks <= 0) return -1;
+  auto s = static_cast<hipStream_t>(stream);
+  const auto* v = static_cast<const uint4*>(p);
+  const long n16 = bytes / 16;
+#define SR(U) if (unroll == U) { hipLaunchKernelGGL((stream_read<U>), dim3(blocks), dim3(256), 0, s, v, n16, out); \
+    return static_cast<int>(hipGetLastError()); }
+  SR(1) SR(2) SR(4) SR(8)
+#undef SR
+  return -3;
+}
