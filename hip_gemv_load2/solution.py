@@ -1,19 +1,20 @@
-"""Tiled HIP GEMV for Joined and out_proj at B4 (Load3) and B8 (Load2); fc_out unchanged.
+"""Tiled HIP GEMV at B4 (Load3) and B8 (Load2): Joined in-block split, fc_out/out_proj cross-block split.
 
-Probe 20261104T151932Z (27-layer sweep, ms): Joined B4 1.016->0.904, B8 Triton 1.404->1.090;
-out_proj B4 0.378->0.293, B8 Triton 0.460->0.450. fc_out tiled was not faster, so it keeps the
-accepted routes. Tiled FP16 weights are repacked once in __init__ (outside timing); FP32
-activations and FP32 FMA accumulation in a fixed order (differs from the untiled kernel).
+FP16-stored weights are retiled in place once in __init__ (outside timing); FP32 activations and
+FP32 FMA accumulation in a fixed order (differs from the accepted kernels; full Token gate decides).
 """
-from hip_gemv_load3.solution import Solution as Accepted
-from hip_gemv.runtime import gemv_tiled, tile_weight
+from hip_gemv_load3.solution import Solution as Accepted, HipFCOut
+from hip_gemv.runtime import gemv_tiled, gemv_tiled_bk, tile_weight
 
 # Screen 20261104T152428Z (b64ab21, separate tiled copies): Load3 -6.91%, Load2 +1.01% (mixed mirrors),
 # Load1 -2.85% without using the tiled route; this revision retiles in place to keep device memory equal.
 
 # batch -> (cw, cols, ksplit)
 TILED_JOINED = {4: (64, 1, 4), 8: (64, 1, 8)}
-TILED_OUT_PROJ = {4: (64, 1, 16), 8: (64, 1, 16)}
+# Probe 20261105T013912Z cross-block split (ksplit, bsplit): fc_out B4 0.637 / B8 0.732 ms,
+# out_proj B4 0.272 / B8 0.317 ms per 27 layers; all deterministic across eager and Graph replay.
+BK_FC_OUT = {4: (16, 2), 8: (8, 8)}
+BK_OUT_PROJ = {4: (16, 2), 8: (8, 8)}
 CW = 64
 
 
@@ -26,13 +27,30 @@ def retile_inplace(weight):
     return weight.view(weight.shape[0] // CW, -1)
 
 
+class TiledFCOut(HipFCOut):
+    def __init__(self, weight, bias):
+        super().__init__(weight, bias)
+        self.tiled = retile_inplace(weight)
+
+    def __call__(self, x):
+        config = BK_FC_OUT.get(x.shape[0])
+        if config is None:
+            raise ValueError('W16 fc_out outside B4/B8; no fallback')
+        import torch
+        m = x.shape[0]
+        y = torch.empty((m, 1, 1536), device=x.device, dtype=torch.float32)
+        gemv_tiled_bk(x.reshape(m, 6144), self.tiled, self.bias, 0, y.view(m, 1536), *config)
+        return y
+
+
 class Solution(Accepted):
-    team_name = 'hip_gemv_tiled'
+    team_name = 'hip_gemv_tiled_bk'
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         import torch
         # The untiled FP16 copies are only read by B4/B8 routes, all of which now use the tiled kernel.
+        self._fixed_fc_out = tuple(TiledFCOut(f.weight, f.bias) for f in self._fixed_fc_out)
         self._tiled_q = tuple(retile_inplace(w) for w in self._half_q)
         self._tiled_mlp = tuple(retile_inplace(w) for w in self._half_mlp)
         accepted = self._half_out
@@ -45,12 +63,12 @@ class Solution(Accepted):
                     self.tiled = retile_inplace(routed.half_weight)
 
                 def forward(self, x):
-                    config = TILED_OUT_PROJ.get(x.shape[0])
+                    config = BK_OUT_PROJ.get(x.shape[0])
                     if config is None:
-                        return self.routed(x)
+                        raise ValueError('W16 out_proj outside B4/B8; no fallback')
                     m = x.shape[0]
                     y = torch.empty((m, 1, 1536), device=x.device, dtype=torch.float32)
-                    gemv_tiled(x.reshape(m, 1536), self.tiled, None, 0, y.view(m, 1536), *config)
+                    gemv_tiled_bk(x.reshape(m, 1536), self.tiled, None, 0, y.view(m, 1536), *config)
                     return y
             return TiledOutProj()
 
@@ -72,5 +90,5 @@ class Solution(Accepted):
 
     @property
     def metadata(self):
-        return dict(super().metadata, hip_gemv_tiled_scope='B4/B8 Joined and out_proj',
-                    tiled_configs=dict(joined=TILED_JOINED, out_proj=TILED_OUT_PROJ))
+        return dict(super().metadata, hip_gemv_tiled_scope='B4/B8 Joined, fc_out and out_proj',
+                    tiled_configs=dict(joined=TILED_JOINED, fc_out=BK_FC_OUT, out_proj=BK_OUT_PROJ))

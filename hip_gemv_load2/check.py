@@ -4,7 +4,8 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-SHAPES = dict(TILED_JOINED=((4608, 1536), (6144, 1536)), TILED_OUT_PROJ=((1536, 1536),))
+SHAPES = dict(TILED_JOINED=((4608, 1536), (6144, 1536)),)
+BK_SHAPES = dict(BK_FC_OUT=((1536, 6144),), BK_OUT_PROJ=((1536, 1536),))
 
 
 def main():
@@ -21,7 +22,14 @@ def main():
             assert cw == consts['CW'] and (m, cw) in compiled and (cols, ks) in combos, (name, m)
             for n, k in shapes:
                 assert n % (cw * cols) == 0 and k % (8 * (64 // cw) * ks) == 0, (name, m, n, k)
-    assert 'FCOut' not in source and 'from hip_gemv_load3.solution import Solution as Accepted' in source
+    bk = {tuple(map(int, c)) for c in re.findall(r'BK\((\d+), (\d+), (\d+)\)', hip.split('#define BK', 1)[1])}
+    for name, shapes in BK_SHAPES.items():
+        assert set(consts[name]) == {4, 8}, name
+        for m, (ks, bs) in consts[name].items():
+            assert (m, ks, bs) in bk, (name, m)
+            for n, k in shapes:
+                assert n % 64 == 0 and k % (8 * ks * bs) == 0 and n // 64 <= 4096 and bs * m * n <= 1 << 20
+    assert 'raise ValueError' in source and 'from hip_gemv_load3.solution import Solution as Accepted' in source
     print('Tiled HIP GEMV B4/B8 Joined/out_proj routing and configs: PASS')
 
 

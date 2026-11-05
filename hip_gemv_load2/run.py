@@ -1,4 +1,4 @@
-"""Full-token gate and ABBA (screen or --formal) of tiled HIP Joined/out_proj (B4/B8) over the accepted Load3 HIP GEMV."""
+"""Full-token gate and ABBA (screen or --formal) of tiled HIP Joined/fc_out/out_proj (B4/B8) over the accepted Load3 HIP GEMV."""
 import argparse
 import hashlib
 import json
@@ -42,8 +42,8 @@ POLICY = dict(base=BASE, stages=STAGES, warmup=1, repeat=3, targets=TARGETS,
               screen='Load2 or Load3 pooled mean reduction >0%; report each load and mirrors',
               classification='exploratory screen; formal ABBA required before merge')
 FORMAL = dict(POLICY, warmup=3, repeat=5,
-              gate='Load3 >=1% mean reduction, both mirrors positive, strict sample separation; every load pooled and each mirror regression <1%; sum of means decreases',
-              classification='formal ABBA; Load3 target, Load2 tiled route held to the <1% regression rule; merge remains a manual decision')
+              gate='Load2 and Load3 >=1% mean reduction, both mirrors positive, strict sample separation; every load pooled and each mirror regression <1%; sum of means decreases',
+              classification='formal ABBA; merge remains a manual decision')
 FORMAL.pop('screen')
 
 
@@ -126,7 +126,7 @@ def review(folder):
             if row['timed'] and (not row['compile']['available'] or row['compile']['new_backend_invocations'] != 0):
                 raise ValueError('Compilation observation failed')
         kernels = read(path / 'fc-out-kernels.json')
-        for batch in ('8',):
+        for batch in ('8',) if arm == 'A' else ():
             for role, digest in expected['candidate_kernels'][batch].items():
                 item = kernels[batch][role]['hsaco']
                 if hashlib.sha256((path / item['file']).read_bytes()).hexdigest() != item['sha256']:
@@ -146,7 +146,7 @@ def review(folder):
                          reduction_pct=reduction, mirrors_pct=mirrors))
     if policy is FORMAL:
         from load23.confirm_policy import compare
-        gate = compare({c['id']: samples[c['id']] for c in case_data}, 'A', 'B', {2: 1}, (2,))
+        gate = compare({c['id']: samples[c['id']] for c in case_data}, 'A', 'B', {1: 1, 2: 1}, (1, 2))
         return dict(decision='PERFORMANCE_PASS_PENDING_MERGE_DECISION' if gate['passed'] else 'NO_GO',
                     comparison=gate, loads=rows, merge='NOT_DONE', official_score='NOT_MEASURED')
     passed = [row['load'] for row in rows if row['load'] in TARGETS and row['reduction_pct'] > 0]
