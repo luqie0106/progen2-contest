@@ -1,4 +1,4 @@
-"""Load2/3: Joined Q (B8 with RoPE + KV stores) and MLP + GELU in one HIP launch per layer.
+"""Load3 (B4) only: Joined Q and MLP + GELU in one HIP launch per layer; B8 keeps the accepted two launches.
 
 Same per-tile code as the accepted gemv_tiled / gemv_q_rope and gemv_tiled_gelu (ksplit 8), so the
 outputs are expected bitwise equal; only the launch count changes. B4 (Load3) and B8 cap288 (Load2).
@@ -16,8 +16,9 @@ class Solution(Accepted):
 
     def _half_projection(self, layer, x):
         m = x.shape[0]
-        rope = m == 8 and self._key == (8, 288)
-        if m not in (4, 8) or (m == 8 and not rope):
+        # Probe 20261105T060519Z: B4 bitwise and 1.005 -> 0.872 ms; B8 RoPE variant not bitwise, excluded.
+        rope = False
+        if m != 4:
             return super()._half_projection(layer, x)
         import torch
         flat = x.reshape(m, 1536)
