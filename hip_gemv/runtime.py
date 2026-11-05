@@ -278,3 +278,32 @@ def gemv_joined(x, tiled_q, tiled_mlp, bias, q_out, mlp_out, ksplit, rope=None):
     if status:
         raise RuntimeError('One-launch Joined W16 GEMV status %d' % status)
     return q_out, mlp_out
+
+
+def attn_decode(q, k, v, position, scale, rows, splits, out=None):
+    """FP32 decode attention: q [B, H, 1, 96], static k/v caches [B, H, cap, 96]; returns [B, H, 1, 96]."""
+    import torch
+    b, h = q.shape[0], q.shape[1]
+    if out is None:
+        out = torch.empty((b, h, 1, 96), device=q.device, dtype=torch.float32)
+    if (q.dtype != torch.float32 or k.dtype != torch.float32 or v.dtype != torch.float32
+            or q.shape[2:] != (1, 96) or q.stride(3) != 1 or k.stride() != v.stride()
+            or k.stride(3) != 1 or k.stride(2) != 96 or k.shape[:2] != (b, h)
+            or rows * splits < k.shape[2] or position.dtype != torch.long or position.numel() != 1
+            or out.stride(3) != 1):
+        raise ValueError('Unsupported HIP decode attention layout; no fallback')
+    lib = library()
+    fn = lib.get('attn')
+    if fn is None:
+        fn = ctypes.CDLL(lib['path']).w16_attn_decode
+        fn.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int,
+                       ctypes.c_int, ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int,
+                       ctypes.c_float, ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_void_p]
+        fn.restype = ctypes.c_int
+        lib['attn'] = fn
+    status = fn(q.data_ptr(), q.stride(0), q.stride(1), k.data_ptr(), v.data_ptr(), k.stride(0), k.stride(1),
+                position.data_ptr(), b, h, rows, splits, float(scale), out.data_ptr(), out.stride(0), out.stride(1),
+                torch.cuda.current_stream(q.device).cuda_stream)
+    if status:
+        raise RuntimeError('HIP decode attention status %d' % status)
+    return out

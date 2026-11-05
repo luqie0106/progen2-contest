@@ -957,3 +957,178 @@ extern "C" int w16_gemv_packed_builtin() {
   return 0;
 #endif
 }
+
+// FP32 single-query decode attention over the static KV cache [B, H, cap, 96] (unit stride on d,
+// stride 96 on t). Grid (B*H, SPLITS), 256 threads. Split s covers rows [s*rows, (s+1)*rows) clipped
+// to the device-side length (position + 1). All K and V loads of the split are issued up front
+// (K: 8 lanes per row, 3 float4 each; V: 24 float4 columns x 8 row groups), then logits -> LDS,
+// block max, exp + sum, V accumulation. The last-arriving split per (b, h) (atomic counter, reset
+// afterwards) combines the split partials in index order. Different summation order than the
+// Triton split kernel; the full Token gate decides.
+namespace {
+
+constexpr int kAttnSlots = 4096;
+__device__ unsigned int g_attn_counter[kAttnSlots];
+__device__ float g_attn_m[kAttnSlots];
+__device__ float g_attn_l[kAttnSlots];
+__device__ float g_attn_acc[kAttnSlots * 96];
+
+__device__ inline float wave_max(float v) {
+#pragma unroll
+  for (int o = 32; o >= 1; o >>= 1) v = fmaxf(v, __shfl_xor(v, o, 64));
+  return v;
+}
+
+__device__ inline float wave_sum(float v) {
+#pragma unroll
+  for (int o = 32; o >= 1; o >>= 1) v += __shfl_xor(v, o, 64);
+  return v;
+}
+
+template <int ROWS>
+__global__ __launch_bounds__(256)
+void attn_decode(const float* __restrict__ q, int q_b, int q_h, const float* __restrict__ k,
+                 const float* __restrict__ v, int kv_b, int kv_h, const long* __restrict__ position_ptr,
+                 int rows, int splits, int heads, float scale, float* __restrict__ out, int o_b, int o_h) {
+#pragma clang fp contract(off)
+  constexpr int KIT = ROWS / 32, VIT = ROWS / 8;
+  __shared__ float logits[ROWS];
+  __shared__ float red[8][96];
+  __shared__ float wred[4];
+  __shared__ int is_last;
+  const int bh = blockIdx.x, s = blockIdx.y;
+  const int b = bh / heads, h = bh % heads;
+  const int tid = threadIdx.x, lane = tid % 64, wave = tid / 64;
+  const int length = static_cast<int>(*position_ptr) + 1;
+  const int lo = s * rows;
+  const int n = max(min(lo + rows, length) - lo, 0);
+  const float* kb = k + static_cast<int64_t>(b) * kv_b + static_cast<int64_t>(h) * kv_h + static_cast<int64_t>(lo) * 96;
+  const float* vb = v + static_cast<int64_t>(b) * kv_b + static_cast<int64_t>(h) * kv_h + static_cast<int64_t>(lo) * 96;
+  const float* qb = q + static_cast<int64_t>(b) * q_b + static_cast<int64_t>(h) * q_h;
+  const int sub = lane & 7, rg = lane >> 3;
+  const float4 zero = make_float4(0.f, 0.f, 0.f, 0.f);
+  float4 kf[KIT][3];
+#pragma unroll
+  for (int it = 0; it < KIT; ++it) {
+    const int row = it * 32 + wave * 8 + rg;
+#pragma unroll
+    for (int j = 0; j < 3; ++j)
+      kf[it][j] = row < n ? *reinterpret_cast<const float4*>(kb + row * 96 + sub * 4 + 32 * j) : zero;
+  }
+  const bool vact = tid < 192;
+  const int c = tid % 24, g = tid / 24;
+  float4 vf[VIT];
+#pragma unroll
+  for (int it = 0; it < VIT; ++it) {
+    const int row = it * 8 + g;
+    vf[it] = vact && row < n ? *reinterpret_cast<const float4*>(vb + row * 96 + c * 4) : zero;
+  }
+  float4 qf[3];
+#pragma unroll
+  for (int j = 0; j < 3; ++j) qf[j] = *reinterpret_cast<const float4*>(qb + sub * 4 + 32 * j);
+#pragma unroll
+  for (int it = 0; it < KIT; ++it) {
+    float d = 0.f;
+#pragma unroll
+    for (int j = 0; j < 3; ++j) {
+      d = __fmaf_rn(kf[it][j].x, qf[j].x, d);
+      d = __fmaf_rn(kf[it][j].y, qf[j].y, d);
+      d = __fmaf_rn(kf[it][j].z, qf[j].z, d);
+      d = __fmaf_rn(kf[it][j].w, qf[j].w, d);
+    }
+    d += __shfl_xor(d, 1, 64);
+    d += __shfl_xor(d, 2, 64);
+    d += __shfl_xor(d, 4, 64);
+    const int row = it * 32 + wave * 8 + rg;
+    if (sub == 0 && row < n) logits[row] = __fmul_rn(d, scale);
+  }
+  __syncthreads();
+  float mx = -INFINITY;
+  for (int i = tid; i < n; i += 256) mx = fmaxf(mx, logits[i]);
+  mx = wave_max(mx);
+  if (lane == 0) wred[wave] = mx;
+  __syncthreads();
+  mx = fmaxf(fmaxf(wred[0], wred[1]), fmaxf(wred[2], wred[3]));
+  __syncthreads();
+  float sum = 0.f;
+  for (int i = tid; i < n; i += 256) {
+    const float p = expf(__fsub_rn(logits[i], mx));
+    logits[i] = p;
+    sum += p;
+  }
+  sum = wave_sum(sum);
+  if (lane == 0) wred[wave] = sum;
+  __syncthreads();
+  sum = ((wred[0] + wred[1]) + wred[2]) + wred[3];
+  float4 acc = zero;
+#pragma unroll
+  for (int it = 0; it < VIT; ++it) {
+    const int row = it * 8 + g;
+    if (row < n) {
+      const float p = logits[row];
+      acc.x = __fmaf_rn(p, vf[it].x, acc.x);
+      acc.y = __fmaf_rn(p, vf[it].y, acc.y);
+      acc.z = __fmaf_rn(p, vf[it].z, acc.z);
+      acc.w = __fmaf_rn(p, vf[it].w, acc.w);
+    }
+  }
+  if (vact) {
+    red[g][c * 4] = acc.x;
+    red[g][c * 4 + 1] = acc.y;
+    red[g][c * 4 + 2] = acc.z;
+    red[g][c * 4 + 3] = acc.w;
+  }
+  __syncthreads();
+  const int slot = bh * splits + s;
+  if (tid < 96) {
+    float a = red[0][tid];
+#pragma unroll
+    for (int gg = 1; gg < 8; ++gg) a += red[gg][tid];
+    g_attn_acc[static_cast<int64_t>(slot) * 96 + tid] = a;
+  }
+  if (tid == 0) {
+    g_attn_m[slot] = n > 0 ? mx : -INFINITY;
+    g_attn_l[slot] = n > 0 ? sum : 0.f;
+  }
+  __threadfence();
+  __syncthreads();
+  if (tid == 0) is_last = atomicAdd(&g_attn_counter[bh], 1u) == static_cast<unsigned>(splits - 1);
+  __syncthreads();
+  if (!is_last) return;
+  __threadfence();
+  const volatile float* pm = g_attn_m;
+  const volatile float* pl = g_attn_l;
+  const volatile float* pa = g_attn_acc;
+  if (tid < 96) {
+    float top = -INFINITY;
+    for (int i = 0; i < splits; ++i) top = fmaxf(top, pm[bh * splits + i]);
+    float num = 0.f, den = 0.f;
+    for (int i = 0; i < splits; ++i) {
+      const float m = pm[bh * splits + i];
+      const float w = m == -INFINITY ? 0.f : expf(__fsub_rn(m, top));
+      num = __fmaf_rn(w, pa[static_cast<int64_t>(bh * splits + i) * 96 + tid], num);
+      den = __fmaf_rn(w, pl[bh * splits + i], den);
+    }
+    out[static_cast<int64_t>(b) * o_b + static_cast<int64_t>(h) * o_h + tid] = __fdiv_rn(num, den);
+  }
+  if (tid == 0) g_attn_counter[bh] = 0u;
+}
+
+}  // namespace
+
+extern "C" int w16_attn_decode(const float* q, int q_b, int q_h, const float* k, const float* v, int kv_b, int kv_h,
+                               const long* position, int batch, int heads, int rows, int splits, float scale,
+                               float* out, int o_b, int o_h, void* stream) {
+  if (!q || !k || !v || !position || !out || q_b % 4 || q_h % 4 || kv_b % 4 || kv_h % 4) return -1;
+  if ((reinterpret_cast<uintptr_t>(q) | reinterpret_cast<uintptr_t>(k) | reinterpret_cast<uintptr_t>(v)) % 16) return -2;
+  if (batch * heads > kAttnSlots || batch * heads * splits > kAttnSlots || rows <= 0) return -6;
+  auto st = static_cast<hipStream_t>(stream);
+  const dim3 grid(batch * heads, splits), block(256);
+#define AD(R) if (rows <= R) { \
+    hipLaunchKernelGGL((attn_decode<R>), grid, block, 0, st, q, q_b, q_h, k, v, kv_b, kv_h, position, rows, \
+                       splits, heads, scale, out, o_b, o_h); \
+    return static_cast<int>(hipGetLastError()); }
+  AD(32) AD(64) AD(96) AD(128)
+#undef AD
+  return -3;
+}
