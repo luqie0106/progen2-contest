@@ -307,6 +307,7 @@ int launch_splitk(const float* x, int xs, const __half* w, const float* bias, fl
 // wave-uniform (readfirstlane), so activations can be fetched through the scalar path.
 // gelu_new exactly as mlp_fusion/triton_gelu.py: no contraction, ocml tanh (Triton libdevice.tanh).
 __device__ inline float gelu_new(float x, float c) {
+#pragma clang fp contract(off)
   const float cubic = __fmul_rn(__fmul_rn(x, x), x);
   const float inner = __fmul_rn(c, __fadd_rn(x, __fmul_rn(0.044715f, cubic)));
   return __fmul_rn(__fmul_rn(0.5f, x), __fadd_rn(1.0f, tanhf(inner)));

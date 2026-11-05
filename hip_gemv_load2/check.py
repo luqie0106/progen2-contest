@@ -30,10 +30,6 @@ def main():
             for n, k in shapes:
                 assert n % 64 == 0 and k % (8 * ks * bs) == 0 and n // 64 <= 4096 and bs * m * n <= 1 << 20
     assert 'raise ValueError' in source and 'from hip_gemv_load3.solution import Solution as Accepted' in source
-    # Fused GELU entry exists exactly for the Joined MLP (cw 64, cols 1) ksplit of each batch.
-    for m, (cw, cols, ks) in consts['TILED_JOINED'].items():
-        assert cw == 64 and cols == 1 and 'm == %d && ksplit == %d' % (m, ks) in hip, ('gelu', m)
-    assert source.count('gemv_tiled_gelu(') == 1 and "parts['fc_out'](x)" in source
     print('Tiled HIP GEMV B4/B8 Joined/out_proj routing and configs: PASS')
 
 

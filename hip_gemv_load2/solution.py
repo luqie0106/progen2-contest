@@ -4,7 +4,7 @@ FP16-stored weights are retiled in place once in __init__ (outside timing); FP32
 FP32 FMA accumulation in a fixed order (differs from the accepted kernels; full Token gate decides).
 """
 from hip_gemv_load3.solution import Solution as Accepted, HipFCOut
-from hip_gemv.runtime import gemv_tiled, gemv_tiled_bk, gemv_tiled_gelu, tile_weight
+from hip_gemv.runtime import gemv_tiled, gemv_tiled_bk, tile_weight
 
 # Screen 20261104T152428Z (b64ab21, separate tiled copies): Load3 -6.91%, Load2 +1.01% (mixed mirrors),
 # Load1 -2.85% without using the tiled route; this revision retiles in place to keep device memory equal.
@@ -44,7 +44,7 @@ class TiledFCOut(HipFCOut):
 
 
 class Solution(Accepted):
-    team_name = 'hip_gemv_tiled_gelu'
+    team_name = 'hip_gemv_tiled_bk'
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -85,15 +85,8 @@ class Solution(Accepted):
         q = torch.empty((m, 1, 4608), device=x.device, dtype=torch.float32)
         y = torch.empty((m, 1, 6144), device=x.device, dtype=torch.float32)
         gemv_tiled(flat, self._tiled_q[layer], None, 0, q.view(m, 4608), *config)
-        # fc_in bias + gelu_new fused into the epilogue; _joined_tail then skips the activation kernel.
-        gemv_tiled_gelu(flat, self._tiled_mlp[layer], self._joined_biases[layer], y.view(m, 6144), config[2])
+        gemv_tiled(flat, self._tiled_mlp[layer], self._joined_biases[layer], 0, y.view(m, 6144), *config)
         return q, y
-
-    def _joined_tail(self, layer, x):
-        if self._joined_projection != self._half_projection or x.shape[0] not in TILED_JOINED:
-            return super()._joined_tail(layer, x)
-        parts = self._joined_parts[layer]
-        return parts['dropout'](parts['fc_out'](x))
 
     @property
     def metadata(self):
