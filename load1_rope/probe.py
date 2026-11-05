@@ -55,7 +55,7 @@ def main(out):
         vb = [t.clone() for t in va]
         q_ref = accepted(views[0][0], views[0][2], views[0][1], absolute, sin, cos, max_len, ka[0], va[0])
         q_got = verify_rope(views[0][0], views[0][2], views[0][1], absolute, sin, cos, max_len, kb[0], vb[0])
-        row = dict(q_bitwise=bool(torch.equal(q_ref.contiguous(), q_got)),
+        row = dict(q_bitwise=bool(torch.equal(q_ref.contiguous(), q_got.contiguous())) and q_ref.stride() == q_got.stride(),
                    k_bitwise=bool(torch.equal(ka[0], kb[0])), v_bitwise=bool(torch.equal(va[0], vb[0])))
         row['accepted_ms'] = sweep_time(torch, lambda: [accepted(qq, kk, vv, absolute, sin, cos, max_len, a, b)
                                                         for (qq, vv, kk), a, b in zip(views, ka, va)])
