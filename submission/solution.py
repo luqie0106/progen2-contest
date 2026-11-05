@@ -3,4 +3,4 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / 'src'))
-from gelu_fused.solution import Solution
+from load1_w16.solution import Solution

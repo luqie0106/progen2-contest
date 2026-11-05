@@ -1,3 +1,25 @@
+# 当前 integration：Load1 FP16 权重宽 17 验证 Graph
+
+用户于 2026-11-05 授权按快筛结果合入（未跑正式 ABBA）。执行提交 `3e60f3d3ff516d362d30322fb65cf493bd27151b`
+（`exp/load1-w16`），在融合 GELU integration 之上：构造后重新捕获 Load1 宽 17 验证 Graph，捕获期间将 Joined、
+fc_out、out_proj 换为 M=17 tiled HIP kernel（复用 Load2/3 的 tiled FP16 权重，不增显存），`finally` 恢复原模块。
+FP32 激活与累加；Load1 权重由 FP32 改为 FP16 存储（用户授权扩展 FP16 范围）。
+
+快筛（1 预热、3 计时，对照 `gelu_fused` integration 3e0007d）：
+
+| 负载 | 对照 (s) | 候选 (s) | 降时 | 镜像 1 / 2 | 严格分离 |
+| --- | ---: | ---: | ---: | --- | --- |
+| Load1 | 0.3923 | 0.3087 | 21.32% | 21.77% / 20.86% | 是 |
+| Load2 | 0.9307 | 0.9220 | 0.93% | -0.04% / 1.89% | 否 |
+| Load3 | 1.7171 | 1.7093 | 0.45% | 3.05% / -2.25% | 否 |
+| Load4 | 0.2151 | 0.2156 | -0.26% | -0.31% / -0.21% | 否 |
+
+四负载完整 Token 一致（256/2048/2048/256 字符）；证据包 `20261105T022545Z-exp-load1-w16-fszhsc25.tar`，
+SHA-256 `6085c8de4b4833a6f5e9337213ef74cdd24e1e4d9ce64bff2cbcb5b406699728`，本地离线复核通过。
+合并后以 main 官方 `run_public_test.sh submission` 回归为准。
+
+---
+
 # 当前 integration：Load2/3 tiled HIP + 融合 fc_in/GELU
 
 用户于 2026-11-05 授权按快筛结果合入（未跑正式 ABBA）。执行提交 `c8110e537322188a2aadc3ee75403db8d6cc8410`

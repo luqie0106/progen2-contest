@@ -9,7 +9,7 @@ tokenizer_path, device='cuda:0')`；`generate(prefixes, max_new_tokens)` 返回
 
 | 负载 | 路径 | 主要实现（相对于 submission/src/） |
 |---|---|---|
-| Load1 | K16 多 Token 验证，宽度 17 预捕获 FP32 验证 Graph | load14_verify_graph/、multi_token_verification/ |
+| Load1 | K16 多 Token 验证，宽度 17 预捕获验证 Graph（FP16 权重 M=17 tiled HIP 投影） | load1_w16/、hip_gemv/、load14_verify_graph/、multi_token_verification/ |
 | Load2 | tiled HIP FP16-weight GEMV（Joined/fc_out/out_proj，fc_in+GELU 融合）+ 有效长度 Attention + 单步 Graph | gelu_fused/、hip_gemv/、hip_gemv_load2/、hip_gemv_load3/、w16a32/、w16a32_outproj/、fc_out_integration/、cap288_effective_length/、load23_scoped/ |
 | Load3 | tiled HIP FP16-weight GEMV（Joined/fc_out/out_proj，fc_in+GELU 融合）+ 长 KV Tile128 + 单步 Graph | gelu_fused/、hip_gemv/、hip_gemv_load2/、hip_gemv_load3/、w16a32/、w16a32_outproj/、fc_out_integration/、long_kv_attention/、load23_scoped/ |
 | Load4 | K16 多 Token 验证生成 | multi_token_verification/batched.py |
@@ -17,13 +17,19 @@ tokenizer_path, device='cuda:0')`；`generate(prefixes, max_new_tokens)` 返回
 其他共享优化包括静态 KV、联合 QK RoPE、Joined Projection、原生 FP32
 MLP、自定义 GELU、RoPE 直写 KV、compiled residual/LayerNorm。
 计算、累加、激活、KV 均为 FP32，不启用 TF32。Load2/3 的 Joined、fc_out 与 Attention out_proj 权重从公共 FP32 权重
-就近舍入为 FP16 存储，载入后转 FP32 计算；其余负载权重保持 FP32。多 Token 仅用于 Load1/4。
+就近舍入为 FP16 存储，载入后转 FP32 计算；Load1 宽 17 验证 Graph 复用同一 FP16 权重；Load4 与 prefill 权重保持 FP32。多 Token 仅用于 Load1/4。
 
 `src/reference_api.py` 是原基准类的独立源码副本（供继承及常量复用），
 不是运行时回退，不依赖评测器的 baseline/。`src/progen2/models/` 是
 源码结构检查所需的统一模型源码，不包含权重或 Tokenizer。
 
 ## 验收记录与边界
+
+最新集成源 `integration/fp32-optimized@e11fa73`（用户 2026-11-05 授权按快筛合入）：Load1 宽 17 验证 Graph 重新捕获，
+Joined/fc_out/out_proj 改用 M=17 tiled HIP kernel 与 FP16 存储权重（`src/load1_w16/`）。执行提交 `3e60f3d` 快筛
+Load1 降时 21.32%（严格分离），Load2/3/4 在 ±1% 内，四负载完整 Token 一致；证据包
+`20261105T022545Z-exp-load1-w16-fszhsc25.tar`（SHA-256 `6085c8de…9728`）本地离线复核通过。上一版 main `9319e43`
+官方测试合计约 3.25 s（用户回报）、四负载 100%；本版须重新运行官方测试。
 
 最新集成源 `integration/fp32-optimized@3e0007d`（用户 2026-11-05 授权按快筛合入）：B4/B8 Joined MLP 半部的
 fc_in 偏置 + gelu_new 融合进 tiled kernel 收尾（`src/gelu_fused/`）。执行提交 `c8110e5` 快筛（相对 tiled HIP）
