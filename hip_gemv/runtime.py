@@ -205,7 +205,7 @@ def gemv_splitk(x, weight, bias, bias_start, out, partial, config, kslice):
     return out
 
 
-def gemv_tiled_bk2(x1, tiled1, x2, tiled2, bias, out, ksplit, bsplit):
+def gemv_tiled_bk2(x1, tiled1, x2, tiled2, bias, out, ksplit, bsplit, pf=1):
     """out = x1 @ W1.T + x2 @ W2.T (+ bias) in one cross-block split launch over the concatenated K."""
     import torch
     m, k1 = x1.shape
@@ -224,19 +224,19 @@ def gemv_tiled_bk2(x1, tiled1, x2, tiled2, bias, out, ksplit, bsplit):
         fn = ctypes.CDLL(lib['path']).w16_gemv_tiled_bk2
         fn.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p,
                        ctypes.c_int, ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p, ctypes.c_int,
-                       ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_void_p]
+                       ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_void_p]
         fn.restype = ctypes.c_int
         lib['tiled_bk2'] = fn
     status = fn(m, ksplit, bsplit, x1.data_ptr(), x1.stride(0), tiled1.data_ptr(), k1,
                 x2.data_ptr(), x2.stride(0), tiled2.data_ptr(), k2,
-                None if bias is None else bias.data_ptr(), out.data_ptr(), out.stride(0), n,
+                None if bias is None else bias.data_ptr(), out.data_ptr(), out.stride(0), n, pf,
                 torch.cuda.current_stream(x1.device).cuda_stream)
     if status:
         raise RuntimeError('Two-segment tiled W16 GEMV launch status %d' % status)
     return out
 
 
-def gemv_joined(x, tiled_q, tiled_mlp, bias, q_out, mlp_out, ksplit, rope=None):
+def gemv_joined(x, tiled_q, tiled_mlp, bias, q_out, mlp_out, ksplit, rope=None, pf=1):
     """Q block (optionally with RoPE + KV stores) and MLP block (bias + gelu_new) in one launch.
 
     rope = (sin, cos, position, cache_k, cache_v) or None; q_out is [m, 4608] without RoPE and
@@ -269,12 +269,12 @@ def gemv_joined(x, tiled_q, tiled_mlp, bias, q_out, mlp_out, ksplit, rope=None):
         fn.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p,
                        ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p, ctypes.c_float, ctypes.c_void_p, ctypes.c_int,
                        ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p,
-                       ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_void_p]
+                       ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_void_p]
         fn.restype = ctypes.c_int
         lib['joined'] = fn
     status = fn(m, ksplit, int(rope is not None), x.data_ptr(), x.stride(0), tiled_q.data_ptr(), tiled_mlp.data_ptr(),
                 k, bias.data_ptr(), math.sqrt(2.0 / math.pi), q_out.data_ptr(), q_out.stride(0),
-                mlp_out.data_ptr(), mlp_out.stride(0), *extra, torch.cuda.current_stream(x.device).cuda_stream)
+                mlp_out.data_ptr(), mlp_out.stride(0), *extra, pf, torch.cuda.current_stream(x.device).cuda_stream)
     if status:
         raise RuntimeError('One-launch Joined W16 GEMV status %d' % status)
     return q_out, mlp_out

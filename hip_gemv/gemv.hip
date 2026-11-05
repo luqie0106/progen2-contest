@@ -595,7 +595,7 @@ int launch_tiled_bk(const float* x, int xs, const __half* w, const float* bias, 
 // K sub-block kb < K1 / 8 reads x1/W1, otherwise x2/W2; the sub-block index is wave-uniform, so the
 // segment select is a uniform branch. Same per-lane FMA order, wave sum and BSPLIT combine as
 // gemv_tiled_bk over the concatenated K. Uses the same static partial/counter buffers.
-template <int M, int KSPLIT, int BSPLIT>
+template <int M, int KSPLIT, int BSPLIT, int PF = 1>
 __global__ __launch_bounds__(kWave * KSPLIT)
 void gemv_tiled_bk2(const float* __restrict__ x1, int x1_stride, const __half* __restrict__ w1, int k1,
                     const float* __restrict__ x2, int x2_stride, const __half* __restrict__ w2, int k2,
@@ -614,16 +614,23 @@ void gemv_tiled_bk2(const float* __restrict__ x1, int x1_stride, const __half* _
   float acc[M];
 #pragma unroll
   for (int m = 0; m < M; ++m) acc[m] = 0.f;
-#pragma unroll 4
-  for (int s = 0; s < steps; ++s) {
-    const int kb = kbo0 + s;
+  for (int s0 = 0; s0 < steps; s0 += PF) {
+    uint4 packed_pf[PF];
+#pragma unroll
+    for (int u = 0; u < PF; ++u) {
+      const int kb = kbo0 + s0 + u;
+      const __half* wp = kb < b1 ? t1 + static_cast<int64_t>(kb) * kWave * 8 : t2 + static_cast<int64_t>(kb - b1) * kWave * 8;
+      packed_pf[u] = s0 + u < steps ? *reinterpret_cast<const uint4*>(wp) : make_uint4(0u, 0u, 0u, 0u);
+    }
+#pragma unroll
+    for (int u = 0; u < PF; ++u) {
+    if (s0 + u >= steps) break;
+    const int kb = kbo0 + s0 + u;
     const bool first = kb < b1;
-    const __half* wp = first ? t1 + static_cast<int64_t>(kb) * kWave * 8 : t2 + static_cast<int64_t>(kb - b1) * kWave * 8;
     const float* xp = first ? x1 + kb * 8 : x2 + (kb - b1) * 8;
     const int xs = first ? x1_stride : x2_stride;
     float wf[8];
-    const uint4 packed = *reinterpret_cast<const uint4*>(wp);
-    const __half2* h2 = reinterpret_cast<const __half2*>(&packed);
+    const __half2* h2 = reinterpret_cast<const __half2*>(&packed_pf[u]);
 #pragma unroll
     for (int i = 0; i < 4; ++i) {
       const float2 f = __half22float2(h2[i]);
@@ -644,6 +651,7 @@ void gemv_tiled_bk2(const float* __restrict__ x1, int x1_stride, const __half* _
       v = __fmaf_rn(b.z, wf[6], v);
       v = __fmaf_rn(b.w, wf[7], v);
       acc[m] = v;
+    }
     }
   }
 #pragma unroll
@@ -678,7 +686,7 @@ void gemv_tiled_bk2(const float* __restrict__ x1, int x1_stride, const __half* _
 // ROPE the gemv_q_rope epilogue), blocks [72, 168) the 6144-wide MLP block with bias + gelu_new. Each
 // block runs exactly the per-tile code of gemv_tiled<M, 64, 1, KSPLIT> / gemv_q_rope<M, KSPLIT>, so the
 // outputs are expected bitwise equal to the two accepted launches; only the launch count changes.
-template <int M, int KSPLIT, bool ROPE>
+template <int M, int KSPLIT, bool ROPE, int PF = 1>
 __global__ __launch_bounds__(kWave * KSPLIT)
 void gemv_joined(const float* __restrict__ x, int x_stride, const __half* __restrict__ wq,
                  const __half* __restrict__ wm, int k_total, const float* __restrict__ bias, float gelu_c,
@@ -701,32 +709,40 @@ void gemv_joined(const float* __restrict__ x, int x_stride, const __half* __rest
   float acc[M];
 #pragma unroll
   for (int m = 0; m < M; ++m) acc[m] = 0.f;
-#pragma unroll 4
-  for (int s = 0; s < steps; ++s) {
-    float wf[8];
-    const uint4 packed = *reinterpret_cast<const uint4*>(wp + static_cast<int64_t>(s) * kWave * 8);
-    const __half2* h2 = reinterpret_cast<const __half2*>(&packed);
+  // PF weight vectors are loaded before any FMA of the group; per-lane FMA order is unchanged.
+  for (int s0 = 0; s0 < steps; s0 += PF) {
+    uint4 packed[PF];
 #pragma unroll
-    for (int i = 0; i < 4; ++i) {
-      const float2 f = __half22float2(h2[i]);
-      wf[2 * i] = f.x;
-      wf[2 * i + 1] = f.y;
-    }
-    const int k = (kbo0 + s) * 8;
+    for (int u = 0; u < PF; ++u)
+      packed[u] = s0 + u < steps ? *reinterpret_cast<const uint4*>(wp + static_cast<int64_t>(s0 + u) * kWave * 8)
+                                 : make_uint4(0u, 0u, 0u, 0u);
 #pragma unroll
-    for (int m = 0; m < M; ++m) {
-      const float4 a = *reinterpret_cast<const float4*>(x + m * x_stride + k);
-      const float4 b = *reinterpret_cast<const float4*>(x + m * x_stride + k + 4);
-      float v = acc[m];
-      v = __fmaf_rn(a.x, wf[0], v);
-      v = __fmaf_rn(a.y, wf[1], v);
-      v = __fmaf_rn(a.z, wf[2], v);
-      v = __fmaf_rn(a.w, wf[3], v);
-      v = __fmaf_rn(b.x, wf[4], v);
-      v = __fmaf_rn(b.y, wf[5], v);
-      v = __fmaf_rn(b.z, wf[6], v);
-      v = __fmaf_rn(b.w, wf[7], v);
-      acc[m] = v;
+    for (int u = 0; u < PF; ++u) {
+      if (s0 + u >= steps) break;
+      float wf[8];
+      const __half2* h2 = reinterpret_cast<const __half2*>(&packed[u]);
+#pragma unroll
+      for (int i = 0; i < 4; ++i) {
+        const float2 f = __half22float2(h2[i]);
+        wf[2 * i] = f.x;
+        wf[2 * i + 1] = f.y;
+      }
+      const int k = (kbo0 + s0 + u) * 8;
+#pragma unroll
+      for (int m = 0; m < M; ++m) {
+        const float4 a = *reinterpret_cast<const float4*>(x + m * x_stride + k);
+        const float4 b = *reinterpret_cast<const float4*>(x + m * x_stride + k + 4);
+        float v = acc[m];
+        v = __fmaf_rn(a.x, wf[0], v);
+        v = __fmaf_rn(a.y, wf[1], v);
+        v = __fmaf_rn(a.z, wf[2], v);
+        v = __fmaf_rn(a.w, wf[3], v);
+        v = __fmaf_rn(b.x, wf[4], v);
+        v = __fmaf_rn(b.y, wf[5], v);
+        v = __fmaf_rn(b.z, wf[6], v);
+        v = __fmaf_rn(b.w, wf[7], v);
+        acc[m] = v;
+      }
     }
   }
 #pragma unroll
@@ -792,7 +808,7 @@ extern "C" int w16_gemv_joined(int m, int ksplit, int rope, const float* x, int 
                                const void* wm, int k, const float* bias, float gelu_c, float* yq, int yq_stride,
                                float* ym, int ym_stride, const float* sin_t, const float* cos_t, int rot,
                                const long* position, float* cache_k, float* cache_v, int cache_b, int cache_h,
-                               int cache_s, void* stream) {
+                               int cache_s, int pf, void* stream) {
   if (!x || !wq || !wm || !yq || !ym || !bias || x_stride % 4 || k % (8 * ksplit)) return -1;
   if ((reinterpret_cast<uintptr_t>(x) | reinterpret_cast<uintptr_t>(wq) | reinterpret_cast<uintptr_t>(wm)) % 16) return -2;
   if (rope && (!sin_t || !cos_t || !position || !cache_k || !cache_v || rot % 2 || rot > 96)) return -1;
@@ -800,20 +816,23 @@ extern "C" int w16_gemv_joined(int m, int ksplit, int rope, const float* x, int 
   const auto* hq = static_cast<const __half*>(wq);
   const auto* hm = static_cast<const __half*>(wm);
   const dim3 grid((4608 + 6144) / 64);
-#define JN(MM, KS, RP) if (m == MM && ksplit == KS && (rope != 0) == RP) { \
-    hipLaunchKernelGGL((gemv_joined<MM, KS, RP>), grid, dim3(kWave * KS), 0, s, x, x_stride, hq, hm, k, bias, \
+#define JNP(MM, KS, RP, P) if (m == MM && ksplit == KS && (rope != 0) == RP && pf == P) { \
+    hipLaunchKernelGGL((gemv_joined<MM, KS, RP, P>), grid, dim3(kWave * KS), 0, s, x, x_stride, hq, hm, k, bias, \
                        gelu_c, yq, yq_stride, ym, ym_stride, sin_t, cos_t, rot, position, cache_k, cache_v, \
                        cache_b, cache_h, cache_s, 0); \
     return static_cast<int>(hipGetLastError()); }
+#define JN(MM, KS, RP) JNP(MM, KS, RP, 1)
   JN(4, 8, false) JN(4, 8, true) JN(8, 8, true) JN(8, 8, false)
+  JNP(4, 8, true, 4) JNP(4, 8, true, 8) JNP(4, 8, true, 12) JNP(8, 8, true, 4) JNP(8, 8, true, 8) JNP(8, 8, true, 12)
 #undef JN
+#undef JNP
   return -3;
 }
 
 // Two-segment cross-block split entry (cw 64); W1/W2 tiled by tile_weight(W, 64).
 extern "C" int w16_gemv_tiled_bk2(int m, int ksplit, int bsplit, const float* x1, int x1_stride, const void* w1,
                                   int k1, const float* x2, int x2_stride, const void* w2, int k2,
-                                  const float* bias, float* y, int y_stride, int n, void* stream) {
+                                  const float* bias, float* y, int y_stride, int n, int pf, void* stream) {
   if (!x1 || !x2 || !w1 || !w2 || !y || x1_stride % 4 || x2_stride % 4 || k1 % 8 || k2 % 8) return -1;
   if ((reinterpret_cast<uintptr_t>(x1) | reinterpret_cast<uintptr_t>(x2) | reinterpret_cast<uintptr_t>(w1)
        | reinterpret_cast<uintptr_t>(w2)) % 16) return -2;
@@ -822,13 +841,16 @@ extern "C" int w16_gemv_tiled_bk2(int m, int ksplit, int bsplit, const float* x1
   auto s = static_cast<hipStream_t>(stream);
   const auto* h1 = static_cast<const __half*>(w1);
   const auto* h2 = static_cast<const __half*>(w2);
-#define BK2(MM, KS, BS) if (m == MM && ksplit == KS && bsplit == BS) { \
-    hipLaunchKernelGGL((gemv_tiled_bk2<MM, KS, BS>), dim3(n / 64, BS), dim3(kWave * KS), 0, s, \
+#define BK2P(MM, KS, BS, P) if (m == MM && ksplit == KS && bsplit == BS && pf == P) { \
+    hipLaunchKernelGGL((gemv_tiled_bk2<MM, KS, BS, P>), dim3(n / 64, BS), dim3(kWave * KS), 0, s, \
                        x1, x1_stride, h1, k1, x2, x2_stride, h2, k2, bias, y, y_stride, n); \
     return static_cast<int>(hipGetLastError()); }
+#define BK2(MM, KS, BS) BK2P(MM, KS, BS, 1)
+  BK2P(8, 8, 10, 4) BK2P(8, 8, 10, 6) BK2P(8, 8, 10, 12) BK2P(4, 16, 6, 2) BK2P(4, 16, 6, 5) BK2P(4, 16, 6, 10)
   BK2(8, 8, 4) BK2(8, 8, 8) BK2(8, 8, 10) BK2(8, 8, 12) BK2(8, 8, 15) BK2(8, 16, 4) BK2(8, 16, 6)
   BK2(4, 8, 4) BK2(4, 8, 8) BK2(4, 8, 10) BK2(4, 16, 2) BK2(4, 16, 4) BK2(4, 16, 6)
 #undef BK2
+#undef BK2P
   return -3;
 }
 
