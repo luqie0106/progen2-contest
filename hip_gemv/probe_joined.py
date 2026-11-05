@@ -29,7 +29,7 @@ def main(out):
           for _ in range(layers)]
     bias = [torch.randn(6144, device=device, generator=gen) for _ in range(layers)]
     result = dict(so=dict(path=lib['path'], sha256=lib['sha256']), rows={})
-    for m, cap, rope in ((4, 544, False), (8, 288, True)):
+    for m, cap, rope in ((4, 544, False), (4, 544, True), (8, 288, True)):
         x = torch.randn(m, 1536, device=device, generator=gen)
         position = torch.tensor(cap // 2, device=device)
         caches = [(torch.zeros(m, 16, cap, 96, device=device), torch.zeros(m, 16, cap, 96, device=device))

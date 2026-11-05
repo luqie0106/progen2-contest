@@ -805,7 +805,7 @@ extern "C" int w16_gemv_joined(int m, int ksplit, int rope, const float* x, int 
                        gelu_c, yq, yq_stride, ym, ym_stride, sin_t, cos_t, rot, position, cache_k, cache_v, \
                        cache_b, cache_h, cache_s, 0); \
     return static_cast<int>(hipGetLastError()); }
-  JN(4, 8, false) JN(8, 8, true) JN(8, 8, false)
+  JN(4, 8, false) JN(4, 8, true) JN(8, 8, true) JN(8, 8, false)
 #undef JN
   return -3;
 }
