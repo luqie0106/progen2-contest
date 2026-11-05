@@ -717,3 +717,62 @@ extern "C" int w16_gemv_packed_builtin() {
   return 0;
 #endif
 }
+
+// Residual + LayerNorm tail: h = (a + m) + r, y = LN(h) * w + b over width 1536, one block per row.
+// Two-pass FP32 mean/variance with a fixed per-thread then tree reduction order; no contraction.
+namespace {
+constexpr int kLnWidth = 1536, kLnThreads = 256, kLnPer = kLnWidth / kLnThreads;
+
+__device__ inline float block_sum(float v, float* scratch) {
+#pragma unroll
+  for (int offset = kWave / 2; offset > 0; offset >>= 1) v += __shfl_xor(v, offset, kWave);
+  const int wave = threadIdx.x / kWave, lane = threadIdx.x % kWave;
+  if (lane == 0) scratch[wave] = v;
+  __syncthreads();
+  float total = scratch[0];
+#pragma unroll
+  for (int w = 1; w < kLnThreads / kWave; ++w) total += scratch[w];
+  __syncthreads();
+  return total;
+}
+
+__global__ __launch_bounds__(kLnThreads)
+void residual_ln(const float* __restrict__ a, const float* __restrict__ m, const float* __restrict__ r,
+                 const float* __restrict__ w, const float* __restrict__ b, float eps,
+                 float* __restrict__ h_out, float* __restrict__ y_out) {
+#pragma clang fp contract(off)
+  __shared__ float scratch[kLnThreads / kWave];
+  const int64_t row = static_cast<int64_t>(blockIdx.x) * kLnWidth;
+  float h[kLnPer];
+  float sum = 0.f;
+#pragma unroll
+  for (int i = 0; i < kLnPer; ++i) {
+    const int c = threadIdx.x + i * kLnThreads;
+    h[i] = __fadd_rn(__fadd_rn(a[row + c], m[row + c]), r[row + c]);
+    sum = __fadd_rn(sum, h[i]);
+  }
+  const float mean = __fdiv_rn(block_sum(sum, scratch), static_cast<float>(kLnWidth));
+  float sq = 0.f;
+#pragma unroll
+  for (int i = 0; i < kLnPer; ++i) {
+    const float d = __fsub_rn(h[i], mean);
+    sq = __fadd_rn(sq, __fmul_rn(d, d));
+  }
+  const float var = __fdiv_rn(block_sum(sq, scratch), static_cast<float>(kLnWidth));
+  const float rstd = rsqrtf(__fadd_rn(var, eps));
+#pragma unroll
+  for (int i = 0; i < kLnPer; ++i) {
+    const int c = threadIdx.x + i * kLnThreads;
+    h_out[row + c] = h[i];
+    y_out[row + c] = __fadd_rn(__fmul_rn(__fmul_rn(__fsub_rn(h[i], mean), rstd), w[c]), b[c]);
+  }
+}
+}  // namespace
+
+extern "C" int w16_residual_ln(int rows, const float* a, const float* m, const float* r, const float* w,
+                               const float* b, float eps, float* h_out, float* y_out, void* stream) {
+  if (!a || !m || !r || !w || !b || !h_out || !y_out || rows <= 0) return -1;
+  hipLaunchKernelGGL(residual_ln, dim3(rows), dim3(kLnThreads), 0, static_cast<hipStream_t>(stream),
+                     a, m, r, w, b, eps, h_out, y_out);
+  return static_cast<int>(hipGetLastError());
+}

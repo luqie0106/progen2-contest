@@ -203,3 +203,26 @@ def gemv_splitk(x, weight, bias, bias_start, out, partial, config, kslice):
     if status:
         raise RuntimeError('Split-K W16 GEMV launch status %d' % status)
     return out
+
+
+def residual_ln(attention, mlp, residual, weight, bias, eps, h_out, y_out):
+    """h = (attention + mlp) + residual; y = layer_norm(h) * weight + bias over the last dim (1536)."""
+    import torch
+    tensors = (attention, mlp, residual, h_out, y_out)
+    if (any(t.dtype != torch.float32 or not t.is_contiguous() or t.shape[-1] != 1536 or t.shape != attention.shape
+            for t in tensors) or weight.numel() != 1536 or bias.numel() != 1536):
+        raise ValueError('Unsupported residual LayerNorm layout; no fallback')
+    lib = library()
+    fn = lib.get('residual_ln')
+    if fn is None:
+        fn = ctypes.CDLL(lib['path']).w16_residual_ln
+        fn.argtypes = [ctypes.c_int] + [ctypes.c_void_p] * 5 + [ctypes.c_float, ctypes.c_void_p, ctypes.c_void_p,
+                                                                 ctypes.c_void_p]
+        fn.restype = ctypes.c_int
+        lib['residual_ln'] = fn
+    status = fn(attention.numel() // 1536, attention.data_ptr(), mlp.data_ptr(), residual.data_ptr(),
+                weight.data_ptr(), bias.data_ptr(), eps, h_out.data_ptr(), y_out.data_ptr(),
+                torch.cuda.current_stream(attention.device).cuda_stream)
+    if status:
+        raise RuntimeError('Residual LayerNorm launch status %d' % status)
+    return h_out, y_out
