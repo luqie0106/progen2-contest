@@ -8,10 +8,19 @@ activations and FP32 FMA accumulation in a fixed order (differs from the untiled
 from hip_gemv_load3.solution import Solution as Accepted
 from hip_gemv.runtime import gemv_tiled, tile_weight
 
+# Screen 20261104T152428Z (b64ab21, separate tiled copies): Load3 -6.91%, Load2 +1.01% (mixed mirrors),
+# Load1 -2.85% without using the tiled route; this revision retiles in place to keep device memory equal.
+
 # batch -> (cw, cols, ksplit)
 TILED_JOINED = {4: (64, 1, 4), 8: (64, 1, 8)}
 TILED_OUT_PROJ = {4: (64, 1, 16), 8: (64, 1, 16)}
 CW = 64
+
+
+def retile_inplace(weight):
+    """Overwrite the FP16 storage with its tiled layout so no extra device memory stays allocated."""
+    weight.copy_(tile_weight(weight, CW).view(weight.shape))
+    return weight.view(weight.shape[0] // CW, -1)
 
 
 class Solution(Accepted):
@@ -20,8 +29,9 @@ class Solution(Accepted):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         import torch
-        self._tiled_q = tuple(tile_weight(w, CW) for w in self._half_q)
-        self._tiled_mlp = tuple(tile_weight(w, CW) for w in self._half_mlp)
+        # The untiled FP16 copies are only read by B4/B8 routes, all of which now use the tiled kernel.
+        self._tiled_q = tuple(retile_inplace(w) for w in self._half_q)
+        self._tiled_mlp = tuple(retile_inplace(w) for w in self._half_mlp)
         accepted = self._half_out
 
         def make(routed):
@@ -29,7 +39,7 @@ class Solution(Accepted):
                 def __init__(self):
                     super().__init__()
                     self.routed = routed
-                    self.tiled = tile_weight(routed.half_weight, CW)
+                    self.tiled = retile_inplace(routed.half_weight)
 
                 def forward(self, x):
                     config = TILED_OUT_PROJ.get(x.shape[0])
