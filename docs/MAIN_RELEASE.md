@@ -10,8 +10,8 @@ tokenizer_path, device='cuda:0')`；`generate(prefixes, max_new_tokens)` 返回
 | 负载 | 路径 | 主要实现（相对于 submission/src/） |
 |---|---|---|
 | Load1 | K16 多 Token 验证，宽度 17 预捕获验证 Graph（FP16 权重 M=17 tiled HIP 投影） | load1_w16/、hip_gemv/、load14_verify_graph/、multi_token_verification/ |
-| Load2 | tiled HIP FP16-weight GEMV（Joined/fc_out/out_proj，fc_in+GELU 融合）+ 有效长度 Attention + 单步 Graph | gelu_fused/、hip_gemv/、hip_gemv_load2/、hip_gemv_load3/、w16a32/、w16a32_outproj/、fc_out_integration/、cap288_effective_length/、load23_scoped/ |
-| Load3 | tiled HIP FP16-weight GEMV（Joined/fc_out/out_proj，fc_in+GELU 融合）+ 长 KV Tile128 + 单步 Graph | gelu_fused/、hip_gemv/、hip_gemv_load2/、hip_gemv_load3/、w16a32/、w16a32_outproj/、fc_out_integration/、long_kv_attention/、load23_scoped/ |
+| Load2 | tiled HIP FP16-weight GEMV（Joined/fc_out/out_proj，fc_in+GELU 融合）+ split-KV Attention + 单步 Graph | gelu_fused/、hip_gemv/、hip_gemv_load2/、hip_gemv_load3/、w16a32/、w16a32_outproj/、fc_out_integration/、cap288_effective_length/、load23_scoped/ |
+| Load3 | tiled HIP FP16-weight GEMV（Joined/fc_out/out_proj，fc_in+GELU 融合）+ split-KV Attention + 单步 Graph | gelu_fused/、hip_gemv/、hip_gemv_load2/、hip_gemv_load3/、w16a32/、w16a32_outproj/、fc_out_integration/、long_kv_attention/、load23_scoped/ |
 | Load4 | K16 多 Token 验证生成 | multi_token_verification/batched.py |
 
 其他共享优化包括静态 KV、联合 QK RoPE、Joined Projection、原生 FP32
@@ -24,6 +24,12 @@ MLP、自定义 GELU、RoPE 直写 KV、compiled residual/LayerNorm。
 源码结构检查所需的统一模型源码，不包含权重或 Tokenizer。
 
 ## 验收记录与边界
+
+最新集成源 `integration/fp32-optimized@035da0e`（用户 2026-11-05 授权按快筛合入）：Load2/3 单步 Graph 的解码 Attention
+改用 split-KV 两段式 FP32 kernel（`src/attention_split/`）。执行提交 `2ff9f79` 快筛 Load3 降时 4.33%（严格分离），
+Load1/2/4 在 ±0.4% 内，四负载完整 Token 一致；证据包 `20261105T024948Z-exp-attention-split-3yq55giy.tar`
+（SHA-256 `2076e4c3…1080`）本地离线复核通过。上一版 main `7b83ec7` 官方测试 0.3001/0.9228/1.7271/0.2156 s
+（合计 3.166 s）、四负载 100%；本版须重新运行官方测试。
 
 最新集成源 `integration/fp32-optimized@e11fa73`（用户 2026-11-05 授权按快筛合入）：Load1 宽 17 验证 Graph 重新捕获，
 Joined/fc_out/out_proj 改用 M=17 tiled HIP kernel 与 FP16 存储权重（`src/load1_w16/`）。执行提交 `3e60f3d` 快筛

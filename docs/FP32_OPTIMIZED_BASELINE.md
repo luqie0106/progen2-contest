@@ -1,3 +1,24 @@
+# 当前 integration：split-KV 解码 Attention
+
+用户于 2026-11-05 授权按快筛结果合入（未跑正式 ABBA）。执行提交 `2ff9f793f45fc623352988dedd1e11fdab66f147`
+（`exp/attention-split`），在 Load1 W16 integration 之上：B8 cap288 用 split-KV（tile 64 × 4 段）、B4 cap544/576
+用 tile 64 × 8 段 FP32 解码 Attention，第二个 kernel 合并各段 max/分母/累加。同 exp/scale 公式，求和顺序不同。
+
+快筛（1 预热、3 计时，对照 `load1_w16` integration e11fa73）：
+
+| 负载 | 对照 (s) | 候选 (s) | 降时 | 镜像 1 / 2 | 严格分离 |
+| --- | ---: | ---: | ---: | --- | --- |
+| Load1 | 0.2999 | 0.2993 | 0.19% | 0.38% / 0.01% | 否 |
+| Load2 | 0.9324 | 0.9356 | -0.35% | 0.63% / -1.35% | 否 |
+| Load3 | 1.7098 | 1.6357 | 4.33% | 7.15% / 1.51% | 是 |
+| Load4 | 0.2161 | 0.2158 | 0.16% | 0.44% / -0.11% | 否 |
+
+四负载完整 Token 一致（256/2048/2048/256 字符）；证据包 `20261105T024948Z-exp-attention-split-3yq55giy.tar`，
+SHA-256 `2076e4c3b1ee1ec3f35a6541bf70057b065e7dded39c41fd8fb438461f7d1080`，本地离线复核通过。
+合并后以 main 官方 `run_public_test.sh submission` 回归为准。
+
+---
+
 # 当前 integration：Load1 FP16 权重宽 17 验证 Graph
 
 用户于 2026-11-05 授权按快筛结果合入（未跑正式 ABBA）。执行提交 `3e60f3d3ff516d362d30322fb65cf493bd27151b`
