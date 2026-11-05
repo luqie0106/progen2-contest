@@ -114,8 +114,6 @@ def run(out, arm, mode, warmup=1, repeat=3):
             if not all(fn.__class__.__name__ == 'TiledOutProj' for fn in model._half_out):
                 raise ValueError('Unexpected tiled out_proj binding')
             row['hip_gemv'] = dict(path=model.hip_library['path'], sha256=model.hip_library['sha256'])
-            if arm == 'A' and batch == 8 and any('hsaco' not in kernels[role] for role in ('partial', 'finish')):
-                raise ValueError('Missing Load2 Triton W16A32 binary')
             all_kernels[str(batch)] = kernels
             write(out / 'fc-out-kernels.json', all_kernels)
         if not target and getattr(model, '_fc_out_enabled', False):

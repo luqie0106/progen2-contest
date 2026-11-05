@@ -126,7 +126,7 @@ def review(folder):
             if row['timed'] and (not row['compile']['available'] or row['compile']['new_backend_invocations'] != 0):
                 raise ValueError('Compilation observation failed')
         kernels = read(path / 'fc-out-kernels.json')
-        for batch in ('8',) if arm == 'A' else ():
+        for batch in ():  # both arms use HIP fc_out; no Triton W16A32 fc_out binary
             for role, digest in expected['candidate_kernels'][batch].items():
                 item = kernels[batch][role]['hsaco']
                 if hashlib.sha256((path / item['file']).read_bytes()).hexdigest() != item['sha256']:
