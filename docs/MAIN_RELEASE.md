@@ -25,6 +25,29 @@ MLP、自定义 GELU、RoPE 直写 KV、compiled residual/LayerNorm。
 
 ## 验收记录与边界
 
+当前提交源码为 main `5afa28f9141f3d6f687a49f37a2e02ba34d8144c` 的
+`submission/`：在下述 prefill Graph 版本之上，Load1 的 K16 草稿在已观察的
+请求内历史片段末尾按周期继续候选，仍由完整模型逐 Token 校验后接受。
+合并记录引用 `official-abba-20261105T121451Z`：Load1 耗时下降 20.89%，
+四负载均为 100%；该百分比相对于上一版 main，不是相对原始 FP32 baseline。
+
+重新生成最终提交 evidence：在服务器 fetch 更新 `origin/main` 后运行
+`python tools/submission_evidence.py`。它默认导出 `origin/main` 的独立 `submission/`
+和 FP32 `baseline/`，分别通过未修改的 `run_public_test.sh` 完成一次完整四负载
+测试，不重试、不拼接轮次。无需切换当前分支或清理已暂存的 evidence；
+测试脚本也从同一提交导出，仅模型资源和缓存通过软链接复用原目录。
+结果放在本轮明确打印的
+`SUBMISSION_DIR/evidence/`：`baseline_public.json`、`submission_public.json`、
+`baseline.log`、`submission.log`。程序保留运行 SHA、源码哈希、逐次退出码；
+成功或失败退出均设置本轮产物权限并生成 `.tar`，路径由 `EVIDENCE_TAR` 打印。
+离线复核使用 `python tools/submission_evidence.py --check <本轮 EVIDENCE_RUN 路径>`，
+核对源码哈希、四负载规格、两臂 100% 一致率和环境信息，不调用 DCU。
+脚本未通过或缺失的结果不能视为验收通过；报告仍需另行加入本轮
+`SUBMISSION_DIR/report.pdf` 或 `report.docx`。下载包含测试辅助资料，最终 ZIP
+仅压缩本轮 `SUBMISSION_DIR` 为顶层 `submission/`，遵守 `docs/SUBMISSION.md`。
+
+以下为历史记录。
+
 最终冻结版本 main `e29989d`（用户 2026-11-05 决定冻结）：官方测试 `bash run_public_test.sh submission`
 0.2258/0.7933/1.3737/0.1396 s（合计 2.5324 s，低于上一版 `32447a5` 的 2.5461 s），四负载 100%，
 `PREFILL_GRAPH_CAPTURED` 四个形状齐全；`results/submission.log` SHA-256
