@@ -1,2 +1,2 @@
-"""Integration entry: W16A32 Load2/3 + Load1 verifier Graph, B4/B8 tiled HIP GEMV with fused fc_in+GELU."""
-from gelu_fused.solution import Solution
+"""Integration entry: tiled HIP W16 Load2/3 with fused GELU, plus Load1 FP16-weight verifier Graph."""
+from load1_w16.solution import Solution
