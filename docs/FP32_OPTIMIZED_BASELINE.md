@@ -1,3 +1,24 @@
+# 当前 integration：Load2/3 out_proj + fc_out 合并 tiled_bk
+
+用户于 2026-11-05 授权按快筛结果合入（未跑正式 ABBA）。执行提交 `81c9fe2673b19e136b1a142f67a720bba3a87d36`
+（`exp/outfc-merged`），在 load4_oneshot integration 之上：Load2/3 单步 Graph 内 out_proj（K1536）与 fc_out（K6144，含
+bias）合为一次两段 K 的 cross-block split HIP GEMV（`gemv_tiled_bk2`，B4 16×6、B8 8×10），直接得到 attention+MLP 和；
+MLP 尾部返回常驻零张量。算子探针 20261105T054720Z：B4 0.982→0.744 ms、B8 1.140→0.871 ms（27 层），确定性。
+求和顺序变化，非逐位。
+
+快筛（仅 Load2/3，用户授权范围；1 预热、3 计时，对照 `load4_oneshot` integration 66f392b）：
+
+| 负载 | 对照 (s) | 候选 (s) | 降时 | 镜像 1 / 2 |
+| --- | ---: | ---: | ---: | --- |
+| Load2 | 0.9091 | 0.8448 | 7.07% | 8.54% / 5.59% |
+| Load3 | 1.5661 | 1.5025 | 4.06% | 5.92% / 2.07% |
+
+Load2/3 完整 Token 一致（两臂 28 次非预热输出）；证据包 `20261105T055130Z-exp-outfc-merged-lt5gf9ns.tar`，SHA-256
+`f7855cf0fac2a87445763f214cca3080dd8080689759fa84fcca7f1a734c2445`，本地离线复核通过。Load1/4 未在快筛内运行，
+以 main 官方 `run_public_test.sh submission` 回归为准。
+
+---
+
 # 当前 integration：Load4 一次前向 prefill + 候选验证
 
 用户于 2026-11-05 授权按快筛结果合入（未跑正式 ABBA）。执行提交 `b61731f1540c550d3c8aaf7746f5d6d4ec9d5696`
