@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Official-test ABBA: run the unchanged run_public_test.sh on two submission trees in order A B B A.
-# A = submission/ of origin/main, B = submission/ of origin/exp/prefill-graph, both exported with
+# A = submission/ of origin/main, B = submission/ of ${B_BRANCH:-origin/exp/prefill-graph}, both exported with
 # git archive into a fresh run directory. Each run is one official process (warmup 1, timed 1 per
 # load); JSON and log per run; summary prints per-load means, mirrors and the sum of means.
 set -euo pipefail
@@ -10,7 +10,7 @@ RUN=/public/home/xdzs2026_b0651/results/official-abba-$(date -u +%Y%m%dT%H%M%SZ)
 mkdir -p "$RUN"
 git fetch -q origin
 A_REF=$(git rev-parse origin/main)
-B_REF=$(git rev-parse origin/exp/prefill-graph)
+B_REF=$(git rev-parse "${B_BRANCH:-origin/exp/prefill-graph}")
 for arm in A B; do
   ref=$([ $arm = A ] && echo "$A_REF" || echo "$B_REF")
   mkdir -p "$RUN/$arm"

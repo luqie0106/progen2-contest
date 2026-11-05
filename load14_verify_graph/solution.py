@@ -8,7 +8,7 @@ unchanged ``commit_rows``. Load2/3 and other requests keep the integration path.
 import time
 
 from fc_out_integration.solution import Solution as Integration
-from multi_token_verification.lookup import commit_rows, plan_rows
+from multi_token_verification.lookup import commit_rows, plan_rows, propose_cyclic
 
 WIDTH = 17
 # Load4 screened -0.924% with strict separation (20261104T131936Z); Load1 only.
@@ -136,7 +136,7 @@ class Solution(Integration):
             self.phase_times['prefill_and_initial_state_wall_s'] = time.perf_counter() - started
             decode_started = time.perf_counter()
             while any(len(row) - length < count for row in histories):
-                plan = plan_rows(histories, length, count, self.candidate_k)
+                plan = plan_rows(histories, length, count, self.candidate_k, propose_cyclic)
                 predicted = self._verify_rows(
                     torch.tensor(plan['inputs'], dtype=torch.long, device=self.device),
                     torch.tensor(plan['positions'], dtype=torch.long, device=self.device),

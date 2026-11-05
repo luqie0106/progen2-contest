@@ -25,6 +25,19 @@ def propose(history, limit, min_ngram=2, max_ngram=8):
     return []
 
 
+def propose_cyclic(history, limit, min_ngram=2, max_ngram=8):
+    """``propose``, continued periodically when the copied span reaches the history end.
+
+    If the match ends at the last token, the history ends in a repeat of period
+    ``len(candidate)``; continuing that period only reuses this request's tokens.
+    Every candidate is still verified by the full FP32 model before commit.
+    """
+    candidate = propose(history, limit, min_ngram, max_ngram)
+    if not candidate or len(candidate) >= limit or history[-len(candidate):] != candidate:
+        return candidate
+    return [candidate[i % len(candidate)] for i in range(limit)]
+
+
 def accept(candidates, predictions):
     """logits([pending,c1,...,cK])[i] predicts candidate i, or the bonus.
 
@@ -42,10 +55,10 @@ def accept(candidates, predictions):
     return predictions[:matched + 1], matched
 
 
-def plan_rows(histories, prefix_length, count, k):
+def plan_rows(histories, prefix_length, count, k, proposer=propose):
     """Prepare per-row logical positions and padded, request-local proposals."""
     active = [len(history) - prefix_length < count for history in histories]
-    candidates = [propose(history, min(k, count - (len(history) - prefix_length) - 1))
+    candidates = [proposer(history, min(k, count - (len(history) - prefix_length) - 1))
                   if live else [] for history, live in zip(histories, active)]
     sizes = [len(row) + 1 for row in candidates]
     width = max(sizes)
